@@ -1570,8 +1570,8 @@ const translations = {
         'formation-bts-school': 'Lycée Paul Eluard - Saint Denis',
         'formation-licence': 'Licence Informatique des systèmes embarqués et interactif',
         'formation-licence-school': 'Université Paris 8',
-        'formation-master': 'Master en Ingénierie en Intelligence Artificielle',
-        'formation-master2': 'Master 2 Ingénierie en Intelligence Artificielle',
+        'formation-master': 'Master 1 Informatique et Big Data',
+        'formation-master2': 'Master 2 Ingénierie en Intelligence artificielle',
         'formation-master-school': 'Université Paris 8',
         'view-diploma': 'Voir le diplôme',
         "delegue-classe": "Délégué de Classe",
@@ -1582,7 +1582,7 @@ const translations = {
         'exp-subtitle-pro': 'Parcours professionnel',
         'exp-subtitle-benevole': 'Bénévolat',
         'exp-thales-badge': 'Alternance Master 2',
-        'exp-thales-title': 'Ingénieur Data et Intelligence artificielle',
+        'exp-thales-title': 'Apprenti ingénieur Data et Intelligence artificielle',
         'exp-thales-date': '05 octobre 2026 au 30 septembre 2027',
         'exp-thales-location': 'Gennevilliers',
         'exp-thales-task1': 'Développement d’applications d’Intelligence Artificielle',
@@ -1613,14 +1613,14 @@ const translations = {
         //Stage Capgemini
         'exp-capgemini-badge' : 'Stage académique Master 1',
         'exp-capgemini-date': '8 juin au 8 septembre 2026',
-        'exp-capgemini-title' : 'Ingénieur Data & Automatisation IA ',
+        'exp-capgemini-title' : 'Stagiaire ingénieur Data & Automatisation IA',
         'exp-capgemini-task1': 'Conception et déploiement de flux d\'automatisation des processus métiers via la suite Microsoft Power Platform (Power Automate, Power Apps).',
         'exp-capgemini-task2': 'Intégration de solutions d\'Intelligence Artificielle pour optimiser et rendre intelligents les workflows.',
         'exp-capgemini-task3': 'Migration et centralisation des données critiques afin de réduire l\'utilisation des fichiers Excel obsolètes au profit de bases de données sécurisées.',
 
         // Stage TiqTec
         'exp-tiqtec-badge': 'Stage académique Licence 3',
-        'exp-tiqtec-title': 'Développeur Web & Application',
+        'exp-tiqtec-title': 'Stagiaire Développeur Web & Application',
         'exp-tiqtec-date': '12 mai au 04 juillet 2025',
         'exp-tiqtec-company': 'TiqTec',
         'exp-tiqtec-location': 'La Courneuve',
@@ -1632,7 +1632,7 @@ const translations = {
 
         // Stage StreamVision
         'exp-stream-badge': 'Stage académique BTS',
-        'exp-stream-title': 'Développeur Informatique',
+        'exp-stream-title': 'Stagiaire Développeur Informatique',
         'exp-stream-date': '29 mai au 04 juillet 2023',
         'exp-stream-company': 'StreamVision',
         'exp-stream-location': 'Paris',
@@ -1642,7 +1642,7 @@ const translations = {
         
         // Stage 3ème
         'exp-3eme-badge': 'Stage académique 3ème',
-        'exp-3eme-title': 'Stage d\'observations de 3ème',
+        'exp-3eme-title': 'Stagiaire d\'observation de 3ème',
         'exp-3eme-date': '17 décembre au 23 décembre 2017',
         'exp-3eme-company': 'Ecole Maternelle Paul Langevin',
         'exp-3eme-location': 'Drancy',
@@ -1763,7 +1763,18 @@ const translations = {
         'dashboard-astro-title': 'Explorateur d Habitabilité Exoplanétaire',
         'dashboard-astro-desc': ' Comparaison Terre vs Exoplanètes · Oxygène, Eau, Gravité, Température · Indice ESI · Système Solaire.',
 
-        
+        'personal-projects-title': 'Projets personnels',
+        'personal-project-preview': 'Voir le projet ↗',
+        'personal-github-cta': 'Voir sur GitHub',
+        'personal-local-run': 'Exécution en local',
+        'personal-catholic-title': 'Agent IA Catholique — IA Bible',
+        'personal-catholic-desc': 'Site bilingue de découverte de la Bible et de la foi catholique, avec un assistant Agentic RAG appuyé sur le Catéchisme, les lectures liturgiques et un modèle local Ollama.',
+        'personal-catholic-prerequisites': 'Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :',
+        'personal-catholic-open': 'Ouvrir http://127.0.0.1:8000',
+        'personal-visionai-desc': 'Application web locale pour analyser et décrire des images avec Ollama et générer des images à partir de texte enrichi par l’IA.',
+        'personal-visionai-prerequisites': 'Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :',
+        'personal-visionai-open': 'Ouvrir http://localhost:5000',
+
         'github-btn': 'Accéder à mon GitHub',
         'meteosite-btn': 'Accéder au site météo',
         'project-meteo-badge' : 'API Météo',
@@ -1796,6 +1807,9 @@ const translations = {
         'cert-agent-ia-issuer': 'Hugging Face',
         'cert-agent-ia-date': 'Obtenu en octobre 2026',
         'cert-agent-ia-desc': 'Découverte des agents d’intelligence artificielle et de leurs applications.',
+        'cert-claude-title': 'Certificat Claude',
+        'cert-claude-issuer': 'Anthropic',
+        'cert-claude-date': 'Obtenu en novembre 2026',
         'cert-cisco-ai-title': 'Introduction à l’IA moderne',
         'cert-cisco-ai-issuer': 'Cisco Networking Academy',
         'cert-cisco-ai-date': 'Obtenu en avril 2026',
@@ -1976,7 +1990,7 @@ const translations = {
         'formation-bts-school': 'Paul Eluard High School - Saint Denis',
         'formation-licence': 'Bachelor in Embedded and Interactive Systems',
         'formation-licence-school': 'Paris 8 University',
-        'formation-master': "Master's in Artificial Intelligence Engineering",
+        'formation-master': 'Master 1 in Computer Science and Big Data',
         'formation-master2': 'Master 2 in Artificial Intelligence Engineering',
         'formation-master-school': 'Paris 8 University',
         'view-diploma': 'View diploma',
@@ -1988,7 +2002,7 @@ const translations = {
         'exp-subtitle-pro': 'Professional Experience',
         'exp-subtitle-benevole': 'Volunteering',
         'exp-thales-badge': 'Master 2 Apprenticeship',
-        'exp-thales-title': 'Data and Artificial Intelligence Engineer',
+        'exp-thales-title': 'Apprentice Data and Artificial Intelligence Engineer',
         'exp-thales-date': 'October 5, 2026 to September 30, 2027',
         'exp-thales-location': 'Gennevilliers',
         'exp-thales-task1': 'Development of Artificial Intelligence applications',
@@ -2018,7 +2032,7 @@ const translations = {
 
         // Stage TiqTec
         'exp-tiqtec-badge': 'Bachelor 3 Academic Internship',
-        'exp-tiqtec-title': 'Web & Application Developer',
+        'exp-tiqtec-title': 'Intern Web & Application Developer',
         'exp-tiqtec-date': 'May 12 to July 4, 2025',
         'exp-tiqtec-company': 'TiqTec',
         'exp-tiqtec-location': 'La Courneuve',
@@ -2031,14 +2045,14 @@ const translations = {
         //Stage Capgemini
         'exp-capgemini-badge' : 'Master 1 Academic Intership',
         'exp-capgemini-date': 'June 8 to september 8, 2026',
-        'exp-capgemini-title' : 'Data & IA Automation Engineer',
+        'exp-capgemini-title' : 'Intern Data & AI Automation Engineer',
         'exp-capgemini-task1': 'Design and deployment of business process automation flows using the Microsoft Power Platform suite (Power Automate, Power Apps).',
         'exp-capgemini-task2': 'Integration of AI solutions to optimize and make intelligent workflows.',
         'exp-capgemini-task3': 'Migration and centralization of critical data to reduce the use of obsolete Excel files in favor of secure databases.',
 
         // Stage StreamVision
         'exp-stream-badge': 'BTS Academic Internship',
-        'exp-stream-title': 'IT Developer',
+        'exp-stream-title': 'Intern IT Developer',
         'exp-stream-date': 'May 29 to July 4, 2023',
         'exp-stream-company': 'StreamVision',
         'exp-stream-location': 'Paris',
@@ -2048,7 +2062,7 @@ const translations = {
         
         // Stage 3ème
         'exp-3eme-badge': '9th Grade Academic Internship',
-        'exp-3eme-title': '9th Grade Observation Internship',
+        'exp-3eme-title': '9th Grade Observation Intern',
         'exp-3eme-date': 'december 17 to december 23, 2017',
         'exp-3eme-company': 'Paul Langevin Kindergarten',
         'exp-3eme-location': 'Drancy',
@@ -2172,6 +2186,17 @@ const translations = {
         'dashboard-astro-title': 'Exoplanet Habitability Explorer',
         'dashboard-astro-desc': ' Earth vs Exoplanets comparison · Oxygen, Water, Gravity, Temperature · ESI Index · Solar System data.',
 
+        'personal-projects-title': 'Personal projects',
+        'personal-project-preview': 'View project ↗',
+        'personal-github-cta': 'View on GitHub',
+        'personal-local-run': 'Run locally',
+        'personal-catholic-title': 'Catholic AI Agent — IA Bible',
+        'personal-catholic-desc': 'A bilingual website for exploring the Bible and Catholic faith, with an Agentic RAG assistant grounded in the Catechism, liturgical readings, and a local Ollama model.',
+        'personal-catholic-prerequisites': 'Prerequisites: Git, Python 3, and Ollama. If Ollama is not already running, start `ollama serve` in another terminal, then run:',
+        'personal-catholic-open': 'Open http://127.0.0.1:8000',
+        'personal-visionai-desc': 'A local web application for analyzing and describing images with Ollama and generating images from AI-enhanced text prompts.',
+        'personal-visionai-prerequisites': 'Prerequisites: Git, Python 3, and Ollama. If Ollama is not already running, start `ollama serve` in another terminal, then run:',
+        'personal-visionai-open': 'Open http://localhost:5000',
 
         
         // Skills
@@ -2228,6 +2253,9 @@ const translations = {
         'cert-agent-ia-issuer': 'Hugging Face',
         'cert-agent-ia-date': 'Obtained in October 2026',
         'cert-agent-ia-desc': 'An introduction to AI agents and their applications.',
+        'cert-claude-title': 'Claude Certificate',
+        'cert-claude-issuer': 'Anthropic',
+        'cert-claude-date': 'Obtained in November 2026',
         'cert-cisco-cybersecurity-title': 'Introduction to Cybersecurity',
         'cert-cisco-cybersecurity-issuer': 'Cisco Networking Academy',
         'cert-cisco-cybersecurity-date': 'Issued in September 2026',

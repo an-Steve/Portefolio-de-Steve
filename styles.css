@@ -7969,6 +7969,95 @@ footer.site-footer::before {
     box-shadow: 0 4px 12px rgba(192, 57, 43, 0.4);
 }
 
+.personal-projects-section {
+    width: 100%;
+    padding: 0 10px;
+    margin: 24px auto;
+}
+
+.personal-projects-box {
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.22), rgba(39, 174, 96, 0.26));
+    border-color: rgba(46, 204, 113, 0.55);
+    box-shadow: 0 4px 28px rgba(46, 204, 113, 0.14), inset 0 0 60px rgba(46, 204, 113, 0.05);
+    animation: portfolioPanelIn 0.75s ease-out both, portfolioPanelFloat 4s ease-in-out infinite, personalProjectsGlow 4s ease-in-out infinite;
+}
+
+@keyframes personalProjectsGlow {
+    0%, 100% {
+        box-shadow: 0 4px 28px rgba(46, 204, 113, 0.14), inset 0 0 60px rgba(46, 204, 113, 0.05);
+    }
+    50% {
+        box-shadow: 0 10px 48px rgba(46, 204, 113, 0.38), inset 0 0 60px rgba(46, 204, 113, 0.1);
+    }
+}
+
+.personal-projects-box .projects-box-header {
+    margin-bottom: 20px;
+}
+
+.personal-projects-box .projects-box-title {
+    margin: 0;
+    color: #b7f7d0;
+    text-shadow: 0 2px 14px rgba(46, 204, 113, 0.3);
+    white-space: nowrap;
+}
+
+.personal-projects-box .projects-box-title::after {
+    background: linear-gradient(90deg, #2ecc71, rgba(46, 204, 113, 0.18));
+}
+
+.personal-projects-grid .project-mini-card {
+    display: flex;
+    border-color: rgba(46, 204, 113, 0.3);
+}
+
+.personal-projects-grid .project-mini-card:hover {
+    border-color: rgba(46, 204, 113, 0.7);
+    background: rgba(46, 204, 113, 0.1);
+    box-shadow: 0 8px 24px rgba(46, 204, 113, 0.2);
+}
+
+.personal-projects-grid .project-mini-techs span {
+    background: rgba(46, 204, 113, 0.15);
+    border-color: rgba(46, 204, 113, 0.35);
+    color: #9af0ba;
+}
+
+.personal-local-run {
+    margin-top: 16px;
+}
+
+.personal-local-run h5 {
+    margin-bottom: 6px;
+    color: #b7f7d0;
+    font-size: 0.78rem;
+}
+
+.personal-local-run p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    margin: 6px 0;
+}
+
+.personal-local-run pre {
+    overflow-x: auto;
+    padding: 10px 12px;
+    border: 1px solid rgba(46, 204, 113, 0.25);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.28);
+    color: #c9f7d8;
+    font-size: 0.68rem;
+    line-height: 1.55;
+    white-space: pre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .personal-projects-box {
+        animation: none;
+    }
+}
+
 /*****************************
    GRILLE DES COMPÉTENCES (TON CODE)
 ******************************/

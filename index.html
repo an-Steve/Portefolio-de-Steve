@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    
+
 <!-- Simple splash d'accueil (fond rouge) -->
 <div id="simple-splash" role="dialog" aria-modal="true" aria-label="Bienvenue">
     <div class="simple-splash-content">
@@ -470,15 +470,19 @@
             </div>
         </div>
 
-        <!-- Master -->
+        <!-- Master 1 et Master 2 -->
         <div class="timeline-item master-formation">
             <div class="timeline-content">
                 <div class="formation-level-badge">Bac + 5</div>
-                <img src="univ8.png" alt="Master en Ingénierie en Intelligence Artificielle" class="formation-image">
+                <img src="univ8.png" alt="Université Paris 8" class="formation-image">
                 <div class="formation-title" data-translate="formation-master">
-                    Master en Ingénierie en Intelligence Artificielle
+                    Master 1 Informatique et Big Data
                 </div>
-                <div class="date">2025 - 2027</div>
+                <div class="date">2025 - 2026</div>
+                <div class="formation-title" data-translate="formation-master2">
+                    Master 2 Ingénierie en Intelligence Artificielle
+                </div>
+                <div class="date">2026 - 2027</div>
                 <div class="lieu" data-translate="formation-master-school">
                     Université Paris 8
                 </div>
@@ -511,7 +515,7 @@
                     <img src="Thales.png" alt="Logo Thales" class="experience-icon">
                     <h3 class="experience-role-title">
                         <i class="fa-solid fa-brain experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-thales-title">Ingénieur Data et Intelligence artificielle</span>
+                        <span data-translate="exp-thales-title">Apprenti ingénieur Data et Intelligence artificielle</span>
                     </h3>
                 </div>
                 <span class="timeline-badge" data-translate="exp-thales-badge">Alternance Master 2</span>
@@ -589,7 +593,7 @@
             <img src="capgemini.png" alt="Icône entreprise" class="experience-icon">
             <h3 class="experience-role-title">
                 <i class="fa-solid fa-microchip experience-role-icon" aria-hidden="true"></i>
-                <span data-translate="exp-capgemini-title">Ingénieur Data & Automatisation IA </span>
+                <span data-translate="exp-capgemini-title">Stagiaire ingénieur Data & Automatisation IA</span>
             </h3>
             </div>
             <span class="timeline-badge" data-translate="exp-capgemini-badge">Stage académique Master 1</span>
@@ -680,7 +684,7 @@
             <img src="Tiq tec.png" alt="Icône entreprise" class="experience-icon">
             <h3 class="experience-role-title">
                 <i class="fa-solid fa-code experience-role-icon" aria-hidden="true"></i>
-                <span data-translate="exp-tiqtec-title">Développeur Web & Application</span>
+                <span data-translate="exp-tiqtec-title">Stagiaire Développeur Web & Application</span>
             </h3>
             </div>
             <span class="timeline-badge" data-translate="exp-tiqtec-badge">Stage académique Licence 3</span>
@@ -750,7 +754,7 @@
                     <img src="streamvision.jpg" alt="Icône entreprise" class="experience-icon">
                     <h3 class="experience-role-title">
                         <i class="fa-solid fa-desktop experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-stream-title">Développeur Informatique</span>
+                        <span data-translate="exp-stream-title">Stagiaire Développeur Informatique</span>
                     </h3>
                 </div>
                 <span class="timeline-badge" data-translate="exp-stream-badge">Stage académique BTS</span>
@@ -804,7 +808,7 @@
                     <span class="timeline-badge" data-translate="exp-3eme-badge">Stage académique 3ème</span>
                     <h3 class="experience-role-title">
                         <i class="fa-solid fa-briefcase experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-3eme-title">Stage d'observations de 3ème</span>
+                        <span data-translate="exp-3eme-title">Stagiaire d'observation de 3ème</span>
                     </h3>
                     <div class="date-container">
                         <span class="date" data-translate="exp-3eme-date">17 au 23 décembre 2017</span>
@@ -1244,12 +1248,81 @@
                 </a>
 
             </div>
+
+        </div>
+
+        <section class="personal-projects-section" aria-labelledby="personal-projects-title">
+    <div class="projects-box personal-projects-box">
+        <div class="projects-box-header">
+            <div class="projects-box-header-left">
+                <i class="fa-solid fa-code projects-box-icon" aria-hidden="true"></i>
+                <h3 class="projects-box-title" id="personal-projects-title" data-translate="personal-projects-title">Projets personnels</h3>
+            </div>
+        </div>
+
+        <div class="projects-mini-grid personal-projects-grid">
+            <article class="project-mini-card">
+                <a href="https://github.com/an-Steve/Agent-IA-Catholique" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
+                    <img src="https://github.com/user-attachments/assets/697e7a63-7b6c-4871-9458-4c2ad1817531" alt="Capture d’écran du site IA Bible, assistant catholique avec Agentic RAG">
+                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>
+                </a>
+                <div class="project-mini-body">
+                    <h4 class="project-mini-title" data-translate="personal-catholic-title">Agent IA Catholique — IA Bible</h4>
+                    <p class="project-mini-desc" data-translate="personal-catholic-desc">Site bilingue de découverte de la Bible et de la foi catholique, avec un assistant Agentic RAG appuyé sur le Catéchisme, les lectures liturgiques et un modèle local Ollama.</p>
+                    <div class="project-mini-techs">
+                        <span>Python</span><span>Ollama</span><span>Agentic RAG</span><span>AELF</span><span>HTML/CSS/JavaScript</span>
+                    </div>
+                    <div class="project-mini-links">
+                        <a href="https://github.com/an-Steve/Agent-IA-Catholique" target="_blank" rel="noopener noreferrer" class="link-github">
+                            <i class="fab fa-github" aria-hidden="true"></i> <span data-translate="personal-github-cta">Voir sur GitHub</span>
+                        </a>
+                    </div>
+                    <div class="personal-local-run">
+                        <h5 data-translate="personal-local-run">Exécution en local</h5>
+                        <p data-translate="personal-catholic-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
+                        <pre><code>git clone https://github.com/an-Steve/Agent-IA-Catholique.git
+cd Agent-IA-Catholique
+ollama pull gemma4:e2b
+python server.py</code></pre>
+                        <p data-translate="personal-catholic-open">Ouvrir http://127.0.0.1:8000</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="project-mini-card">
+                <a href="https://github.com/an-Steve/VisionAi-" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
+                    <img src="https://github.com/user-attachments/assets/04c4d8f5-745c-4485-92c7-a51122fdeb37" alt="Capture d’écran de VisionAI Studio, outil local d’analyse et de génération d’images">
+                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>
+                </a>
+                <div class="project-mini-body">
+                    <h4 class="project-mini-title">VisionAI</h4>
+                    <p class="project-mini-desc" data-translate="personal-visionai-desc">Application web locale pour analyser et décrire des images avec Ollama et générer des images à partir de texte enrichi par l’IA.</p>
+                    <div class="project-mini-techs">
+                        <span>Python</span><span>Flask</span><span>Ollama</span><span>HTML/CSS/JavaScript</span>
+                    </div>
+                    <div class="project-mini-links">
+                        <a href="https://github.com/an-Steve/VisionAi-" target="_blank" rel="noopener noreferrer" class="link-github">
+                            <i class="fab fa-github" aria-hidden="true"></i> <span data-translate="personal-github-cta">Voir sur GitHub</span>
+                        </a>
+                    </div>
+                    <div class="personal-local-run">
+                        <h5 data-translate="personal-local-run">Exécution en local</h5>
+                        <p data-translate="personal-visionai-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
+                        <pre><code>git clone https://github.com/an-Steve/VisionAi-.git
+cd VisionAi-
+pip install -r requirements.txt
+ollama pull gemma4:e2b
+python app.py</code></pre>
+                        <p data-translate="personal-visionai-open">Ouvrir http://localhost:5000</p>
+                    </div>
+                </div>
+            </article>
         </div>
     </div>
-
-</div>
 </section>
 
+    </div>
+</div>
 
     <!-- Bouton GitHub -->
     <a href="https://github.com/an-Steve" class="github-btn" target="_blank" aria-label="Accéder à mon GitHub" data-translate="github-btn">
@@ -1436,6 +1509,23 @@
                 <p class="certification-date" data-translate="cert-agent-ia-date">Obtenu en octobre 2026</p>
                 <p class="certification-description" data-translate="cert-agent-ia-desc">Découverte des agents d’intelligence artificielle et de leurs applications.</p>
                 <a href="https://github.com/an-Steve/Portefolio-de-Steve/blob/main/Certification%20Agent%20IA.webp" target="_blank" rel="noopener noreferrer" class="certification-link">
+                    <i class="fas fa-external-link-alt"></i> <span data-translate="cert-view-link">Voir le certificat</span>
+                </a>
+            </div>
+
+            <div class="certification-card">
+                <div class="certification-icon">
+                    <svg viewBox="0 0 48 48" role="img" aria-label="Logo Claude" xmlns="http://www.w3.org/2000/svg">
+                        <g fill="none" stroke="#D97757" stroke-linecap="round" stroke-width="3.5">
+                            <path d="M24 5v9M24 34v9M5 24h9M34 24h9M10.6 10.6l6.4 6.4M31 31l6.4 6.4M37.4 10.6 31 17M17 31l-6.4 6.4"/>
+                            <path d="m24 16 2.4 5.6L32 24l-5.6 2.4L24 32l-2.4-5.6L16 24l5.6-2.4L24 16Z" fill="#D97757" stroke="none"/>
+                        </g>
+                    </svg>
+                </div>
+                <h3 data-translate="cert-claude-title">Certificat Claude</h3>
+                <p class="certification-issuer" data-translate="cert-claude-issuer">Anthropic</p>
+                <p class="certification-date" data-translate="cert-claude-date">Obtenu en novembre 2026</p>
+                <a href="certificate_Claude.pdf" target="_blank" rel="noopener noreferrer" class="certification-link">
                     <i class="fas fa-external-link-alt"></i> <span data-translate="cert-view-link">Voir le certificat</span>
                 </a>
             </div>
