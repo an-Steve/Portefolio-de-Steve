@@ -965,6 +965,15 @@
                         </p>
                     </div>
                 </div>
+                <div class="projects-pagination">
+                    <button class="projects-page-arrow left hidden" id="projectsPrevBtn" aria-label="Page précédente">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="projects-page-dots" id="projectsPageDots"></div>
+                    <button class="projects-page-arrow right" id="projectsNextBtn" aria-label="Page suivante">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="projects-mini-grid" id="projectsMiniGrid">
@@ -1124,15 +1133,6 @@
                     </div>
                 </div>
 
-            <div class="projects-pagination">
-                <button class="projects-page-arrow left hidden" id="projectsPrevBtn" aria-label="Page précédente">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="projects-page-dots" id="projectsPageDots"></div>
-                <button class="projects-page-arrow right" id="projectsNextBtn" aria-label="Page suivante">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
         </div>
 
     </div>
@@ -1267,7 +1267,7 @@
         </div>
 
         <div class="projects-mini-grid personal-projects-grid">
-            <article class="project-mini-card">
+            <article class="project-mini-card" data-category="ia web">
                 <a href="https://github.com/an-Steve/Agent-IA-Catholique" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
                     <img src="https://github.com/user-attachments/assets/697e7a63-7b6c-4871-9458-4c2ad1817531" alt="Capture d’écran du site IA Bible, assistant catholique avec Agentic RAG">
                     <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>
@@ -1295,7 +1295,7 @@ python server.py</code></pre>
                 </div>
             </article>
 
-            <article class="project-mini-card">
+            <article class="project-mini-card" data-category="ia web">
                 <a href="https://github.com/an-Steve/VisionAi-" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
                     <img src="https://github.com/user-attachments/assets/04c4d8f5-745c-4485-92c7-a51122fdeb37" alt="Capture d’écran de VisionAI Studio, outil local d’analyse et de génération d’images">
                     <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>

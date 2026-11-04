@@ -7681,6 +7681,10 @@ footer.site-footer::before {
     gap: 14px;
 }
 
+.projects-box:not(.personal-projects-box) .projects-box-header {
+    align-items: flex-start;
+}
+
 .projects-box-icon {
     color: #000;
     font-size: 1.8rem;
@@ -7886,7 +7890,8 @@ footer.site-footer::before {
     align-items: center;
     justify-content: center;
     gap: 20px;
-    margin-top: 24px;
+    flex-shrink: 0;
+    margin: 0 0 0 auto;
 }
 
 .projects-page-arrow {

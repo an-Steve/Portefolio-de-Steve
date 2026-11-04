@@ -2543,6 +2543,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!grid) return;
 
     const allCards = Array.from(grid.querySelectorAll('.project-mini-card'));
+    const personalCards = document.querySelectorAll('.personal-projects-grid .project-mini-card');
     const perPage = 4;
     let currentPage = 0;
     let currentFilter = 'all';
@@ -2551,10 +2552,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const nextBtn = document.getElementById('projectsNextBtn');
     const dotsContainer = document.getElementById('projectsPageDots');
 
+    function matchesFilter(card) {
+        const categories = (card.dataset.category || '').split(/\s+/);
+        return currentFilter === 'all' || categories.includes(currentFilter);
+    }
+
     function getVisibleCards() {
-        return allCards.filter(card =>
-            currentFilter === 'all' || card.dataset.category === currentFilter
-        );
+        return allCards.filter(matchesFilter);
     }
 
     function rebuildDots(totalPages) {
@@ -2629,11 +2633,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Filtrer aussi les dashboards (affichage simple, pas de pagination dessus)
             dashboardCards.forEach(card => {
-                if (currentFilter === 'all' || card.dataset.category === currentFilter) {
+                if (matchesFilter(card)) {
                     card.classList.remove('filtered-out');
                 } else {
                     card.classList.add('filtered-out');
                 }
+            });
+
+            personalCards.forEach(card => {
+                card.classList.toggle('filtered-out', !matchesFilter(card));
             });
 
             renderPage();
