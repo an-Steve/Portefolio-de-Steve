@@ -576,7 +576,7 @@ body.dark-theme #contact {
 }
 
 /* Exception : carte "Projets Académiques" en orange foncé */
-body.dark-theme .projects-box {
+body.dark-theme .projects-box:not(.personal-projects-box) {
   background: linear-gradient(
     135deg,
     #a1440a 0%,
@@ -746,6 +746,29 @@ body.dark-theme .info-card:hover {
       /* Liens */
       body.dark-theme a:not(nav a) {
         color: #9e9e9e !important;
+      }
+
+      body.dark-theme .personal-projects-box .projects-box-title,
+      body.dark-theme .personal-projects-box .project-mini-title,
+      body.dark-theme .personal-projects-box .personal-local-run h5 {
+        color: #1b5e20 !important;
+      }
+
+      body.dark-theme .personal-projects-box .project-mini-desc,
+      body.dark-theme .personal-projects-box .personal-local-run p {
+        color: #3e5944 !important;
+      }
+
+      body.dark-theme .personal-projects-box .project-mini-techs span {
+        color: #1b5e20 !important;
+      }
+
+      body.dark-theme .personal-projects-box .project-mini-links a {
+        color: #1b5e20 !important;
+      }
+
+      body.dark-theme .personal-projects-box .project-mini-overlay span {
+        color: #ffffff !important;
       }
       
       body.dark-theme a:not(nav a):hover {
@@ -1746,6 +1769,7 @@ const translations = {
 
         // Dashboards 
         'dashboards-title':       'Dashboards Interactifs',
+        'dashboard-more':         'Voir plus',
         'projects-count-label':  'réalisations',
         'project-domain-ai':     'IA',
         'project-domain-data':   'Data',
@@ -2169,6 +2193,7 @@ const translations = {
 
         // Dashboards
         'dashboards-title':       'Interactive Dashboards',
+        'dashboard-more':         'See more',
         'projects-count-label':  'projects',
         'project-domain-ai':     'AI',
         'project-domain-data':   'Data',
