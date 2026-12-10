@@ -3398,9 +3398,13 @@ footer p:hover {
 /* Panneau dépliable */
 .more-info-section {
     display: none;
+    grid-column: 1 / -1;
     grid-template-columns: 1fr 1fr;
     gap: 2.5rem;
     margin-top: 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
@@ -3427,9 +3431,14 @@ footer p:hover {
 }
 
 .more-info-left {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
     gap: 22px;
+}
+
+.more-info-left h4 {
+    grid-column: 1 / -1;
 }
 
 .more-info-right {
@@ -3603,6 +3612,12 @@ footer p:hover {
         border-top: 1px solid rgba(192, 57, 43, 0.25);
         padding-left: 0;
         padding-top: 1.5rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .more-info-left {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -8086,6 +8101,63 @@ body.dark-theme .personal-projects-box .project-mini-links .link-github span {
     margin-top: 16px;
 }
 
+.personal-local-run .local-run-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border: 1px solid rgba(165, 214, 167, 0.55);
+    border-radius: 10px;
+    background: rgba(46, 125, 50, 0.2);
+    color: #1b5e20;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.personal-local-run .local-run-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.personal-local-run .local-run-toggle:hover,
+.personal-local-run[open] .local-run-toggle {
+    border-color: #81c784;
+    background: rgba(46, 125, 50, 0.32);
+}
+
+.personal-local-run .local-run-toggle:focus-visible {
+    outline: 2px solid #81c784;
+    outline-offset: 3px;
+}
+
+.local-run-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.local-run-hint {
+    margin-left: auto;
+    color: #3e5944;
+    font-size: 0.7rem;
+}
+
+.local-run-chevron {
+    color: #1b5e20;
+    font-size: 0.72rem;
+    transition: transform 0.2s ease;
+}
+
+.personal-local-run[open] .local-run-chevron {
+    transform: rotate(180deg);
+}
+
+.local-run-content {
+    padding: 8px 4px 0;
+}
+
 .personal-local-run h5 {
     margin-bottom: 6px;
     color: #1b5e20;
@@ -8109,6 +8181,24 @@ body.dark-theme .personal-projects-box .project-mini-links .link-github span {
     font-size: 0.68rem;
     line-height: 1.55;
     white-space: pre;
+}
+
+body.dark-theme #projectsMiniGrid .personal-local-run h5 {
+    color: #a5d6a7;
+}
+
+body.dark-theme #projectsMiniGrid .personal-local-run .local-run-toggle,
+body.dark-theme #projectsMiniGrid .personal-local-run .local-run-toggle span,
+body.dark-theme #projectsMiniGrid .personal-local-run .local-run-toggle i {
+    color: #a5d6a7 !important;
+}
+
+body.dark-theme #projectsMiniGrid .personal-local-run .local-run-toggle .local-run-hint {
+    color: #cccccc !important;
+}
+
+body.dark-theme #projectsMiniGrid .personal-local-run p {
+    color: #cccccc;
 }
 
 /*****************************
@@ -9892,5 +9982,586 @@ body.dark-theme #experience .timeline-item > .timeline-content {
         scroll-behavior: auto;
         animation-duration: 0.01ms;
         transition-duration: 0.01ms;
+    }
+}
+
+/* Floating social and utility controls */
+#linkedin-btn,
+#github-btn,
+#mail-btn,
+#cv-btn,
+#languageToggle,
+#theme-toggle {
+    box-sizing: border-box !important;
+    width: 52px !important;
+    height: 52px !important;
+    border: 1px solid rgba(255, 255, 255, 0.58) !important;
+    border-radius: 17px !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease, border-radius 220ms ease !important;
+    animation: floating-control-enter 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+#linkedin-btn {
+    background: linear-gradient(145deg, #1685d8, #07519a) !important;
+    animation-delay: 80ms;
+}
+
+#github-btn {
+    background: linear-gradient(145deg, #343b46, #10141b) !important;
+    animation-delay: 140ms;
+}
+
+#mail-btn {
+    background: linear-gradient(145deg, #f06455, #b92535) !important;
+    animation-delay: 200ms;
+}
+
+#cv-btn {
+    background: linear-gradient(145deg, #f4c95d, #d18a12) !important;
+    animation-delay: 80ms;
+}
+
+#languageToggle {
+    background: linear-gradient(145deg, #8974f5, #5536a8) !important;
+    animation-delay: 140ms;
+}
+
+#theme-toggle {
+    background: linear-gradient(145deg, #475569, #111827) !important;
+    animation-delay: 200ms;
+}
+
+#linkedin-btn:hover,
+#github-btn:hover,
+#mail-btn:hover,
+#cv-btn:hover,
+#languageToggle:hover,
+#theme-toggle:hover,
+#linkedin-btn:focus-visible,
+#github-btn:focus-visible,
+#mail-btn:focus-visible,
+#cv-btn:focus-visible,
+#languageToggle:focus-visible,
+#theme-toggle:focus-visible {
+    transform: translateY(-4px) scale(1.07) !important;
+    border-radius: 50% !important;
+    filter: brightness(1.1);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), 0 0 0 4px rgba(255, 255, 255, 0.16) !important;
+}
+
+#linkedin-btn:focus-visible,
+#github-btn:focus-visible,
+#mail-btn:focus-visible,
+#cv-btn:focus-visible,
+#languageToggle:focus-visible,
+#theme-toggle:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+#linkedin-btn:active,
+#github-btn:active,
+#mail-btn:active,
+#cv-btn:active,
+#languageToggle:active,
+#theme-toggle:active {
+    transform: scale(0.94) !important;
+}
+
+#linkedin-btn i,
+#github-btn i,
+#mail-btn i,
+#cv-btn i,
+#languageToggle .flag-icon {
+    transition: transform 220ms ease;
+}
+
+#linkedin-btn:hover i,
+#linkedin-btn:focus-visible i,
+#github-btn:hover i,
+#github-btn:focus-visible i,
+#mail-btn:hover i,
+#mail-btn:focus-visible i,
+#cv-btn:hover i,
+#cv-btn:focus-visible i,
+#languageToggle:hover .flag-icon,
+#languageToggle:focus-visible .flag-icon {
+    transform: scale(1.14) rotate(-8deg);
+}
+
+@keyframes floating-control-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    #cv-btn,
+    #languageToggle,
+    #theme-toggle {
+        width: 46px !important;
+        height: 46px !important;
+        border-radius: 15px !important;
+    }
+
+    #cv-btn:hover,
+    #languageToggle:hover,
+    #theme-toggle:hover,
+    #cv-btn:focus-visible,
+    #languageToggle:focus-visible,
+    #theme-toggle:focus-visible {
+        border-radius: 50% !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #linkedin-btn,
+    #github-btn,
+    #mail-btn,
+    #cv-btn,
+    #languageToggle,
+    #theme-toggle,
+    #linkedin-btn i,
+    #github-btn i,
+    #mail-btn i,
+    #cv-btn i,
+    #languageToggle .flag-icon {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Primary calls to action and document links */
+.cta-buttons .btn,
+#contact form .btn,
+.doc-btn,
+.certification-link,
+.project-mini-links a,
+.github-btn,
+.footer-contact-link,
+.footer-top-link {
+    transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease !important;
+}
+
+.cta-buttons .btn:hover,
+.cta-buttons .btn:focus-visible,
+#contact form .btn:hover,
+#contact form .btn:focus-visible,
+.doc-btn:hover,
+.doc-btn:focus-visible,
+.certification-link:hover,
+.certification-link:focus-visible,
+.project-mini-links a:hover,
+.project-mini-links a:focus-visible,
+.github-btn:hover,
+.github-btn:focus-visible,
+.footer-contact-link:hover,
+.footer-contact-link:focus-visible,
+.footer-top-link:hover,
+.footer-top-link:focus-visible {
+    transform: translateY(-3px) scale(1.025) !important;
+    filter: brightness(1.08);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.12) !important;
+}
+
+.cta-buttons .btn:focus-visible,
+#contact form .btn:focus-visible,
+.doc-btn:focus-visible,
+.certification-link:focus-visible,
+.project-mini-links a:focus-visible,
+.github-btn:focus-visible,
+.footer-contact-link:focus-visible,
+.footer-top-link:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.cta-buttons .btn:active,
+#contact form .btn:active,
+.doc-btn:active,
+.certification-link:active,
+.project-mini-links a:active,
+.github-btn:active,
+.footer-contact-link:active,
+.footer-top-link:active {
+    transform: scale(0.98) !important;
+}
+
+.cta-buttons .btn i,
+#contact form .btn i,
+.doc-btn__badge,
+.certification-link i,
+.project-mini-links a i,
+.github-btn i,
+.footer-contact-link i,
+.footer-top-link i {
+    transition: transform 220ms ease;
+}
+
+.cta-buttons .btn:hover i,
+.cta-buttons .btn:focus-visible i,
+#contact form .btn:hover i,
+#contact form .btn:focus-visible i,
+.doc-btn:hover .doc-btn__badge,
+.doc-btn:focus-visible .doc-btn__badge,
+.certification-link:hover i,
+.certification-link:focus-visible i,
+.project-mini-links a:hover i,
+.project-mini-links a:focus-visible i,
+.github-btn:hover i,
+.github-btn:focus-visible i,
+.footer-contact-link:hover i,
+.footer-contact-link:focus-visible i,
+.footer-top-link:hover i,
+.footer-top-link:focus-visible i {
+    transform: translateY(-2px) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cta-buttons .btn,
+    #contact form .btn,
+    .doc-btn,
+    .certification-link,
+    .project-mini-links a,
+    .github-btn,
+    .footer-contact-link,
+    .footer-top-link,
+    .cta-buttons .btn i,
+    #contact form .btn i,
+    .doc-btn__badge,
+    .certification-link i,
+    .project-mini-links a i,
+    .github-btn i,
+    .footer-contact-link i,
+    .footer-top-link i {
+        transition: none !important;
+    }
+}
+
+/* Contact section */
+#contact .contact-container {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(192, 57, 43, 0.24), transparent 42%),
+        linear-gradient(145deg, #171820 0%, #2c1119 100%) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+#contact .contact-container > .section-title {
+    margin-bottom: 2rem;
+}
+
+#contact .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+#contact .contact-info {
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+#contact .contact-item {
+    min-width: 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    transition: transform 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+#contact .contact-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 107, 107, 0.5);
+    background: rgba(255, 255, 255, 0.075);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+#contact .contact-item .icon-circle {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 14px;
+}
+
+#contact .contact-item .icon-circle::before {
+    background: linear-gradient(145deg, #ff6b6b, #9f1d2b);
+}
+
+#contact .contact-item > div {
+    min-width: 0;
+}
+
+#contact .contact-item strong {
+    margin-bottom: 0.2rem;
+    color: #ffb1b1;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+#contact .contact-item p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#contact .contact-item a {
+    color: #ffffff !important;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 107, 107, 0.6);
+    text-underline-offset: 3px;
+    transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+
+#contact .contact-item a:hover {
+    color: #ffb1b1 !important;
+    text-decoration-color: currentColor;
+}
+
+#contact .contact-external-form-wrap {
+    margin-top: 0.5rem;
+}
+
+#contact .contact-external-form {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #b9343b, #7d1825);
+    box-shadow: 0 8px 20px rgba(125, 24, 37, 0.28);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+}
+
+#contact .contact-external-form:hover,
+#contact .contact-external-form:focus-visible {
+    transform: translateY(-3px);
+    filter: brightness(1.1);
+    box-shadow: 0 12px 26px rgba(125, 24, 37, 0.4);
+}
+
+#contact .contact-external-form:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+#contact .contact-external-form-arrow {
+    margin-left: auto;
+    transition: transform 220ms ease;
+}
+
+#contact .contact-external-form:hover .contact-external-form-arrow {
+    transform: translate(2px, -2px);
+}
+
+#contact .contact-form {
+    gap: 1.1rem;
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 18px;
+    background: rgba(8, 10, 16, 0.46);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+#contact .form-group {
+    gap: 0.45rem;
+}
+
+#contact .form-group label {
+    color: #f3c6c6;
+    font-size: 0.84rem;
+    letter-spacing: 0.02em;
+}
+
+#contact .form-group input,
+#contact .form-group textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: rgba(4, 6, 12, 0.62) !important;
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+#contact .form-group input::placeholder,
+#contact .form-group textarea::placeholder {
+    color: rgba(255, 255, 255, 0.46);
+}
+
+#contact .form-group input:focus,
+#contact .form-group textarea:focus {
+    border-color: #ff7777;
+    outline: 2px solid rgba(255, 119, 119, 0.2);
+    outline-offset: 1px;
+    background: rgba(4, 6, 12, 0.82) !important;
+    box-shadow: 0 0 0 4px rgba(255, 93, 93, 0.1);
+}
+
+#contact .contact-form .btn {
+    align-self: flex-start;
+    min-width: 150px;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f06455, #b92535) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px rgba(185, 37, 53, 0.26) !important;
+}
+
+#contact .contact-form .btn:hover {
+    background: linear-gradient(135deg, #ff7868, #cc3143) !important;
+    box-shadow: 0 12px 24px rgba(185, 37, 53, 0.38) !important;
+}
+
+@media (max-width: 768px) {
+    #contact .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #contact .contact-form .btn {
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 480px) {
+    #contact .contact-container {
+        padding: 1.2rem;
+        border-radius: 18px;
+    }
+
+    #contact .contact-item {
+        padding: 0.9rem;
+    }
+
+    #contact .contact-form {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #contact .contact-item,
+    #contact .contact-item a,
+    #contact .contact-external-form,
+    #contact .contact-external-form-arrow,
+    #contact .form-group input,
+    #contact .form-group textarea {
+        transition: none !important;
+    }
+}
+
+/* Animated milestones on the mobile education timeline */
+@media (max-width: 768px) {
+    #formations .timeline-horizontal::before {
+        width: 3px;
+        border-radius: 999px;
+        background: linear-gradient(
+            180deg,
+            #ffd166 0%,
+            #ff8066 28%,
+            #d83a4e 58%,
+            #ff8066 82%,
+            #ffd166 100%
+        );
+        background-size: 100% 220%;
+        box-shadow: 0 0 10px rgba(255, 107, 107, 0.48), 0 0 26px rgba(255, 107, 107, 0.16);
+        animation: formationRailFlow 7s linear infinite;
+    }
+
+    #formations .timeline-horizontal .timeline-item::before {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #fff0dd;
+        background: radial-gradient(circle at 35% 30%, #ffffff 0 9%, #ffd166 18%, #ff8066 48%, #b92535 100%);
+        box-shadow:
+            0 0 0 4px rgba(255, 128, 102, 0.14),
+            0 0 18px rgba(255, 128, 102, 0.58),
+            inset 0 1px 3px rgba(255, 255, 255, 0.7);
+        animation: formationNodePulse 3s ease-in-out infinite;
+    }
+
+    #formations .timeline-horizontal .timeline-item:nth-child(2)::before {
+        animation-delay: 0.45s;
+    }
+
+    #formations .timeline-horizontal .timeline-item:nth-child(3)::before {
+        animation-delay: 0.9s;
+    }
+
+    #formations .timeline-horizontal .timeline-item:nth-child(4)::before {
+        animation-delay: 1.35s;
+    }
+
+    #formations .timeline-horizontal .timeline-item:nth-child(5)::before {
+        animation-delay: 1.8s;
+    }
+
+    #formations .timeline-horizontal .timeline-item::after {
+        height: 2px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(255, 128, 102, 0.9), rgba(255, 209, 102, 0.08));
+        box-shadow: 0 0 8px rgba(255, 128, 102, 0.3);
+    }
+
+    #formations .timeline-horizontal .timeline-item:hover::before {
+        width: 18px;
+        height: 18px;
+        transform: scale(1.22);
+        box-shadow:
+            0 0 0 6px rgba(255, 128, 102, 0.2),
+            0 0 24px rgba(255, 128, 102, 0.8),
+            inset 0 1px 3px rgba(255, 255, 255, 0.8);
+        animation: none;
+    }
+}
+
+@keyframes formationRailFlow {
+    from { background-position: 0 0; }
+    to { background-position: 0 100%; }
+}
+
+@keyframes formationNodePulse {
+    0%, 100% {
+        box-shadow:
+            0 0 0 3px rgba(255, 128, 102, 0.12),
+            0 0 12px rgba(255, 128, 102, 0.38),
+            inset 0 1px 3px rgba(255, 255, 255, 0.7);
+    }
+    50% {
+        box-shadow:
+            0 0 0 6px rgba(255, 128, 102, 0.2),
+            0 0 22px rgba(255, 128, 102, 0.72),
+            inset 0 1px 3px rgba(255, 255, 255, 0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #formations .timeline-horizontal::before,
+    #formations .timeline-horizontal .timeline-item::before,
+    #formations .timeline-horizontal .timeline-item::after {
+        animation: none !important;
+    }
+
+    #formations .timeline-horizontal .timeline-item:hover::before {
+        transform: none;
     }
 }

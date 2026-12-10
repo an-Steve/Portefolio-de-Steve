@@ -955,7 +955,7 @@
                     <div>
                         <h3 class="projects-box-title">Projets Académiques</h3>
                         <p class="projects-box-subtitle">
-                            <span class="projects-count"><strong>10</strong><span data-translate="projects-count-label">réalisations</span></span>
+                            <span class="projects-count"><strong>11</strong><span data-translate="projects-count-label">réalisations</span></span>
                             <span class="projects-domain-list">
                                 <span class="projects-domain-chip"><i class="fa-solid fa-brain" aria-hidden="true"></i><span data-translate="project-domain-ai">IA</span></span>
                                 <span class="projects-domain-chip"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span data-translate="project-domain-data">Data</span></span>
@@ -977,6 +977,41 @@
             </div>
 
             <div class="projects-mini-grid" id="projectsMiniGrid">
+
+                <article class="project-mini-card" data-category="ia">
+                    <a href="https://github.com/an-Steve/Exoplanet-Studio" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
+                        <img src="https://raw.githubusercontent.com/an-Steve/Exoplanet-Studio/main/docs/images/explorer-dashboard-ai.png" alt="Capture du tableau de bord IA d’Exoplanet Studio">
+                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
+                    </a>
+                    <div class="project-mini-body">
+                        <h4 class="project-mini-title" data-translate="project-exoplanet-title">Exoplanet Studio</h4>
+                        <p class="project-mini-desc" data-translate="project-exoplanet-desc">Plateforme d’exploration et d’analyse du catalogue NASA des exoplanètes, enrichie par un assistant RAG, des agents IA et un pipeline de visualisation.</p>
+                        <div class="project-mini-techs"><span>Python</span><span>Streamlit</span><span>LangGraph</span><span>RAG</span><span>MCP</span></div>
+                        <div class="project-mini-links">
+                            <a href="https://github.com/an-Steve/Exoplanet-Studio" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                        </div>
+                        <details class="personal-local-run">
+                            <summary class="local-run-toggle">
+                                <span class="local-run-title"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span data-translate="personal-local-run">Exécution en local</span></span>
+                                <span class="local-run-hint" data-translate="project-exoplanet-expand">Afficher / masquer les commandes</span>
+                                <i class="fa-solid fa-chevron-down local-run-chevron" aria-hidden="true"></i>
+                            </summary>
+                            <div class="local-run-content">
+                                <p data-translate="project-exoplanet-prerequisites">Prérequis : Git, Python 3.11 et Ollama. Démarrer `ollama serve` dans un autre terminal et configurer le modèle dans `.env` :</p>
+                                <pre><code>git clone https://github.com/an-Steve/Exoplanet-Studio.git
+cd Exoplanet-Studio
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+ollama pull llama3.2
+streamlit run src\app.py</code></pre>
+                                <p data-translate="project-exoplanet-open">Ouvrir http://localhost:8509</p>
+                            </div>
+                        </details>
+                    </div>
+                </article>
 
                 <div class="project-mini-card" data-category="ia">
                     <a href="https://github.com/an-Steve/Agent-IA-RAG" target="_blank" class="project-mini-preview">
@@ -1616,18 +1651,6 @@ python app.py</code></pre>
                     </div>
         
 
-                
-           <!-- Permis B -->
-                <div class="certification-card">
-                    <div class="certification-icon">
-                    <img src="A.jpg" alt="A" class="certification-icon-img">
-                    </div>
-                    <h3 data-i18n="cert-permis-b">Permis B</h3>
-                    <p class="certification-issuer" data-translate="cert-permis-b-issuer">Permis de conduire catégorie B</p>
-                    <p class="certification-date" data-translate="cert-permis-b-date">Obtenu en 2026</p>
-                    <p class="certification-description" data-translate="cert-permis-b-desc">Titulaire du permis B depuis 2026</p>
-                </div>
-
                 <!-- Certification Protéger l'enfance -->
                 <div class="certification-card">
                     <div class="certification-icon">
@@ -1896,11 +1919,11 @@ python app.py</code></pre>
                             </p>
                         </div>
                     </div>
-                    <div style="margin-top: 15px; text-align: center;">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfkjZHsIf8qT4AKzhsNqbSiO2mB8fiSNY56FyJbQ5QQ0UL7lA/viewform?usp=dialog" target="_blank">
-                        <button style="padding: 12px 24px; font-size: 16px; border-radius: 8px; background-color:#007bff; color:white; border:none; cursor:pointer;">
-                        <strong data-translate="contact-form-btn">Ouvrir le formulaire</strong>
-                        </button>
+                    <div class="contact-external-form-wrap">
+                    <a class="contact-external-form" href="https://docs.google.com/forms/d/e/1FAIpQLSfkjZHsIf8qT4AKzhsNqbSiO2mB8fiSNY56FyJbQ5QQ0UL7lA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        <span data-translate="contact-form-btn">Ouvrir le formulaire</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square contact-external-form-arrow" aria-hidden="true"></i>
                     </a>
                 </div>
                 </div>
