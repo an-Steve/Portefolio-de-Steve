@@ -920,11 +920,11 @@
                         </p>
 
                         <div class="tech-chips">
-                            <span class="tech-chip" data-translate="stress">🧘 Gestion du stress</span>
-                            <span class="tech-chip" data-translate="caces">🚜 CACES</span>
-                            <span class="tech-chip" data-translate="rigor">⏱️ Rigueur & rapidité</span>
-                            <span class="tech-chip" data-translate="teamwork">🤝 Travail en équipe</span>
-                            <span class="tech-chip" data-translate="night">🌙 Travail de nuit (les samedis de 19h à 3h)</span>
+                            <span class="tech-chip" data-translate="stress">Gestion du stress</span>
+                            <span class="tech-chip" data-translate="caces">CACES</span>
+                            <span class="tech-chip" data-translate="rigor">Rigueur & rapidité</span>
+                            <span class="tech-chip" data-translate="teamwork">Travail en équipe</span>
+                            <span class="tech-chip" data-translate="night">Travail de nuit (les samedis de 19h à 3h)</span>
                         </div>
                     </div>
 
@@ -983,13 +983,13 @@
                     <div class="tech-stack">
                         <p class="tech-stack-label" data-translate="skills-acquired">Compétences acquises</p>
                         <div class="tech-chips">
-                        <span class="tech-chip" data-translate="skill-animation">🎯 Animation</span>
-                        <span class="tech-chip" data-translate="leadership">🧭 Leadership</span>
-                        <span class="tech-chip" data-translate="skill-encadrement">👶 Encadrement enfants</span>
-                        <span class="tech-chip" data-translate="skill-organisation">📅 Organisation d'événements</span>
-                        <span class="tech-chip" data-translate="skill-communication">🗣️ Communication</span>
-                        <span class="tech-chip" data-translate="skill-creativite">💡 Créativité</span>
-                        <span class="tech-chip" data-translate="skill-equipe">🤝 Esprit d'équipe</span>
+                        <span class="tech-chip" data-translate="skill-animation">Animation</span>
+                        <span class="tech-chip" data-translate="leadership">Leadership</span>
+                        <span class="tech-chip" data-translate="skill-encadrement">Encadrement enfants</span>
+                        <span class="tech-chip" data-translate="skill-organisation">Organisation d'événements</span>
+                        <span class="tech-chip" data-translate="skill-communication">Communication</span>
+                        <span class="tech-chip" data-translate="skill-creativite">Créativité</span>
+                        <span class="tech-chip" data-translate="skill-equipe">Esprit d'équipe</span>
                         </div>
                     </div>
                 </div>
@@ -2063,10 +2063,75 @@ python app.py</code></pre>
         </a>
     </div>
 
-    <a id="cv-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf" aria-label="Télécharger mon CV">
-        <i class="fas fa-file-download" aria-hidden="true"></i>
+    <a id="cv-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf" title="Voir et télécharger mon CV" aria-label="Voir et télécharger mon CV" aria-haspopup="dialog" aria-controls="cvFullModal">
+        <span class="cv-btn-inner">
+            <i class="fas fa-file-download" aria-hidden="true"></i>
+            <span class="cv-btn-short" aria-hidden="true">CV</span>
+        </span>
+        <span class="cv-btn-expand-label" data-translate="cv-pill-label">Mon CV</span>
     </a>
-    <button id="linkedin-btn" type="button" aria-label="Ouvrir LinkedIn">
+
+    <!-- Mini aperçu du CV (desktop: popover à gauche, mobile: bottom sheet) -->
+    <div id="cvPreviewCard" class="cv-preview-card hidden" role="dialog" aria-label="Aperçu du CV">
+        <a id="cvPreviewThumbLink" href="#cv-preview" class="cv-preview-thumb-wrap" aria-label="Agrandir le CV dans la page">
+            <img src="cv-preview.png" alt="Aperçu de la première page du CV de Steve Anton Nelcon" class="cv-preview-img" loading="lazy">
+            <span class="cv-preview-zoom-hint" data-translate="cv-zoom-hint">Cliquer pour agrandir</span>
+        </a>
+        <div class="cv-preview-meta">
+            <strong class="cv-preview-title" data-translate="cv-preview-title">Mon CV</strong>
+            <span class="cv-preview-sub" data-translate="cv-preview-sub">Mis à jour : Octobre 2026 • PDF</span>
+        </div>
+        <div class="cv-preview-actions">
+            <button type="button" id="cvPreviewViewBtn" class="cv-preview-btn cv-preview-btn--view">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                <span data-translate="cv-btn-view">Voir</span>
+            </button>
+            <a id="cvPreviewDlBtn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf" class="cv-preview-btn cv-preview-btn--dl">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span data-translate="cv-btn-download">Télécharger</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mini aperçu GitHub (réutilise .cv-preview-card) -->
+    <div id="githubPreviewCard" class="cv-preview-card preview-card--left preview-card--github hidden" role="dialog" aria-label="Aperçu du profil GitHub"></div>
+
+    <!-- Mini aperçu LinkedIn (réutilise .cv-preview-card) -->
+    <div id="linkedinPreviewCard" class="cv-preview-card preview-card--left preview-card--linkedin hidden" role="dialog" aria-label="Aperçu du profil LinkedIn"></div>
+
+    <!-- Modale plein aperçu du CV (image HD sans lecteur PDF) -->
+    <div id="cvFullModal" class="ai-cmd-overlay cv-full-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cvFullTitle">
+        <div class="ai-cmd-modal cv-full-modal">
+            <div class="cv-full-header">
+                <div class="cv-full-title-wrap">
+                    <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                    <div>
+                        <h3 id="cvFullTitle" data-translate="cv-preview-title">Mon CV</h3>
+                        <span data-translate="cv-preview-sub">Mis à jour : Octobre 2026 • PDF</span>
+                    </div>
+                </div>
+                <div class="cv-full-actions">
+                    <div class="cv-full-zoom-group" aria-label="Contrôles de zoom">
+                        <button type="button" id="cvZoomOut" class="cv-full-zoom-btn" aria-label="Zoom arrière">−</button>
+                        <span id="cvZoomVal" class="cv-full-zoom-val">100 %</span>
+                        <button type="button" id="cvZoomIn" class="cv-full-zoom-btn" aria-label="Zoom avant">+</button>
+                    </div>
+                    <a href="CV_Steve_ANTON_NELCON-2.pdf" target="_blank" rel="noopener noreferrer" class="cv-full-ext-btn" title="Ouvrir dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet">
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                    <a href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf" class="cv-preview-btn cv-preview-btn--dl">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        <span data-translate="cv-btn-download">Télécharger</span>
+                    </a>
+                    <button type="button" id="cvFullClose" class="cv-full-close-btn" data-translate="cv-btn-close" aria-label="Fermer l'aperçu du CV">Fermer</button>
+                </div>
+            </div>
+            <div class="cv-full-body" id="cvFullBody">
+                <img id="cvFullImg" src="cv-full.png" alt="CV complet de Steve ANTON NELCON" class="cv-full-img">
+            </div>
+        </div>
+    </div>
+    <button id="linkedin-btn" type="button" aria-label="Voir mon profil LinkedIn" aria-haspopup="dialog" aria-expanded="false" aria-controls="linkedinPreviewCard">
         <i class="fab fa-linkedin-in" aria-hidden="true"></i>
     </button>
     <button id="languageToggle" class="lang-round-btn" type="button" aria-label="Changer de langue">

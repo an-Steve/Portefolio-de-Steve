@@ -1198,13 +1198,7 @@ if (moreInfoBtn && moreInfoSection) {
   });
 }
 
-// Bouton LinkedIn
-const linkedinBtn = document.getElementById('linkedin-btn');
-if (linkedinBtn) {
-    linkedinBtn.addEventListener('click', () => {
-        window.open('https://www.linkedin.com/in/ansteve', '_blank');
-    });
-}
+// Le clic et l'aperçu LinkedIn sont gérés par initSocialProfilePreviews() ci-dessous.
 
 // Assistant virtuel intelligent bilingue (FR / EN)
 const chatboxToggle = document.getElementById('chatboxToggle');
@@ -1746,10 +1740,14 @@ document.addEventListener('DOMContentLoaded', () => {
 // Boutons flottants GitHub et Email
 const githubBtn = document.createElement("a");
 githubBtn.id = "github-btn";
-githubBtn.href = "https://github.com/an-steve";
+githubBtn.href = "https://github.com/an-Steve";
 githubBtn.target = "_blank";
-githubBtn.setAttribute("aria-label", "GitHub");
-githubBtn.innerHTML = '<i class="fab fa-github"></i>';
+githubBtn.rel = "noopener noreferrer";
+githubBtn.setAttribute("aria-label", "Voir mon profil GitHub");
+githubBtn.setAttribute("aria-haspopup", "dialog");
+githubBtn.setAttribute("aria-expanded", "false");
+githubBtn.setAttribute("aria-controls", "githubPreviewCard");
+githubBtn.innerHTML = '<i class="fab fa-github" aria-hidden="true"></i>';
 document.body.appendChild(githubBtn);
 
 const mailBtn = document.createElement("a");
@@ -1852,18 +1850,18 @@ const translations = {
         'exp-capgemini-report': 'Voir le rapport de stage',
         'exp-capgemini-attestation': 'Voir l’attestation de stage',
         "skills-acquired": "Compétences acquises",
-        "stress": "🧘 Gestion du stress",
-        "caces": "🚜 CACES",
-        "rigor": "⏱️ Rigueur & rapidité",
-        "teamwork": "🤝 Travail en équipe",
-        "night": "🌙 Travail de nuit (les samedis de 19h à 3h)",
-        "leadership": "🧭 Leadership",
-        "skill-animation": "🎯 Animation",
-        "skill-encadrement": "👶 Encadrement enfants",
-        "skill-organisation": "📅 Organisation d'événements",
-        "skill-communication": "🗣️ Communication",
-        "skill-creativite": "💡 Créativité",
-        "skill-equipe": "🤝 Esprit d'équipe",
+        "stress": "Gestion du stress",
+        "caces": "CACES",
+        "rigor": "Rigueur & rapidité",
+        "teamwork": "Travail en équipe",
+        "night": "Travail de nuit (les samedis de 19h à 3h)",
+        "leadership": "Leadership",
+        "skill-animation": "Animation",
+        "skill-encadrement": "Encadrement enfants",
+        "skill-organisation": "Organisation d'événements",
+        "skill-communication": "Communication",
+        "skill-creativite": "Créativité",
+        "skill-equipe": "Esprit d'équipe",
 
 
         //Stage Capgemini
@@ -2195,6 +2193,13 @@ const translations = {
         'ai-help-title': "Centre d'aide",
         'ai-help-subtitle': 'Personnalise ton affichage et navigue rapidement',
         'ai-help-reset-all': 'Tout réinitialiser',
+        'cv-pill-label': 'Mon CV',
+        'cv-preview-title': 'Mon CV',
+        'cv-preview-sub': 'Mis à jour : Octobre 2026 • PDF',
+        'cv-btn-view': 'Voir',
+        'cv-btn-download': 'Télécharger',
+        'cv-btn-close': 'Fermer',
+        'cv-zoom-hint': 'Cliquer pour agrandir',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2287,18 +2292,18 @@ const translations = {
         'exp-capgemini-report': 'View project report',
         'exp-capgemini-attestation': 'View internship certificate',
         "skills-acquired": "Acquired skills",
-         "leadership": "🧭 Leadership",
-        "stress": "🧘 Stress management",
-        "caces":"🚜 Forklift certification",
-        "rigor": "⏱️ Accuracy & speed",
-        "teamwork": "🤝 Teamwork",
-        "night": "🌙 Night shift work (Saturdat  from 7pm to 3am)",
-        "skill-animation": "🎯 Animation",
-        "skill-encadrement": "👶 Child supervision",
-        "skill-organisation": "📅 Event organization",
-        "skill-communication": "🗣️ Communication",
-        "skill-creativite": "💡 Creativity",
-        "skill-equipe": "🤝 Team spirit",
+        "leadership": "Leadership",
+        "stress": "Stress management",
+        "caces": "Forklift certification",
+        "rigor": "Accuracy & speed",
+        "teamwork": "Teamwork",
+        "night": "Night shift work (Saturday from 7pm to 3am)",
+        "skill-animation": "Animation",
+        "skill-encadrement": "Child supervision",
+        "skill-organisation": "Event organization",
+        "skill-communication": "Communication",
+        "skill-creativite": "Creativity",
+        "skill-equipe": "Team spirit",
 
 
         // Stage TiqTec
@@ -2630,6 +2635,13 @@ const translations = {
         'ai-help-title': 'Help Center',
         'ai-help-subtitle': 'Customize your display and navigate quickly',
         'ai-help-reset-all': 'Reset all',
+        'cv-pill-label': 'My CV',
+        'cv-preview-title': 'My CV',
+        'cv-preview-sub': 'Updated: October 2026 • PDF',
+        'cv-btn-view': 'View',
+        'cv-btn-download': 'Download',
+        'cv-btn-close': 'Close',
+        'cv-zoom-hint': 'Click to enlarge',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2666,6 +2678,15 @@ function changeLanguage(lang) {
     // Mettre à jour les chips et message de bienvenue de l'assistant
     if (typeof renderQuickChips === 'function') {
         renderQuickChips();
+    }
+    if (typeof refreshMissionAccordionPanels === 'function') {
+        refreshMissionAccordionPanels();
+    }
+    if (typeof renderLinkedInPreviewCard === 'function') {
+        renderLinkedInPreviewCard();
+    }
+    if (typeof renderGitHubPreviewCard === 'function') {
+        renderGitHubPreviewCard();
     }
 
     // Ajouter classe d'animation
@@ -3429,8 +3450,7 @@ const aiCommandIndex = [
         subEn: 'CV ANTON NELCON Steve — PDF Format',
         keywords: 'cv resume pdf telecharger download',
         action: () => {
-            const cvLink = document.getElementById('cv-btn');
-            if (cvLink) cvLink.click();
+            downloadSteveCV();
         }
     },
     {
@@ -4114,8 +4134,7 @@ function getHelpActions() {
             subFr: 'CV ANTON NELCON Steve', subEn: 'CV ANTON NELCON Steve',
             keywords: 'cv pdf telecharger download',
             action: () => {
-                const cvLink = document.getElementById('cv-btn');
-                if (cvLink) cvLink.click();
+                downloadSteveCV();
                 showActionToast(isEn ? 'Downloading CV...' : 'Téléchargement du CV...');
             }
         },
@@ -4254,3 +4273,873 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// ========================================
+// ACCORDÉON INTERACTIF DES MISSIONS (#experience)
+// ========================================
+const missionDetailsData = [
+    // --- THALES ---
+    {
+        id: 'exp-thales-task1',
+        tech: ['Python', 'PyTorch', 'FastAPI', 'Docker'],
+        link: { labelFr: 'Voir les projets IA', labelEn: 'View AI projects', selector: '#projects' },
+        fr: {
+            description: "Conception et développement d'applications d'Intelligence Artificielle dédiées aux environnements métier et systèmes critiques.",
+            actions: [
+                "Structuration de pipelines d'inférence et d'entraînement en Python",
+                "Intégration de modèles IA dans des services applicatifs testables",
+                "Rédaction de tests unitaires et documentation technique"
+            ],
+            resultat: "Acquisition d'une méthodologie industrielle complète, du prototype à l'intégration."
+        },
+        en: {
+            description: "Design and development of Artificial Intelligence applications tailored to critical business and engineering environments.",
+            actions: [
+                "Built Python inference and training pipelines",
+                "Integrated AI models into testable application services",
+                "Wrote unit tests and technical documentation"
+            ],
+            resultat: "Gained end-to-end industrial AI engineering experience from prototype to integration."
+        }
+    },
+    {
+        id: 'exp-thales-task2',
+        tech: ['Python', 'APIs REST', 'Streamlit', 'Git'],
+        link: { labelFr: 'Voir les projets IA', labelEn: 'View AI projects', selector: '#projects' },
+        fr: {
+            description: "Création d'outils internes assistés par l'IA pour accélérer l'analyse, la recherche d'information et la productivité des équipes.",
+            actions: [
+                "Développement d'interfaces utilisateurs claires pour exploiter les modèles",
+                "Automatisation de tâches récurrentes d'analyse et de synthèse",
+                "Recueil des retours utilisateurs pour itérer rapidement"
+            ],
+            resultat: "Outils adoptés au quotidien permettant un gain de temps mesurable sur les workflows."
+        },
+        en: {
+            description: "Built internal AI-powered tools to speed up analysis, information retrieval, and team productivity.",
+            actions: [
+                "Developed clean user interfaces to interact with AI models",
+                "Automated recurring analysis and summarization workflows",
+                "Iterated quickly based on engineering team feedback"
+            ],
+            resultat: "Delivered practical tools that measurably reduced manual analysis time."
+        }
+    },
+    {
+        id: 'exp-thales-task3',
+        tech: ['Python', 'Pandas', 'SQL', 'Power BI'],
+        link: { labelFr: 'Voir les Dashboards Data', labelEn: 'View Data Dashboards', selector: '.dashboards-wrapper' },
+        fr: {
+            description: "Collecte, nettoyage et valorisation des données issues des projets techniques afin d'alimenter les modèles et la prise de décision.",
+            actions: [
+                "Préparation, normalisation et contrôle qualité des jeux de données",
+                "Extraction d'indicateurs clés et structuration des bases",
+                "Mise en place de visualisations claires pour le suivi"
+            ],
+            resultat: "Données fiabilisées et directement exploitables par les équipes IA et métier."
+        },
+        en: {
+            description: "Collected, cleaned, and leveraged project datasets to feed AI models and support engineering decisions.",
+            actions: [
+                "Preprocessed, normalized, and validated dataset quality",
+                "Extracted key metrics and structured data pipelines",
+                "Created clear visual reports for project tracking"
+            ],
+            resultat: "Improved data reliability and readiness for downstream AI and analytics."
+        }
+    },
+    {
+        id: 'exp-thales-task4',
+        tech: ['LLM', 'RAG', 'MCP', 'Embeddings', 'Python'],
+        link: { labelFr: 'Voir les projets IA', labelEn: 'View AI projects', selector: '#projects' },
+        fr: {
+            description: "Veille active et prototypage autour de l'IA générative : architectures RAG (Retrieval-Augmented Generation) et protocoles MCP pour connecter les LLM aux outils.",
+            actions: [
+                "Indexation vectorielle de documentation technique et recherche sémantique",
+                "Évaluation de la pertinence des réponses et réduction des hallucinations",
+                "Prototypage de connecteurs MCP pour exposer des sources de données aux LLM"
+            ],
+            resultat: "Montée en compétence pointue sur les architectures LLM/RAG/MCP de dernière génération."
+        },
+        en: {
+            description: "Hands-on prototyping with Generative AI: RAG (Retrieval-Augmented Generation) pipelines and Model Context Protocol (MCP) tool integrations.",
+            actions: [
+                "Built vector indexing and semantic retrieval over technical docs",
+                "Evaluated answer relevance and minimized hallucinations",
+                "Prototyped MCP connectors to expose internal data sources to LLMs"
+            ],
+            resultat: "Developed deep practical expertise in modern LLM, RAG, and MCP architectures."
+        }
+    },
+    {
+        id: 'exp-thales-task5',
+        tech: ['IA Appliquée', 'Systèmes Navals', 'Analyse Fonctionnelle'],
+        fr: {
+            description: "Étude des besoins opérationnels dans le domaine des communications navales afin d'identifier des cas d'usage pertinents pour l'IA.",
+            actions: [
+                "Analyse des contraintes temps réel, sécurité et fiabilité du domaine naval",
+                "Qualification de la faisabilité technique et de la valeur ajoutée de chaque cas d'usage",
+                "Intégration des solutions retenues dans l'écosystème existant"
+            ],
+            resultat: "Capacité à relier enjeux métier complexes et solutions d'IA concrètes."
+        },
+        en: {
+            description: "Analyzed operational needs in naval communications to identify and integrate high-value AI use cases.",
+            actions: [
+                "Assessed real-time, security, and reliability constraints",
+                "Evaluated technical feasibility and ROI for candidate use cases",
+                "Integrated validated AI components into existing systems"
+            ],
+            resultat: "Bridged complex domain constraints with concrete, reliable AI solutions."
+        }
+    },
+    {
+        id: 'exp-thales-task6',
+        tech: ['Python', 'C++', 'Git', 'Tests Unitaires'],
+        fr: {
+            description: "Développement logiciel bilingue Python (prototypage, data, IA) et C++ (performance, intégration bas niveau).",
+            actions: [
+                "Écriture de modules Python modulaires et maintenables",
+                "Développement et optimisation de composants en C++",
+                "Revue de code et gestion de version rigoureuse sous Git"
+            ],
+            resultat: "Double maîtrise alliant rapidité d'expérimentation Python et rigueur C++."
+        },
+        en: {
+            description: "Dual-language software engineering in Python (AI, data, prototyping) and C++ (performance and low-level integration).",
+            actions: [
+                "Wrote modular, maintainable Python packages",
+                "Developed and optimized performance-critical C++ components",
+                "Practiced code reviews and strict Git version control"
+            ],
+            resultat: "Combined rapid AI prototyping in Python with C++ systems rigor."
+        }
+    },
+    {
+        id: 'exp-thales-task7',
+        tech: ['Architecture IA', 'Agile', 'Documentation', 'Communication'],
+        fr: {
+            description: "Travail quotidien en équipe pluridisciplinaire aux côtés d'architectes logiciels, d'experts IA et d'ingénieurs système.",
+            actions: [
+                "Participation aux ateliers d'architecture et choix techniques",
+                "Présentation des avancées, benchmarks et démos de POC",
+                "Formalisation des spécifications et bonnes pratiques"
+            ],
+            resultat: "Excellente intégration en environnement R&D exigeant et vision architecture."
+        },
+        en: {
+            description: "Daily collaboration in multidisciplinary teams alongside software architects, AI specialists, and systems engineers.",
+            actions: [
+                "Participated in architecture workshops and technical design reviews",
+                "Presented POC demos, benchmarks, and progress updates",
+                "Documented specifications and engineering best practices"
+            ],
+            resultat: "Strong R&D teamwork skills and system-level architecture awareness."
+        }
+    },
+    // --- CAPGEMINI ---
+    {
+        id: 'exp-capgemini-task1',
+        tech: ['Power Automate', 'Power Apps', 'Microsoft 365'],
+        fr: {
+            description: "Conception et déploiement de workflows automatisés sur Microsoft Power Platform pour fluidifier les processus métier.",
+            actions: [
+                "Modélisation des flux d'approbation et notifications automatiques",
+                "Création d'applications Power Apps ergonomiques pour les équipes",
+                "Tests et mise en production accompagnée"
+            ],
+            resultat: "Réduction significative des saisies manuelles et des délais de traitement."
+        },
+        en: {
+            description: "Designed and deployed automated business workflows using Microsoft Power Platform (Power Automate & Power Apps).",
+            actions: [
+                "Modeled approval flows and automated notifications",
+                "Built user-friendly Power Apps interfaces for internal teams",
+                "Handled testing and production rollout"
+            ],
+            resultat: "Significantly reduced manual data entry and turnaround times."
+        }
+    },
+    {
+        id: 'exp-capgemini-task2',
+        tech: ['IA', 'Automatisation', 'APIs', 'Power Platform'],
+        fr: {
+            description: "Enrichissement des workflows automatisés par des briques d'Intelligence Artificielle pour le tri et l'extraction d'informations.",
+            actions: [
+                "Connexion de services IA aux flux métier existants",
+                "Automatisation de la classification et du routage des demandes",
+                "Suivi de la fiabilité des prédictions"
+            ],
+            resultat: "Processus plus réactifs avec moins d'erreurs humaines."
+        },
+        en: {
+            description: "Enhanced automated workflows with AI capabilities for smart classification and information extraction.",
+            actions: [
+                "Connected AI services to existing business flows",
+                "Automated request classification and routing",
+                "Monitored prediction reliability"
+            ],
+            resultat: "Delivered faster, smarter workflows with fewer manual errors."
+        }
+    },
+    {
+        id: 'exp-capgemini-task3',
+        tech: ['Bases de données', 'SQL', 'Migration Data', 'Sécurité'],
+        fr: {
+            description: "Migration de données critiques depuis des fichiers Excel dispersés vers des bases centralisées et sécurisées.",
+            actions: [
+                "Audit des fichiers existants et nettoyage des doublons",
+                "Conception du schéma cible et scripts de migration",
+                "Sécurisation des accès et traçabilité"
+            ],
+            resultat: "Source unique de vérité fiable et conforme aux exigences de sécurité."
+        },
+        en: {
+            description: "Migrated critical business data from scattered Excel files into centralized, secure databases.",
+            actions: [
+                "Audited legacy spreadsheets and deduplicated records",
+                "Designed target schema and migration scripts",
+                "Enforced access control and data traceability"
+            ],
+            resultat: "Established a reliable, secure single source of truth."
+        }
+    },
+    // --- TIQTEC ---
+    {
+        id: 'exp-tiqtec-task1',
+        tech: ['WordPress', 'Laragon', 'PHP', 'HTML/CSS'],
+        fr: {
+            description: "Développement complet d'un site web sous WordPress en environnement local Laragon avec personnalisation du thème.",
+            actions: [
+                "Installation et configuration locale sous Laragon",
+                "Intégration des pages, formulaires et responsive mobile",
+                "Optimisation de la navigation et du rendu visuel"
+            ],
+            resultat: "Site vitrine fonctionnel, responsive et simple à administrer."
+        },
+        en: {
+            description: "Built a complete WordPress website in a local Laragon environment with custom theme styling.",
+            actions: [
+                "Set up local WordPress stack with Laragon",
+                "Built responsive pages, forms, and navigation",
+                "Polished UI and mobile layout"
+            ],
+            resultat: "Delivered a responsive, easy-to-manage website."
+        }
+    },
+    {
+        id: 'exp-tiqtec-task2',
+        tech: ['Android Studio', 'Kotlin', 'XML'],
+        link: { labelFr: 'Voir le projet Android', labelEn: 'View Android project', selector: '#projects' },
+        fr: {
+            description: "Conception d'une application mobile Android native en Kotlin sous Android Studio.",
+            actions: [
+                "Développement des écrans et de la logique applicative en Kotlin",
+                "Gestion de la navigation entre activités et formulaires",
+                "Tests sur émulateur et appareil physique"
+            ],
+            resultat: "Application fluide consolidant mes bases en développement mobile."
+        },
+        en: {
+            description: "Developed a native Android mobile application in Kotlin using Android Studio.",
+            actions: [
+                "Implemented screens and business logic in Kotlin",
+                "Handled navigation between activities and user inputs",
+                "Tested on emulator and physical device"
+            ],
+            resultat: "Delivered a smooth mobile app and strengthened Kotlin skills."
+        }
+    },
+    {
+        id: 'exp-tiqtec-task3',
+        tech: ['MySQL', 'SQL', 'Tests'],
+        fr: {
+            description: "Administration, requêtage et tests d'intégrité sur la base de données MySQL de l'application.",
+            actions: [
+                "Création des tables, relations et requêtes SQL",
+                "Vérification de la cohérence des données lors des tests",
+                "Correction d'anomalies de persistance"
+            ],
+            resultat: "Base de données stable et fiable pour les fonctionnalités web et mobile."
+        },
+        en: {
+            description: "Managed, queried, and tested data integrity on the application's MySQL database.",
+            actions: [
+                "Created tables, relationships, and SQL queries",
+                "Verified data consistency during functional testing",
+                "Fixed persistence issues"
+            ],
+            resultat: "Ensured a stable, reliable database layer for web and mobile features."
+        }
+    },
+    // --- STREAMVISION ---
+    {
+        id: 'exp-stream-task1',
+        tech: ['HTML5', 'CSS3', 'JavaScript', 'Affichage dynamique'],
+        fr: {
+            description: "Conception d'un écran d'accueil et d'affichage dynamique destiné à un hôtel dans le cadre des JO de Paris 2024.",
+            actions: [
+                "Mise en page adaptée aux écrans grand format d'accueil",
+                "Affichage d'informations claires pour les visiteurs internationaux"
+            ],
+            resultat: "Interface déployée en contexte réel événementiel."
+        },
+        en: {
+            description: "Designed a hotel digital signage display for the Paris 2024 Olympic Games.",
+            actions: [
+                "Built a layout tailored for large lobby screens",
+                "Displayed clear real-time information for international guests"
+            ],
+            resultat: "Delivered a clean signage interface for a real-world event setting."
+        }
+    },
+    {
+        id: 'exp-stream-task2',
+        tech: ['HTML5', 'CSS3', 'JavaScript'],
+        fr: {
+            description: "Développement d'une interface web interactive et soignée en HTML, CSS et JavaScript pur.",
+            actions: [
+                "Structuration sémantique et animations CSS fluides",
+                "Interactions dynamiques en JavaScript"
+            ],
+            resultat: "Rendu visuel moderne et fluide sans dépendance externe."
+        },
+        en: {
+            description: "Developed an interactive web interface using vanilla HTML, CSS, and JavaScript.",
+            actions: [
+                "Built semantic markup and smooth CSS animations",
+                "Added dynamic JavaScript interactions"
+            ],
+            resultat: "Clean, modern UI with zero external dependencies."
+        }
+    },
+    {
+        id: 'exp-stream-task3',
+        tech: ['JavaScript', 'CSS3', 'Animations'],
+        fr: {
+            description: "Création d'un compte à rebours animé en temps réel vers l'ouverture des Jeux Olympiques.",
+            actions: [
+                "Calcul dynamique jours/heures/minutes/secondes en JS",
+                "Animation fluide des compteurs"
+            ],
+            resultat: "Composant visuel dynamique et précis au cœur de l'écran d'accueil."
+        },
+        en: {
+            description: "Built a real-time animated countdown to the Olympic Games opening.",
+            actions: [
+                "Computed live days/hours/minutes/seconds in JavaScript",
+                "Styled smooth counter transitions"
+            ],
+            resultat: "Accurate, eye-catching live component for the lobby screen."
+        }
+    }
+];
+
+function renderMissionPanelContent(panelInner, mission) {
+    const isEn = currentLang === 'en';
+    const d = mission[isEn ? 'en' : 'fr'];
+    const labels = isEn
+        ? { desc: 'Description', acts: 'Achievements / Actions', tech: 'Technologies & Tools', res: 'Outcome / Impact' }
+        : { desc: 'Description', acts: 'Réalisations / Actions', tech: 'Technologies & outils', res: 'Résultat / Apport' };
+
+    const actionsHtml = d.actions.map(a => `<li>${a}</li>`).join('');
+    const techsHtml = mission.tech.map(t => `<span>${t}</span>`).join('');
+    const linkHtml = mission.link
+        ? `<button type="button" class="mission-acc-link" data-jump="${mission.link.selector}">${isEn ? mission.link.labelEn : mission.link.labelFr} →</button>`
+        : '';
+
+    panelInner.innerHTML = `
+        <div class="mission-acc-block">
+            <span class="mission-acc-label">${labels.desc}</span>
+            <p class="mission-acc-desc">${d.description}</p>
+        </div>
+        <div class="mission-acc-block">
+            <span class="mission-acc-label">${labels.acts}</span>
+            <ul class="mission-acc-actions">${actionsHtml}</ul>
+        </div>
+        <div class="mission-acc-block">
+            <span class="mission-acc-label">${labels.tech}</span>
+            <div class="mission-acc-techs">${techsHtml}</div>
+        </div>
+        <div class="mission-acc-block">
+            <span class="mission-acc-label">${labels.res}</span>
+            <p class="mission-acc-result">${d.resultat}</p>
+        </div>
+        ${linkHtml}
+    `;
+
+    const jumpBtn = panelInner.querySelector('.mission-acc-link');
+    if (jumpBtn) {
+        jumpBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            jumpAndHighlight(jumpBtn.dataset.jump);
+        });
+    }
+}
+
+function refreshMissionAccordionPanels() {
+    document.querySelectorAll('li.has-mission-acc').forEach(li => {
+        const missionId = li.dataset.missionId;
+        const mission = missionDetailsData.find(m => m.id === missionId);
+        const inner = li.querySelector('.mission-acc-panel-inner');
+        if (mission && inner) {
+            renderMissionPanelContent(inner, mission);
+        }
+    });
+}
+
+function initExperienceMissionAccordions() {
+    missionDetailsData.forEach(mission => {
+        const li = document.querySelector(`#experience li[data-translate="${mission.id}"]`);
+        if (!li || li.classList.contains('has-mission-acc')) return;
+
+        const originalText = li.textContent.trim();
+        const triggerId = `trigger-${mission.id}`;
+        const panelId = `panel-${mission.id}`;
+
+        li.removeAttribute('data-translate');
+        li.classList.add('has-mission-acc');
+        li.dataset.missionId = mission.id;
+        li.innerHTML = '';
+
+        const triggerBtn = document.createElement('button');
+        triggerBtn.type = 'button';
+        triggerBtn.id = triggerId;
+        triggerBtn.className = 'mission-acc-trigger';
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        triggerBtn.setAttribute('aria-controls', panelId);
+
+        const chevron = document.createElement('span');
+        chevron.className = 'mission-acc-chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = '▸';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'mission-acc-title';
+        titleSpan.setAttribute('data-translate', mission.id);
+        titleSpan.textContent = originalText;
+
+        triggerBtn.appendChild(chevron);
+        triggerBtn.appendChild(titleSpan);
+
+        const panel = document.createElement('div');
+        panel.id = panelId;
+        panel.className = 'mission-acc-panel';
+        panel.setAttribute('role', 'region');
+        panel.setAttribute('aria-labelledby', triggerId);
+
+        const panelInner = document.createElement('div');
+        panelInner.className = 'mission-acc-panel-inner';
+        renderMissionPanelContent(panelInner, mission);
+        panel.appendChild(panelInner);
+
+        li.appendChild(triggerBtn);
+        li.appendChild(panel);
+
+        triggerBtn.addEventListener('click', () => {
+            const isCurrentlyOpen = li.classList.contains('is-open');
+            const parentUl = li.closest('ul');
+            if (parentUl) {
+                parentUl.querySelectorAll('li.has-mission-acc.is-open').forEach(otherLi => {
+                    if (otherLi !== li) {
+                        otherLi.classList.remove('is-open');
+                        const otherBtn = otherLi.querySelector('.mission-acc-trigger');
+                        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+            const nextState = !isCurrentlyOpen;
+            li.classList.toggle('is-open', nextState);
+            triggerBtn.setAttribute('aria-expanded', String(nextState));
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initExperienceMissionAccordions();
+    initCVPreviewAndModal();
+    initSocialProfilePreviews();
+    if (typeof changeLanguage === 'function') {
+        changeLanguage(currentLang);
+    }
+});
+
+// Registre commun pour qu'une seule carte d'aperçu (CV, GitHub, LinkedIn) soit ouverte à la fois
+const floatingPreviewRegistry = [];
+
+function closeAllFloatingPreviews(exceptCard = null) {
+    floatingPreviewRegistry.forEach(entry => {
+        if (entry.card !== exceptCard) {
+            entry.hide(true);
+        }
+    });
+}
+
+function attachFloatingPreview({ btn, card, onBeforeShow, onDesktopClick }) {
+    if (!btn || !card) return null;
+
+    let openTimer = null;
+    let closeTimer = null;
+    const isTouchOrMobile = () => window.matchMedia('(max-width: 768px), (hover: none)').matches;
+
+    function show() {
+        clearTimeout(closeTimer);
+        closeAllFloatingPreviews(card);
+        if (typeof onBeforeShow === 'function') onBeforeShow();
+        card.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function hide(immediate = false) {
+        clearTimeout(openTimer);
+        if (immediate) {
+            clearTimeout(closeTimer);
+            card.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        closeTimer = setTimeout(() => {
+            card.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+        }, 120);
+    }
+
+    floatingPreviewRegistry.push({ btn, card, show, hide });
+
+    btn.addEventListener('mouseenter', () => {
+        if (isTouchOrMobile()) return;
+        clearTimeout(closeTimer);
+        openTimer = setTimeout(show, 150);
+    });
+
+    btn.addEventListener('mouseleave', () => {
+        if (isTouchOrMobile()) return;
+        hide(false);
+    });
+
+    btn.addEventListener('focus', () => {
+        if (isTouchOrMobile()) return;
+        show();
+    });
+
+    card.addEventListener('mouseenter', () => {
+        clearTimeout(closeTimer);
+    });
+
+    card.addEventListener('mouseleave', () => {
+        if (isTouchOrMobile()) return;
+        hide(false);
+    });
+
+    btn.addEventListener('click', (e) => {
+        if (isTouchOrMobile()) {
+            e.preventDefault();
+            if (card.classList.contains('hidden')) {
+                show();
+            } else {
+                hide(true);
+            }
+        } else if (typeof onDesktopClick === 'function') {
+            onDesktopClick(e);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!card.classList.contains('hidden') && !card.contains(e.target) && !btn.contains(e.target)) {
+            hide(true);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !card.classList.contains('hidden')) {
+            hide(true);
+            btn.focus();
+        }
+    });
+
+    return { show, hide };
+}
+
+function downloadSteveCV() {
+    const a = document.createElement('a');
+    a.href = 'CV_Steve_ANTON_NELCON-2.pdf';
+    a.download = 'CV_ANTONNELCON_Steve.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function initCVPreviewAndModal() {
+    const cvBtn = document.getElementById('cv-btn');
+    const previewCard = document.getElementById('cvPreviewCard');
+    const previewThumb = document.getElementById('cvPreviewThumbLink');
+    const previewViewBtn = document.getElementById('cvPreviewViewBtn');
+    const fullModal = document.getElementById('cvFullModal');
+    const fullClose = document.getElementById('cvFullClose');
+    const fullImg = document.getElementById('cvFullImg');
+    const fullBody = document.getElementById('cvFullBody');
+    const zoomOutBtn = document.getElementById('cvZoomOut');
+    const zoomInBtn = document.getElementById('cvZoomIn');
+    const zoomValEl = document.getElementById('cvZoomVal');
+
+    if (!cvBtn || !previewCard || !fullModal) return;
+
+    let cvScale = 1;
+
+    function applyCVZoom(nextScale) {
+        cvScale = Math.min(2, Math.max(1, Math.round(nextScale * 100) / 100));
+        if (fullImg) {
+            fullImg.style.transform = cvScale === 1 ? '' : `scale(${cvScale})`;
+            fullImg.classList.toggle('is-zoomed', cvScale > 1);
+        }
+        if (zoomValEl) zoomValEl.textContent = `${Math.round(cvScale * 100)} %`;
+    }
+
+    const previewCtrl = attachFloatingPreview({
+        btn: cvBtn,
+        card: previewCard,
+        onDesktopClick: (e) => {
+            e.preventDefault();
+            openFullCVModal();
+        }
+    });
+
+    function openFullCVModal() {
+        if (previewCtrl) previewCtrl.hide(true);
+        applyCVZoom(1);
+        if (fullBody) fullBody.scrollTop = 0;
+        fullModal.classList.remove('hidden');
+        if (fullClose) setTimeout(() => fullClose.focus(), 20);
+    }
+
+    function closeFullCVModal() {
+        if (fullModal.classList.contains('hidden')) return;
+        fullModal.classList.add('hidden');
+        applyCVZoom(1);
+        cvBtn.focus();
+    }
+
+    if (previewThumb) {
+        previewThumb.addEventListener('click', (e) => {
+            e.preventDefault();
+            openFullCVModal();
+        });
+    }
+
+    if (previewViewBtn) {
+        previewViewBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openFullCVModal();
+        });
+    }
+
+    if (zoomInBtn) zoomInBtn.addEventListener('click', () => applyCVZoom(cvScale + 0.25));
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => applyCVZoom(cvScale - 0.25));
+    if (fullImg) {
+        fullImg.addEventListener('dblclick', () => {
+            applyCVZoom(cvScale > 1 ? 1 : 1.5);
+        });
+    }
+
+    if (fullClose) {
+        fullClose.addEventListener('click', closeFullCVModal);
+    }
+
+    fullModal.addEventListener('click', (e) => {
+        if (e.target === fullModal) closeFullCVModal();
+    });
+
+    fullModal.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+            const focusables = Array.from(fullModal.querySelectorAll('a, button:not([disabled])'));
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeFullCVModal();
+        }
+    });
+}
+
+// ========================================
+// PROFILS CENTRALISÉS & CARTES APERÇU GITHUB / LINKEDIN
+// ========================================
+const profils = {
+    github: {
+        user: 'an-Steve',
+        url: 'https://github.com/an-Steve',
+        avatar: 'https://github.com/an-Steve.png',
+        fallbackAvatar: 'PhotoSteveIA.jpg',
+        stats: null,
+        loading: false,
+        fetched: false
+    },
+    linkedin: {
+        nom: 'Steve ANTON NELCON',
+        user: 'linkedin.com/in/ansteve',
+        url: 'https://www.linkedin.com/in/ansteve',
+        titreFr: 'Ingénieur Data & Intelligence Artificielle',
+        titreEn: 'Data & Artificial Intelligence Engineer',
+        lieu: 'Paris, Île-de-France',
+        photo: 'PhotoSteveIA.jpg',
+        badgesFr: ['Master 2 IA • Paris 8', 'Alternance Thales'],
+        badgesEn: ['M2 AI • Paris 8', 'Thales Apprentice']
+    }
+};
+
+function copyProfileLink(url) {
+    const isEn = currentLang === 'en';
+    const msg = isEn ? 'Link copied!' : 'Lien copié !';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showActionToast(msg)).catch(() => showActionToast(url));
+    } else {
+        showActionToast(url);
+    }
+}
+
+function renderGitHubPreviewCard() {
+    const card = document.getElementById('githubPreviewCard');
+    if (!card) return;
+    const isEn = currentLang === 'en';
+    const gh = profils.github;
+
+    let statsHtml = '';
+    if (gh.loading) {
+        statsHtml = '<div class="social-card-skeleton" aria-hidden="true"></div>';
+    } else if (gh.stats) {
+        statsHtml = `
+            <div class="social-card-stats">
+                <div class="social-card-stat"><strong>${gh.stats.repos}</strong><span>${isEn ? 'Repos' : 'Dépôts'}</span></div>
+                <div class="social-card-stat"><strong>${gh.stats.followers}</strong><span>Followers</span></div>
+                <div class="social-card-stat"><strong>${gh.stats.following}</strong><span>Following</span></div>
+            </div>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="social-card-head">
+            <img src="${gh.avatar}" alt="Avatar GitHub @${gh.user}" class="social-card-avatar" onerror="this.onerror=null;this.src='${gh.fallbackAvatar}'">
+            <div>
+                <strong class="social-card-name">@${gh.user}</strong>
+                <span class="social-card-sub">github.com/${gh.user}</span>
+            </div>
+        </div>
+        ${statsHtml}
+        <div class="cv-preview-actions">
+            <a href="${gh.url}" target="_blank" rel="noopener noreferrer" class="cv-preview-btn social-card-btn--github">
+                <i class="fab fa-github" aria-hidden="true"></i>
+                <span>${isEn ? 'View profile' : 'Voir le profil'}</span>
+            </a>
+            <button type="button" class="cv-preview-btn cv-preview-btn--view" data-copy-url="${gh.url}">
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                <span>${isEn ? 'Copy link' : 'Copier le lien'}</span>
+            </button>
+        </div>
+    `;
+
+    const copyBtn = card.querySelector('[data-copy-url]');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyProfileLink(gh.url));
+    }
+}
+
+async function fetchGitHubProfileOnce() {
+    const gh = profils.github;
+    if (gh.fetched || gh.loading) return;
+    gh.loading = true;
+    renderGitHubPreviewCard();
+
+    try {
+        const userRes = await fetch(`https://api.github.com/users/${gh.user}`);
+        if (userRes.ok) {
+            const u = await userRes.json();
+            gh.stats = {
+                repos: u.public_repos ?? 0,
+                followers: u.followers ?? 0,
+                following: u.following ?? 0
+            };
+        }
+        gh.fetched = true;
+    } catch {
+        // Repli silencieux sur les données statiques sans message d'erreur
+    } finally {
+        gh.loading = false;
+        renderGitHubPreviewCard();
+    }
+}
+
+function renderLinkedInPreviewCard() {
+    const card = document.getElementById('linkedinPreviewCard');
+    if (!card) return;
+    const isEn = currentLang === 'en';
+    const li = profils.linkedin;
+    const badges = (isEn ? li.badgesEn : li.badgesFr)
+        .map(b => `<span class="social-card-badge">${b}</span>`).join('');
+
+    card.innerHTML = `
+        <div class="social-card-head">
+            <img src="${li.photo}" alt="Photo de ${li.nom}" class="social-card-avatar">
+            <div>
+                <strong class="social-card-name">${li.nom}</strong>
+                <span class="social-card-sub">${li.user}</span>
+            </div>
+        </div>
+        <p class="social-card-role">${isEn ? li.titreEn : li.titreFr}</p>
+        <p class="social-card-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${li.lieu}</span></p>
+        <div class="social-card-badges">${badges}</div>
+        <div class="cv-preview-actions">
+            <a href="${li.url}" target="_blank" rel="noopener noreferrer" class="cv-preview-btn social-card-btn--linkedin">
+                <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+                <span>${isEn ? 'View profile' : 'Voir le profil'}</span>
+            </a>
+            <button type="button" class="cv-preview-btn cv-preview-btn--view" data-copy-url="${li.url}">
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                <span>${isEn ? 'Copy link' : 'Copier le lien'}</span>
+            </button>
+        </div>
+    `;
+
+    const copyBtn = card.querySelector('[data-copy-url]');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyProfileLink(li.url));
+    }
+}
+
+function initSocialProfilePreviews() {
+    const ghBtn = document.getElementById('github-btn');
+    const ghCard = document.getElementById('githubPreviewCard');
+    const liBtn = document.getElementById('linkedin-btn');
+    const liCard = document.getElementById('linkedinPreviewCard');
+
+    if (ghBtn && ghCard) {
+        renderGitHubPreviewCard();
+        attachFloatingPreview({
+            btn: ghBtn,
+            card: ghCard,
+            onBeforeShow: () => {
+                renderGitHubPreviewCard();
+                fetchGitHubProfileOnce();
+            }
+        });
+    }
+
+    if (liBtn && liCard) {
+        renderLinkedInPreviewCard();
+        attachFloatingPreview({
+            btn: liBtn,
+            card: liCard,
+            onBeforeShow: renderLinkedInPreviewCard,
+            onDesktopClick: () => {
+                window.open(profils.linkedin.url, '_blank', 'noopener,noreferrer');
+            }
+        });
+    }
+}
