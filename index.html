@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Steve ANTON NELCON - Portfolio</title>
+    <meta name="description" content="Portfolio de Steve ANTON NELCON — Étudiant en Master 2 Ingénierie en Intelligence Artificielle & Big Data (Université Paris 8), alternant chez Thales. Projets IA, Data, Python, Machine Learning et Développement Web.">
+    <meta property="og:title" content="Steve ANTON NELCON — Portfolio Data & IA">
+    <meta property="og:description" content="Découvrez le parcours, les projets en Intelligence Artificielle & Big Data, les expériences (Thales, Capgemini) et les certifications de Steve ANTON NELCON.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="PhotoSteveIA.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,10 +33,10 @@
             
 
         <div class="simple-splash-socials">
-            <a href="https://www.linkedin.com/in/ansteve" target="_blank" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/in/ansteve" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 <i class="fa-brands fa-linkedin"></i>
             </a>
-            <a href="https://github.com/an-Steve" target="_blank" aria-label="GitHub">
+            <a href="https://github.com/an-Steve" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <i class="fa-brands fa-github"></i>
             </a>
         </div>
@@ -110,9 +115,14 @@
             <span id="navScrollProgress"></span>
         </div>
         <div class="support-menu">
-                <button id="supportMenuToggle" class="support-menu-toggle" aria-label="Ouvrir le menu d'aide" aria-expanded="false" aria-controls="supportMenuActions">
-                    <i class="fa-solid fa-question"></i>
-                </button>
+                <div class="support-menu-triggers">
+                    <button id="aiCommandTrigger" class="ai-search-trigger" type="button" aria-label="Recherche IA (Ctrl+K)" title="Recherche IA (Ctrl+K)">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+                    <button id="supportMenuToggle" class="support-menu-toggle" aria-label="Ouvrir le menu d'aide" aria-expanded="false" aria-controls="supportMenuActions">
+                        <i class="fa-solid fa-question"></i>
+                    </button>
+                </div>
                 <div id="supportMenuActions" class="support-menu-actions" aria-hidden="true">
                     <a href="allprojets.html" class="all-projects-button" aria-label="Accéder à tous mes projets">
                         <i class="fa-brands fa-github"></i>
@@ -131,28 +141,86 @@
     </nav>
 
 
+<!-- Palette de commande IA (Ctrl+K) -->
+<div id="aiCommandPalette" class="ai-cmd-overlay modal--search hidden" role="dialog" aria-modal="true" aria-label="Recherche IA">
+    <div class="ai-cmd-modal">
+        <div class="ai-cmd-input-wrap">
+            <i class="fa-solid fa-magnifying-glass ai-cmd-icon" aria-hidden="true"></i>
+            <input type="text" id="aiCommandInput" data-translate="ai-cmd-placeholder" placeholder="Rechercher un projet, une compétence (RAG, Python, Thales, CV...)" autocomplete="off" />
+            <button type="button" id="aiCommandClose" class="ai-cmd-esc" aria-label="Fermer">ESC</button>
+        </div>
+        <div id="aiCommandResults" class="ai-cmd-results" role="listbox"></div>
+        <div class="ai-cmd-footer">
+            <span data-translate="ai-cmd-hint">↑↓ naviguer • Entrée ouvrir • Échap fermer</span>
+        </div>
+    </div>
+</div>
+
+<!-- Palette d'aide et d'accessibilité (?) -->
+<div id="aiHelpPalette" class="ai-cmd-overlay modal--help hidden" role="dialog" aria-modal="true" aria-label="Centre d'aide et accessibilité">
+    <div class="ai-cmd-modal">
+        <div class="ai-help-header" id="aiHelpDragHandle">
+            <div class="ai-help-header-top">
+                <div class="ai-help-brand">
+                    <span class="ai-help-icon-circle" aria-hidden="true">
+                        <i class="fa-solid fa-question"></i>
+                    </span>
+                    <div>
+                        <h3 class="ai-help-title" data-translate="ai-help-title">Centre d'aide</h3>
+                        <p class="ai-help-subtitle" data-translate="ai-help-subtitle">Personnalise ton affichage et navigue rapidement</p>
+                    </div>
+                </div>
+                <div class="ai-help-header-actions">
+                    <button type="button" id="aiHelpClose" class="ai-cmd-esc" aria-label="Fermer l'aide">ESC</button>
+                    <button type="button" id="aiHelpAssistantBtn" class="ai-cmd-assistant-btn" aria-label="Ouvrir l'assistant IA">
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        <span class="ai-cmd-assistant-label">Assistant IA</span>
+                    </button>
+                </div>
+            </div>
+            <div class="ai-cmd-input-wrap">
+                <i class="fa-solid fa-magnifying-glass ai-cmd-icon" aria-hidden="true"></i>
+                <input type="text" id="aiHelpInput" data-translate="ai-help-placeholder" placeholder="Rechercher une action ou un raccourci..." autocomplete="off" />
+            </div>
+        </div>
+        <div id="aiHelpResults" class="ai-cmd-results" role="listbox"></div>
+        <div class="ai-cmd-footer ai-help-footer">
+            <button type="button" id="aiHelpResetAll" class="ai-help-reset-all" data-translate="ai-help-reset-all">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                <span>Tout réinitialiser</span>
+            </button>
+            <span class="ai-help-footer-hint" data-translate="ai-help-hint">↑↓←→ naviguer • Entrée exécuter • Échap fermer</span>
+        </div>
+    </div>
+</div>
+
+<!-- Toast de confirmation -->
+<div id="aiActionToast" class="ai-action-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
 <!-- Fenêtre chatbox -->
 <div id="chatbox" class="chatbox-container hidden">
         <div class="chatbox-header">
-            <h3>Chat Support</h3>
+            <div class="chatbox-header-info">
+                <span class="chatbox-avatar-badge" aria-hidden="true">🤖</span>
+                <div>
+                    <h3 data-translate="chat-title">Assistant de Steve</h3>
+                    <span class="chatbox-status"><span class="chatbox-status-dot"></span><span data-translate="chat-status">En ligne • IA Portfolio</span></span>
+                </div>
+            </div>
             <div class="chatbox-header-buttons">
-                <button id="chatboxReset" class="reset-button" title="Réinitialiser">↺</button>
-                <button id="chatboxClose" class="close-button">×</button>
+                <button id="chatboxResize" class="resize-button" title="Agrandir / Réduire" aria-label="Agrandir ou réduire la fenêtre">⤢</button>
+                <button id="chatboxReset" class="reset-button" title="Réinitialiser la conversation" aria-label="Réinitialiser la conversation">↺</button>
+                <button id="chatboxClose" class="close-button" aria-label="Fermer l'assistant">×</button>
             </div>
         </div>
     
-    <div class="chatbox-messages" id="chatboxMessages">
-        <div class="message bot-message">
-            <div class="message-avatar">🤖</div>
-            <div class="message-content">
-                Bonjour ! Comment puis-je vous aider ?
-            </div>
-        </div>
-    </div>
+    <div class="chatbox-messages" id="chatboxMessages"></div>
+
+    <div class="chatbox-quick-chips" id="chatQuickChips" aria-label="Suggestions rapides"></div>
     
     <div class="chatbox-input">
-        <input type="text" id="chatInput" placeholder="Tapez votre message..." />
-        <button id="sendButton" class="send-button">
+        <input type="text" id="chatInput" data-translate="chat-input-placeholder" placeholder="Posez une question sur Steve..." />
+        <button id="sendButton" class="send-button" aria-label="Envoyer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -203,7 +271,7 @@
             <div class="cta-buttons">
                 <a href="#projects" class="btn btn-primary" data-translate="btn-projects">Voir mes projets</a>
                 <a href="#contact" class="btn btn-secondary" data-translate="btn-contact">Me contacter</a>
-                <a href="CV ANTON NELCON Steve-28.pdf" class="btn btn-download" download="CV_ANTONNELCON_Steve.pdf">
+                <a href="CV_Steve_ANTON_NELCON-2.pdf" class="btn btn-download" download="CV_ANTONNELCON_Steve.pdf">
                     <i class="fas fa-download"></i>
                     <span data-translate="btn-cv">Télécharger mon CV</span>
                 </a>
@@ -486,9 +554,9 @@
                 <div class="lieu" data-translate="formation-master-school">
                     Université Paris 8
                 </div>
-                <a href="Master.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link">
-                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
-                </a>
+                <span class="diploma-link diploma-pending">
+                    <i class="fas fa-hourglass-half" aria-hidden="true"></i> <span data-translate="master-pending">En cours — Obtention prévue en septembre 2027</span>
+                </span>
                 <div class="badge-delegue" data-translate="delegue-classe">
                     Délégué de Classe
                 </div>
@@ -930,6 +998,7 @@
 </section>
 
 
+<section class="projects-outer-section">
 <h2 class="section-title projects-main-title" data-translate="section-projects">Projets Académiques</h2>
 
 <div class="project-filters">
@@ -1365,10 +1434,13 @@ python app.py</code></pre>
 </div>
 
     <!-- Bouton GitHub -->
-    <a href="https://github.com/an-Steve" class="github-btn" target="_blank" aria-label="Accéder à mon GitHub" data-translate="github-btn">
-        <i class="fab fa-github"></i>
-        Accéder à mon GitHub
-    </a>
+    <div class="github-btn-container">
+        <a href="https://github.com/an-Steve" class="github-btn" target="_blank" rel="noopener noreferrer" aria-label="Accéder à mon GitHub" data-translate="github-btn">
+            <i class="fab fa-github"></i>
+            Accéder à mon GitHub
+        </a>
+    </div>
+</section>
 
 <section id="skills">
     <div class="container">
@@ -1536,7 +1608,7 @@ python app.py</code></pre>
 <!-- Section Certifications -->
 <section id="certifications" class="certifications">
     <div class="container">
-        <h2 class="section-title" data-i18n="section-certifications">Certifications</h2>
+        <h2 class="section-title" data-translate="section-certifications">Certifications</h2>
         
         <div class="certifications-grid">
 
@@ -1656,7 +1728,7 @@ python app.py</code></pre>
                     <div class="certification-icon">
                         <img src="MOOCit.jpg" alt="PIX" class="certification-icon-img">
                     </div>
-                    <h3 data-i18n="cert-child-protection">Protéger l'enfance</h3>
+                    <h3 data-translate="cert-child-protection">Protéger l'enfance</h3>
                     <p class="certification-issuer" data-translate="cert-child-protection-issuer">Diocèse de Saint Denis - MOOCit</p>
                     <p class="certification-date" data-translate="cert-child-protection-date">Obtenu le 5 juin 2025</p>
                     <p class="certification-description" data-translate="cert-child-protection-desc">Formation à la prévention des abus sur mineurs pour les personnes en mission auprès des mineurs</p>
@@ -1701,7 +1773,7 @@ python app.py</code></pre>
                     <div class="certification-icon">
                         <img src="pix.png" alt="PIX" class="certification-icon-img">
                     </div>
-                    <h3 data-i18n="cert-pix">PIX</h3>
+                    <h3 data-translate="cert-pix">PIX</h3>
                     <p class="certification-issuer" data-translate="cert-pix-issuer">Certification des compétences numériques</p>
                     <p class="certification-date" data-translate="cert-pix-date">Obtenu en 2024</p>
                     <p class="certification-description" data-translate="cert-pix-desc">Compétences numériques validées selon le référentiel européen DigComp</p>
@@ -1715,7 +1787,7 @@ python app.py</code></pre>
                     <div class="certification-icon">
                         <img src="toiec.png" alt="TOEIC" class="certification-icon-img">
                     </div>
-                    <h3 data-i18n="cert-toeic">TOEIC</h3>
+                    <h3 data-translate="cert-toeic">TOEIC</h3>
                     <p class="certification-issuer" data-translate="cert-toeic-issuer">Test of English for International Communication</p>
                     <p class="certification-date" data-translate="cert-toeic-date">Obtenu en 2022</p>
                     <p class="certification-description" data-translate="cert-toeic-desc">Certification du niveau d'anglais professionnel</p>
@@ -1729,7 +1801,7 @@ python app.py</code></pre>
                     <div class="certification-icon">
                         <img src="caces.png" alt="CACES" class="certification-icon-img">
                     </div>
-                    <h3 data-i18n="cert-caces">CACES</h3>
+                    <h3 data-translate="cert-caces">CACES</h3>
                     <p class="certification-issuer" data-translate="cert-caces-issuer">Certificat d'Aptitude à la Conduite en Sécurité</p>
                     <p class="certification-date" data-translate="cert-caces-date">Obtenu en juillet 2022</p>
                     <p class="certification-description" data-translate="cert-caces-desc">Catégorie R489 - Chariots de manutention automoteurs</p>
@@ -1743,7 +1815,7 @@ python app.py</code></pre>
     <div class="certification-icon">
         <img src="cambridge_ket.png" alt="Cambridge KET" class="certification-icon-img">
     </div>
-    <h3 data-i18n="cert-ket">KET</h3>
+    <h3 data-translate="cert-ket">KET</h3>
     <p class="certification-issuer" data-translate="cert-ket-issuer">Key English Test - Cambridge</p>
     <p class="certification-date" data-translate="cert-ket-date">Obtenu en 2018</p>
     <p class="certification-description" data-translate="cert-ket-desc">Niveau A2 du CECRL - Compétences de base en anglais</p>
@@ -1931,19 +2003,19 @@ python app.py</code></pre>
                 <form class="contact-form">
                     <div class="form-group">
                         <label data-translate="contact-name">Nom</label>
-                       <input type="text" data-translate-placeholder="placeholder-name" placeholder="Votre nom" required>
+                       <input type="text" name="name" data-translate="contact-name-placeholder" placeholder="Votre nom" required>
                     </div>
                     <div class="form-group">
                         <label data-translate="contact-email">Email</label>
-                        <input type="email" placeholder="votre@email.com" required>
+                        <input type="email" name="email" data-translate="contact-email-placeholder" placeholder="votre@email.com" required>
                     </div>
                     <div class="form-group">
                         <label data-translate="contact-subject">Sujet</label>
-                        <input type="text" placeholder="Sujet du message" required>
+                        <input type="text" name="subject" data-translate="contact-subject-placeholder" placeholder="Sujet du message" required>
                     </div>
                     <div class="form-group">
                         <label data-translate="contact-message">Message</label>
-                        <textarea placeholder="Votre message..." required></textarea>
+                        <textarea name="message" data-translate="contact-message-placeholder" placeholder="Votre message..." required></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary" data-translate="contact-send">Envoyer</button>
                 </form>
@@ -1991,7 +2063,7 @@ python app.py</code></pre>
         </a>
     </div>
 
-    <a id="cv-btn" href="CV ANTON NELCON Steve-28.pdf" download="CV_ANTONNELCON_Steve.pdf" aria-label="Télécharger mon CV">
+    <a id="cv-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf" aria-label="Télécharger mon CV">
         <i class="fas fa-file-download" aria-hidden="true"></i>
     </a>
     <button id="linkedin-btn" type="button" aria-label="Ouvrir LinkedIn">

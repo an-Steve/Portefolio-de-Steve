@@ -25,8 +25,8 @@ class Particle {
     }
 
     draw() {
-        const modeSoleil = document.body.classList.contains('dark-theme');
-        ctx.fillStyle = modeSoleil ? 'rgba(255, 140, 0, 0.6)' : 'rgba(99, 102, 241, 0.5)';
+        const isDarkMode = document.body.classList.contains('dark-theme');
+        ctx.fillStyle = isDarkMode ? 'rgba(56, 189, 248, 0.45)' : 'rgba(99, 102, 241, 0.5)';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
@@ -53,9 +53,9 @@ function animateParticles() {
             const distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance < 100) {
-                const modeSoleil = document.body.classList.contains('dark-theme');
-                ctx.strokeStyle = modeSoleil
-                    ? `rgba(255, 140, 0, ${0.25 * (1 - distance / 100)})`
+                const isDarkMode = document.body.classList.contains('dark-theme');
+                ctx.strokeStyle = isDarkMode
+                    ? `rgba(56, 189, 248, ${0.2 * (1 - distance / 100)})`
                     : `rgba(99, 102, 241, ${0.2 * (1 - distance / 100)})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
@@ -143,23 +143,7 @@ function closeSupportMenu() {
     supportMenuActions.setAttribute('aria-hidden', 'true');
 }
 
-if (supportMenu && supportMenuToggle && supportMenuActions) {
-    supportMenuToggle.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const isOpen = supportMenu.classList.toggle('is-open');
-        supportMenuToggle.setAttribute('aria-expanded', String(isOpen));
-        supportMenuActions.setAttribute('aria-hidden', String(!isOpen));
-    });
-
-    supportMenuActions.addEventListener('click', (event) => {
-        event.stopPropagation();
-    });
-
-    document.addEventListener('click', closeSupportMenu);
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeSupportMenu();
-    });
-}
+// L'ouverture du menu d'aide (?) est gérée par createCommandPaletteModal('#aiHelpPalette') ci-dessous.
 
 // Smooth scroll
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -283,26 +267,46 @@ window.addEventListener('scroll', () => {
     }
 });
 
-// Form validation et animation
+// Form validation et envoi réel via client mailto
 const form = document.querySelector('.contact-form');
-form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    
-    const btn = form.querySelector('.btn-primary');
-    btn.textContent = 'Envoi en cours...';
-    btn.style.background = 'var(--secondary)';
-    
-    setTimeout(() => {
-        btn.textContent = 'Message envoyé ✓';
-        btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-        
+if (form) {
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const nameVal = (form.querySelector('input[name="name"]')?.value || '').trim();
+        const emailVal = (form.querySelector('input[name="email"]')?.value || '').trim();
+        const subjectVal = (form.querySelector('input[name="subject"]')?.value || '').trim();
+        const messageVal = (form.querySelector('textarea[name="message"]')?.value || '').trim();
+
+        const btn = form.querySelector('.btn-primary');
+        const originalText = btn ? btn.textContent : 'Envoyer';
+        if (btn) {
+            btn.textContent = currentLang === 'en' ? 'Opening email...' : 'Ouverture de la messagerie...';
+            btn.style.background = 'var(--secondary)';
+        }
+
+        const mailSubject = encodeURIComponent(`[Portfolio] ${subjectVal || 'Nouveau message'}`);
+        const mailBody = encodeURIComponent(
+            `Nom : ${nameVal}\nEmail : ${emailVal}\n\nMessage :\n${messageVal}`
+        );
+        window.location.href = `mailto:antonsteve05@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+
         setTimeout(() => {
-            form.reset();
-            btn.textContent = 'Envoyer';
-            btn.style.background = 'var(--gradient)';
-        }, 2000);
-    }, 1500);
-});
+            if (btn) {
+                btn.textContent = currentLang === 'en' ? 'Ready to send ✓' : 'Prêt à envoyer ✓';
+                btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            }
+
+            setTimeout(() => {
+                form.reset();
+                if (btn) {
+                    btn.textContent = translations[currentLang]?.['contact-send'] || originalText;
+                    btn.style.background = 'var(--gradient)';
+                }
+            }, 2500);
+        }, 600);
+    });
+}
 
 // Effet de typing pour le titre
 const heroTitle = document.querySelector('.hero h1');
@@ -447,9 +451,12 @@ class ThemeToggle {
     style.textContent = `
     
       
-    MODE SOMBRE NOIR 
+      /* MODE SOMBRE NOIR */
+      html:has(body.dark-theme),
       body.dark-theme {
-        background-color: #121212 !important;
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        background-image: none !important;
         color: #e0e0e0 !important;
       }
       
@@ -479,44 +486,31 @@ body.dark-theme nav {
 }
 
       
-/* Section Hero - MODE CLAIR ☀️ */
+/* Section Hero - MODE SOMBRE */
 body.dark-theme #home,
 body.dark-theme #home.hero,
 body.dark-theme #home .hero-container,
 body.dark-theme #home .hero-content {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+    background: #0f172a !important;
+    background-color: #0f172a !important;
 }
 
 body.dark-theme #home .name-title {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    text-shadow: none !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45) !important;
 }
 
 body.dark-theme #home .hero-subtitle-badges {
-    color: #000000 !important;
+    color: #e2e8f0 !important;
 }
 
 body.dark-theme #home .subtitle-badge {
-    color: #333333 !important;
+    color: #e2e8f0 !important;
 }
 
-
-            body.dark-theme #home .name-title {
-            color: #000000 !important;
-            text-shadow: none !important;
-        }
-
-      
-     /* Titre principal en mode soleil ☀️ */
-        body.dark-theme #home .name-title {
-            color: #000000 !important;
-            text-shadow: none !important;
-        }
-
       body.dark-theme #home p {
-        color: #cccccc !important;
+        color: #cbd5e1 !important;
       }
       
 /* Boutons génériques (hors filtres et toggle thème) */
@@ -531,61 +525,196 @@ body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):no
 }
 
       
-   /* Sections */
-body.dark-theme section {
-  background-color: rgba(30, 30, 30, 0.8) !important;
+   /* Sections : même fond sombre (#0f172a) que la section #home tout en haut */
+body.dark-theme section,
+body.dark-theme .projects-outer-section,
+body.dark-theme #about,
+body.dark-theme #formations,
+body.dark-theme #experience,
+body.dark-theme #projects,
+body.dark-theme #skills,
+body.dark-theme #certifications,
+body.dark-theme #interests,
+body.dark-theme #contact,
+body.dark-theme .main-sections-container,
+body.dark-theme .project-filters,
+body.dark-theme .github-btn-container,
+body.dark-theme .personal-projects-section,
+body.dark-theme .dashboards-section {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  background-image: none !important;
 }
 
-/* Exception : "À propos" en fond blanc translucide (laisse voir les particules) */
-body.dark-theme #about {
-  background-color: rgba(255, 255, 255, 0.5) !important;
-}
-/* Exception : "Formations Scolaires" en fond blanc translucide */
-body.dark-theme #formations {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+body.dark-theme .projects-outer-section {
+  padding: 2rem 0 !important;
 }
 
-/* Exception : "Expérience" en fond blanc translucide */
-body.dark-theme #experience {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+body.dark-theme .github-btn-container {
+  padding: 28px 16px 12px !important;
+  margin: 0 !important;
 }
 
-/* Exception : "Projets" en fond blanc translucide */
-body.dark-theme #projects {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+body.dark-theme .github-btn-container .github-btn {
+  margin: 0 auto !important;
 }
 
-/* Exception : "Compétences" en fond blanc translucide */
-body.dark-theme #skills {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+body.dark-theme .section-title,
+body.dark-theme section .section-title,
+body.dark-theme #about .section-title,
+body.dark-theme #about .section-title::before,
+body.dark-theme .projects-main-title {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: #fb923c !important;
+  -webkit-text-fill-color: #fb923c !important;
+  text-shadow: 0 2px 14px rgba(249, 115, 22, 0.28) !important;
 }
 
-/* Exception : "Certifications" en fond blanc translucide */
-body.dark-theme #certifications {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+body.dark-theme .projects-main-title {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 2rem 1rem 1.5rem !important;
 }
 
-/* Exception : "Centres d'intérêt" en fond blanc translucide */
-body.dark-theme #interests {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+body.dark-theme .project-filters {
+  margin: 0 !important;
+  padding: 0 1rem 2.2rem !important;
 }
 
-/* Exception : "Contact" en fond blanc translucide */
-body.dark-theme #contact {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+/* Harmonisation Projets Académiques & Projets Personnels (#projects) via variables CSS */
+body.dark-theme #projects,
+body.dark-theme #projects .container,
+body.dark-theme .projects-wrapper,
+body.dark-theme .main-sections-container > #projects,
+body.dark-theme .main-sections-container > #projects > .container,
+body.dark-theme .main-sections-container > .personal-projects-section,
+body.dark-theme .main-sections-container > .personal-projects-section > .container {
+  background: #0f172a !important;
+  background-color: #0f172a !important;
 }
 
-/* Exception : carte "Projets Académiques" en orange foncé */
-body.dark-theme .projects-box:not(.personal-projects-box) {
-  background: linear-gradient(
-    135deg,
-    #a1440a 0%,
-    #6b2900 100%
-  ) !important;
-  border: 1.5px solid #7a3300 !important;
-  box-shadow:
-    0 4px 28px rgba(122, 51, 0, 0.4),
-    inset 0 0 60px rgba(122, 51, 0, 0.15) !important;
+body.dark-theme .projects-box,
+body.dark-theme .projects-box:not(.personal-projects-box),
+body.dark-theme .main-sections-container > #projects .projects-box:not(.personal-projects-box),
+body.dark-theme .personal-projects-box,
+body.dark-theme .main-sections-container > .personal-projects-section .personal-projects-box {
+  background: var(--card-bg) !important;
+  background-image: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow) !important;
+}
+
+body.dark-theme .projects-box .projects-box-title,
+body.dark-theme .projects-box .projects-box-icon,
+body.dark-theme .personal-projects-box .projects-box-title,
+body.dark-theme .personal-projects-box .projects-box-icon {
+  color: var(--accent-orange) !important;
+}
+
+body.dark-theme .projects-box .projects-box-title::after,
+body.dark-theme .personal-projects-box .projects-box-title::after {
+  background: linear-gradient(90deg, var(--accent-orange), rgba(255, 140, 58, 0.18)) !important;
+}
+
+body.dark-theme .projects-box .projects-box-subtitle,
+body.dark-theme .personal-projects-box .projects-box-subtitle {
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme .projects-box .projects-count,
+body.dark-theme .personal-projects-box .projects-count {
+  background: var(--badge-bg) !important;
+  border-left: 2px solid var(--accent-orange) !important;
+  color: var(--text-title) !important;
+}
+
+body.dark-theme .projects-box .project-mini-card,
+body.dark-theme .personal-projects-box .project-mini-card {
+  background: #0f172a !important;
+  border: 1px solid rgba(251, 146, 60, 0.35) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark-theme .projects-box .project-mini-card:hover,
+body.dark-theme .personal-projects-box .project-mini-card:hover {
+  border-color: var(--accent-orange) !important;
+  box-shadow: 0 10px 26px rgba(249, 115, 22, 0.28) !important;
+}
+
+body.dark-theme .projects-box .project-mini-title,
+body.dark-theme .personal-projects-box .project-mini-title,
+body.dark-theme .personal-projects-box .personal-local-run h5 {
+  color: var(--text-title) !important;
+}
+
+body.dark-theme .projects-box .project-mini-desc,
+body.dark-theme .personal-projects-box .project-mini-desc,
+body.dark-theme .personal-projects-box .personal-local-run p {
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme .projects-box .project-mini-techs span,
+body.dark-theme .personal-projects-box .project-mini-techs span {
+  background: var(--badge-bg) !important;
+  color: var(--text-title) !important;
+  border: var(--badge-border) !important;
+}
+
+body.dark-theme .projects-box .project-mini-links .link-github,
+body.dark-theme .personal-projects-box .project-mini-links .link-github {
+  background: #1f2937 !important;
+  border: 1px solid #4b5563 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-theme .projects-box .project-mini-links .link-github:hover,
+body.dark-theme .personal-projects-box .project-mini-links .link-github:hover {
+  background: #374151 !important;
+  border-color: #9ca3af !important;
+  color: #ffffff !important;
+}
+
+body.dark-theme .projects-box .project-mini-links .link-github i,
+body.dark-theme .projects-box .project-mini-links .link-github span,
+body.dark-theme .personal-projects-box .project-mini-links .link-github i,
+body.dark-theme .personal-projects-box .project-mini-links .link-github span {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .projects-box .project-mini-links .link-site,
+body.dark-theme .projects-box .project-mini-links .link-demo,
+body.dark-theme .personal-projects-box .project-mini-links .link-site,
+body.dark-theme .personal-projects-box .project-mini-links .link-demo {
+  background: linear-gradient(135deg, #c0392b, #ea580c) !important;
+  border: 1px solid var(--accent-orange) !important;
+  color: #ffffff !important;
+}
+
+body.dark-theme .personal-projects-box .personal-local-run {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(251, 146, 60, 0.3) !important;
+}
+
+body.dark-theme .filter-btn {
+  background: #1e293b !important;
+  color: #fdba74 !important;
+  border: 1px solid rgba(251, 146, 60, 0.45) !important;
+}
+
+body.dark-theme .filter-btn.active,
+body.dark-theme .filter-btn:hover {
+  background: linear-gradient(135deg, #ea580c, #c2410c) !important;
+  color: #ffffff !important;
+  border-color: #fb923c !important;
 }
 
 
@@ -602,82 +731,173 @@ body.dark-theme .dashboards-wrapper {
     inset 0 0 60px rgba(90, 10, 10, 0.15) !important;
 }
 
-/* Exception : cartes d'expérience (timeline) en bleu mer foncé */
-body.dark-theme .timeline-content {
-  background: linear-gradient(
-    135deg,
-    #003f5c 0%,
-    #001f2e 100%
-  ) !important;
-  border: 1px solid #006994 !important;
-  box-shadow:
-    0 4px 28px rgba(0, 105, 148, 0.35),
-    inset 0 0 60px rgba(0, 105, 148, 0.1) !important;
+/* Formations Scolaires (timeline) harmonisées avec les variables CSS */
+body.dark-theme .timeline-content,
+body.dark-theme #formations .timeline-content {
+  background: var(--card-bg) !important;
+  background-image: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow) !important;
+}
+
+body.dark-theme #formations .timeline-content:hover {
+  border-color: var(--accent-orange) !important;
+  box-shadow: 0 12px 32px rgba(234, 88, 12, 0.3) !important;
+}
+
+body.dark-theme #formations .formation-title,
+body.dark-theme #formations .timeline-content h3 {
+  color: var(--text-title) !important;
+}
+
+body.dark-theme #formations .lieu {
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme #formations .date,
+body.dark-theme #formations .formation-level-badge,
+body.dark-theme #formations .badge-delegue {
+  background: var(--badge-bg) !important;
+  border: var(--badge-border) !important;
+  color: var(--text-title) !important;
+}
+
+/* Expériences Professionnelles harmonisées avec les variables CSS (y compris carte Thales :first-child) */
+body.dark-theme #experience .exp-group-header h3,
+body.dark-theme #experience .exp-group-header i,
+body.dark-theme #experience .exp-group-title,
+body.dark-theme #experience .experience-subtitle,
+body.dark-theme #experience .experience-subtitle span {
+  color: var(--accent-orange) !important;
+}
+
+body.dark-theme #experience .timeline-content,
+body.dark-theme #experience .timeline-item > .timeline-content,
+body.dark-theme #experience .timeline--stages > .timeline-item:first-child > .timeline-content {
+  background: var(--card-bg) !important;
+  background-image: var(--card-bg) !important;
+  background-color: #0f172a !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow), inset 3px 0 0 var(--accent-orange) !important;
+}
+
+body.dark-theme #experience .timeline-content h3,
+body.dark-theme #experience .timeline-content .exp-title,
+body.dark-theme #experience .timeline-content .entreprise {
+  color: var(--text-title) !important;
+}
+
+body.dark-theme #experience .timeline-content .date,
+body.dark-theme #experience .timeline-content .lieu,
+body.dark-theme #experience .timeline-badge,
+body.dark-theme #experience .tech-chip {
+  background: var(--badge-bg) !important;
+  border: var(--badge-border) !important;
+  color: var(--text-title) !important;
+}
+
+body.dark-theme #experience .timeline-content li {
+  color: #e2e8f0 !important;
 }
 
 
-body.dark-theme .skill-category-v2 {
-  background: linear-gradient(145deg, #3b0764 0%, #1e0836 100%) !important;
-  border: 1px solid #6d28d9 !important;
-  box-shadow: 0 4px 20px rgba(109, 40, 217, 0.35), inset 0 0 60px rgba(109, 40, 217, 0.08) !important;
+body.dark-theme .skill-category-v2,
+body.dark-theme .skill-category-radar {
+  background: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow) !important;
 }
 
 body.dark-theme .skill-category-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: rgba(251, 146, 60, 0.25) !important;
 }
 
 body.dark-theme .skill-category-header h3 {
-  color: #ffffff !important;
+  color: var(--text-title) !important;
+}
+
+body.dark-theme .skill-category-header i {
+  color: var(--accent-orange) !important;
 }
 
 body.dark-theme .skill-tag-v2 {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: rgba(255, 255, 255, 0.9) !important;
+  background: var(--badge-bg) !important;
+  border: var(--badge-border) !important;
+  color: var(--text-title) !important;
 }
 
 body.dark-theme .skill-tag-v2 i {
-  color: #c4b5fd !important;
+  color: var(--accent-orange) !important;
 }
 
 body.dark-theme .skill-tag-v2:hover {
-  background: rgba(124, 58, 237, 0.3) !important;
-  border-color: #a78bfa !important;
+  background: linear-gradient(135deg, #ea580c, #c2410c) !important;
+  border-color: var(--accent-orange) !important;
   color: #ffffff !important;
 }
 
 body.dark-theme .certification-card {
-  background: linear-gradient(145deg, #052e16 0%, #01190b 100%) !important;
-  border: 1.5px solid #15803d !important;
-  box-shadow: 0 8px 25px rgba(21, 128, 61, 0.35) !important;
+  background: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow) !important;
 }
 
 body.dark-theme .certification-card:hover {
-  border-color: #22c55e !important;
-  box-shadow: 0 20px 40px rgba(21, 128, 61, 0.4) !important;
+  border-color: var(--accent-orange) !important;
+  box-shadow: 0 14px 34px rgba(234, 88, 12, 0.32) !important;
 }
 
+body.dark-theme .certification-card h3 {
+  color: var(--text-title) !important;
+}
+
+body.dark-theme .certification-card .certification-issuer,
+body.dark-theme .certification-card .certification-description {
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme .certification-card .certification-date {
+  display: inline-block !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: var(--badge-bg) !important;
+  border: var(--badge-border) !important;
+  color: var(--text-title) !important;
+}
+
+body.dark-theme .certification-card .certification-link {
+  background: linear-gradient(135deg, #c0392b, #ea580c) !important;
+  border: 1px solid var(--accent-orange) !important;
+  color: #ffffff !important;
+}
+
+/* Centres d'intérêt harmonisés avec les variables CSS */
 body.dark-theme .interest-card {
-  background: linear-gradient(145deg, #fef9c3 0%, #fde047 100%) !important;
-  border: 1.5px solid #eab308 !important;
-  box-shadow: 0 8px 32px rgba(234, 179, 8, 0.35) !important;
+  background: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  box-shadow: var(--glow) !important;
 }
 
 body.dark-theme .interest-card:hover {
-  border-color: #ca8a04 !important;
-  box-shadow: 0 20px 50px rgba(202, 138, 4, 0.4) !important;
+  border-color: var(--accent-orange) !important;
+  box-shadow: 0 14px 34px rgba(234, 88, 12, 0.32) !important;
 }
 
 body.dark-theme .interest-card h3 {
-  color: #713f12 !important;
+  color: var(--text-title) !important;
 }
 
 body.dark-theme .interest-card h3::after {
-  background: linear-gradient(90deg, #ca8a04, #eab308) !important;
+  background: linear-gradient(90deg, var(--accent-orange), rgba(255, 140, 58, 0.18)) !important;
 }
 
 body.dark-theme .interest-card p {
-  color: rgba(113, 63, 18, 0.85) !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme .interest-card .interest-icon,
+body.dark-theme .interest-card i {
+  color: var(--accent-orange) !important;
 }
 
 /* Exception : blocs de contact en fond noir */
@@ -749,24 +969,6 @@ body.dark-theme .info-card:hover {
       }
 
       body.dark-theme .personal-projects-box .projects-box-title,
-      body.dark-theme .personal-projects-box .project-mini-title,
-      body.dark-theme .personal-projects-box .personal-local-run h5 {
-        color: #1b5e20 !important;
-      }
-
-      body.dark-theme .personal-projects-box .project-mini-desc,
-      body.dark-theme .personal-projects-box .personal-local-run p {
-        color: #3e5944 !important;
-      }
-
-      body.dark-theme .personal-projects-box .project-mini-techs span {
-        color: #1b5e20 !important;
-      }
-
-      body.dark-theme .personal-projects-box .project-mini-links a {
-        color: #1b5e20 !important;
-      }
-
       body.dark-theme .personal-projects-box .project-mini-overlay span {
         color: #ffffff !important;
       }
@@ -1004,13 +1206,16 @@ if (linkedinBtn) {
     });
 }
 
-// Chatbox avec avatar, intelligence améliorée et QCM
+// Assistant virtuel intelligent bilingue (FR / EN)
 const chatboxToggle = document.getElementById('chatboxToggle');
 const chatboxClose = document.getElementById('chatboxClose');
+const chatboxReset = document.getElementById('chatboxReset');
+const chatboxResize = document.getElementById('chatboxResize');
 const chatbox = document.getElementById('chatbox');
 const chatInput = document.getElementById('chatInput');
 const sendButton = document.getElementById('sendButton');
 const chatboxMessages = document.getElementById('chatboxMessages');
+const chatQuickChips = document.getElementById('chatQuickChips');
 const chatboxHeader = document.querySelector('.chatbox-header');
 
 // Variables pour le déplacement
@@ -1022,297 +1227,342 @@ let initialY;
 let xOffset = 0;
 let yOffset = 0;
 
-// Base de connaissances sur le portfolio
+// Helper navigation fluide depuis le chat
+window.scrollToSection = function(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+function normalizeChatText(str) {
+    return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+}
+
+// Base de connaissances à jour (2026-2027)
 const knowledgeBase = {
-    nom: "Steve",
-    profession: "Étudiant en Big Data & Intelligence Artificielle",
-    site: "https://an-steve.github.io/Portefolio-de-Steve/",
-    
-    competences: [
-        "Python", "Machine Learning", "Deep Learning",
-        "Big Data", "SQL / NoSQL", "Power BI",
-        "HTML5", "CSS3", "JavaScript", "Git"
+    nom: "Steve ANTON NELCON",
+    profession: {
+        fr: "Alternant Ingénieur Data & IA chez Thales — Étudiant en Master 2 Ingénierie en Intelligence Artificielle (Université Paris 8)",
+        en: "Data & AI Apprentice Engineer at Thales — Master's student in AI Engineering (Université Paris 8)"
+    },
+    competences: {
+        iaData: ["Python", "Machine Learning", "Deep Learning (CNN / PyTorch)", "Big Data", "SQL / NoSQL", "Power BI", "Analyse de données"],
+        webDev: ["HTML5", "CSS3", "JavaScript", "PHP", "Git / GitHub", "APIs REST"]
+    },
+    experiences: [
+        { fr: "Thales (Oct. 2026 – Sept. 2027) : Alternance Data & IA", en: "Thales (Oct 2026 – Sep 2027): Data & AI Apprenticeship" },
+        { fr: "Capgemini (Juin – Sept. 2026) : Stage Ingénieur Data & Automatisation IA", en: "Capgemini (Jun – Sep 2026): Data & AI Automation Intern" },
+        { fr: "TiqTec (Mai – Juil. 2025) : Stage Développeur Web & Application", en: "TiqTec (May – Jul 2025): Web & App Developer Intern" },
+        { fr: "StreamVision (2024) : Affichage dynamique (JO 2024)", en: "StreamVision (2024): Digital Signage (Paris 2024 Olympics)" },
+        { fr: "Diocèse de Nanterre (Depuis sept. 2024) : Bénévolat & encadrement", en: "Diocese of Nanterre (Since Sep 2024): Volunteering & Youth Supervision" }
     ],
-    
     certifications: [
-        "Introduction à l'IA moderne (Cisco Networking Academy)",
-        "CACES", "PIX", "TOEIC", "KET"
+        "Agent IA & Claude (2026)",
+        "Cisco Cybersecurity, Modern AI, Data Analytics, Data Science, Python Essentials (2026)",
+        "Power BI, SQL & Excel (2026)",
+        "PIX (2024), TOEIC, Cambridge KET, CACES"
     ],
-    
     contact: {
         email: "antonsteve05@gmail.com",
-        github: "an-Steve",
-        linkedin: "www.linkedin.com/in/ansteve"
-    },
-    
-    sections: [
-        "Accueil",
-        "À propos",
-        "Formations",
-        "Compétences",
-        "Expériences",
-        "Projets",
-        "Certifications",
-        "Contact"
+        github: "github.com/an-Steve",
+        linkedin: "linkedin.com/in/ansteve"
+    }
+};
+
+const chatQuickPrompts = {
+    fr: [
+        { label: "🎯 Synthèse Recruteur", query: "Synthèse Recruteur" },
+        { label: "🎓 Parcours & Master", query: "Quel est son parcours et son Master ?" },
+        { label: "💼 Expériences", query: "Parle-moi de ses expériences (Thales, Capgemini)" },
+        { label: "🚀 Projets IA & Data", query: "Quels projets a-t-il réalisés ?" },
+        { label: "🛠️ Compétences", query: "Quelles sont ses compétences ?" },
+        { label: "🏆 Certifications", query: "Quelles certifications a-t-il ?" },
+        { label: "📄 CV & Contact", query: "Comment le contacter et télécharger son CV ?" }
     ],
-    
-    projets: [
-        "Projets Big Data et analyse de données",
-        "Modèles de Machine Learning",
-        "Applications web et automatisation",
-        "Intégrations d'IA"
-    ],
-    
-    experiences: [
-        "Ingénieur Data & Automatisation IA — Capgemini",
-        "Développeur Web & Application — TiqTec"
+    en: [
+        { label: "🎯 Recruiter Summary", query: "Recruiter Summary" },
+        { label: "🎓 Education & Master", query: "What is his education and Master degree?" },
+        { label: "💼 Experience", query: "Tell me about his experience (Thales, Capgemini)" },
+        { label: "🚀 AI & Data Projects", query: "What projects has he built?" },
+        { label: "🛠️ Skills", query: "What are his technical skills?" },
+        { label: "🏆 Certifications", query: "What certifications does he have?" },
+        { label: "📄 CV & Contact", query: "How can I contact him or download his CV?" }
     ]
 };
-// QCM disponibles
-const qcmQuestions = {
-    decouverte: {
-        question: "Que souhaitez-vous découvrir en priorité ?",
-        options: [
-            { text: "Ses compétences techniques", response: "competences" },
-            { text: "Ses projets réalisés", response: "projets" },
-            { text: "Comment le contacter", response: "contact" },
-            { text: "Son parcours", response: "parcours" }
-        ]
-    },
-    aide: {
-        question: "Comment puis-je vous aider ?",
-        options: [
-            { text: "Explorer le portfolio", response: "explorer" },
-            { text: "Voir les technologies", response: "competences" },
-            { text: "Informations de contact", response: "contact" },
-            { text: "Discuter d'un projet", response: "projet-discussion" }
-        ]
-    },
-    navigation: {
-        question: "Où voulez-vous aller ?",
-        options: [
-            { text: "Accueil", response: "accueil" },
-            { text: "À propos", response: "apropos" },
-            { text: "Compétences", response: "competences" },
-            { text: "Projets", response: "projets" }
-        ]
-    },
-    services: {
-        question: "Quel type de service recherchez-vous ?",
-        options: [
-            { text: "Création de site web", response: "site-web" },
-            { text: "Application mobile", response: "app-mobile" },
-            { text: "Design UI/UX", response: "design" },
-            { text: "Maintenance/Amélioration", response: "maintenance" }
-        ]
-    }
-};
 
-// Réponses aux choix QCM
-const qcmResponses = {
-    competences: `<strong>${knowledgeBase.nom}</strong> maîtrise plusieurs technologies :<br><br><strong>Frontend :</strong> HTML5, CSS3, JavaScript, React<br><strong>Backend :</strong> Node.js, Express.js, MongoDB<br><strong>Outils :</strong> Git, Responsive Design, UI/UX<br><br>Voulez-vous en savoir plus sur une technologie spécifique ?`,
-    
-    projets: `Voici les types de projets réalisés par <strong>${knowledgeBase.nom}</strong> :<br><br>${knowledgeBase.projets.map(p => `• ${p}`).join('<br>')}<br><br>Consultez la section <strong>"Projets"</strong> pour voir le portfolio complet !`,
-    
-    contact: `Pour contacter <strong>${knowledgeBase.nom}</strong> :<br><br><strong>Email :</strong> ${knowledgeBase.contact.email}<br><strong>LinkedIn :</strong> ${knowledgeBase.contact.linkedin}<br><strong>GitHub :</strong> github.com/${knowledgeBase.contact.github}<br><br><button class="chat-link-btn" onclick="scrollToSection('contact')">Aller à la section Contact →</button>`,    
-    parcours: `<strong>${knowledgeBase.nom}</strong> est un <strong>${knowledgeBase.profession}</strong> passionné par le développement web moderne.<br><br>Retrouvez son parcours complet dans la section <strong>"À propos"</strong><br>Consultez ses réalisations dans <strong>"Projets"</strong><br><br>Que voulez-vous savoir d'autre ?`,
-    
-    explorer: `Explorons le portfolio ensemble !<br><br>Vous pouvez :<br>• Découvrir les compétences techniques<br>• Voir les projets réalisés<br>• En apprendre plus sur le parcours<br>• Obtenir les coordonnées<br><br>Par quoi voulez-vous commencer ?`,
-    
-    accueil: `Pour retourner à l'<strong>accueil</strong> :<br><br>• Cliquez sur le logo en haut<br>• Ou sur <strong>"Accueil"</strong> dans le menu<br><br>C'est la page principale du portfolio !`,
-    
-    apropos: `La section <strong>"À propos"</strong> contient :<br><br>• Le parcours de ${knowledgeBase.nom}<br>• Ses motivations<br>• Sa vision du développement web<br><br>Cliquez sur <strong>"À propos"</strong> dans le menu pour y accéder !`,
-    
-    "site-web": `<strong>${knowledgeBase.nom}</strong> crée des sites web :<br><br>• Responsive et modernes<br>• Optimisés pour le SEO<br>• Performance optimale<br>• Design sur mesure<br><br>Contactez-le pour discuter de votre projet !`,
-    
-    "app-mobile": `Développement d'applications web progressives <strong>(PWA)</strong> qui fonctionnent comme des apps mobiles !<br><br>• Expérience mobile fluide<br>• Performances optimales<br>• Fonctionnement offline<br><br>Intéressé ? Contactez <strong>${knowledgeBase.nom}</strong> !`,
-    
-    design: `<strong>Design UI/UX professionnel :</strong><br><br>• Interfaces modernes et intuitives<br>• Design system cohérent<br>• Animations fluides<br>• Mobile-first approach<br><br>Discutons de votre vision !`,
-    
-    maintenance: `<strong>Services de maintenance et amélioration :</strong><br><br>• Corrections de bugs<br>• Optimisation des performances<br>• Nouvelles fonctionnalités<br>• Sécurité renforcée<br><br>Parlons de vos besoins !`,
-    
-    "projet-discussion": `Excellent ! Pour discuter de votre projet :<br><br><strong>1.</strong> Rendez-vous dans la section <strong>"Contact"</strong><br><strong>2.</strong> Remplissez le formulaire<br><strong>3.</strong> Décrivez votre projet<br><strong>4.</strong> ${knowledgeBase.nom} vous répondra rapidement !<br><br>Ou utilisez les coordonnées pour un contact direct !`
-};
-
-// Fonction pour créer un QCM
-function createQCM(qcmKey) {
-    const qcm = qcmQuestions[qcmKey];
-    if (!qcm) return;
-    
-    const qcmDiv = document.createElement('div');
-    qcmDiv.className = 'message bot-message qcm-message';
-    
-    const avatar = document.createElement('div');
-    avatar.className = 'message-avatar';
-    avatar.textContent = '🤖';
-    
-    const content = document.createElement('div');
-    content.className = 'message-content qcm-content';
-    
-    const questionText = document.createElement('p');
-    questionText.textContent = qcm.question;
-    questionText.style.marginBottom = '10px';
-    questionText.style.fontWeight = '600';
-    content.appendChild(questionText);
-    
-    const optionsContainer = document.createElement('div');
-    optionsContainer.className = 'qcm-options';
-    
-    qcm.options.forEach(option => {
-        const button = document.createElement('button');
-        button.className = 'qcm-option';
-        button.textContent = option.text;
-        button.onclick = () => handleQCMResponse(option.response, option.text);
-        optionsContainer.appendChild(button);
+function renderQuickChips(customPrompts = null) {
+    if (!chatQuickChips) return;
+    const lang = currentLang === 'en' ? 'en' : 'fr';
+    const prompts = customPrompts || chatQuickPrompts[lang];
+    chatQuickChips.innerHTML = '';
+    prompts.forEach(item => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chat-chip-btn';
+        chip.textContent = item.label;
+        chip.addEventListener('click', () => {
+            if (chatInput) {
+                chatInput.value = item.query;
+                sendMessage();
+            }
+        });
+        chatQuickChips.appendChild(chip);
     });
-    
-    content.appendChild(optionsContainer);
-    qcmDiv.appendChild(avatar);
-    qcmDiv.appendChild(content);
-    
-    chatboxMessages.appendChild(qcmDiv);
-    chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
 }
 
-// Gérer la réponse au QCM
-function handleQCMResponse(responseKey, selectedText) {
-    addMessage(selectedText, true);
-    showTypingIndicator();
-    setTimeout(() => {
-        removeTypingIndicator();
-        const response = qcmResponses[responseKey];
-        if (response) {
-            addMessage(response, false);
+function getAssistantWelcome() {
+    if (currentLang === 'en') {
+        return `Hello! I'm <strong>Steve's Portfolio Assistant</strong>.<br><br>Ask me anything about his <strong>AI &amp; Data Master's</strong>, his experience at <strong>Thales &amp; Capgemini</strong>, his <strong>projects</strong>, <strong>certifications</strong>, or <strong>CV</strong> — or pick a topic below!`;
+    }
+    return `Bonjour ! Je suis <strong>l'assistant virtuel de Steve</strong>.<br><br>Posez-moi vos questions sur son <strong>Master 2 IA</strong>, son alternance chez <strong>Thales</strong>, son stage chez <strong>Capgemini</strong>, ses <strong>projets</strong>, <strong>certifications</strong> ou son <strong>CV</strong>, ou cliquez sur une suggestion ci-dessous !`;
+}
+
+function resetChatbox() {
+    if (!chatboxMessages) return;
+    chatboxMessages.innerHTML = '';
+    addMessage(getAssistantWelcome(), false);
+    renderQuickChips();
+}
+
+let lastChatTopic = null;
+
+const chatIntents = [
+    {
+        id: 'recruiter_synthesis',
+        patterns: [/\bsynthese\b/, /\brecruteur\b/, /\brecruiter\b/, /\bsummary\b/, /\bposte cible\b/, /\badequation\b/],
+        reply: (isEn) => isEn
+            ? `<strong>AI Recruiter Synthesis</strong><br>Select a target role to generate a tailored summary of Steve's profile:<div class="chat-recruiter-roles"><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('ai-engineer')">AI / LLM Engineer</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('data-scientist')">Data Scientist</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('data-analyst')">Data Analyst / BI</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('fullstack')">Web Developer</button></div>`
+            : `<strong>Synthèse Recruteur IA</strong><br>Choisissez un poste cible pour générer un résumé adapté du profil de Steve :<div class="chat-recruiter-roles"><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('ai-engineer')">Ingénieur IA / LLM</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('data-scientist')">Data Scientist</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('data-analyst')">Data Analyst / BI</button><button type="button" class="chat-recruiter-btn" onclick="selectRecruiterRole('fullstack')">Développeur Web</button></div>`
+    },
+    {
+        id: 'thales',
+        patterns: [/\bthales\b/, /\balternance\b/, /\bapprentice/],
+        reply: (isEn) => isEn
+            ? `<strong>Thales — Data &amp; AI Apprenticeship</strong><br><em>Oct. 2026 – Sept. 2027</em><br><br>Steve works as a Data &amp; AI Apprentice Engineer alongside his Master 2 in AI Engineering at Université Paris 8.<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">View Experience →</button>`
+            : `<strong>Thales — Alternance Data &amp; IA</strong><br><em>05 oct. 2026 – 30 sept. 2027</em><br><br>Steve y réalise son alternance d'Ingénieur Data &amp; IA en parallèle de son Master 2 Ingénierie en Intelligence Artificielle (Paris 8).<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">Voir l'expérience Thales →</button>`,
+        followUp: {
+            fr: [
+                { label: "🎓 Master 2 IA", query: "Quel est son Master ?" },
+                { label: "💼 Stage Capgemini", query: "Parle-moi de son stage chez Capgemini" },
+                { label: "🛠️ Compétences", query: "Quelles sont ses compétences ?" }
+            ],
+            en: [
+                { label: "🎓 Master 2 AI", query: "What is his Master degree?" },
+                { label: "💼 Capgemini Intern", query: "Tell me about Capgemini" },
+                { label: "🛠️ Skills", query: "What are his skills?" }
+            ]
         }
-    }, 900);
-}
+    },
+    {
+        id: 'capgemini',
+        patterns: [/\bcapgemini\b/],
+        reply: (isEn) => isEn
+            ? `<strong>Capgemini — Data &amp; AI Automation Intern</strong><br><em>June – Sept. 2026</em><br><br>Steve worked on Data Engineering and AI-driven automation workflows during his internship at Capgemini.<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">View Experience →</button>`
+            : `<strong>Capgemini — Stage Ingénieur Data &amp; Automatisation IA</strong><br><em>8 juin – 8 septembre 2026</em><br><br>Steve a travaillé sur l'ingénierie de la donnée et l'automatisation par IA lors de son stage chez Capgemini.<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">Voir le stage Capgemini →</button>`,
+        followUp: {
+            fr: [
+                { label: "🏢 Alternance Thales", query: "Parle-moi de Thales" },
+                { label: "🚀 Projets IA", query: "Quels projets a-t-il réalisés ?" }
+            ],
+            en: [
+                { label: "🏢 Thales", query: "Tell me about Thales" },
+                { label: "🚀 AI Projects", query: "What projects has he built?" }
+            ]
+        }
+    },
+    {
+        id: 'who_is_steve',
+        patterns: [/\bqui est steve\b/, /\bpresente.*steve\b/, /\bparle.*steve\b/, /\bwho is steve\b/, /\babout steve\b/, /\ba propos\b/, /\bprofil\b/, /\blocalisation\b/, /\bparis\b/, /\bhabite\b/, /\bou\s+est\b/],
+        reply: (isEn) => isEn
+            ? `<strong>${knowledgeBase.nom}</strong> is based in <strong>Paris (Île-de-France)</strong>.<br><br>• <strong>Education:</strong> Master 2 in AI Engineering at Université Paris 8 (expected Sept. 2027)<br>• <strong>Current role:</strong> Data &amp; AI Apprentice at <strong>Thales</strong><br>• <strong>Past internships:</strong> <strong>Capgemini</strong> (2026), <strong>TiqTec</strong> (2025)<br><br><button class="chat-link-btn" onclick="scrollToSection('about')">About Steve →</button>`
+            : `<strong>${knowledgeBase.nom}</strong> est basé à <strong>Paris (Île-de-France)</strong>.<br><br>• <strong>Formation :</strong> Master 2 Ingénierie en Intelligence Artificielle à l'Université Paris 8 (diplôme prévu sept. 2027)<br>• <strong>Poste actuel :</strong> Alternant Data &amp; IA chez <strong>Thales</strong><br>• <strong>Expériences passées :</strong> <strong>Capgemini</strong> (2026), <strong>TiqTec</strong> (2025)<br><br><button class="chat-link-btn" onclick="scrollToSection('about')">Voir À propos →</button>`
+    },
+    {
+        id: 'education',
+        patterns: [/\bmaster\b/, /\bformation\w*/, /\betude\w*/, /\bdiplome\w*/, /\bparis\s*8\b/, /\buniversite\w*/, /\bparcours\b/, /\beducation\b/, /\bdegree\w*/, /\bbts\b/, /\blicence\b/, /\bbac\b/, /\becole\w*/],
+        reply: (isEn) => isEn
+            ? `<strong>Education &amp; Master's Degree:</strong><br>• <strong>2026 – 2027:</strong> Master 2 in Artificial Intelligence Engineering — Université Paris 8 <em>(graduation expected Sept. 2027)</em><br>• <strong>2025 – 2026:</strong> Master 1 Computer Science &amp; Big Data — Paris 8<br>• <strong>2024 – 2025:</strong> Bachelor's degree (Licence)<br>• <strong>2022 – 2024:</strong> BTS<br><br><button class="chat-link-btn" onclick="scrollToSection('formations')">View Education →</button>`
+            : `<strong>Parcours universitaire :</strong><br>• <strong>2026 – 2027 :</strong> Master 2 Ingénierie en Intelligence Artificielle — Université Paris 8 <em>(diplôme prévu en sept. 2027)</em><br>• <strong>2025 – 2026 :</strong> Master 1 Informatique &amp; Big Data — Paris 8<br>• <strong>2024 – 2025 :</strong> Licence<br>• <strong>2022 – 2024 :</strong> BTS<br><br><button class="chat-link-btn" onclick="scrollToSection('formations')">Voir les formations →</button>`
+    },
+    {
+        id: 'experience',
+        patterns: [/\bexperience\w*/, /\btiqtec\b/, /\bstreamvision\b/, /\bdiocese\b/, /\bstage\w*/, /\bemploi\w*/, /\btravail\w*/, /\bintern\w*/, /\bcareer\b/, /\bposte\w*/],
+        reply: (isEn) => {
+            const list = knowledgeBase.experiences.map(e => `• ${isEn ? e.en : e.fr}`).join('<br>');
+            return isEn
+                ? `<strong>Professional Experience:</strong><br>${list}<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">View Experience →</button>`
+                : `<strong>Expériences professionnelles :</strong><br>${list}<br><br><button class="chat-link-btn" onclick="scrollToSection('experience')">Voir les expériences →</button>`;
+        }
+    },
+    {
+        id: 'skills',
+        patterns: [/\bcompetence\w*/, /\bskill\w*/, /\btechno\w*/, /\blangage\w*/, /\bpython\b/, /\bsql\b/, /\bnosql\b/, /\bpower\s*bi\b/, /\bmachine\s*learning\b/, /\bdeep\s*learning\b/, /\bbig\s*data\b/, /\boutil\w*/, /\bstack\b/, /\bmaitrise\w*/, /\bframework\w*/, /\bjavascript\b/, /\bhtml\b/, /\bcss\b/, /\bgit\b/, /\bia\b/, /\bai\b/],
+        reply: (isEn) => isEn
+            ? `<strong>Technical Stack:</strong><br>• <strong>AI &amp; Data:</strong> ${knowledgeBase.competences.iaData.join(', ')}<br>• <strong>Web &amp; Tools:</strong> ${knowledgeBase.competences.webDev.join(', ')}<br><br><button class="chat-link-btn" onclick="scrollToSection('skills')">View Skills →</button>`
+            : `<strong>Compétences techniques :</strong><br>• <strong>IA &amp; Data :</strong> ${knowledgeBase.competences.iaData.join(', ')}<br>• <strong>Web &amp; Outils :</strong> ${knowledgeBase.competences.webDev.join(', ')}<br><br><button class="chat-link-btn" onclick="scrollToSection('skills')">Voir les compétences →</button>`
+    },
+    {
+        id: 'projects',
+        patterns: [/\bprojet\w*/, /\brealisation\w*/, /\btravaux\b/, /\bcnn\b/, /\bdashboard\w*/, /\bsuperkart\b/, /\bmeteo\b/, /\bagent\b/, /\bproject\w*/, /\bportfolio\b/, /\bdemo\w*/, /\bandroid\b/, /\bjeu\b/],
+        reply: (isEn) => isEn
+            ? `<strong>Featured Projects:</strong><br>• <strong>AI &amp; Deep Learning:</strong> CNN image classification in Python, Catholic AI Agent, CV Analyzer<br>• <strong>Data &amp; BI:</strong> Power BI &amp; API Dashboards (Economy, Employment, Health, Astronomy, Weather)<br>• <strong>Web &amp; Apps:</strong> Android Studio app, SuperKart 3D game, E-commerce &amp; interactive sites<br><br><button class="chat-link-btn" onclick="scrollToSection('projects')">Explore Projects →</button>`
+            : `<strong>Projets phares :</strong><br>• <strong>IA &amp; Deep Learning :</strong> Réseaux de Neurones Convolutifs (CNN) en Python, Agent IA, Analyseur de CV<br>• <strong>Data &amp; BI :</strong> Dashboards (Économie, Emploi, Santé, Astronomie, Météo API, Power BI)<br>• <strong>Web &amp; Apps :</strong> Application Android Studio, SuperKart 3D, sites web interactifs<br><br><button class="chat-link-btn" onclick="scrollToSection('projects')">Voir les projets →</button>`
+    },
+    {
+        id: 'certifications',
+        patterns: [/\bcertif\w*/, /\bcisco\b/, /\bpix\b/, /\btoeic\b/, /\bket\b/, /\bcaces\b/, /\bclaude\b/, /\bbadge\w*/],
+        reply: (isEn) => {
+            const certs = knowledgeBase.certifications.map(c => `• ${c}`).join('<br>');
+            return isEn
+                ? `<strong>Certifications:</strong><br>${certs}<br><br><button class="chat-link-btn" onclick="scrollToSection('certifications')">View Certifications →</button>`
+                : `<strong>Certifications obtenues :</strong><br>${certs}<br><br><button class="chat-link-btn" onclick="scrollToSection('certifications')">Voir les certifications →</button>`;
+        }
+    },
+    {
+        id: 'cv',
+        patterns: [/\bcv\b/, /\bresume\b/, /\bcurriculum\b/, /\btelecharg\w*/, /\bdownload\w*/, /\bpdf\b/],
+        reply: (isEn) => isEn
+            ? `You can download Steve's latest CV directly here:<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Download CV (PDF)</a>`
+            : `Vous pouvez télécharger le CV de Steve directement ici :<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Télécharger le CV (PDF)</a>`
+    },
+    {
+        id: 'contact',
+        patterns: [/\bcontact\w*/, /\bemail\w*/, /\bmail\b/, /\bjoindre\b/, /\becrire\b/, /\bgithub\b/, /\blinkedin\b/, /\bdisponib\w*/, /\bdispo\b/, /\bhire\b/, /\btelephone\b/, /\bphone\b/],
+        reply: (isEn) => isEn
+            ? `<strong>Contact Steve:</strong><br>• <strong>Email:</strong> ${knowledgeBase.contact.email}<br>• <strong>LinkedIn:</strong> ${knowledgeBase.contact.linkedin}<br>• <strong>GitHub:</strong> ${knowledgeBase.contact.github}<br><br><button class="chat-link-btn" onclick="scrollToSection('contact')">Go to Contact →</button>`
+            : `<strong>Contacter Steve :</strong><br>• <strong>Email :</strong> ${knowledgeBase.contact.email}<br>• <strong>LinkedIn :</strong> ${knowledgeBase.contact.linkedin}<br>• <strong>GitHub :</strong> ${knowledgeBase.contact.github}<br><br><button class="chat-link-btn" onclick="scrollToSection('contact')">Aller à Contact →</button>`
+    },
+    {
+        id: 'how_are_you',
+        patterns: [/\bcomment vas[- ]tu\b/, /\bcomment tu vas\b/, /\bca va\b/, /\btu vas bien\b/, /\bcomment allez[- ]vous\b/, /\bhow are you\b/, /\bhow'?s it going\b/, /\bwhat'?s up\b/],
+        reply: (isEn) => isEn
+            ? `I'm doing great, thanks for asking! I'm ready to help you explore <strong>Steve's portfolio</strong>. Would you like to see his <strong>Master 2 in AI</strong>, his <strong>Thales &amp; Capgemini experience</strong>, or his <strong>projects</strong>?`
+            : `Je vais très bien, merci de demander ! Je suis prêt à vous faire découvrir le portfolio de <strong>Steve</strong>. Voulez-vous explorer son <strong>Master 2 IA</strong>, ses expériences chez <strong>Thales &amp; Capgemini</strong> ou ses <strong>projets</strong> ?`
+    },
+    {
+        id: 'need_help',
+        patterns: [/\bbesoin d'aide\b/, /\baide[- ]moi\b/, /\bpeux[- ]tu m'aider\b/, /\bpourriez[- ]vous m'aider\b/, /\bcomment ca marche\b/, /\bje suis perdu\b/, /\bque peux[- ]tu faire\b/, /\bhelp me\b/, /\bneed help\b/, /\bwhat can you do\b/, /\baide\b/, /\bhelp\b/],
+        reply: (isEn) => isEn
+            ? `Of course! Here is how I can help you:<br>• <strong>Education:</strong> Master 2 AI Engineering (Paris 8, expected Sept. 2027)<br>• <strong>Experience:</strong> Thales, Capgemini, TiqTec, StreamVision<br>• <strong>Projects &amp; Skills:</strong> AI, Deep Learning, Data, Power BI, Web<br>• <strong>CV &amp; Contact:</strong> Direct PDF download &amp; email/LinkedIn<br><br>Click any suggestion below or type your question!`
+            : `Bien sûr, je suis là pour ça ! Je peux vous renseigner sur :<br>• <strong>Son parcours :</strong> Master 2 IA (Paris 8, diplôme prévu sept. 2027)<br>• <strong>Ses expériences :</strong> Thales, Capgemini, TiqTec, StreamVision<br>• <strong>Ses projets &amp; compétences :</strong> IA, Deep Learning, Data, Power BI, Web<br>• <strong>Son CV &amp; contact :</strong> Téléchargement PDF, email, LinkedIn, GitHub<br><br>Cliquez sur un bouton ci-dessous ou posez-moi directement votre question !`
+    },
+    {
+        id: 'recruiter_fit',
+        patterns: [/\bpourquoi\b.*\b(steve|recruter|choisir|lui)\b/, /\bqualite\w*/, /\bpoint\w* fort\w*/, /\batout\w*/, /\bmotivation\w*/, /\bwhy hire\b/, /\bstrength\w*/],
+        reply: (isEn) => isEn
+            ? `<strong>Why Steve?</strong><br>• <strong>Solid academic &amp; practical background:</strong> Master 2 in AI Engineering + real-world experience at <strong>Thales</strong> and <strong>Capgemini</strong><br>• <strong>Dual profile:</strong> AI/Data Science (Python, CNN, Big Data, Power BI) &amp; Web Engineering<br>• <strong>Leadership &amp; commitment:</strong> Class representative and active volunteer since 2024.`
+            : `<strong>Les points forts de Steve :</strong><br>• <strong>Double compétence terrain :</strong> Master 2 IA (Paris 8) combiné à des expériences concrètes chez <strong>Thales</strong> et <strong>Capgemini</strong><br>• <strong>Profil complet :</strong> Data/IA (Python, CNN, Big Data, Power BI) + Développement Web<br>• <strong>Engagement :</strong> Délégué de classe et bénévole actif depuis 2024.`
+    },
+    {
+        id: 'languages_spoken',
+        patterns: [/\blangue\w*/, /\banglais\b/, /\bfrancais\b/, /\bbilingue\b/, /\benglish\b/, /\bfrench\b/],
+        reply: (isEn) => isEn
+            ? `<strong>Languages:</strong><br>• <strong>French:</strong> Native<br>• <strong>English:</strong> Technical &amp; professional proficiency (TOEIC &amp; Cambridge KET certified).`
+            : `<strong>Langues parlées :</strong><br>• <strong>Français :</strong> Langue maternelle<br>• <strong>Anglais :</strong> Niveau professionnel et technique (certifié TOEIC &amp; Cambridge KET).`
+    },
+    {
+        id: 'hobbies_interests',
+        patterns: [/\bloisir\w*/, /\bpassion\w*/, /\binteret\w*/, /\bsport\w*/, /\bbenevol\w*/, /\btennis\b/, /\bbadminton\b/, /\bjeux?\b/, /\bhobb\w*/],
+        reply: (isEn) => isEn
+            ? `<strong>Interests &amp; Volunteering:</strong><br>• <strong>Volunteering:</strong> Youth activities &amp; supervision at the Diocese of Saint-Denis / Nanterre since Sept. 2024<br>• <strong>Sports:</strong> Tennis and Badminton<br>• <strong>Video Games:</strong> Passion for gaming &amp; 3D web games.<br><br><button class="chat-link-btn" onclick="scrollToSection('interests')">View Interests →</button>`
+            : `<strong>Centres d'intérêt :</strong><br>• <strong>Bénévolat :</strong> Encadrement et animation de jeunes au Diocèse depuis septembre 2024<br>• <strong>Sports :</strong> Tennis et Badminton en club<br>• <strong>Jeux vidéo :</strong> Passion pour le gaming et la création de mini-jeux 3D.<br><br><button class="chat-link-btn" onclick="scrollToSection('interests')">Voir les centres d'intérêt →</button>`
+    },
+    {
+        id: 'identity',
+        patterns: [/\bqui es[- ]tu\b/, /\bqui etes[- ]vous\b/, /\bc'est quoi\b/, /\bwho are you\b/, /\bassistant\b/, /\bbot\b/],
+        reply: (isEn) => isEn
+            ? `I'm <strong>Steve's AI Portfolio Assistant</strong>. Ask me about his Master 2 in AI, Thales/Capgemini experience, skills, projects, certifications, or CV!`
+            : `Je suis <strong>l'assistant virtuel du portfolio de Steve</strong>. Demandez-moi des infos sur son Master 2 IA, Thales, Capgemini, ses compétences, projets, certifications ou son CV !`
+    },
+    {
+        id: 'greeting',
+        patterns: [/^(bonjour|salut|hello|hey|hi|coucou|bonsoir)\b/, /\b(bonjour|salut|hello|hey|coucou|bonsoir)\b/],
+        reply: (isEn) => isEn
+            ? `Hello! Welcome to <strong>${knowledgeBase.nom}</strong>'s portfolio. How can I help you explore his profile today?`
+            : `Bonjour ! Ravi de vous accueillir sur le portfolio de <strong>${knowledgeBase.nom}</strong>. Que souhaitez-vous découvrir ?`
+    },
+    {
+        id: 'thanks',
+        patterns: [/\bmerci\w*/, /\bthanks?\b/, /\bthank you\b/, /\bcool\b/, /\bsuper\b/, /\bgenial\b/, /\bparfait\b/, /\btop\b/],
+        reply: (isEn) => isEn
+            ? `You're welcome! Let me know if you need anything else.`
+            : `Avec plaisir ! N'hésitez pas si vous avez d'autres questions sur le profil de Steve.`
+    },
+    {
+        id: 'bye',
+        patterns: [/\bau revoir\b/, /\bbye\b/, /\ba bientot\b/, /\bciao\b/, /\bgoodbye\b/],
+        reply: (isEn) => isEn
+            ? `Goodbye! Thanks for visiting Steve's portfolio.`
+            : `Au revoir et merci pour votre visite sur le portfolio de Steve !`
+    }
+];
 
-// Fonction pour analyser et répondre intelligemment
 function getBotResponse(userMessage) {
-    const message = userMessage.toLowerCase();
-    
-    // Salutations variées
-    if (message.match(/\b(bonjour|salut|hello|hey|hi|coucou|bonsoir)\b/)) {
-        const salutations = [
-            `<strong>Bonjour !</strong><br><br>Ravi de vous accueillir sur le portfolio de <strong>${knowledgeBase.nom}</strong>.<br><br>Comment puis-je vous aider aujourd'hui ?`,
-            `<strong>Salut !</strong><br><br>Bienvenue ! Je suis là pour vous guider sur le portfolio de <strong>${knowledgeBase.nom}</strong>.<br><br>Une question ?`,
-            `<strong>Hello !</strong><br><br>Enchanté de vous voir ici !<br><br>Que souhaitez-vous découvrir sur <strong>${knowledgeBase.nom}</strong> ?`
-        ];
-        const randomGreeting = salutations[Math.floor(Math.random() * salutations.length)];
-        setTimeout(() => createQCM('decouverte'), 1000);
-        return randomGreeting;
+    const msg = normalizeChatText(userMessage);
+    const isEn = currentLang === 'en' || /\b(what|who|how|where|why|need|help|tell me|skills|projects|education|experience|download|contact him|recruiter|summary)\b/.test(msg);
+
+    // Gérer les relances contextuelles ("plus de détails", "et ensuite", etc.)
+    if (lastChatTopic && /\b(plus|detail\w*|encore|more|suite)\b/.test(msg)) {
+        if (lastChatTopic === 'experience') {
+            return chatIntents.find(i => i.id === 'thales').reply(isEn);
+        }
+        if (lastChatTopic === 'education') {
+            return chatIntents.find(i => i.id === 'skills').reply(isEn);
+        }
     }
-    
-    // Questions sur l'identité
-    if (message.match(/\b(qui es-tu|qui êtes-vous|c'est quoi|qu'est-ce)\b/)) {
-        return `Je suis l'<strong>assistant virtuel intelligent</strong> de ${knowledgeBase.nom} !<br><br>Je suis ici pour vous aider à :<br>• Naviguer sur son portfolio<br>• Répondre à vos questions<br>• Vous guider<br><br>N'hésitez pas à me solliciter !`;
+
+    // Scoring multi-intentions
+    const scored = chatIntents.map(intent => {
+        let score = 0;
+        for (const regex of intent.patterns) {
+            if (regex.test(msg)) score += 1;
+        }
+        // Bonus si intention spécifique (thales, capgemini, cv, contact)
+        if (score > 0 && ['thales', 'capgemini', 'who_is_steve', 'cv'].includes(intent.id)) {
+            score += 0.5;
+        }
+        return { intent, score };
+    }).filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    if (scored.length > 0) {
+        const primary = scored[0].intent;
+        lastChatTopic = primary.id;
+
+        if (primary.followUp) {
+            renderQuickChips(primary.followUp[isEn ? 'en' : 'fr']);
+        } else {
+            renderQuickChips();
+        }
+
+        // Si l'utilisateur combine explicitement CV + Contact (ex: chip "CV & Contact")
+        if (scored.length >= 2 && scored.some(s => s.intent.id === 'cv') && scored.some(s => s.intent.id === 'contact')) {
+            const cvReply = chatIntents.find(i => i.id === 'cv').reply(isEn);
+            const contactReply = chatIntents.find(i => i.id === 'contact').reply(isEn);
+            return `${contactReply}<br><br>${cvReply}`;
+        }
+
+        return primary.reply(isEn);
     }
-    
-    // Questions sur Steve - plus détaillées
-    if (message.match(/\b(qui est steve|parle.*steve|présente.*steve)\b/)) {
-        setTimeout(() => createQCM('decouverte'), 1000);
-        return `<strong>${knowledgeBase.nom}</strong> est un <strong>${knowledgeBase.profession}</strong> créatif et passionné !<br><br>• Il crée des expériences web modernes et performantes<br>• Spécialisé en développement frontend et backend<br>• Toujours à la pointe des nouvelles technologies<br><br>Que voulez-vous savoir de plus ?`;
-    }
-    
-    // Compétences détaillées
-    if (message.match(/\b(compétence|skill|technologie|langage|maîtrise|outil|framework)\b/)) {
-        setTimeout(() => createQCM('navigation'), 1200);
-        return `<strong>${knowledgeBase.nom}</strong> possède un large éventail de compétences !<br><br><strong>Frontend :</strong> HTML5, CSS3, JavaScript, React<br><strong>Backend :</strong> Node.js, Express.js, MongoDB<br><strong>Outils :</strong> Git, Responsive Design, UI/UX<br><br>Rendez-vous dans <strong>"Compétences"</strong> pour plus de détails !`;
-    }
-    
-    // Projets
-    if (message.match(/\b(projet|réalisation|travaux|portfolio|création|exemple)\b/)) {
-        setTimeout(() => createQCM('navigation'), 1000);
-        return `<strong>${knowledgeBase.nom}</strong> a réalisé de nombreux projets passionnants !<br><br>${knowledgeBase.projets.map(p => `• ${p}`).join('<br>')}<br><br>Découvrez son portfolio complet dans la section <strong>"Projets"</strong> !`;
-    }
-    
-    // Contact détaillé
-    if (message.match(/\b(contact|email|joindre|contacter|écrire|appeler|parler)\b/)) {
-        return `Plusieurs façons de contacter <strong>${knowledgeBase.nom}</strong> !<br><br><strong>Email :</strong> ${knowledgeBase.contact.email}<br><strong>LinkedIn :</strong> ${knowledgeBase.contact.linkedin}<br><strong>GitHub :</strong> github.com/${knowledgeBase.contact.github}<br><br>Ou utilisez le formulaire dans <strong>"Contact"</strong> !`;
-    }
-    
-    // GitHub
-    if (message.match(/\b(github|code|repos|repository|git)\b/)) {
-        return `Retrouvez le code source et les projets de <strong>${knowledgeBase.nom}</strong> sur GitHub !<br><br><strong>Lien :</strong> github.com/${knowledgeBase.contact.github}<br><br>Vous y trouverez ses repositories publics et contributions !`;
-    }
-    
-    // CV / Téléchargement
-    if (message.match(/\b(cv|curriculum|télécharger|download|pdf)\b/)) {
-        return `Le <strong>CV</strong> de ${knowledgeBase.nom} est disponible !<br><br>Vous pouvez le télécharger dans les sections :<br>• <strong>"À propos"</strong><br>• <strong>"Contact"</strong><br><br>Format PDF prêt à l'emploi !`;
-    }
-    
-    // Services proposés
-    if (message.match(/\b(service|offre|proposer|développer|créer|faire)\b/)) {
-        setTimeout(() => createQCM('services'), 800);
-        return `<strong>${knowledgeBase.nom}</strong> propose plusieurs services de développement web !<br><br>Quel type de projet vous intéresse ?`;
-    }
-    
-    // Tarifs / Prix
-    if (message.match(/\b(prix|tarif|coût|combien|budget)\b/)) {
-        return `Les tarifs dépendent de votre projet !<br><br><strong>Pour un devis personnalisé :</strong><br>• Contactez ${knowledgeBase.nom}<br>• Décrivez votre projet<br>• Recevez une estimation<br><br>Chaque projet est unique !`;
-    }
-    
-    // Délais
-    if (message.match(/\b(délai|temps|durée|combien de temps|rapide)\b/)) {
-        return `Les délais varient selon la complexité du projet !<br><br><strong>Petits projets :</strong> 1-2 semaines<br><strong>Projets moyens :</strong> 3-6 semaines<br><strong>Grands projets :</strong> sur mesure<br><br>Contactez <strong>${knowledgeBase.nom}</strong> pour une estimation précise !`;
-    }
-    
-    // Disponibilité
-    if (message.match(/\b(disponible|dispo|libre|quand)\b/)) {
-        return `<strong>${knowledgeBase.nom}</strong> est actuellement actif !<br><br><strong>Pour connaître sa disponibilité exacte :</strong><br>• Envoyez un message via le formulaire<br>• Il répond généralement sous 24-48h<br><br>N'hésitez pas à le contacter !`;
-    }
-    
-    // Navigation - Accueil
-    if (message.match(/\b(accueil|home|retour|début)\b/)) {
-        return `Pour retourner à l'<strong>accueil</strong> :<br><br>• Cliquez sur le logo en haut<br>• Ou sur <strong>"Accueil"</strong> dans le menu<br><br>C'est la page principale du portfolio !`;
-    }
-    
-    // Navigation - À propos
-    if (message.match(/\b(à propos|about|parcours|bio|profil)\b/)) {
-        return `La section <strong>"À propos"</strong> contient :<br><br>• Le parcours de ${knowledgeBase.nom}<br>• Sa vision du développement<br>• Ses objectifs professionnels<br>• Son CV à télécharger<br><br>Cliquez sur <strong>"À propos"</strong> dans le menu !`;
-    }
-    
-    // Expérience
-    if (message.match(/\b(expérience|emploi|travail|poste|années)\b/)) {
-        return `<strong>${knowledgeBase.nom}</strong> a une solide expérience en développement web !<br><br>Retrouvez son parcours détaillé dans la section <strong>"À propos"</strong> :<br>• Formations<br>• Expériences professionnelles<br>• Projets personnels<br><br>Consultez son profil complet !`;
-    }
-    
-    // Technologies spécifiques
-    if (message.match(/\b(react|node|javascript|html|css|mongodb)\b/)) {
-        return `Excellente question !<br><br><strong>${knowledgeBase.nom}</strong> travaille avec ces technologies modernes !<br><br>La section <strong>"Compétences"</strong> détaille :<br>• Niveau de maîtrise<br>• Projets utilisant chaque techno<br>• Certifications éventuelles<br><br>Allez-y pour en savoir plus !`;
-    }
-    
-    // Navigation générale
-    if (message.match(/\b(section|page|menu|naviguer|aller)\b/)) {
-        setTimeout(() => createQCM('navigation'), 600);
-        return `Le portfolio comporte plusieurs sections !<br><br>${knowledgeBase.sections.map(s => `• ${s}`).join('<br>')}<br><br>Où voulez-vous aller ?`;
-    }
-    
-    // Aide générale
-    if (message.match(/\b(aide|help|comment|perdu|\?)\b/)) {
-        setTimeout(() => createQCM('aide'), 800);
-        return `Pas de souci, je suis là pour vous aider !<br><br>Je peux vous renseigner sur tout ce qui concerne <strong>${knowledgeBase.nom}</strong> et son portfolio.<br><br>Que cherchez-vous ?`;
-    }
-    
-    // Remerciements
-    if (message.match(/\b(merci|thanks|thank you|cool|super|génial|parfait)\b/)) {
-        return `<strong>Avec plaisir !</strong><br><br>C'est un plaisir de vous aider.<br><br>N'hésitez pas si vous avez d'autres questions sur le portfolio de <strong>${knowledgeBase.nom}</strong> !`;
-    }
-    
-    // Au revoir
-    if (message.match(/\b(au revoir|bye|adieu|à bientôt|ciao|salut)\b/)) {
-        return `<strong>Au revoir !</strong><br><br>Merci de votre visite !<br><br>N'hésitez pas à revenir pour explorer le portfolio de <strong>${knowledgeBase.nom}</strong>.<br><br>À très bientôt !`;
-    }
-    
-    // Question non reconnue - proposer le QCM
-    setTimeout(() => createQCM('aide'), 1000);
-    return `Hmm, je ne suis pas sûr de bien comprendre votre question...<br><br>Mais je peux vous aider !<br><br>Choisissez une option ci-dessous :`;
+
+    // Fallback intelligent
+    renderQuickChips();
+    return isEn
+        ? `I didn't quite catch that, but I can tell you about Steve's <strong>Master 2 in AI</strong>, his experience at <strong>Thales &amp; Capgemini</strong>, his <strong>projects</strong>, <strong>skills</strong>, <strong>certifications</strong>, or <strong>CV</strong>. Try one of the quick buttons below!`
+        : `Je ne suis pas sûr de comprendre cette question, mais je peux vous renseigner sur son <strong>Master 2 IA</strong>, son parcours chez <strong>Thales &amp; Capgemini</strong>, ses <strong>projets</strong>, ses <strong>compétences</strong>, ses <strong>certifications</strong> ou son <strong>CV</strong>. Cliquez sur une suggestion ci-dessous !`;
 }
 
-// Ouvrir/Fermer la chatbox
+// Ouvrir/Fermer/Réinitialiser la chatbox
 if (chatboxToggle && chatbox) {
     chatboxToggle.addEventListener('click', () => {
         chatbox.classList.toggle('hidden');
+        const chatNotifBadge = document.getElementById('chatNotifBadge');
+        if (chatNotifBadge) chatNotifBadge.classList.add('hidden');
     });
 }
 
@@ -1322,15 +1572,33 @@ if (chatboxClose && chatbox) {
     });
 }
 
+if (chatboxReset) {
+    chatboxReset.addEventListener('click', resetChatbox);
+}
 
+if (chatboxResize && chatbox) {
+    chatboxResize.addEventListener('click', () => {
+        const isExpanded = chatbox.classList.toggle('expanded');
+        chatboxResize.textContent = isExpanded ? '⤡' : '⤢';
+        chatboxResize.title = isExpanded ? 'Réduire' : 'Agrandir';
+        if (isExpanded) {
+            xOffset = 0;
+            yOffset = 0;
+            chatbox.style.transform = '';
+        }
+    });
+}
 
 // Fonctions de déplacement pour la chatbox
 function dragStart(e) {
     if (chatboxHeader && (e.target === chatboxHeader || e.target.closest('.chatbox-header'))) {
-        if (e.target === chatboxClose || e.target.closest('.close-button')) {
+        if (
+            e.target === chatboxClose || e.target.closest('.close-button') ||
+            e.target === chatboxReset || e.target.closest('.reset-button') ||
+            e.target === chatboxResize || e.target.closest('.resize-button')
+        ) {
             return;
         }
-        
         if (e.type === "touchstart") {
             initialX = e.touches[0].clientX - xOffset;
             initialY = e.touches[0].clientY - yOffset;
@@ -1346,7 +1614,6 @@ function dragStart(e) {
 function drag(e) {
     if (isDragging) {
         e.preventDefault();
-        
         if (e.type === "touchmove") {
             currentX = e.touches[0].clientX - initialX;
             currentY = e.touches[0].clientY - initialY;
@@ -1360,7 +1627,7 @@ function drag(e) {
     }
 }
 
-function dragEnd(e) {
+function dragEnd() {
     if (isDragging) {
         initialX = currentX;
         initialY = currentY;
@@ -1373,7 +1640,6 @@ function setTranslate(xPos, yPos, el) {
     el.style.transform = `translate(${xPos}px, ${yPos}px)`;
 }
 
-// Événements de déplacement
 if (chatboxHeader) {
     chatboxHeader.addEventListener('mousedown', dragStart);
     document.addEventListener('mousemove', drag);
@@ -1386,46 +1652,45 @@ if (chatboxHeader) {
     chatboxHeader.style.cursor = 'grab';
 }
 
-// Fonction pour ajouter un message
+// Ajouter un message (protection XSS sur les messages utilisateur)
 function addMessage(text, isUser = false) {
     if (!chatboxMessages) return;
-    
+
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
-    
+
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
     avatar.textContent = isUser ? '👤' : '🤖';
-    
+
     const content = document.createElement('div');
     content.className = 'message-content';
-    
-    // Ajouter la date et l'heure
+
     const timestamp = document.createElement('div');
     timestamp.className = 'message-timestamp';
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    timestamp.textContent = `${day}/${month}/${year} - ${hours}:${minutes}`;
-    
+    timestamp.textContent = `${hours}:${minutes}`;
     content.appendChild(timestamp);
-    
+
     const messageText = document.createElement('div');
-    messageText.innerHTML = text;
+    if (isUser) {
+        messageText.textContent = text;
+    } else {
+        messageText.innerHTML = text;
+    }
     content.appendChild(messageText);
-    
+
     messageDiv.appendChild(avatar);
     messageDiv.appendChild(content);
-    
+
     chatboxMessages.appendChild(messageDiv);
     chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
 }
 
-// Envoyer un message
 function showTypingIndicator() {
+    if (!chatboxMessages) return;
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message bot-message';
     typingDiv.id = 'typingIndicator';
@@ -1446,29 +1711,21 @@ function removeTypingIndicator() {
 
 function sendMessage() {
     if (!chatInput || !chatboxMessages) return;
-    
-    const message = chatInput.value.trim();
-    if (message) {
-        addMessage(message, true);
-        chatInput.value = '';
-        showTypingIndicator();
-        
-        setTimeout(() => {
-            removeTypingIndicator();
-            const response = getBotResponse(message);
-            addMessage(response, false);
-        }, 1200);
 
-        if (chatboxToggle && chatbox) {
-    chatboxToggle.addEventListener('click', () => {
-        chatbox.classList.toggle('hidden');
-        if (chatNotifBadge) chatNotifBadge.classList.add('hidden');
-    });
-    }
-    }
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    addMessage(message, true);
+    chatInput.value = '';
+    showTypingIndicator();
+
+    setTimeout(() => {
+        removeTypingIndicator();
+        const response = getBotResponse(message);
+        addMessage(response, false);
+    }, 550);
 }
 
-// Événements d'envoi
 if (sendButton) {
     sendButton.addEventListener('click', sendMessage);
 }
@@ -1480,6 +1737,11 @@ if (chatInput) {
         }
     });
 }
+
+// Initialisation de l'assistant au chargement
+document.addEventListener('DOMContentLoaded', () => {
+    resetChatbox();
+});
 
 // Boutons flottants GitHub et Email
 const githubBtn = document.createElement("a");
@@ -1496,35 +1758,6 @@ mailBtn.href = "mailto:antonsteve05@gmail.com";
 mailBtn.setAttribute("aria-label", "Email");
 mailBtn.innerHTML = '<i class="fas fa-envelope"></i>';
 document.body.appendChild(mailBtn);
-
-// Bouton rond avec changement de drapeau
-const langBtn = document.getElementById('languageToggle');
-const flagIcon = document.querySelector('.flag-icon');
-let isFrench = true;
-
-if (langBtn && flagIcon) {
-    langBtn.addEventListener('click', function() {
-        // Animation de changement
-        this.classList.add('changing');
-        
-        // Changer le drapeau
-        if (isFrench) {
-            flagIcon.textContent = '🇬🇧'; // Drapeau anglais
-            this.setAttribute('aria-label', 'Switch to French');
-        } else {
-            flagIcon.textContent = '🇫🇷'; // Drapeau français
-            this.setAttribute('aria-label', 'Switch to English');
-        }
-        
-        // Inverser l'état
-        isFrench = !isFrench;
-        
-        // Retirer la classe d'animation
-        setTimeout(() => {
-            this.classList.remove('changing');
-        }, 600);
-    });
-}
 
 // ========================================
 // SYSTÈME DE CHANGEMENT DE LANGUE
@@ -1948,6 +2181,20 @@ const translations = {
         'contact-info-phone': 'Téléphone',
         'contact-info-location': 'Localisation',
         'contact-info-linkedin': 'LinkedIn',
+        'contact-info-github': 'GitHub',
+        'master-pending': 'En cours — Obtention prévue en septembre 2027',
+        'exp-tiqtec-report': 'Voir le rapport de stage',
+        'chat-title': 'Assistant de Steve',
+        'chat-status': 'En ligne • IA Portfolio',
+        'chat-input-placeholder': 'Posez une question sur Steve...',
+        'ai-search-btn': 'Rechercher...',
+        'ai-cmd-placeholder': 'Rechercher un projet, une compétence (RAG, Python, Thales, CV...)',
+        'ai-cmd-hint': '↑↓ naviguer • Entrée ouvrir • Échap fermer',
+        'ai-help-placeholder': 'Rechercher une action ou un raccourci...',
+        'ai-help-hint': '↑↓ naviguer • Entrée exécuter • Échap fermer',
+        'ai-help-title': "Centre d'aide",
+        'ai-help-subtitle': 'Personnalise ton affichage et navigue rapidement',
+        'ai-help-reset-all': 'Tout réinitialiser',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2369,6 +2616,20 @@ const translations = {
         'contact-info-phone': 'Phone',
         'contact-info-location': 'Location',
         'contact-info-linkedin': 'LinkedIn',
+        'contact-info-github': 'GitHub',
+        'master-pending': 'In progress — Expected graduation September 2027',
+        'exp-tiqtec-report': 'View internship report',
+        'chat-title': "Steve's Assistant",
+        'chat-status': 'Online • Portfolio AI',
+        'chat-input-placeholder': 'Ask a question about Steve...',
+        'ai-search-btn': 'Search...',
+        'ai-cmd-placeholder': 'Search projects, skills (RAG, Python, Thales, CV...)',
+        'ai-cmd-hint': '↑↓ navigate • Enter open • Esc close',
+        'ai-help-placeholder': 'Search an action or shortcut...',
+        'ai-help-hint': '↑↓ navigate • Enter run • Esc close',
+        'ai-help-title': 'Help Center',
+        'ai-help-subtitle': 'Customize your display and navigate quickly',
+        'ai-help-reset-all': 'Reset all',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2402,6 +2663,11 @@ function changeLanguage(lang) {
         flagIcon.textContent = lang === 'fr' ? '🇫🇷' : '🇬🇧';
     }
     
+    // Mettre à jour les chips et message de bienvenue de l'assistant
+    if (typeof renderQuickChips === 'function') {
+        renderQuickChips();
+    }
+
     // Ajouter classe d'animation
     const langToggleBtn = document.getElementById('languageToggle');
     if (langToggleBtn) {
@@ -2858,27 +3124,7 @@ function maybeShowNotifBadge() {
 }
 
 
-const chatboxReset = document.getElementById('chatboxReset');
-if (chatboxReset) {
-    chatboxReset.addEventListener('click', () => {
-        chatboxMessages.innerHTML = `
-            <div class="message bot-message">
-                <div class="message-avatar">🤖</div>
-                <div class="message-content">Bonjour ! Comment puis-je vous aider ?</div>
-            </div>
-        `;
-    });
-}
-
-
-function scrollToSection(sectionId) {
-    const el = document.getElementById(sectionId);
-    if (el) {
-        chatbox.classList.add('hidden');
-        el.scrollIntoView({ behavior: 'smooth' });
-    }
-}
-window.scrollToSection = scrollToSection;
+// La réinitialisation et la navigation sont gérées par resetChatbox() et scrollToSection() ci-dessus.
 
 document.addEventListener("DOMContentLoaded", () => {
     const projects = document.querySelectorAll(".project-card");
@@ -2912,4 +3158,1099 @@ document.addEventListener("DOMContentLoaded", () => {
         // Initialisation
         updateProjects();
     }
+});
+
+// ========================================
+// SYNTHÈSE RECRUTEUR IA (#aiProfileMatcher)
+// ========================================
+let activeAiRole = 'ai-engineer';
+
+const aiRoleProfiles = {
+    'ai-engineer': {
+        score: 96,
+        fr: {
+            kicker: 'Profil ciblé • Spécialité principale',
+            heading: 'Ingénieur IA & LLM / RAG',
+            summary: 'Étudiant en Master 2 Ingénierie en Intelligence Artificielle (Paris 8) et alternant chez Thales, Steve conçoit des applications IA génératives (LLM, RAG, MCP), des agents intelligents et des modèles de Deep Learning en Python et C++.',
+            skills: ['Python', 'LLM / RAG / MCP', 'Deep Learning (CNN)', 'C++', 'Agents IA', 'Git'],
+            exps: [
+                'Thales (2026–2027) — Apprenti Ingénieur Data & IA (LLM, RAG, MCP)',
+                'Capgemini (2026) — Stage Ingénieur Data & Automatisation IA',
+                'Certifications Agent IA, Claude & Cisco Modern AI (2026)'
+            ],
+            projects: [
+                { label: 'Réseaux de Neurones Convolutifs (CNN) →', section: 'projects' },
+                { label: 'Agent IA & Analyseur de CV IA →', section: 'projects' },
+                { label: 'Voir l\'expérience Thales →', section: 'experience' }
+            ]
+        },
+        en: {
+            kicker: 'Target Role • Core Specialty',
+            heading: 'AI & LLM / RAG Engineer',
+            summary: 'Master 2 AI Engineering student (Université Paris 8) and apprentice at Thales, building generative AI systems (LLM, RAG, MCP), autonomous agents, and Deep Learning models in Python and C++.',
+            skills: ['Python', 'LLM / RAG / MCP', 'Deep Learning (CNN)', 'C++', 'AI Agents', 'Git'],
+            exps: [
+                'Thales (2026–2027) — Data & AI Apprentice Engineer (LLM, RAG, MCP)',
+                'Capgemini (2026) — Data & AI Automation Intern',
+                'AI Agent, Claude & Cisco Modern AI Certifications (2026)'
+            ],
+            projects: [
+                { label: 'Convolutional Neural Networks (CNN) →', section: 'projects' },
+                { label: 'AI Agent & AI Resume Analyzer →', section: 'projects' },
+                { label: 'View Thales Experience →', section: 'experience' }
+            ]
+        }
+    },
+    'data-scientist': {
+        score: 94,
+        fr: {
+            kicker: 'Profil ciblé • Modélisation & Data',
+            heading: 'Data Scientist',
+            summary: 'Solide maîtrise de la chaîne Data Science : préparation et valorisation de données, modélisation Machine Learning / Deep Learning, statistiques et déploiement d’outils analytiques.',
+            skills: ['Python', 'Machine Learning', 'Deep Learning', 'Big Data', 'SQL / NoSQL', 'Jupyter'],
+            exps: [
+                'Thales (2026–2027) — Exploitation & valorisation des données projet',
+                'Capgemini (2026) — Ingénierie Data & automatisation',
+                'Master 1 Informatique & Big Data + Cisco Data Science (2026)'
+            ],
+            projects: [
+                { label: 'Projet Python & CNN →', section: 'projects' },
+                { label: 'Analyse marché IA & Dashboards →', section: 'projects' },
+                { label: 'Voir les certifications Data →', section: 'certifications' }
+            ]
+        },
+        en: {
+            kicker: 'Target Role • Modeling & Data',
+            heading: 'Data Scientist',
+            summary: 'Strong end-to-end Data Science foundation: data wrangling, Machine Learning and Deep Learning modeling, statistical analysis, and analytical tool delivery.',
+            skills: ['Python', 'Machine Learning', 'Deep Learning', 'Big Data', 'SQL / NoSQL', 'Jupyter'],
+            exps: [
+                'Thales (2026–2027) — Project data exploitation & modeling',
+                'Capgemini (2026) — Data Engineering & automation',
+                'M1 Computer Science & Big Data + Cisco Data Science (2026)'
+            ],
+            projects: [
+                { label: 'Python & CNN Project →', section: 'projects' },
+                { label: 'AI Market Analysis & Dashboards →', section: 'projects' },
+                { label: 'View Data Certifications →', section: 'certifications' }
+            ]
+        }
+    },
+    'data-analyst': {
+        score: 92,
+        fr: {
+            kicker: 'Profil ciblé • Décisionnel & Visualisation',
+            heading: 'Data Analyst & Business Intelligence',
+            summary: 'Capacité à transformer des données brutes en tableaux de bord clairs et actionnables avec Power BI, SQL et Excel, validée par des dashboards interactifs multi-domaines.',
+            skills: ['Power BI', 'SQL', 'Excel', 'Data Analytics', 'APIs REST', 'Python'],
+            exps: [
+                'Capgemini (2026) — Valorisation & automatisation de flux de données',
+                'Certifications Power BI, SQL, Excel & Cisco Data Analytics (2026)',
+                '5+ Dashboards interactifs (Économie, Emploi, Santé, Météo API)'
+            ],
+            projects: [
+                { label: 'Dashboards Interactifs (Power BI / API) →', section: 'projects' },
+                { label: 'Projets SQL & Excel →', section: 'projects' },
+                { label: 'Voir les compétences Data →', section: 'skills' }
+            ]
+        },
+        en: {
+            kicker: 'Target Role • BI & Visualization',
+            heading: 'Data Analyst & Business Intelligence',
+            summary: 'Turns raw datasets into clear, actionable dashboards using Power BI, SQL, and Excel, backed by interactive multi-domain BI projects.',
+            skills: ['Power BI', 'SQL', 'Excel', 'Data Analytics', 'REST APIs', 'Python'],
+            exps: [
+                'Capgemini (2026) — Data pipeline automation & reporting',
+                'Power BI, SQL, Excel & Cisco Data Analytics Certifications (2026)',
+                '5+ Interactive Dashboards (Economy, Jobs, Health, Weather API)'
+            ],
+            projects: [
+                { label: 'Interactive Dashboards (Power BI / API) →', section: 'projects' },
+                { label: 'SQL & Excel Projects →', section: 'projects' },
+                { label: 'View Data Skills →', section: 'skills' }
+            ]
+        }
+    },
+    'fullstack': {
+        score: 88,
+        fr: {
+            kicker: 'Profil ciblé • Développement Applicatif',
+            heading: 'Développeur Web & Applications',
+            summary: 'Expérience concrète en développement web, mobile et interfaces interactives (HTML5, CSS3, JavaScript, PHP, Android), avec un fort sens de l’UI et de l’intégration d’API.',
+            skills: ['HTML5 / CSS3', 'JavaScript', 'PHP', 'SQL', 'Android / Kotlin', 'Git / GitHub'],
+            exps: [
+                'TiqTec (2025) — Stage Développeur Web & Application',
+                'StreamVision (2024) — Affichage dynamique pour hôtel JO 2024',
+                'Portfolio interactif, jeux 3D & applications web complètes'
+            ],
+            projects: [
+                { label: 'Application Android Studio →', section: 'projects' },
+                { label: 'SuperKart 3D & Projets Web →', section: 'projects' },
+                { label: 'Voir l\'expérience TiqTec →', section: 'experience' }
+            ]
+        },
+        en: {
+            kicker: 'Target Role • Application Engineering',
+            heading: 'Web & App Developer',
+            summary: 'Hands-on experience building responsive web apps, Android apps, and interactive interfaces (HTML5, CSS3, JavaScript, PHP, APIs) with strong UI polish.',
+            skills: ['HTML5 / CSS3', 'JavaScript', 'PHP', 'SQL', 'Android / Kotlin', 'Git / GitHub'],
+            exps: [
+                'TiqTec (2025) — Web & App Developer Intern',
+                'StreamVision (2024) — Digital signage for Paris 2024 Olympics',
+                'Interactive portfolio, 3D web game & full web apps'
+            ],
+            projects: [
+                { label: 'Android Studio App →', section: 'projects' },
+                { label: 'SuperKart 3D & Web Projects →', section: 'projects' },
+                { label: 'View TiqTec Experience →', section: 'experience' }
+            ]
+        }
+    }
+};
+
+window.selectRecruiterRole = function(roleKey) {
+    const profile = aiRoleProfiles[roleKey];
+    if (!profile) return;
+    const isEn = currentLang === 'en';
+    const data = profile[isEn ? 'en' : 'fr'];
+    addMessage(data.heading, true);
+    showTypingIndicator();
+    setTimeout(() => {
+        removeTypingIndicator();
+        const skills = data.skills.join(' • ');
+        const exps = data.exps.map(e => `• ${e}`).join('<br>');
+        const labelScore = isEn ? `Match: ${profile.score}%` : `Adéquation : ${profile.score}%`;
+        const labelBtn = isEn ? 'View Projects →' : 'Voir les projets →';
+        const html = `<strong>${data.heading}</strong><br><span class="chat-recruiter-score">${labelScore}</span><br>${data.summary}<br><br><strong>${isEn ? 'Key Skills' : 'Compétences clés'} :</strong><br>${skills}<br><br><strong>${isEn ? 'Highlights' : 'Points clés'} :</strong><br>${exps}<br><br><button class="chat-link-btn" onclick="scrollToSection('projects')">${labelBtn}</button>`;
+        addMessage(html, false);
+    }, 350);
+};
+
+// ========================================
+// BARRE DE COMMANDE IA (Ctrl+K)
+// ========================================
+const aiCommandIndex = [
+    {
+        icon: 'fa-solid fa-building-shield',
+        catFr: 'Expérience', catEn: 'Experience',
+        titleFr: 'Thales — Alternance Data & IA (LLM, RAG, MCP)',
+        titleEn: 'Thales — Data & AI Apprenticeship (LLM, RAG, MCP)',
+        subFr: '05 oct. 2026 – 30 sept. 2027 • Python, C++, IA générative',
+        subEn: 'Oct 2026 – Sep 2027 • Python, C++, Generative AI',
+        keywords: 'thales alternance ia llm rag mcp python c++ gennevilliers defense',
+        action: () => jumpAndHighlight('#experience', '#experience .timeline--stages > .timeline-item:first-child > .timeline-content')
+    },
+    {
+        icon: 'fa-solid fa-briefcase',
+        catFr: 'Expérience', catEn: 'Experience',
+        titleFr: 'Capgemini — Stage Data & Automatisation IA',
+        titleEn: 'Capgemini — Data & AI Automation Intern',
+        subFr: 'Juin – Sept. 2026 • Ingénierie Data & IA',
+        subEn: 'Jun – Sep 2026 • Data Engineering & AI',
+        keywords: 'capgemini stage data automatisation ia',
+        action: () => jumpAndHighlight('#experience')
+    },
+    {
+        icon: 'fa-solid fa-laptop-code',
+        catFr: 'Expérience', catEn: 'Experience',
+        titleFr: 'TiqTec & StreamVision — Développement Web / App',
+        titleEn: 'TiqTec & StreamVision — Web & App Development',
+        subFr: 'Stages 2024–2025 • Web, affichage dynamique JO 2024',
+        subEn: '2024–2025 Internships • Web & Paris 2024 signage',
+        keywords: 'tiqtec streamvision web app jo 2024 stage',
+        action: () => jumpAndHighlight('#experience')
+    },
+    {
+        icon: 'fa-solid fa-graduation-cap',
+        catFr: 'Formation', catEn: 'Education',
+        titleFr: 'Master 2 Ingénierie en Intelligence Artificielle (Paris 8)',
+        titleEn: 'Master 2 AI Engineering (Université Paris 8)',
+        subFr: '2026–2027 (Diplôme prévu sept. 2027) • Bac +5',
+        subEn: '2026–2027 (Expected Sept. 2027) • Master Degree',
+        keywords: 'master 2 ia paris 8 formation diplome big data licence bts',
+        action: () => jumpAndHighlight('#formations')
+    },
+    {
+        icon: 'fa-solid fa-brain',
+        catFr: 'Projet IA', catEn: 'AI Project',
+        titleFr: 'Projets IA & Deep Learning (CNN, Agent IA, Analyseur CV)',
+        titleEn: 'AI & Deep Learning Projects (CNN, AI Agent, CV Analyzer)',
+        subFr: 'Python, réseaux de neurones convolutifs, agents intelligents',
+        subEn: 'Python, convolutional neural networks, intelligent agents',
+        keywords: 'cnn python deep learning agent ia analyse cv machine learning projets',
+        action: () => jumpAndHighlight('#projects', '.projects-box:not(.personal-projects-box)')
+    },
+    {
+        icon: 'fa-solid fa-chart-line',
+        catFr: 'Data / BI', catEn: 'Data / BI',
+        titleFr: 'Dashboards Interactifs (Power BI, Météo API, Santé, Économie)',
+        titleEn: 'Interactive Dashboards (Power BI, Weather API, Health, Economy)',
+        subFr: 'Visualisation de données, SQL, Excel, APIs REST',
+        subEn: 'Data visualization, SQL, Excel, REST APIs',
+        keywords: 'dashboard power bi sql excel meteo api economie sante emploi astronomie data',
+        action: () => jumpAndHighlight('.dashboards-wrapper')
+    },
+    {
+        icon: 'fa-solid fa-code',
+        catFr: 'Projets', catEn: 'Projects',
+        titleFr: 'Projets Personnels & SuperKart 3D / Android',
+        titleEn: 'Personal Projects & SuperKart 3D / Android',
+        subFr: 'Applications mobiles, jeux 3D et dépôts GitHub',
+        subEn: 'Mobile apps, 3D games and GitHub repositories',
+        keywords: 'projets personnels superkart 3d android github jeux web',
+        action: () => jumpAndHighlight('.personal-projects-box')
+    },
+    {
+        icon: 'fa-solid fa-screwdriver-wrench',
+        catFr: 'Compétences', catEn: 'Skills',
+        titleFr: 'Compétences Techniques (Python, ML, SQL, Power BI, Web)',
+        titleEn: 'Technical Skills (Python, ML, SQL, Power BI, Web)',
+        subFr: 'Stack IA, Big Data, Visualisation & Développement',
+        subEn: 'AI, Big Data, Visualization & Development Stack',
+        keywords: 'competences skills python sql nosql power bi html css javascript git',
+        action: () => jumpAndHighlight('#skills')
+    },
+    {
+        icon: 'fa-solid fa-certificate',
+        catFr: 'Certifications', catEn: 'Certifications',
+        titleFr: 'Certifications (Claude, Agent IA, Cisco, Power BI, PIX, TOEIC)',
+        titleEn: 'Certifications (Claude, AI Agent, Cisco, Power BI, PIX, TOEIC)',
+        subFr: 'IA, Cybersécurité, Data Science, Python, Anglais',
+        subEn: 'AI, Cybersecurity, Data Science, Python, English',
+        keywords: 'certifications claude agent ia cisco cybersecurity power bi sql excel pix toeic ket caces',
+        action: () => jumpAndHighlight('#certifications')
+    },
+    {
+        icon: 'fa-solid fa-file-arrow-down',
+        catFr: 'Action', catEn: 'Action',
+        titleFr: 'Télécharger le CV de Steve (PDF)',
+        titleEn: 'Download Steve\'s CV (PDF)',
+        subFr: 'CV ANTON NELCON Steve — Format PDF',
+        subEn: 'CV ANTON NELCON Steve — PDF Format',
+        keywords: 'cv resume pdf telecharger download',
+        action: () => {
+            const cvLink = document.getElementById('cv-btn');
+            if (cvLink) cvLink.click();
+        }
+    },
+    {
+        icon: 'fa-solid fa-envelope',
+        catFr: 'Contact', catEn: 'Contact',
+        titleFr: 'Contacter Steve (Email, LinkedIn, GitHub, Formulaire)',
+        titleEn: 'Contact Steve (Email, LinkedIn, GitHub, Form)',
+        subFr: 'antonsteve05@gmail.com • Paris, Île-de-France',
+        subEn: 'antonsteve05@gmail.com • Paris, France',
+        keywords: 'contact email mail linkedin github formulaire joindre',
+        action: () => jumpAndHighlight('#contact')
+    },
+    {
+        icon: 'fa-solid fa-robot',
+        catFr: 'Assistant', catEn: 'Assistant',
+        titleFr: 'Ouvrir l\'Assistant de Steve & Synthèse Recruteur',
+        titleEn: 'Open Steve\'s Assistant & Recruiter Synthesis',
+        subFr: 'Questions libres ou résumé par poste cible',
+        subEn: 'Free questions or target role summary',
+        keywords: 'assistant chat bot synthese recruteur aide',
+        action: () => {
+            if (chatbox) chatbox.classList.remove('hidden');
+        }
+    }
+];
+
+function jumpAndHighlight(scrollSelector, highlightSelector = null) {
+    const scrollTarget = document.querySelector(scrollSelector);
+    if (scrollTarget) {
+        scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    const hlTarget = document.querySelector(highlightSelector || scrollSelector);
+    if (hlTarget) {
+        hlTarget.classList.remove('ai-search-highlight');
+        void hlTarget.offsetWidth;
+        hlTarget.classList.add('ai-search-highlight');
+        setTimeout(() => hlTarget.classList.remove('ai-search-highlight'), 1700);
+    }
+}
+
+// Toast de confirmation + préférences d'accessibilité persistantes
+let toastTimer = null;
+function showActionToast(message) {
+    const toast = document.getElementById('aiActionToast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+    }, 2400);
+}
+
+const defaultA11yPrefs = {
+    zoom: 1,
+    highContrast: false,
+    dyslexicFont: false,
+    reducedMotion: false,
+    readingMode: false
+};
+
+function loadA11yPrefs() {
+    try {
+        return { ...defaultA11yPrefs, ...JSON.parse(localStorage.getItem('steve_a11y_prefs') || '{}') };
+    } catch {
+        return { ...defaultA11yPrefs };
+    }
+}
+
+let a11yPrefs = loadA11yPrefs();
+
+function applyA11yPrefs() {
+    const zoomVal = Math.min(1.3, Math.max(0.8, Number(a11yPrefs.zoom) || 1));
+    a11yPrefs.zoom = Math.round(zoomVal * 10) / 10;
+    document.documentElement.style.setProperty('--site-zoom', String(a11yPrefs.zoom));
+    document.documentElement.classList.toggle('site-zoomed', a11yPrefs.zoom > 1);
+    document.body.classList.toggle('a11y-high-contrast', Boolean(a11yPrefs.highContrast));
+    document.body.classList.toggle('a11y-dyslexic', Boolean(a11yPrefs.dyslexicFont));
+    document.body.classList.toggle('a11y-reduced-motion', Boolean(a11yPrefs.reducedMotion));
+    document.body.classList.toggle('a11y-reading-mode', Boolean(a11yPrefs.readingMode));
+    try {
+        localStorage.setItem('steve_a11y_prefs', JSON.stringify(a11yPrefs));
+    } catch { /* ignore */ }
+}
+
+// Composant modale générique (partagé entre Recherche .modal--search et Aide .modal--help)
+function createCommandPaletteModal({ overlayId, inputId, resultsId, closeId, triggerId, getItems, emptyFr, emptyEn, layout = 'list' }) {
+    const overlay = document.getElementById(overlayId);
+    const input = document.getElementById(inputId);
+    const resultsBox = document.getElementById(resultsId);
+    const closeBtn = document.getElementById(closeId);
+    const triggerEl = triggerId ? document.getElementById(triggerId) : null;
+
+    if (!overlay || !input || !resultsBox) return null;
+
+    let selectedIdx = 0;
+    let currentMatches = [];
+    let navNodes = [];
+    let lastFocusedBeforeOpen = null;
+
+    function executeItem(item, idx) {
+        if (item.keepOpen) {
+            item.action();
+            render(input.value);
+            selectedIdx = Math.min(idx, Math.max(0, navNodes.length - 1));
+            updateHighlight();
+        } else {
+            close();
+            item.action();
+        }
+    }
+
+    function render(query) {
+        const q = normalizeChatText(query);
+        const isEn = currentLang === 'en';
+        const items = getItems();
+        currentMatches = items.filter(item => {
+            if (!q) return true;
+            const haystack = normalizeChatText(
+                `${item.titleFr} ${item.titleEn} ${item.subFr} ${item.subEn} ${item.keywords || ''} ${item.catFr} ${item.catEn}`
+            );
+            return q.split(/\s+/).every(token => haystack.includes(token));
+        });
+
+        selectedIdx = 0;
+        navNodes = [];
+        resultsBox.innerHTML = '';
+
+        if (currentMatches.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'ai-cmd-empty';
+            empty.textContent = isEn ? emptyEn : emptyFr;
+            resultsBox.appendChild(empty);
+            return;
+        }
+
+        if (layout === 'sections') {
+            renderHelpSections(currentMatches, isEn, q);
+            updateHighlight();
+            return;
+        }
+
+        currentMatches.forEach((item, idx) => {
+            const title = isEn ? item.titleEn : item.titleFr;
+            const sub = isEn ? item.subEn : item.subFr;
+            const cat = isEn ? item.catEn : item.catFr;
+            const status = typeof item.getStatus === 'function' ? item.getStatus(isEn) : null;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `ai-cmd-item${idx === selectedIdx ? ' selected' : ''}`;
+            btn.setAttribute('role', 'option');
+            if (status && typeof status.pressed === 'boolean') {
+                btn.setAttribute('aria-pressed', String(status.pressed));
+            }
+            btn.setAttribute('aria-label', status ? `${title}, ${status.text} — ${cat}` : `${title} — ${cat}`);
+
+            const statusHtml = status
+                ? `<span class="ai-cmd-status ${status.cls}">${status.dot ? '<span class="ai-cmd-status-dot" aria-hidden="true"></span>' : ''}${status.text}</span>`
+                : '';
+
+            btn.innerHTML = `
+                <span class="ai-cmd-item-main">
+                    <i class="${item.icon}" aria-hidden="true"></i>
+                    <span>
+                        <span class="ai-cmd-item-title">${title}</span>
+                        <span class="ai-cmd-item-sub">${sub}</span>
+                    </span>
+                </span>
+                <span class="ai-cmd-item-right">
+                    ${statusHtml}
+                    <span class="ai-cmd-item-cat">${cat}</span>
+                </span>
+            `;
+            btn.addEventListener('click', () => executeItem(item, idx));
+            navNodes.push({ el: btn, item });
+            resultsBox.appendChild(btn);
+        });
+    }
+
+    function renderHelpSections(matches, isEn, query) {
+        const groupOrder = ['Accessibilité', 'Affichage', 'Navigation', 'Liens & Contact', 'Raccourcis clavier'];
+        const zoomTitles = new Set(['Agrandir le texte', 'Réduire le texte', 'Réinitialiser la taille du texte']);
+
+        groupOrder.forEach(catKey => {
+            const groupItems = matches.filter(m => m.catFr === catKey);
+            if (groupItems.length === 0) return;
+
+            const sec = document.createElement('div');
+            sec.className = 'ai-help-section';
+
+            const secTitle = document.createElement('h4');
+            secTitle.className = 'ai-help-sec-title';
+            secTitle.textContent = isEn ? groupItems[0].catEn : groupItems[0].catFr;
+            sec.appendChild(secTitle);
+
+            if (catKey === 'Accessibilité') {
+                const zoomItems = groupItems.filter(i => zoomTitles.has(i.titleFr));
+                const tileItems = groupItems.filter(i => !zoomTitles.has(i.titleFr));
+
+                if (zoomItems.length > 0 && !query) {
+                    const zoomBar = document.createElement('div');
+                    zoomBar.className = 'ai-help-zoom-bar';
+
+                    const lbl = document.createElement('span');
+                    lbl.className = 'ai-help-zoom-label';
+                    lbl.textContent = isEn ? 'Text size' : 'Taille du texte';
+                    zoomBar.appendChild(lbl);
+
+                    const ctrls = document.createElement('div');
+                    ctrls.className = 'ai-help-zoom-controls';
+
+                    const decItem = zoomItems.find(i => i.titleFr === 'Réduire le texte');
+                    const incItem = zoomItems.find(i => i.titleFr === 'Agrandir le texte');
+                    const rstItem = zoomItems.find(i => i.titleFr === 'Réinitialiser la taille du texte');
+
+                    const mkZoomBtn = (text, item, aria) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'ai-help-zoom-btn';
+                        b.textContent = text;
+                        b.setAttribute('aria-label', aria);
+                        const myIdx = navNodes.length;
+                        b.addEventListener('click', () => executeItem(item, myIdx));
+                        navNodes.push({ el: b, item });
+                        return b;
+                    };
+
+                    if (decItem) ctrls.appendChild(mkZoomBtn('A-', decItem, isEn ? 'Decrease text size' : 'Réduire le texte'));
+                    const valSpan = document.createElement('span');
+                    valSpan.className = 'ai-help-zoom-val';
+                    valSpan.textContent = `${Math.round(a11yPrefs.zoom * 100)} %`;
+                    ctrls.appendChild(valSpan);
+                    if (incItem) ctrls.appendChild(mkZoomBtn('A+', incItem, isEn ? 'Increase text size' : 'Agrandir le texte'));
+                    if (rstItem) ctrls.appendChild(mkZoomBtn('↺', rstItem, isEn ? 'Reset text size' : 'Réinitialiser la taille du texte'));
+
+                    zoomBar.appendChild(ctrls);
+                    sec.appendChild(zoomBar);
+                } else if (zoomItems.length > 0 && query) {
+                    // Si filtré par recherche, afficher les boutons zoom dans la grille
+                    tileItems.unshift(...zoomItems);
+                }
+
+                if (tileItems.length > 0) {
+                    const grid = document.createElement('div');
+                    grid.className = 'ai-help-tiles-grid';
+                    tileItems.forEach(item => grid.appendChild(buildHelpTile(item, isEn)));
+                    sec.appendChild(grid);
+                }
+            } else if (catKey === 'Affichage') {
+                const grid = document.createElement('div');
+                grid.className = 'ai-help-tiles-grid';
+                groupItems.forEach(item => grid.appendChild(buildHelpTile(item, isEn)));
+                sec.appendChild(grid);
+            } else if (catKey === 'Navigation') {
+                const chipsWrap = document.createElement('div');
+                chipsWrap.className = 'ai-help-nav-chips';
+                groupItems.forEach(item => {
+                    const title = isEn ? item.titleEn : item.titleFr;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'ai-help-chip';
+                    chip.setAttribute('role', 'option');
+                    chip.setAttribute('aria-label', `${title} — ${isEn ? item.catEn : item.catFr}`);
+                    chip.innerHTML = `<i class="${item.icon}" aria-hidden="true"></i><span>${title}</span>`;
+                    const myIdx = navNodes.length;
+                    chip.addEventListener('click', () => executeItem(item, myIdx));
+                    navNodes.push({ el: chip, item });
+                    chipsWrap.appendChild(chip);
+                });
+                sec.appendChild(chipsWrap);
+            } else if (catKey === 'Liens & Contact') {
+                const list = document.createElement('div');
+                list.className = 'ai-help-links-list';
+                groupItems.forEach(item => {
+                    const title = isEn ? item.titleEn : item.titleFr;
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'ai-help-link-row';
+                    row.setAttribute('role', 'option');
+                    row.setAttribute('aria-label', `${title} — ${isEn ? item.catEn : item.catFr}`);
+                    row.innerHTML = `
+                        <span class="ai-help-link-left">
+                            <i class="${item.icon}" aria-hidden="true"></i>
+                            <span>${title}</span>
+                        </span>
+                        <span class="ai-help-link-arrow" aria-hidden="true">→</span>
+                    `;
+                    const myIdx = navNodes.length;
+                    row.addEventListener('click', () => executeItem(item, myIdx));
+                    navNodes.push({ el: row, item });
+                    list.appendChild(row);
+                });
+                sec.appendChild(list);
+            } else if (catKey === 'Raccourcis clavier') {
+                const wrap = document.createElement('div');
+                wrap.className = 'ai-help-shortcuts';
+                wrap.innerHTML = `
+                    <span class="ai-help-shortcut-pill"><kbd>/</kbd> ${isEn ? 'or' : 'ou'} <kbd>Ctrl</kbd>+<kbd>K</kbd> <span>${isEn ? 'Search' : 'Recherche'}</span></span>
+                    <span class="ai-help-shortcut-pill"><kbd>?</kbd> <span>${isEn ? 'Help' : 'Aide'}</span></span>
+                    <span class="ai-help-shortcut-pill"><kbd>T</kbd> <span>${isEn ? 'Theme' : 'Thème'}</span></span>
+                    <span class="ai-help-shortcut-pill"><kbd>G</kbd> → <kbd>P</kbd> <span>${isEn ? 'Projects' : 'Projets'}</span></span>
+                `;
+                sec.appendChild(wrap);
+            }
+
+            resultsBox.appendChild(sec);
+        });
+    }
+
+    function buildHelpTile(item, isEn) {
+        const title = isEn ? item.titleEn : item.titleFr;
+        const cat = isEn ? item.catEn : item.catFr;
+        const status = typeof item.getStatus === 'function' ? item.getStatus(isEn) : null;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        const isActive = Boolean(status && status.pressed);
+        tile.className = `ai-help-tile${isActive ? ' is-active' : ''}`;
+        tile.setAttribute('role', 'option');
+        if (status && typeof status.pressed === 'boolean') {
+            tile.setAttribute('aria-pressed', String(status.pressed));
+        }
+        tile.setAttribute('aria-label', status ? `${title}, ${status.text} — ${cat}` : `${title} — ${cat}`);
+
+        const badgeHtml = status
+            ? `<span class="ai-cmd-status ai-help-tile-badge ${status.cls}">${status.dot ? '<span class="ai-cmd-status-dot" aria-hidden="true"></span>' : ''}${status.text}</span>`
+            : '';
+
+        tile.innerHTML = `
+            ${badgeHtml}
+            <i class="${item.icon} ai-help-tile-icon" aria-hidden="true"></i>
+            <span class="ai-help-tile-label">${title}</span>
+        `;
+        const myIdx = navNodes.length;
+        tile.addEventListener('click', () => executeItem(item, myIdx));
+        navNodes.push({ el: tile, item });
+        return tile;
+    }
+
+    function updateHighlight() {
+        navNodes.forEach((node, i) => {
+            node.el.classList.toggle('selected', i === selectedIdx);
+            if (i === selectedIdx) node.el.scrollIntoView({ block: 'nearest' });
+        });
+    }
+
+    function open() {
+        lastFocusedBeforeOpen = document.activeElement;
+        overlay.classList.remove('hidden');
+        input.value = '';
+        render('');
+        setTimeout(() => input.focus(), 20);
+    }
+
+    function close() {
+        if (overlay.classList.contains('hidden')) return;
+        overlay.classList.add('hidden');
+        const targetFocus = triggerEl || lastFocusedBeforeOpen;
+        if (targetFocus && typeof targetFocus.focus === 'function') {
+            targetFocus.focus();
+        }
+    }
+
+    function isOpen() {
+        return !overlay.classList.contains('hidden');
+    }
+
+    if (triggerEl) triggerEl.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) close();
+    });
+
+    input.addEventListener('input', () => render(input.value));
+
+    // Focus trap + navigation clavier (↑ ↓ ← → Entrée Échap)
+    overlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+            const focusables = Array.from(overlay.querySelectorAll('input, button:not([disabled])'));
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        } else if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && navNodes.length > 0) {
+            e.preventDefault();
+            selectedIdx = (selectedIdx + 1) % navNodes.length;
+            updateHighlight();
+        } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && navNodes.length > 0) {
+            e.preventDefault();
+            selectedIdx = (selectedIdx - 1 + navNodes.length) % navNodes.length;
+            updateHighlight();
+        } else if (e.key === 'Enter' && document.activeElement === input && navNodes[selectedIdx]) {
+            e.preventDefault();
+            const chosen = navNodes[selectedIdx];
+            executeItem(chosen.item, selectedIdx);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+        }
+    });
+
+    return { open, close, isOpen, refresh: () => render(input.value) };
+}
+
+function openSteveAssistant() {
+    if (chatbox) chatbox.classList.remove('hidden');
+}
+
+function getHelpActions() {
+    const isEn = currentLang === 'en';
+    const pct = Math.round(a11yPrefs.zoom * 100);
+    const onText = isEn ? 'Enabled' : 'Activé';
+    const offText = isEn ? 'Disabled' : 'Désactivé';
+    const toggleBadge = (isOn) => ({
+        isToggle: true,
+        pressed: Boolean(isOn),
+        cls: isOn ? 'is-on' : 'is-off',
+        dot: true,
+        text: isOn ? onText : offText
+    });
+
+    return [
+        // Accessibilité
+        {
+            icon: 'fa-solid fa-magnifying-glass-plus',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Agrandir le texte', titleEn: 'Increase text size',
+            subFr: 'Augmente la taille de la police (+10 %)', subEn: 'Increases font size (+10%)',
+            keywords: 'agrandir texte zoom police taille plus accessibilite',
+            keepOpen: true,
+            getStatus: () => ({ cls: 'is-value', dot: false, text: `${Math.round(a11yPrefs.zoom * 100)} %` }),
+            action: () => {
+                a11yPrefs.zoom = Math.min(1.3, a11yPrefs.zoom + 0.1);
+                applyA11yPrefs();
+                showActionToast(isEn ? `Text enlarged (${Math.round(a11yPrefs.zoom * 100)}%)` : `Texte agrandi (${Math.round(a11yPrefs.zoom * 100)}%)`);
+            }
+        },
+        {
+            icon: 'fa-solid fa-magnifying-glass-minus',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Réduire le texte', titleEn: 'Decrease text size',
+            subFr: 'Diminue la taille de la police (-10 %)', subEn: 'Decreases font size (-10%)',
+            keywords: 'reduire texte zoom police taille moins accessibilite',
+            keepOpen: true,
+            getStatus: () => ({ cls: 'is-value', dot: false, text: `${Math.round(a11yPrefs.zoom * 100)} %` }),
+            action: () => {
+                a11yPrefs.zoom = Math.max(0.8, a11yPrefs.zoom - 0.1);
+                applyA11yPrefs();
+                showActionToast(isEn ? `Text reduced (${Math.round(a11yPrefs.zoom * 100)}%)` : `Texte réduit (${Math.round(a11yPrefs.zoom * 100)}%)`);
+            }
+        },
+        {
+            icon: 'fa-solid fa-rotate-left',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Réinitialiser la taille du texte', titleEn: 'Reset text size',
+            subFr: 'Remet la taille de police à 100 %', subEn: 'Reset font size to 100%',
+            keywords: 'reinitialiser reset taille texte defaut 100',
+            keepOpen: true,
+            getStatus: () => ({ cls: 'is-value', dot: false, text: `${Math.round(a11yPrefs.zoom * 100)} %` }),
+            action: () => {
+                a11yPrefs.zoom = 1;
+                applyA11yPrefs();
+                showActionToast(isEn ? 'Text size reset (100%)' : 'Taille du texte réinitialisée (100%)');
+            }
+        },
+        {
+            icon: 'fa-solid fa-circle-half-stroke',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Mode contraste élevé',
+            titleEn: 'High contrast mode',
+            subFr: 'Renforce les contrastes de l’interface', subEn: 'Boosts visual contrast',
+            keywords: 'contraste eleve high contrast visibilite',
+            keepOpen: true,
+            getStatus: () => toggleBadge(a11yPrefs.highContrast),
+            action: () => {
+                a11yPrefs.highContrast = !a11yPrefs.highContrast;
+                applyA11yPrefs();
+                showActionToast(a11yPrefs.highContrast
+                    ? (isEn ? 'High contrast enabled' : 'Contraste élevé activé')
+                    : (isEn ? 'High contrast disabled' : 'Contraste élevé désactivé'));
+            }
+        },
+        {
+            icon: 'fa-solid fa-font',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Police lisible (dyslexie)',
+            titleEn: 'Readable font (dyslexia)',
+            subFr: 'Bascule vers une police plus espacée', subEn: 'Switches to a wider, clearer font',
+            keywords: 'police lisible dyslexie font verdana',
+            keepOpen: true,
+            getStatus: () => toggleBadge(a11yPrefs.dyslexicFont),
+            action: () => {
+                a11yPrefs.dyslexicFont = !a11yPrefs.dyslexicFont;
+                applyA11yPrefs();
+                showActionToast(a11yPrefs.dyslexicFont
+                    ? (isEn ? 'Readable font enabled' : 'Police lisible activée')
+                    : (isEn ? 'Default font restored' : 'Police par défaut rétablie'));
+            }
+        },
+        {
+            icon: 'fa-solid fa-pause',
+            catFr: 'Accessibilité', catEn: 'Accessibility',
+            titleFr: 'Réduire les animations',
+            titleEn: 'Reduce animations',
+            subFr: 'Désactive les transitions et mouvements', subEn: 'Disables motion and transitions',
+            keywords: 'reduire animations motion mouvement',
+            keepOpen: true,
+            getStatus: () => toggleBadge(a11yPrefs.reducedMotion),
+            action: () => {
+                a11yPrefs.reducedMotion = !a11yPrefs.reducedMotion;
+                applyA11yPrefs();
+                showActionToast(a11yPrefs.reducedMotion
+                    ? (isEn ? 'Animations reduced' : 'Animations réduites')
+                    : (isEn ? 'Animations enabled' : 'Animations réactivées'));
+            }
+        },
+        // Affichage
+        {
+            icon: 'fa-solid fa-moon',
+            catFr: 'Affichage', catEn: 'Display',
+            titleFr: 'Changer de thème (clair / sombre)', titleEn: 'Toggle theme (light / dark)',
+            subFr: 'Raccourci clavier : T', subEn: 'Keyboard shortcut: T',
+            keywords: 'theme mode sombre clair bleu rouge toggle',
+            keepOpen: true,
+            getStatus: () => {
+                const isDark = document.body.classList.contains('dark-theme');
+                return {
+                    isToggle: true,
+                    pressed: isDark,
+                    cls: isDark ? 'is-on' : 'is-off',
+                    dot: true,
+                    text: isDark ? (isEn ? 'Dark' : 'Sombre') : (isEn ? 'Light' : 'Clair')
+                };
+            },
+            action: () => {
+                const themeBtn = document.getElementById('theme-toggle');
+                if (themeBtn) themeBtn.click();
+                showActionToast(isEn ? 'Theme changed' : 'Thème changé');
+            }
+        },
+        {
+            icon: 'fa-solid fa-language',
+            catFr: 'Affichage', catEn: 'Display',
+            titleFr: 'Changer de langue (FR / EN)', titleEn: 'Switch language (FR / EN)',
+            subFr: 'Traduit tout le portfolio et l’assistant', subEn: 'Translates the portfolio and assistant',
+            keywords: 'langue language francais anglais fr en',
+            keepOpen: true,
+            getStatus: () => ({ cls: 'is-value', dot: false, text: currentLang === 'en' ? 'EN' : 'FR' }),
+            action: () => {
+                const langBtn = document.getElementById('languageToggle');
+                if (langBtn) langBtn.click();
+                showActionToast(currentLang === 'en' ? 'Language: English' : 'Langue : Français');
+            }
+        },
+        {
+            icon: 'fa-solid fa-book-open',
+            catFr: 'Affichage', catEn: 'Display',
+            titleFr: 'Mode lecture',
+            titleEn: 'Reading mode',
+            subFr: 'Masque particules et éléments décoratifs', subEn: 'Hides particles and decorative bars',
+            keywords: 'mode lecture reading masquer particules decoratif',
+            keepOpen: true,
+            getStatus: () => toggleBadge(a11yPrefs.readingMode),
+            action: () => {
+                a11yPrefs.readingMode = !a11yPrefs.readingMode;
+                applyA11yPrefs();
+                showActionToast(a11yPrefs.readingMode
+                    ? (isEn ? 'Reading mode enabled' : 'Mode lecture activé')
+                    : (isEn ? 'Reading mode disabled' : 'Mode lecture désactivé'));
+            }
+        },
+        {
+            icon: 'fa-solid fa-expand',
+            catFr: 'Affichage', catEn: 'Display',
+            titleFr: 'Plein écran', titleEn: 'Fullscreen',
+            subFr: 'Active ou quitte le mode plein écran', subEn: 'Enter or exit fullscreen mode',
+            keywords: 'plein ecran fullscreen f11',
+            keepOpen: true,
+            getStatus: () => toggleBadge(Boolean(document.fullscreenElement)),
+            action: () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen?.();
+                    showActionToast(isEn ? 'Fullscreen enabled' : 'Plein écran activé');
+                } else {
+                    document.exitFullscreen?.();
+                    showActionToast(isEn ? 'Fullscreen exited' : 'Plein écran quitté');
+                }
+            }
+        },
+        // Navigation
+        {
+            icon: 'fa-solid fa-folder-open',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Aller à Projets', titleEn: 'Go to Projects',
+            subFr: 'Raccourci : G puis P', subEn: 'Shortcut: G then P',
+            keywords: 'aller projets navigation',
+            action: () => { jumpAndHighlight('#projects'); showActionToast(isEn ? 'Section: Projects' : 'Section : Projets'); }
+        },
+        {
+            icon: 'fa-solid fa-screwdriver-wrench',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Aller à Compétences', titleEn: 'Go to Skills',
+            subFr: 'Stack IA, Data & Développement', subEn: 'AI, Data & Dev Stack',
+            keywords: 'aller competences skills navigation',
+            action: () => { jumpAndHighlight('#skills'); showActionToast(isEn ? 'Section: Skills' : 'Section : Compétences'); }
+        },
+        {
+            icon: 'fa-solid fa-certificate',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Aller à Certifications', titleEn: 'Go to Certifications',
+            subFr: 'Claude, Agent IA, Cisco, Power BI, PIX, TOEIC', subEn: 'Claude, AI Agent, Cisco, Power BI, PIX, TOEIC',
+            keywords: 'aller certifications navigation',
+            action: () => { jumpAndHighlight('#certifications'); showActionToast(isEn ? 'Section: Certifications' : 'Section : Certifications'); }
+        },
+        {
+            icon: 'fa-solid fa-briefcase',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Aller à Expériences', titleEn: 'Go to Experience',
+            subFr: 'Thales, Capgemini, TiqTec, StreamVision', subEn: 'Thales, Capgemini, TiqTec, StreamVision',
+            keywords: 'aller experiences thales capgemini navigation',
+            action: () => { jumpAndHighlight('#experience'); showActionToast(isEn ? 'Section: Experience' : 'Section : Expériences'); }
+        },
+        {
+            icon: 'fa-solid fa-envelope',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Aller à Contact', titleEn: 'Go to Contact',
+            subFr: 'Formulaire et coordonnées', subEn: 'Form and contact details',
+            keywords: 'aller contact navigation',
+            action: () => { jumpAndHighlight('#contact'); showActionToast(isEn ? 'Section: Contact' : 'Section : Contact'); }
+        },
+        {
+            icon: 'fa-solid fa-arrow-up',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Retour en haut de page', titleEn: 'Back to top',
+            subFr: 'Remonte tout en haut du portfolio', subEn: 'Scroll to top of page',
+            keywords: 'haut page top accueil retour',
+            action: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); showActionToast(isEn ? 'Back to top' : 'Haut de page'); }
+        },
+        {
+            icon: 'fa-solid fa-magnifying-glass',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Ouvrir la recherche', titleEn: 'Open search',
+            subFr: 'Raccourci : / ou Ctrl+K', subEn: 'Shortcut: / or Ctrl+K',
+            keywords: 'recherche loupe ctrl k',
+            action: () => { if (typeof window.openSearchPalette === 'function') window.openSearchPalette(); }
+        },
+        {
+            icon: 'fa-solid fa-robot',
+            catFr: 'Navigation', catEn: 'Navigation',
+            titleFr: 'Ouvrir l’Assistant de Steve', titleEn: 'Open Steve’s Assistant',
+            subFr: 'Chat IA & Synthèse Recruteur', subEn: 'AI Chat & Recruiter Summary',
+            keywords: 'assistant chat support ia',
+            action: openSteveAssistant
+        },
+        // Liens & Contact
+        {
+            icon: 'fa-brands fa-github',
+            catFr: 'Liens & Contact', catEn: 'Links & Contact',
+            titleFr: 'Voir mon GitHub', titleEn: 'View my GitHub',
+            subFr: 'github.com/an-Steve', subEn: 'github.com/an-Steve',
+            keywords: 'github code repos',
+            action: () => { window.open('https://github.com/an-Steve', '_blank', 'noopener,noreferrer'); }
+        },
+        {
+            icon: 'fa-brands fa-linkedin-in',
+            catFr: 'Liens & Contact', catEn: 'Links & Contact',
+            titleFr: 'Voir mon LinkedIn', titleEn: 'View my LinkedIn',
+            subFr: 'linkedin.com/in/ansteve', subEn: 'linkedin.com/in/ansteve',
+            keywords: 'linkedin profil reseau',
+            action: () => { window.open('https://www.linkedin.com/in/ansteve', '_blank', 'noopener,noreferrer'); }
+        },
+        {
+            icon: 'fa-solid fa-file-arrow-down',
+            catFr: 'Liens & Contact', catEn: 'Links & Contact',
+            titleFr: 'Télécharger mon CV (PDF)', titleEn: 'Download my CV (PDF)',
+            subFr: 'CV ANTON NELCON Steve', subEn: 'CV ANTON NELCON Steve',
+            keywords: 'cv pdf telecharger download',
+            action: () => {
+                const cvLink = document.getElementById('cv-btn');
+                if (cvLink) cvLink.click();
+                showActionToast(isEn ? 'Downloading CV...' : 'Téléchargement du CV...');
+            }
+        },
+        {
+            icon: 'fa-solid fa-paper-plane',
+            catFr: 'Liens & Contact', catEn: 'Links & Contact',
+            titleFr: 'M’envoyer un email', titleEn: 'Send me an email',
+            subFr: 'antonsteve05@gmail.com', subEn: 'antonsteve05@gmail.com',
+            keywords: 'envoyer email mailto contacter',
+            action: () => { window.location.href = 'mailto:antonsteve05@gmail.com'; }
+        },
+        {
+            icon: 'fa-solid fa-copy',
+            catFr: 'Liens & Contact', catEn: 'Links & Contact',
+            titleFr: 'Copier mon adresse email', titleEn: 'Copy my email address',
+            subFr: 'Copie antonsteve05@gmail.com dans le presse-papiers', subEn: 'Copies antonsteve05@gmail.com to clipboard',
+            keywords: 'copier email presse papiers clipboard',
+            action: async () => {
+                try {
+                    await navigator.clipboard.writeText('antonsteve05@gmail.com');
+                    showActionToast(isEn ? 'Email copied!' : 'Email copié !');
+                } catch {
+                    showActionToast('antonsteve05@gmail.com');
+                }
+            }
+        },
+        // Raccourcis clavier
+        {
+            icon: 'fa-solid fa-keyboard',
+            catFr: 'Raccourcis clavier', catEn: 'Keyboard shortcuts',
+            titleFr: 'Raccourcis disponibles : / ou Ctrl+K • ? • T • G puis P',
+            titleEn: 'Shortcuts: / or Ctrl+K • ? • T • G then P',
+            subFr: 'Recherche (/ ou Ctrl+K) • Aide (?) • Thème (T) • Projets (G→P)',
+            subEn: 'Search (/ or Ctrl+K) • Help (?) • Theme (T) • Projects (G→P)',
+            keywords: 'raccourcis clavier shortcuts help',
+            action: () => showActionToast('/ ou Ctrl+K (Recherche) • ? (Aide) • T (Thème) • G+P (Projets)')
+        }
+    ];
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    applyA11yPrefs();
+
+    const searchModal = createCommandPaletteModal({
+        overlayId: 'aiCommandPalette',
+        inputId: 'aiCommandInput',
+        resultsId: 'aiCommandResults',
+        closeId: 'aiCommandClose',
+        triggerId: 'aiCommandTrigger',
+        getItems: () => aiCommandIndex,
+        emptyFr: 'Aucun résultat trouvé. Essayez « Thales », « Python », « Power BI » ou « CV ».',
+        emptyEn: 'No matching section or project found. Try "Thales", "Python", "Power BI", or "CV".'
+    });
+
+    const helpModal = createCommandPaletteModal({
+        overlayId: 'aiHelpPalette',
+        inputId: 'aiHelpInput',
+        resultsId: 'aiHelpResults',
+        closeId: 'aiHelpClose',
+        triggerId: 'supportMenuToggle',
+        getItems: getHelpActions,
+        emptyFr: 'Aucune action trouvée. Essayez « contraste », « thème », « CV » ou « raccourcis ».',
+        emptyEn: 'No action found. Try "contrast", "theme", "CV", or "shortcuts".',
+        layout: 'sections'
+    });
+
+    if (searchModal) window.openSearchPalette = searchModal.open;
+    if (helpModal) window.openHelpPalette = helpModal.open;
+
+    const resetAllBtn = document.getElementById('aiHelpResetAll');
+    if (resetAllBtn && helpModal) {
+        resetAllBtn.addEventListener('click', () => {
+            a11yPrefs = { ...defaultA11yPrefs };
+            applyA11yPrefs();
+            helpModal.refresh();
+            showActionToast(currentLang === 'en' ? 'Settings reset to default' : 'Réglages réinitialisés');
+        });
+    }
+
+    // Glissement vers le bas pour fermer le bottom sheet sur mobile
+    const dragHandle = document.getElementById('aiHelpDragHandle');
+    if (dragHandle && helpModal) {
+        let touchStartY = 0;
+        dragHandle.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        dragHandle.addEventListener('touchend', (e) => {
+            const deltaY = e.changedTouches[0].clientY - touchStartY;
+            if (deltaY > 75) helpModal.close();
+        }, { passive: true });
+    }
+
+    const helpAssistantBtn = document.getElementById('aiHelpAssistantBtn');
+    if (helpAssistantBtn && helpModal) {
+        helpAssistantBtn.addEventListener('click', () => {
+            helpModal.close();
+            openSteveAssistant();
+        });
+    }
+
+    let lastKeyGTime = 0;
+
+    document.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable;
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (helpModal && helpModal.isOpen()) helpModal.close();
+            if (searchModal) searchModal.isOpen() ? searchModal.close() : searchModal.open();
+            return;
+        }
+
+        if (isTyping) return;
+
+        if (e.key === '/') {
+            e.preventDefault();
+            if (helpModal && helpModal.isOpen()) helpModal.close();
+            if (searchModal) searchModal.open();
+        } else if (e.key === '?') {
+            e.preventDefault();
+            if (searchModal && searchModal.isOpen()) searchModal.close();
+            if (helpModal) helpModal.isOpen() ? helpModal.close() : helpModal.open();
+        } else if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.click();
+                showActionToast(currentLang === 'en' ? 'Theme changed' : 'Thème changé');
+            }
+        } else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey) {
+            lastKeyGTime = Date.now();
+        } else if (e.key.toLowerCase() === 'p' && Date.now() - lastKeyGTime < 1000) {
+            lastKeyGTime = 0;
+            jumpAndHighlight('#projects');
+            showActionToast(currentLang === 'en' ? 'Section: Projects' : 'Section : Projets');
+        }
+    });
 });
