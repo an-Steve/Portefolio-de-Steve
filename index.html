@@ -348,100 +348,87 @@
 
 <div id="moreInfoSection" class="more-info-section">
 
-    <div class="more-info-left">
-        <h4><i class="fa-solid fa-address-card"></i> Informations supplémentaires</h4>
-
-        <div class="info-block">
-            <span class="info-block-label"><i class="fa-solid fa-heart"></i> Centres d'intérêt</span>
-            <p class="info-block-value">Bénévolat</p>
+    <div class="more-info-left" id="extraInfoSection">
+        <div class="extra-header">
+            <h4 class="extra-title"><i class="fa-solid fa-address-card" aria-hidden="true"></i> <span data-translate="extra-info-title">Informations supplémentaires</span></h4>
+            <span class="extra-title-line" aria-hidden="true"></span>
         </div>
 
-        <div class="info-block">
-            <span class="info-block-label"><i class="fa-solid fa-language"></i> Langues</span>
-            <div class="languages">
-                <div class="language">
-                    <div class="language-header">
-                        <span>Français</span>
-                        <span class="language-level">C2</span>
-                    </div>
-                    <div class="progress-bar"><div class="progress" style="width: 100%;"></div></div>
-                </div>
-                <div class="language">
-                    <div class="language-header">
-                        <span>Anglais</span>
-                        <span class="language-level">B1</span>
-                    </div>
-                    <div class="progress-bar"><div class="progress" style="width: 55%;"></div></div>
-                </div>
-                <div class="language">
-                    <div class="language-header">
-                        <span>Espagnol</span>
-                        <span class="language-level">A1</span>
-                    </div>
-                    <div class="progress-bar"><div class="progress" style="width: 20%;"></div></div>
-                </div>
-                <div class="language">
-                    <div class="language-header">
-                        <span>Tamoul</span>
-                        <span class="language-level">C2</span>
-                    </div>
-                    <div class="progress-bar"><div class="progress" style="width: 100%;"></div></div>
-                </div>
+        <div class="extra-info-grid">
+            <div class="info-block extra-block" style="--block-idx: 0;">
+                <span class="info-block-label"><i class="fa-solid fa-heart" aria-hidden="true"></i> <span data-translate="extra-interests-title">Centres d'intérêt</span></span>
+                <div id="extraInterestsList" class="extra-interests-body"></div>
             </div>
-        </div>
 
-        <div class="info-block">
-            <span class="info-block-label"><i class="fa-solid fa-star"></i> Qualités</span>
-            <div class="tag-list">
-                <span class="tag-pill">Ponctuel</span>
-                <span class="tag-pill">Travail en équipe</span>
-                <span class="tag-pill">Motivé</span>
+            <div class="info-block extra-block" style="--block-idx: 1;">
+                <span class="info-block-label"><i class="fa-solid fa-language" aria-hidden="true"></i> <span data-translate="extra-langs-title">Langues</span></span>
+                <div id="extraLanguagesList" class="languages"></div>
             </div>
-        </div>
 
-        <div class="info-block">
-            <span class="info-block-label"><i class="fa-solid fa-award"></i> Certifications</span>
-            <div class="tag-list">
-                <span class="tag-pill">CACES</span>
-                <span class="tag-pill">PIX</span>
-                <span class="tag-pill">TOEIC</span>
-                <span class="tag-pill">KET</span>
+            <div class="info-block extra-block" style="--block-idx: 2;">
+                <span class="info-block-label"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-translate="extra-qualities-title">Qualités</span></span>
+                <div id="extraQualitiesList" class="tag-list"></div>
+            </div>
+
+            <div class="info-block extra-block" style="--block-idx: 3;">
+                <span class="info-block-label"><i class="fa-solid fa-award" aria-hidden="true"></i> <span data-translate="extra-certs-title">Certifications</span></span>
+                <div id="extraCertsList" class="tag-list"></div>
             </div>
         </div>
     </div>
 
-    <div class="more-info-right">
-        <h4><i class="fab fa-github"></i> GitHub Stats</h4>
+    <div class="more-info-right" id="githubStatsSection">
+        <div class="gh-header">
+            <h4 class="gh-title">
+                <i class="fab fa-github gh-title-icon" aria-hidden="true"></i>
+                <span>GitHub Stats</span>
+            </h4>
+            <span class="gh-title-line" aria-hidden="true"></span>
+        </div>
 
-        <div class="stats-cards">
-            <div class="stat-card">
-                <span class="stat-value">51</span>
-                <span class="stat-label">Projets</span>
+        <div class="gh-stats-grid">
+            <div class="gh-stat-card" style="--stagger: 0;">
+                <i class="fa-solid fa-folder-open gh-stat-icon" aria-hidden="true"></i>
+                <span class="gh-stat-value" id="ghStatRepos" data-count-target="51">51</span>
+                <span class="gh-stat-label" data-translate="gh-stat-repos">Projets</span>
             </div>
-            <div class="stat-card">
-                <span class="stat-value">14</span>
-                <span class="stat-label">Langages</span>
+            <div class="gh-stat-card" style="--stagger: 1;">
+                <i class="fa-solid fa-code gh-stat-icon" aria-hidden="true"></i>
+                <span class="gh-stat-value" id="ghStatLangs" data-count-target="14">14</span>
+                <span class="gh-stat-label" data-translate="gh-stat-langs">Langages</span>
+            </div>
+            <div class="gh-stat-card" style="--stagger: 2;">
+                <i class="fa-solid fa-crown gh-stat-icon" aria-hidden="true"></i>
+                <span class="gh-stat-value gh-stat-value--text" id="ghStatTopLang">HTML</span>
+                <span class="gh-stat-label" data-translate="gh-stat-top">Langage principal</span>
+            </div>
+            <div class="gh-stat-card" style="--stagger: 3;">
+                <i class="fa-solid fa-clock-rotate-left gh-stat-icon" aria-hidden="true"></i>
+                <span class="gh-stat-value" id="ghStatRecent" data-count-target="12">12</span>
+                <span class="gh-stat-label" data-translate="gh-stat-recent">Mises à jour récentes</span>
             </div>
         </div>
 
-        <div class="donut-wrapper">
-            <div class="tech-badges">
-                <span class="badge">HTML (19)</span>
-                <span class="badge">Python (12)</span>
-                <span class="badge">Jupyter (9)</span>
-                <span class="badge">Kotlin (3)</span>
-                <span class="badge">PHP (2)</span>
-                <span class="badge">CSS (1)</span>
-                <span class="badge">Java (1)</span>
-                <span class="badge">JS (1)</span>
-                <span class="badge">Dart (1)</span>
-                <span class="badge">C++ (1)</span>
-                <span class="badge">QML (1)</span>
-                <span class="badge">Swift (1)</span>
-                <span class="badge">Hack (1)</span>
-                <span class="badge">Scilab (1)</span>
+        <div class="gh-viz-block" id="ghVizBlock">
+            <div class="gh-viz-row">
+                <div class="gh-donut-box">
+                    <svg id="ghDonutSvg" class="gh-donut-svg" viewBox="0 0 220 220" role="img" aria-label="Répartition des langages GitHub"></svg>
+                    <div class="gh-donut-center" id="ghDonutCenter">
+                        <strong class="gh-center-main" id="ghCenterMain">51</strong>
+                        <span class="gh-center-sub" id="ghCenterSub" data-translate="gh-center-repos">dépôts</span>
+                    </div>
+                </div>
+                <ul class="gh-legend" id="ghLegendList" aria-label="Légende des langages"></ul>
             </div>
-            <canvas id="donutChart" style="max-height:220px; margin-top: 20px;"></canvas>
+            <div class="gh-stacked-bar" id="ghStackedBar" aria-hidden="true"></div>
+        </div>
+
+        <div class="gh-footer-row">
+            <a href="https://github.com/an-Steve?tab=repositories" target="_blank" rel="noopener noreferrer" class="gh-all-repos-link">
+                <span data-translate="gh-view-all-repos">Voir tous mes dépôts</span>
+                <i class="fa-solid fa-arrow-up-right-from-square gh-repo-arrow" aria-hidden="true"></i>
+            </a>
+            <span class="gh-auto-note" data-translate="gh-auto-note">Données GitHub • mises à jour automatiquement</span>
         </div>
     </div>
 
@@ -1593,12 +1580,38 @@ python app.py</code></pre>
             </div>
         </div>
 
-        <div class="skill-category-v2 skill-category-radar">
+        <div class="skill-category-v2 skill-category-radar" id="personalSkillsCard">
             <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-bullseye"></i></span>    <!-- Compétences personnelles -->
+                <span class="skill-category-icon"><i class="fas fa-bullseye radar-bullseye-icon" aria-hidden="true"></i></span>
                 <h3 data-translate="skill-personal">Compétences personnelles</h3>
             </div>
-            <canvas id="radarChart" width="280" height="260"></canvas>
+
+            <div class="radar-layout">
+                <div class="radar-svg-wrap">
+                    <svg id="personalRadarSvg" class="radar-svg" viewBox="0 0 420 320" role="img" aria-label="Radar des compétences personnelles"></svg>
+                    <div class="radar-center-readout" id="radarCenterReadout" aria-hidden="true">
+                        <span class="radar-center-label" id="radarCenterLabel">Score moyen</span>
+                        <strong class="radar-center-val" id="radarCenterVal">9.0/10</strong>
+                    </div>
+                    <div class="radar-tooltip hidden" id="radarTooltip" role="status"></div>
+                </div>
+
+                <div class="radar-side">
+                    <div class="radar-controls-row">
+                        <div class="radar-mini-legend">
+                            <span class="radar-legend-item"><span class="radar-swatch radar-swatch--self"></span><span data-translate="radar-self-eval">Auto-évaluation</span></span>
+                            <span class="radar-legend-item radar-legend-item--goal hidden" id="radarGoalLegend"><span class="radar-swatch radar-swatch--goal"></span><span data-translate="radar-goal-label">Objectif</span></span>
+                        </div>
+                        <label class="radar-goal-toggle">
+                            <input type="checkbox" id="radarGoalToggle">
+                            <span data-translate="radar-show-goal">Voir mon objectif</span>
+                        </label>
+                    </div>
+                    <ul id="personalRadarList" class="radar-skills-list" aria-label="Liste des compétences personnelles"></ul>
+                </div>
+            </div>
+
+            <p class="radar-summary" id="radarSummary"></p>
         </div>
 
     </div>

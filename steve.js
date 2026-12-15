@@ -1189,11 +1189,12 @@ if (moreInfoBtn && moreInfoSection) {
     moreInfoBtn.title = isVisible ? 'Réduire' : 'Plus d\'informations';
 
     if (isVisible) {
-      setTimeout(() => {
-        if (window.donutChartInstance) {
-          window.donutChartInstance.resize();
-        }
-      }, 350);
+      if (typeof window.triggerGitHubStatsReveal === 'function') {
+        setTimeout(() => window.triggerGitHubStatsReveal(), 180);
+      }
+      if (typeof window.triggerExtraInfoReveal === 'function') {
+        setTimeout(() => window.triggerExtraInfoReveal(), 180);
+      }
     }
   });
 }
@@ -2200,6 +2201,21 @@ const translations = {
         'cv-btn-download': 'Télécharger',
         'cv-btn-close': 'Fermer',
         'cv-zoom-hint': 'Cliquer pour agrandir',
+        'gh-stat-repos': 'Projets',
+        'gh-stat-langs': 'Langages',
+        'gh-stat-top': 'Langage principal',
+        'gh-stat-recent': 'Mises à jour récentes',
+        'gh-center-repos': 'dépôts',
+        'gh-view-all-repos': 'Voir tous mes dépôts',
+        'gh-auto-note': 'Données GitHub • mises à jour automatiquement',
+        'extra-info-title': 'Informations supplémentaires',
+        'extra-interests-title': "Centres d'intérêt",
+        'extra-langs-title': 'Langues',
+        'extra-qualities-title': 'Qualités',
+        'extra-certs-title': 'Certifications',
+        'radar-self-eval': 'Auto-évaluation',
+        'radar-goal-label': 'Objectif',
+        'radar-show-goal': 'Voir mon objectif',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2642,6 +2658,21 @@ const translations = {
         'cv-btn-download': 'Download',
         'cv-btn-close': 'Close',
         'cv-zoom-hint': 'Click to enlarge',
+        'gh-stat-repos': 'Projects',
+        'gh-stat-langs': 'Languages',
+        'gh-stat-top': 'Top language',
+        'gh-stat-recent': 'Recent updates',
+        'gh-center-repos': 'repos',
+        'gh-view-all-repos': 'View all repositories',
+        'gh-auto-note': 'GitHub data • updated automatically',
+        'extra-info-title': 'Additional information',
+        'extra-interests-title': 'Interests',
+        'extra-langs-title': 'Languages',
+        'extra-qualities-title': 'Qualities',
+        'extra-certs-title': 'Certifications',
+        'radar-self-eval': 'Self-assessment',
+        'radar-goal-label': 'Target',
+        'radar-show-goal': 'Show target',
         
         // Footer
         'footer-text': '© 2026 Steve ANTON NELCON.',
@@ -2687,6 +2718,12 @@ function changeLanguage(lang) {
     }
     if (typeof renderGitHubPreviewCard === 'function') {
         renderGitHubPreviewCard();
+    }
+    if (typeof window.refreshGitHubStatsLanguage === 'function') {
+        window.refreshGitHubStatsLanguage();
+    }
+    if (typeof window.refreshExtraInfoLanguage === 'function') {
+        window.refreshExtraInfoLanguage();
     }
 
     // Ajouter classe d'animation
@@ -2985,52 +3022,532 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-const data = [
-  { label: 'HTML',       count: 19, color: '#378ADD' },
-  { label: 'Python',     count: 12, color: '#1D9E75' },
-  { label: 'Jupyter',    count: 9,  color: '#EF9F27' },
-  { label: 'Kotlin',     count: 3,  color: '#A855F7' },
-  { label: 'PHP',        count: 2,  color: '#7F77DD' },
-  { label: 'CSS',        count: 1,  color: '#D4537E' },
-  { label: 'Java',       count: 1,  color: '#F59E0B' },
-  { label: 'JavaScript', count: 1,  color: '#84CC16' },
-  { label: 'Dart',       count: 1,  color: '#06B6D4' },
-  { label: 'C++',        count: 1,  color: '#EC4899' },
-  { label: 'QML',        count: 1,  color: '#888780' },
-  { label: 'Swift',      count: 1,  color: '#F97316' },
-  { label: 'Hack',       count: 1,  color: '#6B7280' },
-  { label: 'Scilab',     count: 1,  color: '#E24B4A' },
-  { label: 'C',          count: 1,  color: '#9CA3AF' },
-];
+// ========================================
+// GITHUB STATS NATIF (SVG DONUT + API + CACHE + ANIMATIONS)
+// ========================================
+const GITHUB_LANG_COLORS = {
+    'HTML': '#e34c26',
+    'Python': '#3572A5',
+    'Jupyter Notebook': '#DA5B0B',
+    'Jupyter': '#DA5B0B',
+    'Kotlin': '#A97BFF',
+    'PHP': '#4F5D95',
+    'CSS': '#563d7c',
+    'Java': '#b07219',
+    'JavaScript': '#f1e05a',
+    'TypeScript': '#3178c6',
+    'Dart': '#00B4AB',
+    'C++': '#f34b7d',
+    'C': '#555555',
+    'Swift': '#F05138',
+    'QML': '#44a51c',
+    'Hack': '#878787',
+    'Scilab': '#E24B4A',
+    'Autres': '#64748b',
+    'Other': '#64748b'
+};
 
-// Couleurs extraites de l'image
-// Couleurs du thème rouge/dark red
-const colors = [
-    '#ff8a8a', '#ff6b6b', '#ff4d4d', '#e74c3c', '#e0342a', 
-    '#d1281f', '#c0392b', '#b22d1f', '#a52a1a', '#941f14', 
-    '#8b1a10', '#7a0000', '#6b0000', '#5c0000', '#4a0000'
-];
+const GITHUB_STATS_FALLBACK = {
+    totalRepos: 51,
+    totalLanguages: 14,
+    topLanguage: 'HTML',
+    recentUpdates: 12,
+    languages: [
+        { label: 'HTML', count: 19 },
+        { label: 'Python', count: 12 },
+        { label: 'Jupyter Notebook', count: 9 },
+        { label: 'Kotlin', count: 3 },
+        { label: 'PHP', count: 2 },
+        { label: 'CSS', count: 1 },
+        { label: 'Java', count: 1 },
+        { label: 'JavaScript', count: 1 },
+        { label: 'Dart', count: 1 },
+        { label: 'C++', count: 1 },
+        { label: 'Swift', count: 1 }
+    ]
+};
 
-window.donutChartInstance = new Chart(document.getElementById('donutChart'), {    type: 'doughnut',
-    data: {
-        labels: ['HTML','Python','Jupyter','Kotlin','PHP','CSS','Java','JavaScript','Dart','C++','QML','Swift','Hack','Scilab','C'],
-        datasets: [{ 
-            data: [19, 12, 9, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
-            backgroundColor: colors, 
-            borderWidth: 0, 
-            hoverOffset: 6 
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '70%',
-        plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} projets` } }
+(function initGitHubStatsSection() {
+    const section = document.getElementById('githubStatsSection');
+    const svg = document.getElementById('ghDonutSvg');
+    const legendList = document.getElementById('ghLegendList');
+    const stackedBar = document.getElementById('ghStackedBar');
+    const centerBox = document.getElementById('ghDonutCenter');
+    const centerMain = document.getElementById('ghCenterMain');
+    const centerSub = document.getElementById('ghCenterSub');
+    const reposEl = document.getElementById('ghStatRepos');
+    const langsEl = document.getElementById('ghStatLangs');
+    const topLangEl = document.getElementById('ghStatTopLang');
+    const recentEl = document.getElementById('ghStatRecent');
+
+    if (!section || !svg || !legendList) return;
+
+    const CACHE_KEY = 'steve_gh_stats_v1';
+    const CACHE_TTL = 60 * 60 * 1000; // 1 heure
+    const RADIUS = 84;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+    let currentStats = GITHUB_STATS_FALLBACK;
+    let sliceDataList = [];
+    let hasAnimated = false;
+    let lockedIndex = null;
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    function shortenLangName(label) {
+        if (label === 'Jupyter Notebook') return 'Jupyter';
+        return label;
+    }
+
+    function getTop6WithOther(rawLangs) {
+        const sorted = [...rawLangs].sort((a, b) => b.count - a.count);
+        const top6 = sorted.slice(0, 6).map(item => ({
+            ...item,
+            label: shortenLangName(item.label)
+        }));
+        const rest = sorted.slice(6);
+        const restSum = rest.reduce((sum, item) => sum + item.count, 0);
+        if (restSum > 0) {
+            top6.push({ label: currentLang === 'en' ? 'Other' : 'Autres', count: restSum, isOther: true });
+        }
+        return top6;
+    }
+
+    function setCenterDisplay(mainText, subText) {
+        if (!centerBox || !centerMain || !centerSub) return;
+        centerBox.classList.add('is-fading');
+        setTimeout(() => {
+            centerMain.textContent = mainText;
+            centerSub.textContent = subText;
+            centerBox.classList.remove('is-fading');
+        }, 75);
+    }
+
+    function resetCenterDisplay() {
+        const isEn = currentLang === 'en';
+        setCenterDisplay(String(currentStats.totalRepos), isEn ? 'repos' : 'dépôts');
+    }
+
+    function highlightSlice(index) {
+        const slices = svg.querySelectorAll('.gh-donut-slice');
+        const legendBtns = legendList.querySelectorAll('.gh-legend-btn');
+        if (index === null || index === undefined) {
+            svg.classList.remove('has-hover');
+            slices.forEach(s => s.classList.remove('is-active'));
+            legendBtns.forEach(b => b.classList.remove('is-active'));
+            resetCenterDisplay();
+            return;
+        }
+        svg.classList.add('has-hover');
+        slices.forEach((s, i) => s.classList.toggle('is-active', i === index));
+        legendBtns.forEach((b, i) => b.classList.toggle('is-active', i === index));
+        const item = sliceDataList[index];
+        if (item) {
+            const isEn = currentLang === 'en';
+            const unit = isEn ? 'repos' : 'dépôts';
+            setCenterDisplay(`${item.pct}%`, `${item.label} (${item.count} ${unit})`);
         }
     }
-});
+
+    function renderStatsAndDonut(stats, animateDraw = false) {
+        currentStats = stats;
+        const isEn = currentLang === 'en';
+
+        if (reposEl) reposEl.dataset.countTarget = String(stats.totalRepos);
+        if (langsEl) langsEl.dataset.countTarget = String(stats.totalLanguages);
+        if (recentEl) recentEl.dataset.countTarget = String(stats.recentUpdates);
+
+        if (!hasAnimated || isReducedMotion()) {
+            if (reposEl) reposEl.textContent = String(stats.totalRepos);
+            if (langsEl) langsEl.textContent = String(stats.totalLanguages);
+            if (recentEl) recentEl.textContent = String(stats.recentUpdates);
+            if (topLangEl) topLangEl.textContent = stats.topLanguage;
+            if (centerMain) centerMain.textContent = String(stats.totalRepos);
+            if (centerSub) centerSub.textContent = isEn ? 'repos' : 'dépôts';
+        }
+
+        const groups = getTop6WithOther(stats.languages);
+        const totalSum = groups.reduce((s, g) => s + g.count, 0) || 1;
+        const gapLen = 6;
+
+        let offset = 0;
+        sliceDataList = groups.map(g => {
+            const pct = Math.round((g.count / totalSum) * 100);
+            const rawLen = (g.count / totalSum) * CIRCUMFERENCE;
+            const segLen = Math.max(4, rawLen - gapLen);
+            const color = GITHUB_LANG_COLORS[g.label] || '#38bdf8';
+            const item = { label: g.label, count: g.count, pct, color, segLen, offset };
+            offset += rawLen;
+            return item;
+        });
+
+        // Ajuster pour que la somme des pourcentages fasse exactement 100 %
+        const pctDiff = 100 - sliceDataList.reduce((s, i) => s + i.pct, 0);
+        if (pctDiff !== 0 && sliceDataList.length > 0) {
+            sliceDataList[0].pct += pctDiff;
+        }
+
+        svg.setAttribute(
+            'aria-label',
+            `${isEn ? 'GitHub language breakdown' : 'Répartition des langages GitHub'}: ` +
+            sliceDataList.map(i => `${i.label} ${i.pct}%`).join(', ')
+        );
+
+        svg.innerHTML = '';
+        legendList.innerHTML = '';
+        if (stackedBar) stackedBar.innerHTML = '';
+
+        sliceDataList.forEach((item, idx) => {
+            // Tranche SVG
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', '110');
+            circle.setAttribute('cy', '110');
+            circle.setAttribute('r', String(RADIUS));
+            circle.setAttribute('class', 'gh-donut-slice');
+            circle.setAttribute('stroke', item.color);
+            circle.setAttribute('stroke-dasharray', `${item.segLen} ${CIRCUMFERENCE}`);
+            const targetOffset = -item.offset;
+            if (animateDraw && !isReducedMotion()) {
+                circle.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE - item.offset));
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        circle.setAttribute('stroke-dashoffset', String(targetOffset));
+                    });
+                });
+            } else {
+                circle.setAttribute('stroke-dashoffset', String(targetOffset));
+            }
+
+            circle.addEventListener('mouseenter', () => {
+                if (lockedIndex === null) highlightSlice(idx);
+            });
+            circle.addEventListener('mouseleave', () => {
+                if (lockedIndex === null) highlightSlice(null);
+            });
+            circle.addEventListener('click', () => {
+                lockedIndex = lockedIndex === idx ? null : idx;
+                highlightSlice(lockedIndex);
+            });
+            svg.appendChild(circle);
+
+            // Ligne de légende <li>
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'gh-legend-btn';
+            btn.innerHTML = `
+                <span class="gh-legend-dot" style="background:${item.color};" aria-hidden="true"></span>
+                <span class="gh-legend-name">${item.label}</span>
+                <span class="gh-legend-count">${item.count}</span>
+                <span class="gh-legend-pct">${item.pct}%</span>
+            `;
+            btn.addEventListener('mouseenter', () => {
+                if (lockedIndex === null) highlightSlice(idx);
+            });
+            btn.addEventListener('mouseleave', () => {
+                if (lockedIndex === null) highlightSlice(null);
+            });
+            btn.addEventListener('focus', () => {
+                if (lockedIndex === null) highlightSlice(idx);
+            });
+            btn.addEventListener('blur', () => {
+                if (lockedIndex === null) highlightSlice(null);
+            });
+            btn.addEventListener('click', () => {
+                lockedIndex = lockedIndex === idx ? null : idx;
+                highlightSlice(lockedIndex);
+            });
+            li.appendChild(btn);
+            legendList.appendChild(li);
+
+            // Segment barre empilée mobile
+            if (stackedBar) {
+                const seg = document.createElement('span');
+                seg.className = 'gh-stacked-seg';
+                seg.style.width = `${(item.count / totalSum) * 100}%`;
+                seg.style.background = item.color;
+                stackedBar.appendChild(seg);
+            }
+        });
+    }
+
+    function animateCounter(el, targetVal, duration = 1200) {
+        if (!el) return;
+        if (isReducedMotion()) {
+            el.textContent = String(targetVal);
+            return;
+        }
+        const start = performance.now();
+        function step(now) {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+            el.textContent = String(Math.round(eased * targetVal));
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            } else {
+                el.textContent = String(targetVal);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    function playEntranceAnimations() {
+        if (hasAnimated) return;
+        hasAnimated = true;
+
+        section.classList.add('is-in-view');
+        const reduced = isReducedMotion();
+
+        if (!reduced) {
+            const animTargets = section.querySelectorAll('.gh-title, .gh-title-line, .gh-stat-card, .gh-viz-block');
+            animTargets.forEach(el => { el.style.willChange = 'transform, opacity'; });
+            setTimeout(() => {
+                animTargets.forEach(el => { el.style.willChange = 'auto'; });
+            }, 1300);
+        }
+
+        animateCounter(reposEl, currentStats.totalRepos, 1200);
+        animateCounter(langsEl, currentStats.totalLanguages, 1100);
+        animateCounter(recentEl, currentStats.recentUpdates, 1150);
+        animateCounter(centerMain, currentStats.totalRepos, 1000);
+
+        if (topLangEl && !reduced) {
+            const finalText = currentStats.topLanguage;
+            topLangEl.textContent = '';
+            let i = 0;
+            const typeTimer = setInterval(() => {
+                i += 1;
+                topLangEl.textContent = finalText.slice(0, i);
+                if (i >= finalText.length) clearInterval(typeTimer);
+            }, 70);
+        } else if (topLangEl) {
+            topLangEl.textContent = currentStats.topLanguage;
+        }
+
+        // Redessiner les tranches avec animation horaire
+        renderStatsAndDonut(currentStats, !reduced);
+    }
+
+    async function loadGitHubStats() {
+        try {
+            const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (cached && Date.now() - cached.ts < CACHE_TTL && cached.data) {
+                    renderStatsAndDonut(cached.data, false);
+                    return;
+                }
+            }
+        } catch { /* ignore */ }
+
+        try {
+            const res = await fetch('https://api.github.com/users/an-Steve/repos?per_page=100');
+            if (!res.ok) return;
+            const repos = await res.json();
+            if (!Array.isArray(repos) || repos.length === 0) return;
+
+            const langCounts = {};
+            const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
+            let recentUpdates = 0;
+
+            repos.forEach(r => {
+                if (r.language) {
+                    langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+                }
+                if (r.pushed_at && new Date(r.pushed_at).getTime() >= ninetyDaysAgo) {
+                    recentUpdates += 1;
+                }
+            });
+
+            const languages = Object.entries(langCounts)
+                .map(([label, count]) => ({ label, count }))
+                .sort((a, b) => b.count - a.count);
+
+            if (languages.length > 0) {
+                const freshStats = {
+                    totalRepos: repos.length,
+                    totalLanguages: languages.length,
+                    topLanguage: languages[0].label,
+                    recentUpdates: recentUpdates || Math.min(repos.length, 5),
+                    languages
+                };
+                try {
+                    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: freshStats }));
+                } catch { /* ignore */ }
+                renderStatsAndDonut(freshStats, hasAnimated && !isReducedMotion());
+            }
+        } catch {
+            // Repli silencieux sur GITHUB_STATS_FALLBACK
+        }
+    }
+
+    // Rendu initial statique immédiat + chargement API en arrière-plan
+    renderStatsAndDonut(GITHUB_STATS_FALLBACK, false);
+    loadGitHubStats();
+
+    window.triggerGitHubStatsReveal = playEntranceAnimations;
+    window.refreshGitHubStatsLanguage = () => {
+        renderStatsAndDonut(currentStats, false);
+    };
+})();
+
+// ========================================
+// INFORMATIONS SUPPLÉMENTAIRES (#extraInfoSection)
+// ========================================
+const extraInfoData = {
+    // Ajouter d'autres centres d'intérêt ici : { labelFr, labelEn, icone, noteFr, noteEn }
+    interets: [
+        {
+            labelFr: 'Bénévolat',
+            labelEn: 'Volunteering',
+            icone: 'fa-solid fa-hand-holding-heart',
+            noteFr: 'Engagement associatif',
+            noteEn: 'Community volunteering'
+        }
+    ],
+    langues: [
+        { nomFr: 'Français', nomEn: 'French', code: 'C2', libelleFr: 'Natif', libelleEn: 'Native', pct: 100 },
+        { nomFr: 'Anglais', nomEn: 'English', code: 'B1', libelleFr: 'Intermédiaire', libelleEn: 'Intermediate', pct: 50 },
+        { nomFr: 'Espagnol', nomEn: 'Spanish', code: 'A1', libelleFr: 'Débutant', libelleEn: 'Beginner', pct: 17 },
+        { nomFr: 'Tamoul', nomEn: 'Tamil', code: 'C2', libelleFr: 'Natif', libelleEn: 'Native', pct: 100 }
+    ],
+    qualites: [
+        { labelFr: 'Ponctuel', labelEn: 'Punctual', icone: 'fa-regular fa-clock' },
+        { labelFr: 'Travail en équipe', labelEn: 'Teamwork', icone: 'fa-solid fa-people-group' },
+        { labelFr: 'Motivé', labelEn: 'Motivated', icone: 'fa-solid fa-bolt' }
+    ],
+    certifs: [
+        { nom: 'CACES', icone: 'fa-solid fa-truck-ramp-box', tipFr: 'CACES — conduite d’engins', tipEn: 'CACES — equipment operation' },
+        { nom: 'PIX', icone: 'fa-solid fa-laptop-code', tipFr: 'PIX — compétences numériques', tipEn: 'PIX — digital skills' },
+        { nom: 'TOEIC', icone: 'fa-solid fa-language', tipFr: 'TOEIC — anglais professionnel', tipEn: 'TOEIC — professional English' },
+        { nom: 'KET', icone: 'fa-solid fa-certificate', tipFr: 'KET — Cambridge English A2', tipEn: 'KET — Cambridge English A2' }
+    ]
+};
+
+(function initExtraInfoSection() {
+    const section = document.getElementById('extraInfoSection');
+    const interestsEl = document.getElementById('extraInterestsList');
+    const langsEl = document.getElementById('extraLanguagesList');
+    const qualitiesEl = document.getElementById('extraQualitiesList');
+    const certsEl = document.getElementById('extraCertsList');
+
+    if (!section || !interestsEl || !langsEl || !qualitiesEl || !certsEl) return;
+
+    let hasAnimated = false;
+
+    function renderExtraInfo() {
+        const isEn = currentLang === 'en';
+
+        // 1. Centres d'intérêt
+        interestsEl.innerHTML = '';
+        const interetsWrap = document.createElement('div');
+        interetsWrap.className = 'tag-list';
+        extraInfoData.interets.forEach((item, idx) => {
+            const badge = document.createElement('span');
+            badge.className = 'extra-badge';
+            badge.style.setProperty('--badge-idx', String(idx));
+            badge.innerHTML = `<i class="${item.icone}" aria-hidden="true"></i><span>${isEn ? item.labelEn : item.labelFr}</span>`;
+            interetsWrap.appendChild(badge);
+        });
+        interestsEl.appendChild(interetsWrap);
+        if (extraInfoData.interets.length === 1 && extraInfoData.interets[0].noteFr) {
+            const sub = document.createElement('p');
+            sub.className = 'extra-interest-sub';
+            sub.textContent = isEn ? extraInfoData.interets[0].noteEn : extraInfoData.interets[0].noteFr;
+            interestsEl.appendChild(sub);
+        }
+
+        // 2. Langues
+        langsEl.innerHTML = '';
+        extraInfoData.langues.forEach((lang, idx) => {
+            const nom = isEn ? lang.nomEn : lang.nomFr;
+            const libelle = isEn ? lang.libelleEn : lang.libelleFr;
+            const row = document.createElement('div');
+            row.className = 'extra-lang-row';
+            row.style.setProperty('--lang-idx', String(idx));
+            row.style.setProperty('--lang-scale', String(lang.pct / 100));
+
+            row.innerHTML = `
+                <div class="extra-lang-header">
+                    <span class="extra-lang-name">${nom}</span>
+                    <span class="extra-lang-level">${lang.code} · ${libelle}</span>
+                </div>
+                <div class="extra-lang-track" role="progressbar" aria-valuenow="${lang.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${nom}, ${isEn ? 'level' : 'niveau'} ${lang.code}, ${libelle}">
+                    <div class="extra-lang-fill"></div>
+                </div>
+                <div class="extra-lang-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            `;
+            langsEl.appendChild(row);
+        });
+
+        // 3. Qualités
+        qualitiesEl.innerHTML = '';
+        extraInfoData.qualites.forEach((q, idx) => {
+            const badge = document.createElement('span');
+            badge.className = 'extra-badge';
+            badge.style.setProperty('--badge-idx', String(idx));
+            badge.innerHTML = `<i class="${q.icone}" aria-hidden="true"></i><span>${isEn ? q.labelEn : q.labelFr}</span>`;
+            qualitiesEl.appendChild(badge);
+        });
+
+        // 4. Certifications
+        certsEl.innerHTML = '';
+        extraInfoData.certifs.forEach((c, idx) => {
+            const tip = isEn ? c.tipEn : c.tipFr;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'extra-badge extra-cert-btn';
+            btn.style.setProperty('--badge-idx', String(idx));
+            btn.setAttribute('data-tooltip', tip);
+            btn.setAttribute('aria-label', `${tip} — ${isEn ? 'Go to Certifications' : 'Aller à Certifications'}`);
+            btn.innerHTML = `<i class="${c.icone}" aria-hidden="true"></i><span>${c.nom}</span>`;
+            btn.addEventListener('click', () => {
+                if (document.getElementById('certifications')) {
+                    jumpAndHighlight('#certifications');
+                }
+            });
+            certsEl.appendChild(btn);
+        });
+    }
+
+    function playExtraReveal() {
+        if (hasAnimated) return;
+        hasAnimated = true;
+        section.classList.add('is-in-view');
+
+        const reduced =
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+        if (!reduced) {
+            const targets = section.querySelectorAll('.extra-title, .extra-title-line, .extra-block, .extra-lang-fill, .extra-badge');
+            targets.forEach(el => { el.style.willChange = 'transform, opacity'; });
+            setTimeout(() => {
+                targets.forEach(el => { el.style.willChange = 'auto'; });
+            }, 1500);
+        }
+    }
+
+    renderExtraInfo();
+
+    window.triggerExtraInfoReveal = playExtraReveal;
+    window.refreshExtraInfoLanguage = renderExtraInfo;
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+                    playExtraReveal();
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+        observer.observe(section);
+    } else {
+        playExtraReveal();
+    }
+})();
 
 // ========================================
 // INITIALISATION
@@ -3044,95 +3561,439 @@ if (document.readyState === 'loading') {
   window.themeToggle = new ThemeToggle();
 }
 
-function drawRadar() {
-    const canvas = document.getElementById("radarChart");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+// ========================================
+// RADAR SVG INTERACTIF COMPÉTENCES PERSONNELLES
+// ========================================
+const competences = [
+    {
+        id: 'ponctualite',
+        valeur: 100,
+        objectif: 100,
+        icone: 'fa-regular fa-clock',
+        labelFr: 'Ponctualité',
+        labelEn: 'Punctuality',
+        descFr: 'Respect constant des horaires, réunions et échéances projet.',
+        descEn: 'Consistent respect for schedules, meetings, and project deadlines.'
+    },
+    {
+        id: 'rigueur',
+        valeur: 70,
+        objectif: 95,
+        icone: 'fa-solid fa-compass-drafting',
+        labelFr: 'Rigueur',
+        labelEn: 'Thoroughness',
+        descFr: 'Code structuré, tests vérifiés et attention portée aux détails.',
+        descEn: 'Structured code, verified tests, and strong attention to detail.'
+    },
+    {
+        id: 'equipe',
+        valeur: 85,
+        objectif: 95,
+        icone: 'fa-solid fa-people-group',
+        labelFr: "Travail d'équipe",
+        labelEn: 'Teamwork',
+        descFr: 'Collaboration fluide avec architectes, pairs et encadrants.',
+        descEn: 'Smooth collaboration with architects, peers, and mentors.'
+    },
+    {
+        id: 'autonomie',
+        valeur: 60,
+        objectif: 98,
+        icone: 'fa-solid fa-rocket',
+        labelFr: 'Autonomie',
+        labelEn: 'Autonomy',
+        descFr: 'Capacité à avancer seul sur des POC et résoudre des blocages.',
+        descEn: 'Able to drive POCs independently and solve technical blockers.'
+    },
+    {
+        id: 'adaptabilite',
+        valeur: 60,
+        objectif: 95,
+        icone: 'fa-solid fa-arrows-rotate',
+        labelFr: 'Adaptabilité',
+        labelEn: 'Adaptability',
+        descFr: 'Montée en compétence rapide sur de nouveaux outils et langages.',
+        descEn: 'Fast ramp-up on new stacks, frameworks, and domains.'
+    },
+    {
+        id: 'creativite',
+        valeur: 80,
+        objectif: 90,
+        icone: 'fa-regular fa-lightbulb',
+        labelFr: 'Créativité',
+        labelEn: 'Creativity',
+        descFr: 'Idées d’interfaces originales et solutions IA pragmatiques.',
+        descEn: 'Original UI ideas and pragmatic AI solutions.'
+    }
+];
 
-    const lang = document.documentElement.lang || "fr"; // ← lu à chaque appel
-    const labelsMap = {
-        fr: ["Ponctualité", "Rigueur", "Travail d'équipe", "Autonomie", "Adaptabilité", "Créativité"],
-        en: ["Punctuality", "Thoroughness", "Teamwork", "Autonomy", "Adaptability", "Creativity"]
-    };
-    const labels = labelsMap[lang] || labelsMap["fr"];
-    const values = [100, 90, 85, 95, 88, 80];
-    const total = labels.length;
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const radius = 100;
-    const levels = 5;
+(function initPersonalRadar() {
+    const card = document.getElementById('personalSkillsCard');
+    const svg = document.getElementById('personalRadarSvg');
+    const listEl = document.getElementById('personalRadarList');
+    const centerLabel = document.getElementById('radarCenterLabel');
+    const centerVal = document.getElementById('radarCenterVal');
+    const tooltip = document.getElementById('radarTooltip');
+    const goalToggle = document.getElementById('radarGoalToggle');
+    const goalLegend = document.getElementById('radarGoalLegend');
+    const summaryEl = document.getElementById('radarSummary');
 
-    function angleOf(i) { return (Math.PI * 2 * i) / total - Math.PI / 2; }
-    function point(i, r) {
-        return { x: cx + r * Math.cos(angleOf(i)), y: cy + r * Math.sin(angleOf(i)) };
+    if (!card || !svg || !listEl) return;
+
+    const CX = 210;
+    const CY = 160;
+    const R = 100;
+    const N = competences.length;
+    const LEVELS = 5;
+
+    let selectedIdx = null;
+    let hoveredIdx = null;
+    let hasAnimated = false;
+    let currentProgress = 0;
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+    const isTouchDevice = () => window.matchMedia('(hover: none)').matches;
+
+    function angleOf(i) {
+        return (2 * Math.PI * i) / N - Math.PI / 2;
     }
 
-const themeBtn = document.getElementById('theme-toggle');
+    function pointAt(i, r) {
+        const a = angleOf(i);
+        return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+    }
 
-themeBtn.addEventListener('click', () => {
-    themeBtn.classList.add('spin');
-    setTimeout(() => themeBtn.classList.remove('spin'), 600);
-});
+    // Fonction unique qui génère la chaîne de points du polygone à partir d'un tableau de valeurs (0..100)
+    function buildPolygonPoints(valuesArr) {
+        return valuesArr
+            .map((v, i) => {
+                const p = pointAt(i, (v / 100) * R);
+                return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+            })
+            .join(' ');
+    }
 
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
-    ctx.lineWidth = 1;
-    for (let l = 1; l <= levels; l++) {
-        const r = (radius / levels) * l;
-        ctx.beginPath();
-        for (let i = 0; i < total; i++) {
-            const p = point(i, r);
-            i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    function formatScore10(val) {
+        const n = val / 10;
+        return Number.isInteger(n) ? `${n}/10` : `${n.toFixed(1)}/10`;
+    }
+
+    function getAvgScore10(scale = 1) {
+        const avg = competences.reduce((s, c) => s + c.valeur * scale, 0) / N / 10;
+        return `${avg.toFixed(1)}/10`;
+    }
+
+    function updateCenterAndTooltip() {
+        const isEn = currentLang === 'en';
+        const activeIdx = hoveredIdx !== null ? hoveredIdx : selectedIdx;
+
+        if (activeIdx !== null && competences[activeIdx]) {
+            const c = competences[activeIdx];
+            if (centerLabel) centerLabel.textContent = isEn ? c.labelEn : c.labelFr;
+            if (centerVal) centerVal.textContent = formatScore10(c.valeur);
+        } else {
+            if (centerLabel) centerLabel.textContent = isEn ? 'Average score' : 'Score moyen';
+            if (centerVal) centerVal.textContent = getAvgScore10(hasAnimated ? 1 : currentProgress || 1);
         }
-        ctx.closePath();
-        ctx.stroke();
+
+        // Infobulle au survol/focus desktop uniquement
+        if (tooltip) {
+            if (hoveredIdx !== null && !isTouchDevice() && competences[hoveredIdx]) {
+                const c = competences[hoveredIdx];
+                const p = pointAt(hoveredIdx, (c.valeur / 100) * R);
+                tooltip.innerHTML = `<strong>${isEn ? c.labelEn : c.labelFr} — ${formatScore10(c.valeur)}</strong>${isEn ? c.descEn : c.descFr}`;
+                tooltip.classList.remove('hidden');
+                const leftPct = (p.x / 420) * 100;
+                const topPct = (p.y / 320) * 100;
+                tooltip.style.left = `${Math.min(72, Math.max(8, leftPct))}%`;
+                tooltip.style.top = `${Math.max(4, topPct - 18)}%`;
+            } else {
+                tooltip.classList.add('hidden');
+            }
+        }
     }
 
-    for (let i = 0; i < total; i++) {
-        const p = point(i, radius);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
+    function syncHighlights() {
+        const activeIdx = hoveredIdx !== null ? hoveredIdx : selectedIdx;
+        svg.classList.toggle('has-focus', activeIdx !== null);
+
+        svg.querySelectorAll('.radar-axis').forEach((el, i) => el.classList.toggle('is-active', i === activeIdx));
+        svg.querySelectorAll('.radar-axis-label').forEach((el, i) => el.classList.toggle('is-active', i === activeIdx));
+        svg.querySelectorAll('.radar-vertex').forEach((el, i) => {
+            const isAct = i === activeIdx;
+            el.classList.toggle('is-active', isAct);
+            el.setAttribute('r', isAct ? '6.5' : '4.5');
+        });
+        listEl.querySelectorAll('.radar-skill-btn').forEach((el, i) => {
+            el.classList.toggle('is-active', i === activeIdx);
+            el.setAttribute('aria-pressed', String(i === selectedIdx));
+        });
+
+        updateCenterAndTooltip();
     }
 
-    ctx.beginPath();
-    for (let i = 0; i < total; i++) {
-        const r = (values[i] / 100) * radius;
-        const p = point(i, r);
-        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
-    }
-    ctx.closePath();
-    const radarGradient = ctx.createLinearGradient(0, cy - radius, 0, cy + radius);
-    radarGradient.addColorStop(0, "rgba(255, 138, 138, 0.55)");
-    radarGradient.addColorStop(0.52, "rgba(231, 76, 60, 0.34)");
-    radarGradient.addColorStop(1, "rgba(122, 0, 0, 0.48)");
-    ctx.fillStyle = radarGradient;
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 107, 107, 0.95)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    for (let i = 0; i < total; i++) {
-        const r = (values[i] / 100) * radius;
-        const p = point(i, r);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 138, 138, 1)";
-        ctx.fill();
+    function selectAxis(idx) {
+        selectedIdx = selectedIdx === idx ? null : idx;
+        syncHighlights();
     }
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (let i = 0; i < total; i++) {
-        const p = point(i, radius + 22);
-        ctx.fillText(labels[i], p.x, p.y);
-    }
-}
+    function renderRadar() {
+        const isEn = currentLang === 'en';
+        const showGoal = Boolean(goalToggle && goalToggle.checked);
+        if (goalLegend) goalLegend.classList.toggle('hidden', !showGoal);
 
-document.addEventListener("DOMContentLoaded", drawRadar);
+        const ariaSummary = competences
+            .map(c => `${isEn ? c.labelEn : c.labelFr}: ${formatScore10(c.valeur)}`)
+            .join(', ');
+        svg.setAttribute('aria-label', `${isEn ? 'Personal skills radar' : 'Radar des compétences personnelles'} — ${ariaSummary}`);
+
+        const ns = 'http://www.w3.org/2000/svg';
+        svg.innerHTML = `
+            <defs>
+                <linearGradient id="radarSelfGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(255, 140, 58, 0.58)"/>
+                    <stop offset="55%" stop-color="rgba(231, 76, 60, 0.36)"/>
+                    <stop offset="100%" stop-color="rgba(192, 57, 43, 0.48)"/>
+                </linearGradient>
+                <filter id="radarGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+            </defs>
+        `;
+
+        // 5 niveaux concentriques + repères 2, 4, 6, 8, 10 sur l'axe vertical
+        for (let l = 1; l <= LEVELS; l++) {
+            const pct = (l / LEVELS) * 100;
+            const ring = document.createElementNS(ns, 'polygon');
+            ring.setAttribute('points', buildPolygonPoints(Array(N).fill(pct)));
+            ring.setAttribute('class', 'radar-ring');
+            ring.style.setProperty('--ring-idx', String(l - 1));
+            svg.appendChild(ring);
+
+            const tickText = document.createElementNS(ns, 'text');
+            tickText.setAttribute('x', String(CX + 9));
+            tickText.setAttribute('y', String(CY - (pct / 100) * R + 3));
+            tickText.setAttribute('class', 'radar-scale-num');
+            tickText.textContent = String(l * 2);
+            svg.appendChild(tickText);
+        }
+
+        // 6 axes
+        competences.forEach((_, i) => {
+            const p = pointAt(i, R);
+            const line = document.createElementNS(ns, 'line');
+            line.setAttribute('x1', String(CX));
+            line.setAttribute('y1', String(CY));
+            line.setAttribute('x2', p.x.toFixed(1));
+            line.setAttribute('y2', p.y.toFixed(1));
+            line.setAttribute('class', 'radar-axis');
+            svg.appendChild(line);
+        });
+
+        // Zone objectif (pointillés orange)
+        const goalPoly = document.createElementNS(ns, 'polygon');
+        goalPoly.setAttribute('id', 'radarGoalPoly');
+        goalPoly.setAttribute('class', `radar-area-goal${showGoal ? '' : ' hidden'}`);
+        goalPoly.setAttribute('points', buildPolygonPoints(competences.map(c => c.objectif)));
+        svg.appendChild(goalPoly);
+
+        // Zone auto-évaluation
+        const selfPoly = document.createElementNS(ns, 'polygon');
+        selfPoly.setAttribute('id', 'radarSelfPoly');
+        selfPoly.setAttribute('class', 'radar-area-self');
+        const initialScale = hasAnimated || isReducedMotion() ? 1 : 0;
+        selfPoly.setAttribute('points', buildPolygonPoints(competences.map(c => c.valeur * initialScale)));
+        svg.appendChild(selfPoly);
+
+        // Sommets interactifs + libellés avec text-anchor adapté
+        competences.forEach((c, i) => {
+            const label = isEn ? c.labelEn : c.labelFr;
+            const vp = pointAt(i, (c.valeur * initialScale / 100) * R);
+
+            const vertex = document.createElementNS(ns, 'circle');
+            vertex.setAttribute('cx', vp.x.toFixed(1));
+            vertex.setAttribute('cy', vp.y.toFixed(1));
+            vertex.setAttribute('r', '4.5');
+            vertex.setAttribute('class', 'radar-vertex');
+            vertex.setAttribute('tabindex', '0');
+            vertex.setAttribute('role', 'button');
+            vertex.setAttribute('aria-label', `${label} : ${formatScore10(c.valeur)}`);
+            vertex.addEventListener('mouseenter', () => { if (!isTouchDevice()) { hoveredIdx = i; syncHighlights(); } });
+            vertex.addEventListener('mouseleave', () => { if (!isTouchDevice()) { hoveredIdx = null; syncHighlights(); } });
+            vertex.addEventListener('focus', () => { hoveredIdx = i; syncHighlights(); });
+            vertex.addEventListener('blur', () => { hoveredIdx = null; syncHighlights(); });
+            vertex.addEventListener('click', () => selectAxis(i));
+            vertex.addEventListener('keydown', (e) => handleAxisKeydown(e, i));
+            svg.appendChild(vertex);
+
+            const lp = pointAt(i, R + 22);
+            const anchor = (i === 0 || i === 3) ? 'middle' : (i === 1 || i === 2) ? 'start' : 'end';
+            const dy = i === 0 ? '-4' : i === 3 ? '12' : '4';
+
+            const txt = document.createElementNS(ns, 'text');
+            txt.setAttribute('x', lp.x.toFixed(1));
+            txt.setAttribute('y', (lp.y + Number(dy)).toFixed(1));
+            txt.setAttribute('text-anchor', anchor);
+            txt.setAttribute('class', 'radar-axis-label');
+            txt.textContent = label;
+            txt.addEventListener('mouseenter', () => { if (!isTouchDevice()) { hoveredIdx = i; syncHighlights(); } });
+            txt.addEventListener('mouseleave', () => { if (!isTouchDevice()) { hoveredIdx = null; syncHighlights(); } });
+            txt.addEventListener('click', () => selectAxis(i));
+            svg.appendChild(txt);
+        });
+
+        // Liste latérale <ul>
+        listEl.innerHTML = '';
+        competences.forEach((c, i) => {
+            const label = isEn ? c.labelEn : c.labelFr;
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'radar-skill-btn';
+            btn.setAttribute('aria-pressed', String(selectedIdx === i));
+            btn.innerHTML = `
+                <div class="radar-skill-top">
+                    <span class="radar-skill-name"><i class="${c.icone}" aria-hidden="true"></i><span>${label}</span></span>
+                    <span class="radar-skill-score">${formatScore10(c.valeur)}</span>
+                </div>
+                <div class="radar-skill-bar-track">
+                    <div class="radar-skill-bar-fill" style="--skill-idx:${i}; --skill-scale:${c.valeur / 100};"></div>
+                </div>
+            `;
+            btn.addEventListener('mouseenter', () => { if (!isTouchDevice()) { hoveredIdx = i; syncHighlights(); } });
+            btn.addEventListener('mouseleave', () => { if (!isTouchDevice()) { hoveredIdx = null; syncHighlights(); } });
+            btn.addEventListener('focus', () => { hoveredIdx = i; syncHighlights(); });
+            btn.addEventListener('blur', () => { hoveredIdx = null; syncHighlights(); });
+            btn.addEventListener('click', () => selectAxis(i));
+            btn.addEventListener('keydown', (e) => handleAxisKeydown(e, i));
+            li.appendChild(btn);
+            listEl.appendChild(li);
+        });
+
+        // Résumé automatique (2 meilleurs points forts)
+        if (summaryEl) {
+            const top2 = [...competences].sort((a, b) => b.valeur - a.valeur).slice(0, 2);
+            const names = top2.map(c => (isEn ? c.labelEn : c.labelFr));
+            summaryEl.innerHTML = isEn
+                ? `<strong>Strengths:</strong> ${names[0]} and ${names[1]} (${formatScore10(top2[0].valeur)} &amp; ${formatScore10(top2[1].valeur)})`
+                : `<strong>Points forts :</strong> ${names[0]} et ${names[1]} (${formatScore10(top2[0].valeur)} et ${formatScore10(top2[1].valeur)})`;
+        }
+
+        syncHighlights();
+    }
+
+    function handleAxisKeydown(e, idx) {
+        const vertices = svg.querySelectorAll('.radar-vertex');
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = (idx + 1) % N;
+            if (vertices[next]) vertices[next].focus();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = (idx - 1 + N) % N;
+            if (vertices[prev]) vertices[prev].focus();
+        } else if (e.key === 'Escape') {
+            selectedIdx = null;
+            hoveredIdx = null;
+            syncHighlights();
+        }
+    }
+
+    function playRadarEntrance() {
+        if (hasAnimated) return;
+        hasAnimated = true;
+        card.classList.add('is-in-view');
+
+        if (isReducedMotion()) {
+            currentProgress = 1;
+            renderRadar();
+            return;
+        }
+
+        const selfPoly = document.getElementById('radarSelfPoly');
+        const vertices = svg.querySelectorAll('.radar-vertex');
+        const duration = 1100;
+        const start = performance.now();
+
+        function easeOutBack(t) {
+            const c1 = 1.35;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+
+        function tick(now) {
+            const raw = Math.min(1, (now - start) / duration);
+            const eased = Math.min(1.06, easeOutBack(raw));
+            currentProgress = raw;
+
+            if (selfPoly) {
+                selfPoly.setAttribute('points', buildPolygonPoints(competences.map(c => c.valeur * eased)));
+            }
+            vertices.forEach((v, i) => {
+                const p = pointAt(i, ((competences[i].valeur * eased) / 100) * R);
+                v.setAttribute('cx', p.x.toFixed(1));
+                v.setAttribute('cy', p.y.toFixed(1));
+            });
+
+            if (centerVal && hoveredIdx === null && selectedIdx === null) {
+                centerVal.textContent = getAvgScore10(raw);
+            }
+
+            if (raw < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                currentProgress = 1;
+                if (selfPoly) selfPoly.setAttribute('points', buildPolygonPoints(competences.map(c => c.valeur)));
+                vertices.forEach((v, i) => {
+                    const p = pointAt(i, (competences[i].valeur / 100) * R);
+                    v.setAttribute('cx', p.x.toFixed(1));
+                    v.setAttribute('cy', p.y.toFixed(1));
+                });
+                updateCenterAndTooltip();
+            }
+        }
+
+        requestAnimationFrame(tick);
+    }
+
+    if (goalToggle) {
+        goalToggle.addEventListener('change', () => {
+            const poly = document.getElementById('radarGoalPoly');
+            if (poly) poly.classList.toggle('hidden', !goalToggle.checked);
+            if (goalLegend) goalLegend.classList.toggle('hidden', !goalToggle.checked);
+        });
+    }
+
+    renderRadar();
+    window.drawRadar = renderRadar;
+
+    if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+                    playRadarEntrance();
+                    obs.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+        obs.observe(card);
+    } else {
+        playRadarEntrance();
+    }
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            themeBtn.classList.add('spin');
+            setTimeout(() => themeBtn.classList.remove('spin'), 600);
+        });
+    }
+});
 
 
 const chatNotifBadge = document.getElementById('chatNotifBadge');
