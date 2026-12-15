@@ -1,8 +1,17 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <script>
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    </script>
     <title>Steve ANTON NELCON - Portfolio</title>
     <meta name="description" content="Portfolio de Steve ANTON NELCON — Étudiant en Master 2 Ingénierie en Intelligence Artificielle & Big Data (Université Paris 8), alternant chez Thales. Projets IA, Data, Python, Machine Learning et Développement Web.">
     <meta property="og:title" content="Steve ANTON NELCON — Portfolio Data & IA">
@@ -436,152 +445,319 @@
 
 </section>
 
-<section id="formations">
-    <h2 class="section-title" data-translate="section-formations">Formations Scolaires</h2>
-    <div class="timeline-horizontal">
-        
-        <!-- Diplôme National du Brevet -->
-        <div class="timeline-item">
-            <div class="timeline-content">
-                <img src="college PL.png" alt="Diplôme National du Brevet" class="formation-image">
+<section id="formations" aria-labelledby="formations-heading">
+    <h2 id="formations-heading" class="section-title" data-translate="section-formations">Formations Scolaires</h2>
 
-                <div class="formation-title" data-translate="formation-dnb">
-                    Diplôme National du Brevet
+    <div class="formations-filters" role="group" aria-label="Filtrer les formations">
+        <button type="button" class="formations-filter-btn is-active" data-filter="all" aria-pressed="true">Tout</button>
+        <button type="button" class="formations-filter-btn" data-filter="lycee" aria-pressed="false">Collège &amp; Lycée</button>
+        <button type="button" class="formations-filter-btn" data-filter="superieur" aria-pressed="false">Études supérieures</button>
+    </div>
+
+    <div class="formations-carousel-wrapper">
+        <button type="button" class="formations-nav-btn formations-nav-prev" aria-label="Formations précédentes">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        <div class="formations-viewport" tabindex="0" aria-label="Frise chronologique des formations">
+            <div class="formations-track">
+                <div class="formations-rail" aria-hidden="true">
+                    <div class="formations-rail-fill"></div>
+                    <div class="formations-rail-arrow"></div>
                 </div>
 
-                <div class="date">2018</div>
+                <ol class="timeline-horizontal">
+                    <!-- 1. Diplôme National du Brevet -->
+                    <li class="formation-item" data-formation-id="brevet" data-category="lycee" data-status="completed">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2018</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text">Terminé</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-1">Collège</div>
+                            <div class="formation-image-frame is-photo">
+                                <img src="college PL.png" alt="Façade du Collège Paul Langevin à Drancy" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-dnb">
+                                Diplôme National du Brevet
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2018</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-dnb-school">Collège Paul Langevin - Drancy</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot is-empty" aria-hidden="true"></div>
+                            <div class="formation-actions">
+                                <a href="Brevet.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link" aria-label="Voir le diplôme : Diplôme National du Brevet">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
+                                </a>
+                            </div>
+                        </article>
+                    </li>
 
-                <div class="lieu" data-translate="formation-dnb-school">
-                    Collège Paul Langevin - Drancy
-                </div>
-                <a href="Brevet.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link">
-                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
-                </a>
+                    <!-- 2. Baccalauréat STI2D -->
+                    <li class="formation-item" data-formation-id="bac" data-category="lycee" data-status="completed">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2021</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text">Terminé</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-2">Bac</div>
+                            <div class="formation-image-frame is-photo">
+                                <img src="lycée PL.jpg" alt="Bâtiment du Lycée Paul LeRolland à Drancy" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-bac">
+                                Baccalauréat STI2D
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2021</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-bac-school">Lycée Paul LeRolland - Drancy</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot is-empty" aria-hidden="true"></div>
+                            <div class="formation-actions">
+                                <a href="BAC.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link" aria-label="Voir le diplôme : Baccalauréat STI2D">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
+                                </a>
+                            </div>
+                        </article>
+                    </li>
 
+                    <!-- 3. BTS Systèmes Numériques -->
+                    <li class="formation-item" data-formation-id="bts" data-category="superieur" data-status="completed">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2022</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text">Terminé</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-3">Bac + 2</div>
+                            <div class="formation-image-frame is-logo">
+                                <img src="Lycée PE.jpg" alt="Logo du Lycée Paul Éluard à Saint-Denis" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-bts">
+                                BTS Systèmes Numériques
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2022 - 2024</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-bts-school">Lycée Paul Eluard - Saint Denis</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot">
+                                <span class="badge-delegue">
+                                    <i class="fas fa-medal" aria-hidden="true"></i>
+                                    <span data-translate="delegue-classe">Délégué de Classe</span>
+                                </span>
+                            </div>
+                            <div class="formation-actions">
+                                <a href="BTS.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link" aria-label="Voir le diplôme : BTS Systèmes Numériques">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
+                                </a>
+                            </div>
+                        </article>
+                    </li>
+
+                    <!-- 4. Licence Informatique -->
+                    <li class="formation-item" data-formation-id="licence" data-category="superieur" data-status="completed">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2024</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text">Terminé</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-4">Bac + 3</div>
+                            <div class="formation-image-frame is-logo">
+                                <img src="univ8.png" alt="Logo de l'Université Paris 8" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-licence">
+                                Licence Informatique des systèmes embarqués et interactif
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2024 - 2025</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-licence-school">Université Paris 8</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot">
+                                <span class="badge-delegue">
+                                    <i class="fas fa-medal" aria-hidden="true"></i>
+                                    <span data-translate="delegue-classe">Délégué de Classe</span>
+                                </span>
+                            </div>
+                            <div class="formation-actions">
+                                <a href="Licence.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link" aria-label="Voir le diplôme : Licence Informatique des systèmes embarqués et interactif">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
+                                </a>
+                            </div>
+                        </article>
+                    </li>
+
+                    <!-- 5. Master 1 Informatique et Big Data -->
+                    <li class="formation-item" data-formation-id="master1" data-category="superieur" data-status="completed">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2025</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text">Terminé</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-5">Bac + 4</div>
+                            <div class="formation-image-frame is-logo">
+                                <img src="univ8.png" alt="Logo de l'Université Paris 8" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-master">
+                                Master 1 Informatique et Big Data
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2025 - 2026</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-master-school">Université Paris 8</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot">
+                                <span class="badge-delegue">
+                                    <i class="fas fa-medal" aria-hidden="true"></i>
+                                    <span data-translate="delegue-classe">Délégué de Classe</span>
+                                </span>
+                            </div>
+                            <div class="formation-actions">
+                                <span class="diploma-status-pill is-completed">
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                    <span>Terminé — Année validée</span>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+
+                    <!-- 6. Master 2 Ingénierie en Intelligence Artificielle -->
+                    <li class="formation-item master-formation is-current" data-formation-id="master2" data-category="superieur" data-status="current" aria-current="step">
+                        <div class="timeline-node-header">
+                            <span class="timeline-year">2026</span>
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <span class="timeline-status-text is-current">En cours</span>
+                            <span class="timeline-stem" aria-hidden="true"></span>
+                        </div>
+                        <article class="timeline-content" tabindex="0" aria-expanded="false">
+                            <div class="formation-level-badge level-6">Bac + 5</div>
+                            <div class="formation-image-frame is-logo">
+                                <img src="univ8.png" alt="Logo de l'Université Paris 8" class="formation-image" loading="lazy">
+                            </div>
+                            <h3 class="formation-title" data-translate="formation-master2">
+                                Master 2 Ingénierie en Intelligence Artificielle
+                            </h3>
+                            <div class="date">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                <span>2026 - 2027</span>
+                            </div>
+                            <div class="lieu">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <span data-translate="formation-master-school">Université Paris 8</span>
+                            </div>
+                            <div class="formation-details" aria-hidden="true"></div>
+                            <div class="badge-delegue-slot">
+                                <span class="badge-delegue">
+                                    <i class="fas fa-medal" aria-hidden="true"></i>
+                                    <span data-translate="delegue-classe">Délégué de Classe</span>
+                                </span>
+                            </div>
+                            <div class="formation-actions">
+                                <span class="diploma-link diploma-pending">
+                                    <span class="pending-dot" aria-hidden="true"></span>
+                                    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                                    <span data-translate="master-pending">En cours — Obtention prévue en septembre 2027</span>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                </ol>
             </div>
         </div>
 
-        <!-- Baccalauréat -->
-        <div class="timeline-item">
-            <div class="timeline-content">
-                <div class="formation-level-badge">Bac</div>
-                <img src="lycée PL.jpg" alt="Baccalauréat STI2D" class="formation-image">
-                <div class="formation-title" data-translate="formation-bac">
-                    Baccalauréat STI2D
-                </div>
-                <div class="date">2021</div>
-                <div class="lieu" data-translate="formation-bac-school">
-                    Lycée Paul LeRolland - Drancy
-                </div>
-                <a href="BAC.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link">
-                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
-                </a>
-
-            </div>
-        </div>
-
-        <!-- BTS -->
-        <div class="timeline-item">
-            <div class="timeline-content">
-                <div class="formation-level-badge">Bac + 2</div>
-                <img src="Lycée PE.jpg" alt="BTS Systèmes Numériques" class="formation-image">
-
-                <div class="formation-title" data-translate="formation-bts">
-                    BTS Systèmes Numériques
-                </div>
-                <div class="date">2022 - 2024</div>
-                <div class="lieu" data-translate="formation-bts-school">
-                    Lycée Paul Eluard - Saint Denis
-                </div>
-                <a href="BTS.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link">
-                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
-                </a>
-                <!-- Badge -->
-                <div class="badge-delegue" data-translate="delegue-classe">
-                    Délégué de Classe
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Licence -->
-        <div class="timeline-item">
-            <div class="timeline-content">
-                <div class="formation-level-badge">Bac + 3</div>
-                <img src="univ8.png" alt="Licence Informatique" class="formation-image">
-                <div class="formation-title" data-translate="formation-licence">
-                    Licence Informatique des systèmes embarqués et interactif
-                </div>
-                <div class="date">2024 - 2025</div>
-                <div class="lieu" data-translate="formation-licence-school">
-                    Université Paris 8
-                </div>
-                <a href="Licence.pdf" target="_blank" rel="noopener noreferrer" class="diploma-link">
-                    <i class="fas fa-eye" aria-hidden="true"></i> <span data-translate="view-diploma">Voir le diplôme</span>
-                </a>
-                <div class="badge-delegue" data-translate="delegue-classe">
-                    Délégué de Classe
-                </div>
-            </div>
-        </div>
-
-        <!-- Master 1 et Master 2 -->
-        <div class="timeline-item master-formation">
-            <div class="timeline-content">
-                <div class="formation-level-badge">Bac + 5</div>
-                <img src="univ8.png" alt="Université Paris 8" class="formation-image">
-                <div class="formation-title" data-translate="formation-master">
-                    Master 1 Informatique et Big Data
-                </div>
-                <div class="date">2025 - 2026</div>
-                <div class="formation-title" data-translate="formation-master2">
-                    Master 2 Ingénierie en Intelligence Artificielle
-                </div>
-                <div class="date">2026 - 2027</div>
-                <div class="lieu" data-translate="formation-master-school">
-                    Université Paris 8
-                </div>
-                <span class="diploma-link diploma-pending">
-                    <i class="fas fa-hourglass-half" aria-hidden="true"></i> <span data-translate="master-pending">En cours — Obtention prévue en septembre 2027</span>
-                </span>
-                <div class="badge-delegue" data-translate="delegue-classe">
-                    Délégué de Classe
-                </div>
-            </div>
-        </div> 
+        <button type="button" class="formations-nav-btn formations-nav-next" aria-label="Formations suivantes">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
     </div>
 </section>
 
 
-<section id="experience">
+<section id="experience" aria-labelledby="experience-heading">
     <div class="container">
-            <h2 class="section-title" data-translate="section-experience">Expériences Professionnelles</h2>
+            <h2 id="experience-heading" class="section-title" data-translate="section-experience">Expériences Professionnelles</h2>
+
+        <div class="exp-filters" role="group" aria-label="Filtrer les expériences">
+            <button type="button" class="exp-filter-btn is-active" data-filter="all" aria-pressed="true">Tout</button>
+            <button type="button" class="exp-filter-btn" data-filter="alternance" aria-pressed="false">Alternance</button>
+            <button type="button" class="exp-filter-btn" data-filter="stages" aria-pressed="false">Stages</button>
+            <button type="button" class="exp-filter-btn" data-filter="emplois" aria-pressed="false">Emplois</button>
+        </div>
 
         <!-- Bloc Stages -->
+        <div class="exp-group" data-exp-group="stages">
         <h3 class="experience-subtitle">
-        <i class="fas fa-graduation-cap" style="color: #7B1FA2;"></i> <span data-translate="exp-subtitle-stages">Stages Académiques</span>
+        <i class="fas fa-graduation-cap" aria-hidden="true"></i> <span data-translate="exp-subtitle-stages">Stages Académiques</span>
         </h3>
 
-        <div class="timeline timeline--stages">
+        <ol class="timeline timeline--stages exp-timeline">
+        <div class="exp-rail" aria-hidden="true"><div class="exp-rail-fill"></div></div>
 
-        <div class="timeline-item">
+        <li class="timeline-item exp-item is-current" data-exp-id="thales" data-exp-type="alternance" data-status="current" aria-current="step">
+            <div class="exp-node-gutter">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <span class="exp-stem-h" aria-hidden="true"></span>
+                <span class="exp-date-pill">Oct. 2026</span>
+                <span class="exp-status-text is-current">En cours</span>
+            </div>
             <div class="timeline-content">
-                <div class="experience-heading">
-                    <img src="Thales.png" alt="Logo Thales" class="experience-icon">
-                    <h3 class="experience-role-title">
-                        <i class="fa-solid fa-brain experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-thales-title">Apprenti ingénieur Data et Intelligence artificielle</span>
-                    </h3>
-                </div>
-                <span class="timeline-badge" data-translate="exp-thales-badge">Alternance Master 2</span>
-                <div class="date-container">
-                    <span class="date" data-translate="exp-thales-date">05 octobre 2026 au 30 septembre 2027</span>
-                    <span class="entreprise">
-                        <a href="https://www.thalesgroup.com/fr" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit;">
-                            Thales
-                        </a>
-                    </span>
-                    <span class="lieu" data-translate="exp-thales-location">Gennevilliers</span>
+                <div class="exp-card-header">
+                    <div class="exp-logo-tile">
+                        <img src="Thales.png" alt="Logo Thales" class="experience-icon" loading="lazy">
+                    </div>
+                    <div class="exp-header-main">
+                        <h3 class="experience-role-title">
+                            <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+                            <span data-translate="exp-thales-title">Apprenti ingénieur Data et Intelligence artificielle</span>
+                        </h3>
+                        <div class="date-container">
+                            <span class="date" data-translate="exp-thales-date">05 octobre 2026 au 30 septembre 2027</span>
+                            <span class="entreprise">
+                                <a href="https://www.thalesgroup.com/fr" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit;">
+                                    Thales
+                                </a>
+                            </span>
+                            <span class="lieu" data-translate="exp-thales-location">Gennevilliers</span>
+                        </div>
+                    </div>
+                    <div class="exp-header-badges">
+                        <span class="timeline-badge" data-translate="exp-thales-badge">Alternance Master 2</span>
+                        <span class="timeline-badge is-current">
+                            <span class="pending-dot" aria-hidden="true"></span>
+                            <span>En cours</span>
+                        </span>
+                    </div>
                 </div>
                 <ul>
                     <li data-translate="exp-thales-task1">Développement d’applications d’Intelligence Artificielle</li>
@@ -640,28 +816,40 @@
                     <span class="doc-btn__label" data-translate="exp-thales-report">Voir le rapport de stage</span>
                 </a>
             </div>
-        </div>
+        </li>
 
-        <div class="timeline-item">
+        <li class="timeline-item exp-item" data-exp-id="capgemini" data-exp-type="stages" data-status="completed">
+            <div class="exp-node-gutter">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <span class="exp-stem-h" aria-hidden="true"></span>
+                <span class="exp-date-pill">Juin 2026</span>
+                <span class="exp-status-text">Terminé</span>
+            </div>
             <div class="timeline-content">
-            <div class="experience-heading">
-            <img src="capgemini.png" alt="Icône entreprise" class="experience-icon">
-            <h3 class="experience-role-title">
-                <i class="fa-solid fa-microchip experience-role-icon" aria-hidden="true"></i>
-                <span data-translate="exp-capgemini-title">Stagiaire ingénieur Data & Automatisation IA</span>
-            </h3>
-            </div>
-            <span class="timeline-badge" data-translate="exp-capgemini-badge">Stage académique Master 1</span>
-            <div class="date-container">
-                <span class="date" data-translate="exp-capgemini-date"> 8 juin au 8 septembre 2026</span>
-                <span class="entreprise">
-                <a href="https://www.capgemini.com/fr-fr/carrieres/au-plus-pres-de-vous/nos-locaux-en-france/paris-ile-de-france/" target="_blank" rel="noopener noreferrer" 
-                    style="text-decoration: none; color: inherit;">
-                    Capgemini
-                </a>
-                </span>
-                <span class="lieu">Issy-les-Moulineaux </span>
-            </div>
+                <div class="exp-card-header">
+                    <div class="exp-logo-tile">
+                        <img src="capgemini.png" alt="Logo Capgemini" class="experience-icon" loading="lazy">
+                    </div>
+                    <div class="exp-header-main">
+                        <h3 class="experience-role-title">
+                            <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-microchip"></i></span>
+                            <span data-translate="exp-capgemini-title">Stagiaire ingénieur Data & Automatisation IA</span>
+                        </h3>
+                        <div class="date-container">
+                            <span class="date" data-translate="exp-capgemini-date"> 8 juin au 8 septembre 2026</span>
+                            <span class="entreprise">
+                            <a href="https://www.capgemini.com/fr-fr/carrieres/au-plus-pres-de-vous/nos-locaux-en-france/paris-ile-de-france/" target="_blank" rel="noopener noreferrer" 
+                                style="text-decoration: none; color: inherit;">
+                                Capgemini
+                            </a>
+                            </span>
+                            <span class="lieu">Issy-les-Moulineaux </span>
+                        </div>
+                    </div>
+                    <div class="exp-header-badges">
+                        <span class="timeline-badge" data-translate="exp-capgemini-badge">Stage académique Master 1</span>
+                    </div>
+                </div>
             <ul>
                 <li data-translate="exp-capgemini-task1"> Conception et déploiement de flux d'automatisation des processus métiers via la suite Microsoft Power Platform (Power Automate, Power Apps).</li>
                 <li data-translate="exp-capgemini-task2">Intégration de solutions d'Intelligence Artificielle pour optimiser et rendre intelligents les workflows. </li>
@@ -732,27 +920,39 @@
                 </a>
             </div>
             </div>
-        </div>
-        <div class="timeline-item">
+        </li>
+        <li class="timeline-item exp-item" data-exp-id="tiqtec" data-exp-type="stages" data-status="completed">
+            <div class="exp-node-gutter">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <span class="exp-stem-h" aria-hidden="true"></span>
+                <span class="exp-date-pill">Mai 2025</span>
+                <span class="exp-status-text">Terminé</span>
+            </div>
             <div class="timeline-content">
-            <div class="experience-heading">
-            <img src="Tiq tec.png" alt="Icône entreprise" class="experience-icon">
-            <h3 class="experience-role-title">
-                <i class="fa-solid fa-code experience-role-icon" aria-hidden="true"></i>
-                <span data-translate="exp-tiqtec-title">Stagiaire Développeur Web & Application</span>
-            </h3>
-            </div>
-            <span class="timeline-badge" data-translate="exp-tiqtec-badge">Stage académique Licence 3</span>
-            <div class="date-container">
-                <span class="date" data-translate="exp-tiqtec-date">12 mai au 04 juillet 2025</span>
-                <span class="entreprise">
-                <a href="https://tiqtec.com/" target="_blank" rel="noopener noreferrer" 
-                    style="text-decoration: none; color: inherit;">
-                    TiqTec
-                </a>
-                </span>
-                <span class="lieu">LaCourneuve</span>
-            </div>
+                <div class="exp-card-header">
+                    <div class="exp-logo-tile">
+                        <img src="Tiq tec.png" alt="Logo TiqTec" class="experience-icon" loading="lazy">
+                    </div>
+                    <div class="exp-header-main">
+                        <h3 class="experience-role-title">
+                            <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-code"></i></span>
+                            <span data-translate="exp-tiqtec-title">Stagiaire Développeur Web & Application</span>
+                        </h3>
+                        <div class="date-container">
+                            <span class="date" data-translate="exp-tiqtec-date">12 mai au 04 juillet 2025</span>
+                            <span class="entreprise">
+                            <a href="https://tiqtec.com/" target="_blank" rel="noopener noreferrer" 
+                                style="text-decoration: none; color: inherit;">
+                                TiqTec
+                            </a>
+                            </span>
+                            <span class="lieu">LaCourneuve</span>
+                        </div>
+                    </div>
+                    <div class="exp-header-badges">
+                        <span class="timeline-badge" data-translate="exp-tiqtec-badge">Stage académique Licence 3</span>
+                    </div>
+                </div>
             <ul>
                 <li data-translate="exp-tiqtec-task1">Développement site web WordPress avec Laragon</li>
                 <li data-translate="exp-tiqtec-task2">Application Android en Kotlin</li>
@@ -801,27 +1001,39 @@
                 <span class="doc-btn__label" data-translate="exp-tiqtec-report">Voir le rapport de stage</span>
             </a>
             </div>
-        </div>
+        </li>
 
-        <div class="timeline-item">
+        <li class="timeline-item exp-item" data-exp-id="streamvision" data-exp-type="stages" data-status="completed">
+            <div class="exp-node-gutter">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <span class="exp-stem-h" aria-hidden="true"></span>
+                <span class="exp-date-pill">Mai 2023</span>
+                <span class="exp-status-text">Terminé</span>
+            </div>
             <div class="timeline-content">
-                <div class="experience-heading">
-                    <img src="streamvision.jpg" alt="Icône entreprise" class="experience-icon">
-                    <h3 class="experience-role-title">
-                        <i class="fa-solid fa-desktop experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-stream-title">Stagiaire Développeur Informatique</span>
-                    </h3>
-                </div>
-                <span class="timeline-badge" data-translate="exp-stream-badge">Stage académique BTS</span>
-                <div class="date-container">
-                    <span class="date" data-translate="exp-stream-date">29 mai au 04 juillet 2023</span>
-                    <span class="entreprise">
-                    <a href="https://www.streamvision.com/fr/" target="_blank" rel="noopener noreferrer" 
-                        style="text-decoration: none; color: inherit;">
-                        StreamVision
-                    </a>
-                    </span>
-                    <span class="lieu">Paris</span>
+                <div class="exp-card-header">
+                    <div class="exp-logo-tile">
+                        <img src="streamvision.jpg" alt="Logo StreamVision" class="experience-icon" loading="lazy">
+                    </div>
+                    <div class="exp-header-main">
+                        <h3 class="experience-role-title">
+                            <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-desktop"></i></span>
+                            <span data-translate="exp-stream-title">Stagiaire Développeur Informatique</span>
+                        </h3>
+                        <div class="date-container">
+                            <span class="date" data-translate="exp-stream-date">29 mai au 04 juillet 2023</span>
+                            <span class="entreprise">
+                            <a href="https://www.streamvision.com/fr/" target="_blank" rel="noopener noreferrer" 
+                                style="text-decoration: none; color: inherit;">
+                                StreamVision
+                            </a>
+                            </span>
+                            <span class="lieu">Paris</span>
+                        </div>
+                    </div>
+                    <div class="exp-header-badges">
+                        <span class="timeline-badge" data-translate="exp-stream-badge">Stage académique BTS</span>
+                    </div>
                 </div>
                 <ul>
                     <li data-translate="exp-stream-task1">Affichage dynamique pour hôtel JO 2024</li>
@@ -856,43 +1068,73 @@
                     <span class="doc-btn__label" data-translate="exp-streamvision-report-text">Voir le rapport de stage</span>
                 </a>
             </div>
-        </div>
+        </li>
 
-            <div class="timeline-item">
+            <li class="timeline-item exp-item" data-exp-id="stage3eme" data-exp-type="stages" data-status="completed">
+                <div class="exp-node-gutter">
+                    <span class="timeline-dot" aria-hidden="true"></span>
+                    <span class="exp-stem-h" aria-hidden="true"></span>
+                    <span class="exp-date-pill">Déc. 2017</span>
+                    <span class="exp-status-text">Terminé</span>
+                </div>
                 <div class="timeline-content">
-                    <span class="timeline-badge" data-translate="exp-3eme-badge">Stage académique 3ème</span>
-                    <h3 class="experience-role-title">
-                        <i class="fa-solid fa-briefcase experience-role-icon" aria-hidden="true"></i>
-                        <span data-translate="exp-3eme-title">Stagiaire d'observation de 3ème</span>
-                    </h3>
-                    <div class="date-container">
-                        <span class="date" data-translate="exp-3eme-date">17 au 23 décembre 2017</span>
-                        <span class="entreprise">Ecole Maternelle Paul Langevin</span>
-                        <span class="lieu">Drancy</span>
+                    <div class="exp-card-header">
+                        <div class="exp-logo-tile is-fallback" aria-hidden="true">
+                            <span>E</span>
+                        </div>
+                        <div class="exp-header-main">
+                            <h3 class="experience-role-title">
+                                <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                                <span data-translate="exp-3eme-title">Stagiaire d'observation de 3ème</span>
+                            </h3>
+                            <div class="date-container">
+                                <span class="date" data-translate="exp-3eme-date">17 au 23 décembre 2017</span>
+                                <span class="entreprise">Ecole Maternelle Paul Langevin</span>
+                                <span class="lieu">Drancy</span>
+                            </div>
+                        </div>
+                        <div class="exp-header-badges">
+                            <span class="timeline-badge" data-translate="exp-3eme-badge">Stage académique 3ème</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </li>
+        </ol>
         </div>
 
         <!-- Bloc Intérim -->
+        <div class="exp-group" data-exp-group="pro">
         <h3 class="experience-subtitle">
-        <i class="fas fa-briefcase" style="color: #795548;"></i> <span data-translate="exp-subtitle-pro">Parcours professionnel</span>
+        <i class="fas fa-briefcase" aria-hidden="true"></i> <span data-translate="exp-subtitle-pro">Parcours professionnel</span>
         </h3>
-        <div class="timeline">
-            <div class="timeline-item">
+        <ol class="timeline exp-timeline">
+            <div class="exp-rail" aria-hidden="true"><div class="exp-rail-fill"></div></div>
+            <li class="timeline-item exp-item" data-exp-id="carrefour" data-exp-type="emplois" data-status="completed">
+                <div class="exp-node-gutter">
+                    <span class="timeline-dot" aria-hidden="true"></span>
+                    <span class="exp-stem-h" aria-hidden="true"></span>
+                    <span class="exp-date-pill">Juil. 2022</span>
+                    <span class="exp-status-text">Terminé</span>
+                </div>
                 <div class="timeline-content">
-                    <div class="experience-heading">
-                        <img src="carrefour.jpg" alt="Icône entreprise" class="experience-icon">
-                        <h3 class="experience-role-title">
-                            <i class="fa-solid fa-boxes-stacked experience-role-icon" aria-hidden="true"></i>
-                            <span data-translate="exp-carrefour-title">Préparateur de Commandes</span>
-                        </h3>
-                    </div>
-                    <span class="timeline-badge" data-translate="exp-carrefour-badge">Intérim</span>
-                    <div class="date-container">
-                        <span class="date" data-translate="exp-carrefour-date">juillet 2022 - Actuel</span>
-                        <span class="entreprise">Carrefour Supply Chain</span>
-                        <span class="lieu">La Courneuve</span>
+                    <div class="exp-card-header">
+                        <div class="exp-logo-tile">
+                            <img src="carrefour.jpg" alt="Logo Carrefour Supply Chain" class="experience-icon" loading="lazy">
+                        </div>
+                        <div class="exp-header-main">
+                            <h3 class="experience-role-title">
+                                <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span>
+                                <span data-translate="exp-carrefour-title">Préparateur de Commandes</span>
+                            </h3>
+                            <div class="date-container">
+                                <span class="date" data-translate="exp-carrefour-date">juillet 2022 - Actuel</span>
+                                <span class="entreprise">Carrefour Supply Chain</span>
+                                <span class="lieu">La Courneuve</span>
+                            </div>
+                        </div>
+                        <div class="exp-header-badges">
+                            <span class="timeline-badge" data-translate="exp-carrefour-badge">Intérim</span>
+                        </div>
                     </div>
                     <ul>
                         <li data-translate="exp-carrefour-task1">Préparation commandes magasins</li>
@@ -920,24 +1162,39 @@
                         <span class="doc-btn__label" data-translate="project-ml-video">Regarder la vidéo</span>
                     </a>
                 </div>
-            </div>
+            </li>
+        </ol>
         </div>
 
         <!-- Bloc Bénévolat -->
+        <div class="exp-group" data-exp-group="benevole">
         <h3 class="experience-subtitle">
-        <i class="fas fa-hand-holding-heart" style="color: red;"></i> <span data-translate="exp-subtitle-benevole">Bénévolat</span>
+        <i class="fas fa-hand-holding-heart" aria-hidden="true"></i> <span data-translate="exp-subtitle-benevole">Bénévolat</span>
         </h3>
-        <div class="timeline">
-            <div class="timeline-item">
+        <ol class="timeline exp-timeline">
+            <div class="exp-rail" aria-hidden="true"><div class="exp-rail-fill"></div></div>
+            <li class="timeline-item exp-item" data-exp-id="diocese" data-exp-type="emplois" data-status="completed">
+                <div class="exp-node-gutter">
+                    <span class="timeline-dot" aria-hidden="true"></span>
+                    <span class="exp-stem-h" aria-hidden="true"></span>
+                    <span class="exp-date-pill">Sept. 2024</span>
+                    <span class="exp-status-text">Terminé</span>
+                </div>
                 <div class="timeline-content">
-                    <div class="experience-heading">
-                        <img src="diocese.png" alt="Icône entreprise" class="experience-icon">
-                        <h3 class="experience-role-title">
-                            <i class="fa-solid fa-chalkboard-user experience-role-icon" aria-hidden="true"></i>
-                            <span data-translate="exp-diocese-title"> Catéchiste pour l'aumônerie des collèges</span>
-                        </h3>
+                    <div class="exp-card-header">
+                        <div class="exp-logo-tile">
+                            <img src="diocese.png" alt="Logo Diocèse de Saint-Denis" class="experience-icon" loading="lazy">
+                        </div>
+                        <div class="exp-header-main">
+                            <h3 class="experience-role-title">
+                                <span class="exp-role-icon-badge" aria-hidden="true"><i class="fa-solid fa-chalkboard-user"></i></span>
+                                <span data-translate="exp-diocese-title"> Catéchiste pour l'aumônerie des collèges</span>
+                            </h3>
+                        </div>
+                        <div class="exp-header-badges">
+                            <span class="timeline-badge" data-translate="exp-diocese-badge">Bénévolat</span>
+                        </div>
                     </div>
-                    <span class="timeline-badge" data-translate="exp-diocese-badge">Bénévolat</span>
                     <div class="diocese-timeline-path">
                         <div class="date-container">
                             <span class="date" data-translate="exp-diocese-date">Septembre 2024 - Actuel</span>
@@ -980,38 +1237,41 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </li>
+        </ol>
         </div>
+    </div>
 </section>
 
 
-<section class="projects-outer-section">
-<h2 class="section-title projects-main-title" data-translate="section-projects">Projets Académiques</h2>
+<section class="projects-outer-section" aria-labelledby="projects-main-heading">
+<h2 id="projects-main-heading" class="section-title projects-main-title" data-translate="section-projects">Projets Académiques</h2>
 
-<div class="project-filters">
-    <button class="filter-btn active" data-filter="all" data-translate="filter-all">Tous</button>
-    <button class="filter-btn" data-filter="ia" data-translate="filter-ia">IA</button>
-    <button class="filter-btn" data-filter="web" data-translate="filter-web">Web</button>
-    <button class="filter-btn" data-filter="data" data-translate="filter-data">Data</button>
-    <button class="filter-btn" data-filter="jeux" data-translate="filter-jeux">Jeux</button>
+<div class="project-filters" role="tablist" aria-label="Filtrer les projets par catégorie">
+    <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all" data-translate="filter-all">Tous</button>
+    <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="ia" data-translate="filter-ia">IA</button>
+    <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="web" data-translate="filter-web">Web</button>
+    <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="data" data-translate="filter-data">Data</button>
+    <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="jeux" data-translate="filter-jeux">Jeux</button>
 </div>
 
 <div class="main-sections-container">
 
-    <!-- SECTION PROJETS -->
-    <section id="projects">
+    <!-- SECTION PROJETS ACADÉMIQUES -->
+    <section id="projects" aria-labelledby="academic-projects-title">
     <div class="container">
-
-
 
         <div class="projects-box">
             <div class="projects-box-header">
                 <div class="projects-box-header-left">
                     <i class="fa-solid fa-briefcase projects-box-icon" aria-hidden="true"></i>
                     <div>
-                        <h3 class="projects-box-title">Projets Académiques</h3>
+                        <div class="projects-box-title-row">
+                            <h3 class="projects-box-title" id="academic-projects-title">Projets Académiques</h3>
+                            <span class="projects-type-tag"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Académique</span>
+                        </div>
                         <p class="projects-box-subtitle">
-                            <span class="projects-count"><strong>11</strong><span data-translate="projects-count-label">réalisations</span></span>
+                            <span class="projects-count" id="academicProjectsCount" aria-live="polite"><strong>11</strong><span data-translate="projects-count-label">réalisations</span></span>
                             <span class="projects-domain-list">
                                 <span class="projects-domain-chip"><i class="fa-solid fa-brain" aria-hidden="true"></i><span data-translate="project-domain-ai">IA</span></span>
                                 <span class="projects-domain-chip"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span data-translate="project-domain-data">Data</span></span>
@@ -1021,24 +1281,25 @@
                         </p>
                     </div>
                 </div>
-                <div class="projects-pagination">
-                    <button class="projects-page-arrow left hidden" id="projectsPrevBtn" aria-label="Page précédente">
-                        <i class="fas fa-chevron-left"></i>
+                <div class="projects-pagination" aria-label="Navigation du carrousel des projets académiques">
+                    <button type="button" class="projects-page-arrow left hidden" id="projectsPrevBtn" aria-label="Page précédente">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
                     </button>
                     <div class="projects-page-dots" id="projectsPageDots"></div>
-                    <button class="projects-page-arrow right" id="projectsNextBtn" aria-label="Page suivante">
-                        <i class="fas fa-chevron-right"></i>
+                    <button type="button" class="projects-page-arrow right" id="projectsNextBtn" aria-label="Page suivante">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
-            <div class="projects-mini-grid" id="projectsMiniGrid">
+            <div class="projects-mini-grid" id="projectsMiniGrid" role="region" aria-label="Carrousel des projets académiques">
 
-                <article class="project-mini-card" data-category="ia">
-                    <a href="https://github.com/an-Steve/Exoplanet-Studio" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
-                        <img src="https://raw.githubusercontent.com/an-Steve/Exoplanet-Studio/main/docs/images/explorer-dashboard-ai.png" alt="Capture du tableau de bord IA d’Exoplanet Studio">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="exoplanet-studio" data-category="ia">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Exoplanet Studio">
+                        <span class="project-cat-badge">IA</span>
+                        <img src="https://raw.githubusercontent.com/an-Steve/Exoplanet-Studio/main/docs/images/explorer-dashboard-ai.png" alt="Capture du tableau de bord IA d’Exoplanet Studio" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title" data-translate="project-exoplanet-title">Exoplanet Studio</h4>
                         <p class="project-mini-desc" data-translate="project-exoplanet-desc">Plateforme d’exploration et d’analyse du catalogue NASA des exoplanètes, enrichie par un assistant RAG, des agents IA et un pipeline de visualisation.</p>
@@ -1069,178 +1330,196 @@ streamlit run src\app.py</code></pre>
                     </div>
                 </article>
 
-                <div class="project-mini-card" data-category="ia">
-                    <a href="https://github.com/an-Steve/Agent-IA-RAG" target="_blank" class="project-mini-preview">
-                        <img src="https://github.com/user-attachments/assets/a31e6439-49b8-4780-a56d-1b5fc049a20a" alt="Interface de JurisConsult AI, agent RAG d'analyse de jurisprudence">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="jurisconsult-ai" data-category="ia">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : JurisConsult AI">
+                        <span class="project-cat-badge">IA</span>
+                        <img src="https://github.com/user-attachments/assets/a31e6439-49b8-4780-a56d-1b5fc049a20a" alt="Interface de JurisConsult AI, agent RAG d'analyse de jurisprudence" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">JurisConsult AI</h4>
                         <p class="project-mini-desc">Agent RAG autonome pour analyser la jurisprudence, avec recherche hybride et réponses juridiques sourcées.</p>
                         <div class="project-mini-techs"><span>RAG</span><span>LangGraph</span><span>FastAPI</span><span>React</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Agent-IA-RAG" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="https://youtu.be/EuvapwFRdoM?si=UbKcT1USTJY4vPRh" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye"></i> Démo</a>
+                            <a href="https://github.com/an-Steve/Agent-IA-RAG" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="https://youtu.be/EuvapwFRdoM?si=UbKcT1USTJY4vPRh" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> Démo</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <a href="https://github.com/an-Steve/-Analyse-Mondiale-de-l-Esperance-de-Vie-et-des-Maladies" target="_blank" class="project-mini-card" data-category="data">
-                    <div class="project-mini-preview">
-                        <img src="data.png" alt="Analyse espérance de vie">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </div>
+                <article class="project-mini-card" data-project-id="analyse-esperance-vie" data-category="data">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Analyse Mondiale de l'Espérance de Vie">
+                        <span class="project-cat-badge">Data</span>
+                        <img src="data.png" alt="Analyse exploratoire de l'espérance de vie" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Analyse Mondiale de l'Espérance de Vie</h4>
                         <p class="project-mini-desc">Analyse exploratoire de données sur l'espérance de vie de 193 pays (2000-2015).</p>
                         <div class="project-mini-techs"><span>Tableau Public</span><span>Excel</span></div>
+                        <div class="project-mini-links">
+                            <a href="https://github.com/an-Steve/-Analyse-Mondiale-de-l-Esperance-de-Vie-et-des-Maladies" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                        </div>
                     </div>
-                </a>
+                </article>
 
-                <a href="https://github.com/an-Steve/Natality-IA" target="_blank" class="project-mini-card" data-category="ia">
-                    <div class="project-mini-preview">
-                        <img src="PreIA.png" alt="Prédiction natalité">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </div>
+                <article class="project-mini-card" data-project-id="natality-ia" data-category="ia">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Prédiction des taux de natalité par Machine Learning">
+                        <span class="project-cat-badge">IA</span>
+                        <img src="PreIA.png" alt="Prédiction des taux de natalité par Machine Learning" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Prédiction des taux de natalité par Machine Learning</h4>
                         <p class="project-mini-desc">Modèles de régression (Random Forest) et clustering K-Means sur 187 pays (1960–2020).</p>
-                        <div class="project-mini-techs"><span>Machine Learning</span><span>Scikit-learn></span><span>Python</span><span>Régression</span><span>K-Means</span><span>Random Forest</span></div>
+                        <div class="project-mini-techs"><span>Machine Learning</span><span>Scikit-learn</span><span>Python</span><span>Régression</span><span>K-Means</span><span>Random Forest</span></div>
+                        <div class="project-mini-links">
+                            <a href="https://github.com/an-Steve/Natality-IA" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                        </div>
                     </div>
-                </a>
+                </article>
 
-                <div class="project-mini-card" data-category="ia">
-                    <a href="https://github.com/an-Steve/Reseaux-de-Neurones-Convolutif" target="_blank" class="project-mini-preview">
-                        <img src="cnn.png" alt="Reconnaissance émotions CNN">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="cnn-emotions" data-category="ia">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Reconnaissance d'émotions par Deep Learning">
+                        <span class="project-cat-badge">IA</span>
+                        <img src="cnn.png" alt="Reconnaissance d'émotions faciales par CNN" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Reconnaissance d'émotions par Deep Learning</h4>
                         <p class="project-mini-desc">Conception d'un modèle CNN pour prédire les émotions faciales (joie, colère, tristesse...).</p>
                         <div class="project-mini-techs"><span>Deep Learning</span><span>Python</span><span>CNN</span><span>TensorFlow</span><span>PyTorch</span><span>Pandas</span><span>NumPy</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Reseaux-de-Neurones-Convolutif" target="_blank" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="Implémentation de Réseaux de Neurones Convolutifs (CNN) en Python-2.pdf" target="_blank" class="link-site"><i class="fas fa-eye"></i> Rapport</a>
+                            <a href="https://github.com/an-Steve/Reseaux-de-Neurones-Convolutif" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="Implémentation de Réseaux de Neurones Convolutifs (CNN) en Python-2.pdf" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> Rapport</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                                <!-- Jeu d'arcade Mario : GitHub + Rapport PDF -->
-                <div class="project-mini-card" data-category="jeux">
-                    <a href="https://github.com/an-Steve/Jeu-d-arcade-Mario-2D-3D" target="_blank" class="project-mini-preview">
-                        <img src="mariojeux.png" alt="Jeu d'arcade Mario">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="mario-arcade" data-category="jeux">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Jeu d'arcade en 2D/3D">
+                        <span class="project-cat-badge">Jeux</span>
+                        <img src="mariojeux.png" alt="Jeu d'arcade Mario en 2D/3D" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Jeu d'arcade en 2D/3D</h4>
                         <p class="project-mini-desc">Jeu Mario avec obstacles, pièces à ramasser, collisions, audio, double langue et mode clair/sombre.</p>
                         <div class="project-mini-techs"><span>Python</span><span>Ursina</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Jeu-d-arcade-Mario-2D-3D" target="_blank" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="Projet Python.pdf" target="_blank" class="link-site"><i class="fas fa-eye"></i> Rapport</a>
+                            <a href="https://github.com/an-Steve/Jeu-d-arcade-Mario-2D-3D" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="Projet Python.pdf" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> Rapport</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div class="project-mini-card" data-category="jeux">
-                    <a href="https://an-steve.github.io/CyberRunner3D/" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
-                        <img src="https://github.com/user-attachments/assets/4d151ed4-44c1-4793-b6e6-61a2f758b429" alt="Capture du jeu de plateforme CyberRunner 3D">
-                        <div class="project-mini-overlay"><span>Jouer à CyberRunner 3D ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="cyberrunner-3d" data-category="jeux">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : CyberRunner 3D">
+                        <span class="project-cat-badge">Jeux</span>
+                        <img src="https://github.com/user-attachments/assets/4d151ed4-44c1-4793-b6e6-61a2f758b429" alt="Capture du jeu de plateforme CyberRunner 3D" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">CyberRunner 3D : L'Aventure Céleste</h4>
                         <p class="project-mini-desc">Jeu de plateforme 3D dans le navigateur : explorez des îles flottantes, récupérez les pièces et atteignez le portail final.</p>
                         <div class="project-mini-techs"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Three.js</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/CyberRunner3D" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="https://an-steve.github.io/CyberRunner3D/" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-play"></i> Jouer</a>
+                            <a href="https://github.com/an-Steve/CyberRunner3D" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="https://an-steve.github.io/CyberRunner3D/" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-play" aria-hidden="true"></i> Jouer</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-
-                <a href="https://github.com/an-Steve/Site-de-parfum" target="_blank" class="project-mini-card" data-category="web">
-                    <div class="project-mini-preview">
-                        <img src="siteparfum.png" alt="Site Web E-Commerce">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </div>
+                <article class="project-mini-card" data-project-id="site-ecommerce" data-category="web">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Site Web E-Commerce">
+                        <span class="project-cat-badge">Web</span>
+                        <img src="siteparfum.png" alt="Site Web E-Commerce de parfums" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Site Web E-Commerce</h4>
                         <p class="project-mini-desc">Site web informatif pour commerce en ligne avec interface moderne et responsive.</p>
                         <div class="project-mini-techs"><span>HTML</span><span>CSS</span><span>PHP</span></div>
+                        <div class="project-mini-links">
+                            <a href="https://github.com/an-Steve/Site-de-parfum" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                        </div>
                     </div>
-                </a>
+                </article>
 
-                <!-- Application Android : GitHub + Rapport PDF -->
-                <div class="project-mini-card" data-category="web">
-                    <a href="https://github.com/an-Steve/Application-Android" target="_blank" class="project-mini-preview">
-                        <img src="avions.png" alt="Application Android vols">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="android-vols" data-category="web">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Application Android de réservation de vol">
+                        <span class="project-cat-badge">Web</span>
+                        <img src="avions.png" alt="Application Android de réservation de vols" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Application Android de réservation de vol</h4>
                         <p class="project-mini-desc">Recherche de vols par destination, date et compagnie aérienne.</p>
                         <div class="project-mini-techs"><span>Kotlin</span><span>Android Studio</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Application-Android" target="_blank" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="Projet Android Studio-2.pdf" target="_blank" class="link-site"><i class="fas fa-eye"></i> Rapport</a>
+                            <a href="https://github.com/an-Steve/Application-Android" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="Projet Android Studio-2.pdf" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> Rapport</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-
-                <!-- Dashboard Météo : GitHub + Site en ligne -->
-                <div class="project-mini-card" data-category="data">
-                    <a href="https://an-steve.github.io/Dashboard-Meteo/" target="_blank" class="project-mini-preview">
-                        <img src="MétéoAPI.png" alt="Dashboard Météo">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="dashboard-meteo" data-category="data">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Dashboard Météo">
+                        <span class="project-cat-badge">Data</span>
+                        <img src="MétéoAPI.png" alt="Dashboard Météo — Prévisions Mondiales" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Dashboard Météo — Prévisions Mondiales</h4>
                         <p class="project-mini-desc">Prévisions heure par heure et sur 7 jours pour n'importe quelle ville, avec 4 graphiques dynamiques.</p>
                         <div class="project-mini-techs"><span>Open-Meteo API</span><span>Chart.js</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Dashboard-Meteo" target="_blank" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="https://an-steve.github.io/Dashboard-Meteo/" target="_blank" class="link-site"><i class="fas fa-eye"></i>  site</a>
+                            <a href="https://github.com/an-Steve/Dashboard-Meteo" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="https://an-steve.github.io/Dashboard-Meteo/" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> site</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
-
-                <!-- Formulaire d'Authentification : GitHub + Site en ligne -->
-                <div class="project-mini-card" data-category="web">
-                    <a href="https://an-steve.github.io/Formulaire-dauthenfication-/" target="_blank" class="project-mini-preview">
-                        <img src="formulaire.png" alt="Formulaire d'authentification">
-                        <div class="project-mini-overlay"><span>Voir le projet ↗</span></div>
-                    </a>
+                <article class="project-mini-card" data-project-id="formulaire-auth" data-category="web">
+                    <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Formulaire d'Authentification Sécurisé">
+                        <span class="project-cat-badge">Web</span>
+                        <img src="formulaire.png" alt="Formulaire d'Authentification Sécurisé" loading="lazy">
+                        <div class="project-mini-overlay"><span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                    </button>
                     <div class="project-mini-body">
                         <h4 class="project-mini-title">Formulaire d'Authentification Sécurisé</h4>
                         <p class="project-mini-desc">Connexion/inscription sécurisée, sessions, mode sombre/clair, validation client et serveur.</p>
                         <div class="project-mini-techs"><span>PHP</span><span>MySQL</span><span>SQL</span></div>
                         <div class="project-mini-links">
-                            <a href="https://github.com/an-Steve/Formulaire-dauthenfication-" target="_blank" class="link-github"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="https://an-steve.github.io/Formulaire-dauthenfication-/" target="_blank" class="link-site"><i class="fas fa-eye"></i> site</a>
+                            <a href="https://github.com/an-Steve/Formulaire-dauthenfication-" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+                            <a href="https://an-steve.github.io/Formulaire-dauthenfication-/" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> site</a>
                         </div>
                     </div>
-                </div>
+                </article>
 
+            </div>
+
+            <div class="projects-empty-state" id="academicEmptyState" hidden>
+                <p>Aucun projet dans cette catégorie</p>
+                <button type="button" class="projects-reset-filter-btn">Tout afficher</button>
+            </div>
         </div>
 
     </div>
 </section>
 
     <!-- SECTION DASHBOARDS -->
-    <details class="dashboards-section">
+    <details class="dashboards-section" id="dashboardsSection">
         <summary class="dashboard-more-button">
             <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
-            <span data-translate="dashboard-more">Voir plus</span>
+            <span class="dashboard-more-label" data-translate="dashboard-more">Voir plus (4)</span>
             <i class="fa-solid fa-chevron-down dashboard-more-chevron" aria-hidden="true"></i>
         </summary>
         <div class="dashboards-wrapper">
             <div class="dashboards-header">
                 <div class="dashboards-header-left">
-                    <span class="dashboards-icon-main"></span>
-                    <div>
+                    <span class="dashboards-icon-main" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+                    <div class="dashboards-header-text">
                         <h3 class="dashboards-title" data-translate="dashboards-title">Dashboards Interactifs</h3>
                         <p class="dashboards-subtitle">
                             <span class="dashboards-subtitle-copy" data-translate="dashboards-subtitle">Visualisations de données avec</span>
@@ -1257,13 +1536,14 @@ streamlit run src\app.py</code></pre>
             <div class="dashboards-grid">
 
                 <!-- Dashboard Emploi Tech & IA -->
-                <a href="https://an-steve.github.io/Dashboard-Emploi-Tech-IA/" target="_blank" class="dashboard-card" data-category="ia">
-                    <div class="dashboard-card-preview">
-                        <img src="DashboardEmploie.png" alt="Aperçu Dashboard Emploi Tech & IA" onerror="this.parentElement.style.background='rgba(255,255,255,0.08)'; this.style.display='none';" />
+                <article class="dashboard-card" data-dashboard-id="dashboard-emploi" data-category="ia">
+                    <button type="button" class="dashboard-card-preview" aria-label="Agrandir l'aperçu : Emploi Tech & IA">
+                        <span class="project-cat-badge">Emploi</span>
+                        <img src="DashboardEmploie.png" alt="Aperçu Dashboard Emploi Tech & IA" loading="lazy" />
                         <div class="dashboard-preview-overlay">
-                            <span data-translate="dashboard-cta">Voir le dashboard ↗</span>
+                            <span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span>
                         </div>
-                    </div>
+                    </button>
                     <div class="dashboard-card-body">
                         <h4 class="dashboard-card-title" data-translate="dashboard-emploi-title">⚡ Emploi Tech & IA</h4>
                         <p class="dashboard-card-desc" data-translate="dashboard-emploi-desc">
@@ -1275,17 +1555,24 @@ streamlit run src\app.py</code></pre>
                             <span>Chart.js</span>
                             <span>HTML/CSS/JS</span>
                         </div>
-                    </div>
-                </a>
-
-                <!-- Dashboard Santé Mondiale -->
-                <a href="https://an-steve.github.io/Dashboard-Sante-Mondiale-/" target="_blank" class="dashboard-card" data-category="data">
-                    <div class="dashboard-card-preview">
-                        <img src="DashboardSanté.png" alt="Aperçu Dashboard Santé Mondiale" onerror="this.parentElement.style.background='rgba(255,255,255,0.08)'; this.style.display='none';" />
-                        <div class="dashboard-preview-overlay">
-                            <span data-translate="dashboard-cta">Voir le dashboard ↗</span>
+                        <div class="dashboard-card-actions">
+                            <a href="https://an-steve.github.io/Dashboard-Emploi-Tech-IA/" target="_blank" rel="noopener noreferrer" class="link-site">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                <span>Ouvrir le dashboard</span>
+                            </a>
                         </div>
                     </div>
+                </article>
+
+                <!-- Dashboard Santé Mondiale -->
+                <article class="dashboard-card" data-dashboard-id="dashboard-sante" data-category="data">
+                    <button type="button" class="dashboard-card-preview" aria-label="Agrandir l'aperçu : Santé Mondiale">
+                        <span class="project-cat-badge">Santé</span>
+                        <img src="DashboardSanté.png" alt="Aperçu Dashboard Santé Mondiale" loading="lazy" />
+                        <div class="dashboard-preview-overlay">
+                            <span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
                     <div class="dashboard-card-body">
                         <h4 class="dashboard-card-title" data-translate="dashboard-sante-title"> Santé Mondiale</h4>
                         <p class="dashboard-card-desc" data-translate="dashboard-sante-desc">
@@ -1296,17 +1583,24 @@ streamlit run src\app.py</code></pre>
                             <span>Data Analysis</span>
                             <span>HTML/CSS/JS</span>
                         </div>
-                    </div>
-                </a>
-
-                <!-- Dashboard Economique -->
-                <a href="https://an-steve.github.io/Dashboard-Economie-Mondiale/" target="_blank" class="dashboard-card" data-category="data">
-                    <div class="dashboard-card-preview">
-                        <img src="DashboardEconomie.png" alt="Aperçu Dashboard Economique Mondiale" onerror="this.parentElement.style.background='rgba(255,255,255,0.08)'; this.style.display='none';" />
-                        <div class="dashboard-preview-overlay">
-                            <span data-translate="dashboard-cta">Voir le dashboard ↗</span>
+                        <div class="dashboard-card-actions">
+                            <a href="https://an-steve.github.io/Dashboard-Sante-Mondiale-/" target="_blank" rel="noopener noreferrer" class="link-site">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                <span>Ouvrir le dashboard</span>
+                            </a>
                         </div>
                     </div>
+                </article>
+
+                <!-- Dashboard Economique -->
+                <article class="dashboard-card" data-dashboard-id="dashboard-economie" data-category="data">
+                    <button type="button" class="dashboard-card-preview" aria-label="Agrandir l'aperçu : Économie Mondiale">
+                        <span class="project-cat-badge">Économie</span>
+                        <img src="DashboardEconomie.png" alt="Aperçu Dashboard Economique Mondiale" loading="lazy" />
+                        <div class="dashboard-preview-overlay">
+                            <span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
                     <div class="dashboard-card-body">
                         <h4 class="dashboard-card-title" data-translate="dashboard-economie-title"> Économie Mondiale</h4>
                         <p class="dashboard-card-desc" data-translate="dashboard-economie-desc">
@@ -1316,19 +1610,26 @@ streamlit run src\app.py</code></pre>
                             <span>FMI / Banque Mondiale</span>
                             <span>Data Analysis</span>
                             <span>HTML/CSS/JS</span>
-                            <span>SQLite3 · Pandas · NumPy · Chart.js </span>
+                            <span>SQLite3 · Pandas · NumPy · Chart.js</span>
+                        </div>
+                        <div class="dashboard-card-actions">
+                            <a href="https://an-steve.github.io/Dashboard-Economie-Mondiale/" target="_blank" rel="noopener noreferrer" class="link-site">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                <span>Ouvrir le dashboard</span>
+                            </a>
                         </div>
                     </div>
-                </a>
+                </article>
 
                 <!-- Dashboard Astronomie -->
-                <a href="https://an-steve.github.io/Dashboard-Astronomie/" target="_blank" class="dashboard-card" data-category="data">
-                    <div class="dashboard-card-preview">
-                        <img src="DashboardAstronomie.png" alt="Aperçu Dashboard Exoplanètes - Référence Terre" onerror="this.parentElement.style.background='rgba(255,255,255,0.08)'; this.style.display='none';" />
+                <article class="dashboard-card" data-dashboard-id="dashboard-astro" data-category="data">
+                    <button type="button" class="dashboard-card-preview" aria-label="Agrandir l'aperçu : Explorateur d'Habitabilité Exoplanétaire">
+                        <span class="project-cat-badge">Astronomie</span>
+                        <img src="DashboardAstronomie.png" alt="Aperçu Dashboard Exoplanètes - Référence Terre" loading="lazy" />
                         <div class="dashboard-preview-overlay">
-                            <span data-translate="dashboard-cta">Voir le dashboard ↗</span>
+                            <span>Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span>
                         </div>
-                    </div>
+                    </button>
                     <div class="dashboard-card-body">
                         <h4 class="dashboard-card-title" data-translate="dashboard-astro-title"> Explorateur d'Habitabilité Exoplanétaire</h4>
                         <p class="dashboard-card-desc" data-translate="dashboard-astro-desc">
@@ -1340,8 +1641,14 @@ streamlit run src\app.py</code></pre>
                             <span>HTML/CSS/JS</span>
                             <span>Chart.js · ES6 · Data Viz</span>
                         </div>
+                        <div class="dashboard-card-actions">
+                            <a href="https://an-steve.github.io/Dashboard-Astronomie/" target="_blank" rel="noopener noreferrer" class="link-site">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                <span>Ouvrir le dashboard</span>
+                            </a>
+                        </div>
                     </div>
-                </a>
+                </article>
 
             </div>
 
@@ -1353,16 +1660,25 @@ streamlit run src\app.py</code></pre>
         <div class="projects-box-header">
             <div class="projects-box-header-left">
                 <i class="fa-solid fa-code projects-box-icon" aria-hidden="true"></i>
-                <h3 class="projects-box-title" id="personal-projects-title" data-translate="personal-projects-title">Projets personnels</h3>
+                <div>
+                    <div class="projects-box-title-row">
+                        <h3 class="projects-box-title" id="personal-projects-title" data-translate="personal-projects-title">Projets personnels</h3>
+                        <span class="projects-type-tag"><i class="fa-solid fa-user-astronaut" aria-hidden="true"></i> Personnel</span>
+                    </div>
+                    <p class="projects-box-subtitle">
+                        <span class="projects-count" id="personalProjectsCount" aria-live="polite"><strong>2</strong><span data-translate="projects-count-label">réalisations</span></span>
+                    </p>
+                </div>
             </div>
         </div>
 
-        <div class="projects-mini-grid personal-projects-grid">
-            <article class="project-mini-card" data-category="ia web">
-                <a href="https://github.com/an-Steve/Agent-IA-Catholique" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
-                    <img src="https://github.com/user-attachments/assets/697e7a63-7b6c-4871-9458-4c2ad1817531" alt="Capture d’écran du site IA Bible, assistant catholique avec Agentic RAG">
-                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>
-                </a>
+        <div class="projects-mini-grid personal-projects-grid" id="personalProjectsGrid">
+            <article class="project-mini-card" data-project-id="agent-ia-catholique" data-category="ia web">
+                <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Agent IA Catholique — IA Bible">
+                    <span class="project-cat-badge">IA · Web</span>
+                    <img src="https://github.com/user-attachments/assets/697e7a63-7b6c-4871-9458-4c2ad1817531" alt="Capture d’écran du site IA Bible, assistant catholique avec Agentic RAG" loading="lazy">
+                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                </button>
                 <div class="project-mini-body">
                     <h4 class="project-mini-title" data-translate="personal-catholic-title">Agent IA Catholique — IA Bible</h4>
                     <p class="project-mini-desc" data-translate="personal-catholic-desc">Site bilingue de découverte de la Bible et de la foi catholique, avec un assistant Agentic RAG appuyé sur le Catéchisme, les lectures liturgiques et un modèle local Ollama.</p>
@@ -1374,23 +1690,30 @@ streamlit run src\app.py</code></pre>
                             <i class="fab fa-github" aria-hidden="true"></i> <span data-translate="personal-github-cta">Voir sur GitHub</span>
                         </a>
                     </div>
-                    <div class="personal-local-run">
-                        <h5 data-translate="personal-local-run">Exécution en local</h5>
-                        <p data-translate="personal-catholic-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
-                        <pre><code>git clone https://github.com/an-Steve/Agent-IA-Catholique.git
+                    <details class="personal-local-run">
+                        <summary class="local-run-toggle">
+                            <span class="local-run-title"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span data-translate="personal-local-run">Exécution en local</span></span>
+                            <span class="local-run-hint" data-translate="project-exoplanet-expand">Afficher / masquer les commandes</span>
+                            <i class="fa-solid fa-chevron-down local-run-chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="local-run-content">
+                            <p data-translate="personal-catholic-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
+                            <pre><code>git clone https://github.com/an-Steve/Agent-IA-Catholique.git
 cd Agent-IA-Catholique
 ollama pull gemma4:e2b
 python server.py</code></pre>
-                        <p data-translate="personal-catholic-open">Ouvrir http://127.0.0.1:8000</p>
-                    </div>
+                            <p data-translate="personal-catholic-open">Ouvrir http://127.0.0.1:8000</p>
+                        </div>
+                    </details>
                 </div>
             </article>
 
-            <article class="project-mini-card" data-category="ia web">
-                <a href="https://github.com/an-Steve/VisionAi-" target="_blank" rel="noopener noreferrer" class="project-mini-preview">
-                    <img src="https://github.com/user-attachments/assets/04c4d8f5-745c-4485-92c7-a51122fdeb37" alt="Capture d’écran de VisionAI Studio, outil local d’analyse et de génération d’images">
-                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Voir le projet ↗</span></div>
-                </a>
+            <article class="project-mini-card" data-project-id="vision-ai" data-category="ia web">
+                <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : VisionAI">
+                    <span class="project-cat-badge">IA · Web</span>
+                    <img src="https://github.com/user-attachments/assets/04c4d8f5-745c-4485-92c7-a51122fdeb37" alt="Capture d’écran de VisionAI Studio, outil local d’analyse et de génération d’images" loading="lazy">
+                    <div class="project-mini-overlay"><span data-translate="personal-project-preview">Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
+                </button>
                 <div class="project-mini-body">
                     <h4 class="project-mini-title">VisionAI</h4>
                     <p class="project-mini-desc" data-translate="personal-visionai-desc">Application web locale pour analyser et décrire des images avec Ollama et générer des images à partir de texte enrichi par l’IA.</p>
@@ -1402,21 +1725,50 @@ python server.py</code></pre>
                             <i class="fab fa-github" aria-hidden="true"></i> <span data-translate="personal-github-cta">Voir sur GitHub</span>
                         </a>
                     </div>
-                    <div class="personal-local-run">
-                        <h5 data-translate="personal-local-run">Exécution en local</h5>
-                        <p data-translate="personal-visionai-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
-                        <pre><code>git clone https://github.com/an-Steve/VisionAi-.git
+                    <details class="personal-local-run">
+                        <summary class="local-run-toggle">
+                            <span class="local-run-title"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span data-translate="personal-local-run">Exécution en local</span></span>
+                            <span class="local-run-hint" data-translate="project-exoplanet-expand">Afficher / masquer les commandes</span>
+                            <i class="fa-solid fa-chevron-down local-run-chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="local-run-content">
+                            <p data-translate="personal-visionai-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
+                            <pre><code>git clone https://github.com/an-Steve/VisionAi-.git
 cd VisionAi-
 pip install -r requirements.txt
 ollama pull gemma4:e2b
 python app.py</code></pre>
-                        <p data-translate="personal-visionai-open">Ouvrir http://localhost:5000</p>
-                    </div>
+                            <p data-translate="personal-visionai-open">Ouvrir http://localhost:5000</p>
+                        </div>
+                    </details>
                 </div>
             </article>
         </div>
+
+        <div class="projects-empty-state" id="personalEmptyState" hidden>
+            <p>Aucun projet dans cette catégorie</p>
+            <button type="button" class="projects-reset-filter-btn">Tout afficher</button>
+        </div>
     </div>
 </section>
+
+<div id="projectPreviewModal" class="project-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" hidden>
+    <div class="project-modal-dialog">
+        <button type="button" id="projectModalClose" class="project-modal-close" aria-label="Fermer l'aperçu du projet">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div class="project-modal-media">
+            <span class="project-cat-badge" id="projectModalCat"></span>
+            <img id="projectModalImg" src="" alt="">
+        </div>
+        <div class="project-modal-body">
+            <h3 id="projectModalTitle"></h3>
+            <p id="projectModalDesc"></p>
+            <div class="project-mini-techs" id="projectModalTechs"></div>
+            <div class="project-mini-links" id="projectModalLinks"></div>
+        </div>
+    </div>
+</div>
 
 </div>
 

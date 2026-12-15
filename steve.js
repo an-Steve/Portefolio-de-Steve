@@ -435,7 +435,13 @@ setTimeout(addHoverEffect, 1000);
 
 class ThemeToggle {
   constructor() {
-        this.currentTheme = localStorage.getItem('theme') || 'light';
+    let savedTheme = 'dark';
+    try {
+      savedTheme = localStorage.getItem('theme') || 'dark';
+    } catch (e) {
+      savedTheme = 'dark';
+    }
+    this.currentTheme = savedTheme;
     this.init();
   }
 
@@ -515,13 +521,13 @@ body.dark-theme #home .subtitle-badge {
       
 /* Boutons génériques (hors filtres et toggle thème) */
 body.dark-theme .btn,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle) {  background-color: #333 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow) {  background-color: #333 !important;
   border: 1px solid #555 !important;
   color: #ffffff !important;
 }
 
 body.dark-theme .btn:hover,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):hover {  background-color: #444 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):hover {  background-color: #444 !important;
 }
 
       
@@ -718,49 +724,14 @@ body.dark-theme .filter-btn:hover {
 }
 
 
-/* Exception : carte "Dashboards Interactifs" en rouge foncé */
+/* Carte "Dashboards Interactifs" harmonisée avec les variables CSS */
 body.dark-theme .dashboards-wrapper {
-  background: linear-gradient(
-    135deg,
-    #7a0c0c 0%,
-    #450707 100%
-  ) !important;
-  border: 1.5px solid #5c0a0a !important;
-  box-shadow:
-    0 4px 28px rgba(90, 10, 10, 0.4),
-    inset 0 0 60px rgba(90, 10, 10, 0.15) !important;
-}
-
-/* Formations Scolaires (timeline) harmonisées avec les variables CSS */
-body.dark-theme .timeline-content,
-body.dark-theme #formations .timeline-content {
   background: var(--card-bg) !important;
-  background-image: var(--card-bg) !important;
   border: var(--card-border) !important;
   box-shadow: var(--glow) !important;
 }
 
-body.dark-theme #formations .timeline-content:hover {
-  border-color: var(--accent-orange) !important;
-  box-shadow: 0 12px 32px rgba(234, 88, 12, 0.3) !important;
-}
-
-body.dark-theme #formations .formation-title,
-body.dark-theme #formations .timeline-content h3 {
-  color: var(--text-title) !important;
-}
-
-body.dark-theme #formations .lieu {
-  color: #e2e8f0 !important;
-}
-
-body.dark-theme #formations .date,
-body.dark-theme #formations .formation-level-badge,
-body.dark-theme #formations .badge-delegue {
-  background: var(--badge-bg) !important;
-  border: var(--badge-border) !important;
-  color: var(--text-title) !important;
-}
+/* Formations Scolaires : gérées par styles.css pour préserver les dégradés et badges */
 
 /* Expériences Professionnelles harmonisées avec les variables CSS (y compris carte Thales :first-child) */
 body.dark-theme #experience .exp-group-header h3,
@@ -1161,6 +1132,7 @@ body.dark-theme .bar {
   }
 
   applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
     if (theme === 'dark') {
       document.body.classList.add('dark-theme');
       const toggleBtn = document.querySelector('#theme-toggle');
@@ -1170,7 +1142,9 @@ body.dark-theme .bar {
       const toggleBtn = document.querySelector('#theme-toggle');
       if (toggleBtn) toggleBtn.innerHTML = '🌙';
     }
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch (e) { /* ignore storage errors */ }
   }
 
   toggleTheme() {
@@ -2859,35 +2833,143 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// ===== PAGINATION PROJETS (4 par page, basée sur les cartes filtrées) =====
+// ===== PROJETS : DONNÉES, FILTRES UNIFIÉS, CARROUSEL, MODALE & COPIE =====
 document.addEventListener('DOMContentLoaded', function() {
+    const outerSection = document.querySelector('.projects-outer-section');
     const grid = document.getElementById('projectsMiniGrid');
-    if (!grid) return;
+    if (!outerSection || !grid) return;
 
-    const allCards = Array.from(grid.querySelectorAll('.project-mini-card'));
-    const personalCards = document.querySelectorAll('.personal-projects-grid .project-mini-card');
-    const perPage = 4;
-    let currentPage = 0;
-    let currentFilter = 'all';
+    const personalGrid = document.getElementById('personalProjectsGrid');
+    const academicCards = Array.from(grid.querySelectorAll('.project-mini-card'));
+    const personalCards = personalGrid ? Array.from(personalGrid.querySelectorAll('.project-mini-card')) : [];
+    const allProjectCards = [...academicCards, ...personalCards];
+    const dashboardCards = Array.from(document.querySelectorAll('.dashboard-card'));
 
     const prevBtn = document.getElementById('projectsPrevBtn');
     const nextBtn = document.getElementById('projectsNextBtn');
     const dotsContainer = document.getElementById('projectsPageDots');
+    const filterButtons = Array.from(outerSection.querySelectorAll('.filter-btn'));
+    const academicCountEl = document.querySelector('#academicProjectsCount strong');
+    const personalCountEl = document.querySelector('#personalProjectsCount strong');
+    const academicEmpty = document.getElementById('academicEmptyState');
+    const personalEmpty = document.getElementById('personalEmptyState');
+    const resetBtns = Array.from(outerSection.querySelectorAll('.projects-reset-filter-btn'));
+
+    // Centralisation des données projets depuis le DOM existant
+    const projets = allProjectCards.map(card => {
+        const isPersonal = Boolean(card.closest('.personal-projects-grid'));
+        const img = card.querySelector('.project-mini-preview img');
+        const titleEl = card.querySelector('.project-mini-title');
+        const descEl = card.querySelector('.project-mini-desc');
+        const techEls = Array.from(card.querySelectorAll('.project-mini-techs span:not(.tech-more-badge)'));
+        const ghEl = card.querySelector('.project-mini-links .link-github');
+        const demoEl = card.querySelector('.project-mini-links .link-site, .project-mini-links .link-demo');
+        const cmdEl = card.querySelector('.personal-local-run pre code');
+        return {
+            id: card.dataset.projectId || '',
+            type: isPersonal ? 'personnel' : 'académique',
+            titre: titleEl ? titleEl.textContent.trim() : '',
+            description: descEl ? descEl.textContent.trim() : '',
+            technos: techEls.map(s => s.textContent.trim()),
+            categories: (card.dataset.category || '').split(/\s+/).filter(Boolean),
+            image: img ? img.getAttribute('src') : '',
+            alt: img ? img.getAttribute('alt') : '',
+            github: ghEl ? ghEl.getAttribute('href') : null,
+            demo: demoEl ? demoEl.getAttribute('href') : null,
+            demoLabel: demoEl ? demoEl.textContent.trim() : 'Démo',
+            commandesLocales: cmdEl ? cmdEl.textContent.trim() : null
+        };
+    });
+    window.portfolioProjets = projets;
+    const projetsById = new Map(projets.map(p => [p.id, p]));
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    // Tronquer les badges technos sur une ligne avec "+N"
+    allProjectCards.forEach(card => {
+        const techWrap = card.querySelector('.project-mini-techs');
+        if (!techWrap) return;
+        const spans = Array.from(techWrap.querySelectorAll('span'));
+        const maxVisible = 3;
+        if (spans.length > maxVisible) {
+            const hiddenCount = spans.length - maxVisible;
+            spans.slice(maxVisible).forEach(s => { s.style.display = 'none'; });
+            const more = document.createElement('span');
+            more.className = 'tech-more-badge';
+            more.textContent = `+${hiddenCount}`;
+            techWrap.appendChild(more);
+        }
+    });
+
+    // Boutons "Copier" sur les commandes d'exécution en local
+    outerSection.querySelectorAll('.personal-local-run .local-run-content pre').forEach(pre => {
+        if (pre.closest('.local-cmd-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'local-cmd-wrapper';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'local-copy-btn';
+        copyBtn.textContent = 'Copier';
+        copyBtn.setAttribute('aria-label', 'Copier les commandes');
+        copyBtn.addEventListener('click', () => {
+            const text = pre.textContent.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
+            if (typeof showActionToast === 'function') {
+                showActionToast('Commande copiée');
+            }
+            copyBtn.textContent = 'Copié !';
+            window.setTimeout(() => { copyBtn.textContent = 'Copier'; }, 1600);
+        });
+        wrapper.appendChild(copyBtn);
+    });
+
+    // Animation de comptage
+    const animateCount = (el, target) => {
+        if (!el) return;
+        if (isReducedMotion()) {
+            el.textContent = String(target);
+            return;
+        }
+        const start = Number(el.textContent) || 0;
+        if (start === target) return;
+        const startTime = performance.now();
+        const duration = 320;
+        const tick = (now) => {
+            const progress = Math.min(1, (now - startTime) / duration);
+            el.textContent = String(Math.round(start + (target - start) * progress));
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    };
+
+    let currentPage = 0;
+    let currentFilter = 'all';
+    const getPerPage = () => (window.innerWidth < 768 ? 1 : 4);
 
     function matchesFilter(card) {
         const categories = (card.dataset.category || '').split(/\s+/);
         return currentFilter === 'all' || categories.includes(currentFilter);
     }
 
-    function getVisibleCards() {
-        return allCards.filter(matchesFilter);
+    function getVisibleAcademicCards() {
+        return academicCards.filter(matchesFilter);
     }
 
     function rebuildDots(totalPages) {
+        if (!dotsContainer) return;
         dotsContainer.innerHTML = '';
         for (let i = 0; i < totalPages; i++) {
-            const dot = document.createElement('div');
+            const dot = document.createElement('button');
+            dot.type = 'button';
             dot.className = 'page-dot';
+            dot.setAttribute('aria-label', `Page ${i + 1}`);
             if (i === currentPage) dot.classList.add('active');
             dot.addEventListener('click', () => {
                 currentPage = i;
@@ -2897,98 +2979,209 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function renderPage() {
-        const visibleCards = getVisibleCards();
+    function renderPage(stagger = false) {
+        const perPage = getPerPage();
+        const visibleCards = getVisibleAcademicCards();
         const totalPages = Math.max(1, Math.ceil(visibleCards.length / perPage));
-
-        // Sécurité : si on change de filtre et que la page actuelle n'existe plus
         if (currentPage >= totalPages) currentPage = 0;
 
         const start = currentPage * perPage;
         const end = start + perPage;
 
-        // D'abord, cacher toutes les cartes
-        allCards.forEach(card => card.classList.remove('visible-page'));
-
-        // Puis afficher uniquement celles de la page actuelle, parmi les cartes filtrées
-        visibleCards.slice(start, end).forEach(card => {
+        academicCards.forEach(card => card.classList.remove('visible-page'));
+        const pageSlice = visibleCards.slice(start, end);
+        pageSlice.forEach((card, idx) => {
             card.classList.add('visible-page');
+            if (stagger && !isReducedMotion()) {
+                card.classList.remove('is-revealed');
+                window.setTimeout(() => card.classList.add('is-revealed'), idx * 100);
+            } else {
+                card.classList.add('is-revealed');
+            }
         });
 
-        prevBtn.classList.toggle('hidden', currentPage === 0);
-        nextBtn.classList.toggle('hidden', currentPage === totalPages - 1);
+        if (prevBtn) prevBtn.classList.toggle('hidden', currentPage === 0 || visibleCards.length === 0);
+        if (nextBtn) nextBtn.classList.toggle('hidden', currentPage >= totalPages - 1 || visibleCards.length === 0);
 
+        if (academicEmpty) academicEmpty.hidden = visibleCards.length > 0;
+        animateCount(academicCountEl, visibleCards.length);
         rebuildDots(totalPages);
     }
 
-    prevBtn.addEventListener('click', () => {
-        const visibleCards = getVisibleCards();
-        const totalPages = Math.max(1, Math.ceil(visibleCards.length / perPage));
-        if (currentPage > 0) {
-            currentPage--;
-            renderPage();
-        }
-    });
-
-    nextBtn.addEventListener('click', () => {
-        const visibleCards = getVisibleCards();
-        const totalPages = Math.max(1, Math.ceil(visibleCards.length / perPage));
-        if (currentPage < totalPages - 1) {
-            currentPage++;
-            renderPage();
-        }
-    });
-
-    renderPage();
-
-    // ===== FILTRES (Tous / IA / Web / Data / Jeux) =====
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const dashboardCards = document.querySelectorAll('.dashboard-card');
-
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            currentFilter = btn.dataset.filter;
-            currentPage = 0;
-
-            // Filtrer aussi les dashboards (affichage simple, pas de pagination dessus)
-            dashboardCards.forEach(card => {
-                if (matchesFilter(card)) {
-                    card.classList.remove('filtered-out');
-                } else {
-                    card.classList.add('filtered-out');
-                }
-            });
-
-            personalCards.forEach(card => {
-                card.classList.toggle('filtered-out', !matchesFilter(card));
-            });
-
-            renderPage();
-        });
-    });
-});
-// Filtres Projets / Dashboards
-const filterButtons = document.querySelectorAll('.filter-btn');
-const filterableCards = document.querySelectorAll('.project-card, .dashboard-card');
-
-filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const filter = btn.dataset.filter;
-
-        filterableCards.forEach(card => {
-            if (filter === 'all' || card.dataset.category === filter) {
-                card.classList.remove('filtered-out');
-            } else {
-                card.classList.add('filtered-out');
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                renderPage(true);
             }
         });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            const totalPages = Math.max(1, Math.ceil(getVisibleAcademicCards().length / getPerPage()));
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                renderPage(true);
+            }
+        });
+    }
+
+    // Glisser tactile sur le carrousel académique
+    let touchStartX = 0;
+    grid.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    grid.addEventListener('touchend', (e) => {
+        if (!e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) < 45) return;
+        const totalPages = Math.max(1, Math.ceil(getVisibleAcademicCards().length / getPerPage()));
+        if (dx < 0 && currentPage < totalPages - 1) {
+            currentPage++;
+            renderPage(true);
+        } else if (dx > 0 && currentPage > 0) {
+            currentPage--;
+            renderPage(true);
+        }
+    }, { passive: true });
+
+    const applyFilter = (filter) => {
+        currentFilter = filter;
+        currentPage = 0;
+
+        filterButtons.forEach(b => {
+            const active = b.dataset.filter === filter;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+        });
+
+        const visiblePersonal = [];
+        personalCards.forEach((card, idx) => {
+            const match = matchesFilter(card);
+            card.classList.toggle('filtered-out', !match);
+            if (match) {
+                visiblePersonal.push(card);
+                if (!isReducedMotion()) {
+                    card.classList.remove('is-revealed');
+                    window.setTimeout(() => card.classList.add('is-revealed'), idx * 100);
+                } else {
+                    card.classList.add('is-revealed');
+                }
+            }
+        });
+
+        if (personalEmpty) personalEmpty.hidden = visiblePersonal.length > 0;
+        animateCount(personalCountEl, visiblePersonal.length);
+
+        dashboardCards.forEach(card => {
+            card.classList.toggle('filtered-out', !matchesFilter(card));
+        });
+
+        renderPage(true);
+    };
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
     });
+
+    resetBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyFilter('all'));
+    });
+
+    window.addEventListener('resize', () => renderPage(false), { passive: true });
+    renderPage(false);
+
+    // Modale d'agrandissement au clic sur une capture
+    const modal = document.getElementById('projectPreviewModal');
+    const modalClose = document.getElementById('projectModalClose');
+    const modalImg = document.getElementById('projectModalImg');
+    const modalCat = document.getElementById('projectModalCat');
+    const modalTitle = document.getElementById('projectModalTitle');
+    const modalDesc = document.getElementById('projectModalDesc');
+    const modalTechs = document.getElementById('projectModalTechs');
+    const modalLinks = document.getElementById('projectModalLinks');
+
+    const closeModal = () => {
+        if (!modal) return;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+    };
+
+    const openModal = (projectId) => {
+        const data = projetsById.get(projectId);
+        if (!modal || !data) return;
+        if (modalImg) {
+            modalImg.src = data.image;
+            modalImg.alt = data.alt || data.titre;
+        }
+        if (modalCat) modalCat.textContent = data.categories.map(c => c.toUpperCase()).join(' · ');
+        if (modalTitle) modalTitle.textContent = data.titre;
+        if (modalDesc) modalDesc.textContent = data.description;
+        if (modalTechs) {
+            modalTechs.innerHTML = data.technos.map(t => `<span>${t}</span>`).join('');
+        }
+        if (modalLinks) {
+            const links = [];
+            if (data.github) {
+                links.push(`<a href="${data.github}" target="_blank" rel="noopener noreferrer" class="link-github"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>`);
+            }
+            if (data.demo) {
+                links.push(`<a href="${data.demo}" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fas fa-eye" aria-hidden="true"></i> ${data.demoLabel || 'Démo'}</a>`);
+            }
+            modalLinks.innerHTML = links.join('');
+        }
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (modalClose) modalClose.focus();
+    };
+
+    allProjectCards.forEach(card => {
+        const previewBtn = card.querySelector('.project-mini-preview');
+        if (previewBtn) {
+            previewBtn.addEventListener('click', () => openModal(card.dataset.projectId));
+        }
+    });
+
+    if (modalClose) modalClose.addEventListener('click', closeModal);
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.hidden) closeModal();
+        });
+    }
+
+    // Animations d'entrée (amélioration progressive + filet de sécurité 2s)
+    const revealProjectsImmediately = () => {
+        outerSection.classList.remove('js-anim');
+        outerSection.classList.add('is-animated');
+        allProjectCards.forEach(c => c.classList.add('is-revealed'));
+    };
+
+    if (isReducedMotion() || !('IntersectionObserver' in window)) {
+        revealProjectsImmediately();
+    } else {
+        try {
+            outerSection.classList.add('js-anim');
+            const io = new IntersectionObserver(
+                (entries) => {
+                    if (!entries.some(e => e.isIntersecting)) return;
+                    outerSection.classList.add('is-animated');
+                    allProjectCards.forEach((card, idx) => {
+                        window.setTimeout(() => card.classList.add('is-revealed'), idx * 100);
+                    });
+                    io.disconnect();
+                },
+                { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+            );
+            io.observe(outerSection);
+            window.setTimeout(revealProjectsImmediately, 2000);
+        } catch (err) {
+            revealProjectsImmediately();
+        }
+    }
 });
 
 // Fonction de zoom sur le texte
@@ -6004,3 +6197,668 @@ function initSocialProfilePreviews() {
         });
     }
 }
+
+// ============================================
+// SECTION FORMATIONS : DONNÉES, ANIMATIONS & INTERACTIONS
+// ============================================
+(() => {
+    const section = document.getElementById('formations');
+    if (!section) return;
+
+    const formations = [
+        {
+            id: 'brevet',
+            niveau: 'Collège',
+            titre: 'Diplôme National du Brevet',
+            periode: '2018',
+            lieu: 'Collège Paul Langevin - Drancy',
+            logo: 'college PL.png',
+            diplomeUrl: 'Brevet.pdf',
+            badges: [],
+            details: {
+                specialite: 'Enseignement général',
+                mention: null,
+                competences: ['Socle commun', 'Mathématiques', 'Sciences & Technologie']
+            }
+        },
+        {
+            id: 'bac',
+            niveau: 'Bac',
+            titre: 'Baccalauréat STI2D',
+            periode: '2021',
+            lieu: 'Lycée Paul LeRolland - Drancy',
+            logo: 'lycée PL.jpg',
+            diplomeUrl: 'BAC.pdf',
+            badges: [],
+            details: {
+                specialite: 'Sciences et Technologies de l’Industrie et du Développement Durable',
+                mention: null,
+                competences: ['Systèmes d’information', 'Électronique', 'Conception technique']
+            }
+        },
+        {
+            id: 'bts',
+            niveau: 'Bac + 2',
+            titre: 'BTS Systèmes Numériques',
+            periode: '2022 - 2024',
+            lieu: 'Lycée Paul Eluard - Saint Denis',
+            logo: 'Lycée PE.jpg',
+            diplomeUrl: 'BTS.pdf',
+            badges: ['Délégué de Classe'],
+            details: {
+                specialite: 'Informatique et Réseaux / Systèmes Numériques',
+                mention: null,
+                competences: ['Réseaux', 'C / C++', 'Systèmes embarqués', 'Développement logiciel']
+            }
+        },
+        {
+            id: 'licence',
+            niveau: 'Bac + 3',
+            titre: 'Licence Informatique des systèmes embarqués et interactif',
+            periode: '2024 - 2025',
+            lieu: 'Université Paris 8',
+            logo: 'univ8.png',
+            diplomeUrl: 'Licence.pdf',
+            badges: ['Délégué de Classe'],
+            details: {
+                specialite: 'Systèmes embarqués et interactifs',
+                mention: null,
+                competences: ['Algorithmique', 'Programmation système', 'IHM', 'Robotique & Capteurs']
+            }
+        },
+        {
+            id: 'master1',
+            niveau: 'Bac + 4',
+            titre: 'Master 1 Informatique et Big Data',
+            periode: '2025 - 2026',
+            lieu: 'Université Paris 8',
+            logo: 'univ8.png',
+            diplomeUrl: null,
+            badges: ['Délégué de Classe'],
+            details: {
+                specialite: 'Informatique et Big Data',
+                mention: null,
+                competences: ['Big Data', 'Data Engineering', 'Machine Learning', 'Bases de données avancées']
+            }
+        },
+        {
+            id: 'master2',
+            niveau: 'Bac + 5',
+            titre: 'Master 2 Ingénierie en Intelligence Artificielle',
+            periode: '2026 - 2027',
+            lieu: 'Université Paris 8',
+            logo: 'univ8.png',
+            diplomeUrl: null,
+            badges: ['Délégué de Classe', 'En cours'],
+            details: {
+                specialite: 'Ingénierie en Intelligence Artificielle',
+                mention: null,
+                competences: ['Deep Learning', 'LLM & Agents IA', 'Vision par ordinateur', 'MLOps']
+            }
+        }
+    ];
+
+    const formationsById = new Map(formations.map(f => [f.id, f]));
+    const items = Array.from(section.querySelectorAll('.formation-item'));
+    const viewport = section.querySelector('.formations-viewport');
+    const prevBtn = section.querySelector('.formations-nav-prev');
+    const nextBtn = section.querySelector('.formations-nav-next');
+    const filterBtns = Array.from(section.querySelectorAll('.formations-filter-btn'));
+    const railFill = section.querySelector('.formations-rail-fill');
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    // Peupler les panneaux de détails depuis l'objet formations
+    items.forEach(item => {
+        const id = item.dataset.formationId;
+        const data = formationsById.get(id);
+        const detailsEl = item.querySelector('.formation-details');
+        if (!data || !detailsEl || !data.details) return;
+
+        const rows = [];
+        if (data.details.specialite) {
+            rows.push(
+                `<div class="formation-details-row"><span class="formation-details-label">Spécialité :</span> ${data.details.specialite}</div>`
+            );
+        }
+        if (data.details.mention) {
+            rows.push(
+                `<div class="formation-details-row"><span class="formation-details-label">Mention :</span> ${data.details.mention}</div>`
+            );
+        }
+        if (Array.isArray(data.details.competences) && data.details.competences.length > 0) {
+            const tags = data.details.competences
+                .map(c => `<span class="formation-skill-tag">${c}</span>`)
+                .join('');
+            rows.push(
+                `<div class="formation-details-row"><span class="formation-details-label">Compétences :</span><div class="formation-skills-tags">${tags}</div></div>`
+            );
+        }
+        detailsEl.innerHTML = rows.join('');
+    });
+
+    // Animation d'entrée déclenchée une seule fois à 30% de visibilité
+    let hasRevealed = false;
+    const revealAllImmediately = () => {
+        hasRevealed = true;
+        section.classList.add('is-animated');
+        items.forEach(item => item.classList.add('is-revealed'));
+        if (railFill) railFill.style.willChange = 'auto';
+    };
+
+    const runRevealAnimation = () => {
+        if (hasRevealed) return;
+        hasRevealed = true;
+
+        if (isReducedMotion()) {
+            revealAllImmediately();
+            return;
+        }
+
+        if (railFill) {
+            railFill.style.willChange = 'transform';
+            railFill.addEventListener('transitionend', () => {
+                railFill.style.willChange = 'auto';
+            }, { once: true });
+        }
+
+        section.classList.add('is-animated');
+
+        items.forEach((item, index) => {
+            const content = item.querySelector('.timeline-content');
+            const dot = item.querySelector('.timeline-dot');
+            if (content) content.style.willChange = 'transform, opacity';
+            if (dot) dot.style.willChange = 'transform, opacity';
+
+            window.setTimeout(() => {
+                item.classList.add('is-revealed');
+                window.setTimeout(() => {
+                    if (content) content.style.willChange = 'auto';
+                    if (dot) dot.style.willChange = 'auto';
+                }, 650);
+            }, 220 + index * 150);
+        });
+    };
+
+    if (isReducedMotion()) {
+        revealAllImmediately();
+    } else if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    runRevealAnimation();
+                    io.disconnect();
+                }
+            },
+            { threshold: 0.3 }
+        );
+        io.observe(section);
+    } else {
+        revealAllImmediately();
+    }
+
+    // Surveiller le toggle "Réduire les animations" du menu d'aide
+    const bodyObserver = new MutationObserver(() => {
+        if (isReducedMotion()) {
+            revealAllImmediately();
+        }
+    });
+    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // Clic sur une carte (hors lien diplôme) + clavier Entrée/Espace pour déplier
+    let wasDragged = false;
+    items.forEach(item => {
+        const card = item.querySelector('.timeline-content');
+        const detailsEl = item.querySelector('.formation-details');
+        if (!card || !detailsEl) return;
+
+        const toggleDetails = () => {
+            const expanded = card.classList.toggle('is-expanded');
+            card.setAttribute('aria-expanded', String(expanded));
+            detailsEl.setAttribute('aria-hidden', String(!expanded));
+        };
+
+        card.addEventListener('click', (e) => {
+            if (wasDragged) return;
+            if (e.target.closest('.diploma-link')) return;
+            toggleDetails();
+        });
+
+        card.addEventListener('keydown', (e) => {
+            if (e.target.closest('.diploma-link')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDetails();
+            }
+        });
+    });
+
+    // Mise à jour des boutons ‹ › selon le débordement horizontal
+    const updateNavButtons = () => {
+        if (!viewport || !prevBtn || !nextBtn) return;
+        const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+        const hasOverflow = maxScroll > 8;
+        prevBtn.classList.toggle('is-hidden', !hasOverflow);
+        nextBtn.classList.toggle('is-hidden', !hasOverflow);
+        prevBtn.disabled = viewport.scrollLeft <= 4;
+        nextBtn.disabled = viewport.scrollLeft >= maxScroll - 4;
+    };
+
+    const scrollByStep = (direction) => {
+        if (!viewport) return;
+        const visibleItem = items.find(el => !el.classList.contains('is-filtered-out'));
+        const step = visibleItem ? visibleItem.getBoundingClientRect().width + 18 : 260;
+        viewport.scrollBy({
+            left: direction * step,
+            behavior: isReducedMotion() ? 'auto' : 'smooth'
+        });
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollByStep(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollByStep(1));
+
+    if (viewport) {
+        viewport.addEventListener('scroll', updateNavButtons, { passive: true });
+        viewport.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                scrollByStep(-1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                scrollByStep(1);
+            }
+        });
+
+        // Glisser-défiler à la souris sur desktop
+        let isDragging = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || e.target.closest('a, button')) return;
+            isDragging = true;
+            wasDragged = false;
+            startX = e.pageX;
+            startScrollLeft = viewport.scrollLeft;
+            viewport.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.pageX - startX;
+            if (Math.abs(dx) > 5) wasDragged = true;
+            viewport.scrollLeft = startScrollLeft - dx;
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            viewport.classList.remove('is-dragging');
+            window.setTimeout(() => { wasDragged = false; }, 0);
+        });
+    }
+
+    // Filtre : Tout / Collège & Lycée / Études supérieures
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter || 'all';
+            filterBtns.forEach(b => {
+                const active = b === btn;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', String(active));
+            });
+
+            items.forEach(item => {
+                const match = filter === 'all' || item.dataset.category === filter;
+                item.classList.toggle('is-filtered-out', !match);
+            });
+
+            if (viewport) viewport.scrollLeft = 0;
+            updateNavButtons();
+        });
+    });
+
+    window.addEventListener('resize', updateNavButtons, { passive: true });
+    updateNavButtons();
+})();
+
+// ============================================
+// SECTION EXPÉRIENCES : DONNÉES, ANIMATIONS & FILTRES
+// ============================================
+(() => {
+    const section = document.getElementById('experience');
+    if (!section) return;
+
+    const experiences = [
+        {
+            id: 'thales',
+            poste: 'Apprenti ingénieur Data et Intelligence artificielle',
+            entreprise: 'Thales',
+            lieu: 'Gennevilliers',
+            debut: '05 octobre 2026',
+            fin: '30 septembre 2027',
+            type: 'Alternance Master 2',
+            enCours: true,
+            missions: [
+                'Développement d’applications d’Intelligence Artificielle',
+                'Développement d’outils et d’applications basés sur l’IA',
+                'Exploitation et valorisation des données projet',
+                'Expérimentation de solutions d’IA générative (LLM, RAG, MCP)',
+                'Identification et intégration de cas d’usage IA dans les communications navales',
+                'Développement en Python et C++',
+                'Collaboration avec les architectes et experts techniques'
+            ]
+        },
+        {
+            id: 'capgemini',
+            poste: 'Stagiaire ingénieur Data & Automatisation IA',
+            entreprise: 'Capgemini',
+            lieu: 'Issy-les-Moulineaux',
+            debut: '8 juin 2026',
+            fin: '8 septembre 2026',
+            type: 'Stage académique Master 1',
+            enCours: false,
+            missions: [
+                'Conception et déploiement de flux d\'automatisation des processus métiers via la suite Microsoft Power Platform (Power Automate, Power Apps).',
+                'Intégration de solutions d\'Intelligence Artificielle pour optimiser et rendre intelligents les workflows.',
+                'Migration et centralisation des données critiques afin de réduire l\'utilisation des fichiers Excel obsolètes au profit de bases de données sécurisées.'
+            ]
+        },
+        {
+            id: 'tiqtec',
+            poste: 'Stagiaire Développeur Web & Application',
+            entreprise: 'TiqTec',
+            lieu: 'LaCourneuve',
+            debut: '12 mai 2025',
+            fin: '04 juillet 2025',
+            type: 'Stage académique Licence 3',
+            enCours: false,
+            missions: [
+                'Développement site web WordPress avec Laragon',
+                'Application Android en Kotlin',
+                'Tests et gestion base de données MySQL'
+            ]
+        },
+        {
+            id: 'streamvision',
+            poste: 'Stagiaire Développeur Informatique',
+            entreprise: 'StreamVision',
+            lieu: 'Paris',
+            debut: '29 mai 2023',
+            fin: '04 juillet 2023',
+            type: 'Stage académique BTS',
+            enCours: false,
+            missions: [
+                'Affichage dynamique pour hôtel JO 2024',
+                'Interface interactive (HTML, CSS, JavaScript)',
+                'Compte à rebours animé en JavaScript'
+            ]
+        },
+        {
+            id: 'stage3eme',
+            poste: 'Stagiaire d\'observation de 3ème',
+            entreprise: 'Ecole Maternelle Paul Langevin',
+            lieu: 'Drancy',
+            debut: '17 décembre 2017',
+            fin: '23 décembre 2017',
+            type: 'Stage académique 3ème',
+            enCours: false,
+            missions: []
+        },
+        {
+            id: 'carrefour',
+            poste: 'Préparateur de Commandes',
+            entreprise: 'Carrefour Supply Chain',
+            lieu: 'La Courneuve',
+            debut: 'juillet 2022',
+            fin: 'Actuel',
+            type: 'Intérim',
+            enCours: false,
+            missions: [
+                'Préparation commandes magasins',
+                'Construction palettes selon normes',
+                'CACES obtenu juillet 2022'
+            ]
+        },
+        {
+            id: 'diocese',
+            poste: 'Catéchiste pour l\'aumônerie des collèges',
+            entreprise: 'Diocèse de Saint Denis',
+            lieu: 'Saint Denis',
+            debut: 'Septembre 2024',
+            fin: 'Actuel',
+            type: 'Bénévolat',
+            enCours: false,
+            missions: [
+                'Animation et encadrement d\'activités pour enfants',
+                'Organisation d\'événements en lien avec le diocèse',
+                'FRAT du Mont Saint Michel ( juin 2025)',
+                'FRAT de Jambville ( mai 2026)'
+            ]
+        }
+    ];
+
+    window.portfolioExperiences = experiences;
+
+    const items = Array.from(section.querySelectorAll('.exp-item'));
+    const groups = Array.from(section.querySelectorAll('.exp-group'));
+    const filterBtns = Array.from(section.querySelectorAll('.exp-filter-btn'));
+    const railFills = Array.from(section.querySelectorAll('.exp-rail-fill'));
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    let hasRevealedAll = false;
+    const revealItem = (item, delay = 0) => {
+        if (item.classList.contains('is-revealed')) return;
+        const card = item.querySelector(':scope > .timeline-content');
+        const dot = item.querySelector('.timeline-dot');
+        if (card) card.style.willChange = 'transform, opacity';
+        if (dot) dot.style.willChange = 'transform, opacity';
+
+        window.setTimeout(() => {
+            item.classList.add('is-revealed', 'visible');
+            window.setTimeout(() => {
+                if (card) card.style.willChange = 'auto';
+                if (dot) dot.style.willChange = 'auto';
+            }, 650);
+        }, delay);
+    };
+
+    const revealAllImmediately = () => {
+        if (hasRevealedAll) return;
+        hasRevealedAll = true;
+        section.classList.remove('js-anim');
+        section.classList.add('is-animated');
+        items.forEach(item => {
+            item.classList.add('is-revealed', 'visible');
+            const card = item.querySelector(':scope > .timeline-content');
+            const dot = item.querySelector('.timeline-dot');
+            if (card) card.style.willChange = 'auto';
+            if (dot) dot.style.willChange = 'auto';
+        });
+        railFills.forEach(rail => { rail.style.willChange = 'auto'; });
+    };
+
+    const startRailAnimation = () => {
+        if (section.classList.contains('is-animated')) return;
+        railFills.forEach(rail => {
+            rail.style.willChange = 'transform';
+            rail.addEventListener('transitionend', () => {
+                rail.style.willChange = 'auto';
+            }, { once: true });
+        });
+        section.classList.add('is-animated');
+    };
+
+    if (isReducedMotion() || !('IntersectionObserver' in window)) {
+        revealAllImmediately();
+    } else {
+        try {
+            section.classList.add('js-anim');
+
+            const cardObserver = new IntersectionObserver(
+                (entries) => {
+                    let batchIndex = 0;
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        startRailAnimation();
+                        revealItem(entry.target, batchIndex * 150);
+                        batchIndex += 1;
+                        cardObserver.unobserve(entry.target);
+                    });
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+            );
+
+            items.forEach(item => cardObserver.observe(item));
+
+            // Filet de sécurité : tout rendre visible après 2s si un observateur ne déclenche pas
+            window.setTimeout(() => {
+                startRailAnimation();
+                items.forEach(item => item.classList.add('is-revealed', 'visible'));
+            }, 2000);
+        } catch (err) {
+            revealAllImmediately();
+        }
+    }
+
+    const bodyObserver = new MutationObserver(() => {
+        if (isReducedMotion()) {
+            revealAllImmediately();
+        }
+    });
+    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // Filtre : Tout / Alternance / Stages / Emplois
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter || 'all';
+            filterBtns.forEach(b => {
+                const active = b === btn;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', String(active));
+            });
+
+            items.forEach(item => {
+                const match = filter === 'all' || item.dataset.expType === filter;
+                item.classList.toggle('is-filtered-out', !match);
+            });
+
+            groups.forEach(group => {
+                const hasVisible = group.querySelector('.exp-item:not(.is-filtered-out)');
+                group.classList.toggle('is-filtered-out', !hasVisible);
+            });
+        });
+    });
+})();
+
+// ============================================
+// SECTION DASHBOARDS : TOGGLE, MODALE, BADGES & ANIMATIONS
+// ============================================
+(() => {
+    const section = document.getElementById('dashboardsSection');
+    if (!section) return;
+
+    const cards = Array.from(section.querySelectorAll('.dashboard-card'));
+    const moreLabel = section.querySelector('.dashboard-more-label');
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    // Tronquer les badges technos sur une ligne avec "+N"
+    const allTechsByCard = new Map();
+    cards.forEach(card => {
+        const techWrap = card.querySelector('.dashboard-card-techs');
+        if (!techWrap) return;
+        const spans = Array.from(techWrap.querySelectorAll('span'));
+        allTechsByCard.set(card, spans.map(s => s.textContent.trim()));
+        const maxVisible = 2;
+        if (spans.length > maxVisible) {
+            const hiddenCount = spans.length - maxVisible;
+            spans.slice(maxVisible).forEach(s => { s.style.display = 'none'; });
+            const more = document.createElement('span');
+            more.className = 'tech-more-badge';
+            more.textContent = `+${hiddenCount}`;
+            techWrap.appendChild(more);
+        }
+    });
+
+    const updateMoreLabel = () => {
+        if (!moreLabel) return;
+        const count = cards.length;
+        moreLabel.textContent = section.open ? 'Voir moins' : `Voir plus (${count})`;
+    };
+
+    const revealDashboards = () => {
+        if (isReducedMotion()) {
+            section.classList.remove('js-anim');
+            section.classList.add('is-animated');
+            cards.forEach(c => c.classList.add('is-revealed'));
+            return;
+        }
+        section.classList.add('js-anim');
+        window.requestAnimationFrame(() => {
+            section.classList.add('is-animated');
+            cards.forEach((card, idx) => {
+                window.setTimeout(() => card.classList.add('is-revealed'), idx * 100);
+            });
+        });
+        window.setTimeout(() => {
+            section.classList.add('is-animated');
+            cards.forEach(c => c.classList.add('is-revealed'));
+        }, 2000);
+    };
+
+    section.addEventListener('toggle', () => {
+        updateMoreLabel();
+        if (section.open) {
+            revealDashboards();
+        }
+    });
+    updateMoreLabel();
+
+    // Modale d'agrandissement au clic sur la capture (réutilise #projectPreviewModal)
+    const modal = document.getElementById('projectPreviewModal');
+    const modalImg = document.getElementById('projectModalImg');
+    const modalCat = document.getElementById('projectModalCat');
+    const modalTitle = document.getElementById('projectModalTitle');
+    const modalDesc = document.getElementById('projectModalDesc');
+    const modalTechs = document.getElementById('projectModalTechs');
+    const modalLinks = document.getElementById('projectModalLinks');
+    const modalClose = document.getElementById('projectModalClose');
+
+    cards.forEach(card => {
+        const previewBtn = card.querySelector('.dashboard-card-preview');
+        if (!previewBtn || !modal) return;
+        previewBtn.addEventListener('click', () => {
+            const img = card.querySelector('.dashboard-card-preview img');
+            const badge = card.querySelector('.project-cat-badge');
+            const title = card.querySelector('.dashboard-card-title');
+            const desc = card.querySelector('.dashboard-card-desc');
+            const link = card.querySelector('.dashboard-card-actions .link-site');
+            const technos = allTechsByCard.get(card) || [];
+
+            if (modalImg && img) {
+                modalImg.src = img.getAttribute('src') || '';
+                modalImg.alt = img.getAttribute('alt') || '';
+            }
+            if (modalCat) modalCat.textContent = badge ? badge.textContent.trim() : 'Dashboard';
+            if (modalTitle) modalTitle.textContent = title ? title.textContent.trim() : '';
+            if (modalDesc) modalDesc.textContent = desc ? desc.textContent.trim() : '';
+            if (modalTechs) modalTechs.innerHTML = technos.map(t => `<span>${t}</span>`).join('');
+            if (modalLinks) {
+                modalLinks.innerHTML = link
+                    ? `<a href="${link.getAttribute('href')}" target="_blank" rel="noopener noreferrer" class="link-site"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ouvrir le dashboard</a>`
+                    : '';
+            }
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            if (modalClose) modalClose.focus();
+        });
+    });
+})();
