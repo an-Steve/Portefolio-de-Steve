@@ -8078,13 +8078,20 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
    GRILLE DES COMPÉTENCES HARMONISÉE (v3)
 ******************************/
 #skills {
-    --skills-border-subtle: rgba(231, 76, 60, 0.35);
+    --card-bg: linear-gradient(145deg, rgba(120, 20, 20, 0.35), rgba(40, 5, 5, 0.55));
+    --card-border: 1px solid rgba(231, 76, 60, 0.45);
+    --glow: 0 8px 30px rgba(180, 30, 30, 0.25);
+    --skills-border-hover: rgba(255, 106, 61, 0.8);
     --skills-icon-bg: linear-gradient(135deg, #c0392b, #ea580c);
-    --skills-divider-track: rgba(255, 255, 255, 0.1);
+    --skills-divider-track: rgba(231, 76, 60, 0.35);
     --skills-divider-fill: linear-gradient(90deg, #dc2626, var(--accent-orange));
-    --skills-hover-glow: 0 14px 34px rgba(234, 88, 12, 0.32), inset 0 0 36px rgba(249, 115, 22, 0.08);
-    --skills-muted-text: rgba(226, 232, 240, 0.72);
-    --skills-control-bg: rgba(15, 23, 42, 0.72);
+    --skills-hover-glow: 0 12px 40px rgba(231, 76, 60, 0.4);
+    --skills-badge-bg: rgba(231, 76, 60, 0.12);
+    --skills-badge-border: 1px solid rgba(231, 76, 60, 0.4);
+    --skills-badge-text: #ffffff;
+    --skills-muted-text: rgba(255, 255, 255, 0.7);
+    --skills-control-bg: rgba(40, 5, 5, 0.55);
+    --skills-tooltip-bg: rgba(28, 6, 6, 0.96);
 }
 
 .skills-controls {
@@ -8105,7 +8112,7 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
 .skills-filter-btn {
     appearance: none;
     background: var(--skills-control-bg);
-    border: var(--badge-border);
+    border: var(--skills-badge-border);
     color: var(--text-title);
     border-radius: 999px;
     padding: 7px 16px;
@@ -8155,7 +8162,7 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
     width: 100%;
     padding: 8px 14px 8px 36px;
     border-radius: 999px;
-    border: var(--badge-border);
+    border: var(--skills-badge-border);
     background: var(--skills-control-bg);
     color: #f8fafc;
     font-size: 0.85rem;
@@ -8181,8 +8188,9 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
 
 .skill-category-v2 {
     background: var(--card-bg);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border: var(--card-border);
-    border-color: var(--skills-border-subtle);
     border-radius: 20px;
     padding: 24px;
     position: relative;
@@ -8197,7 +8205,7 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
 
 .skill-category-v2:hover {
     transform: translateY(-6px);
-    border-color: var(--accent-orange);
+    border-color: var(--skills-border-hover);
     box-shadow: var(--skills-hover-glow);
 }
 
@@ -8287,12 +8295,12 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
     align-items: center;
     gap: 8px;
     padding: 7px 14px;
-    background: var(--badge-bg);
-    border: var(--badge-border);
+    background: var(--skills-badge-bg);
+    border: var(--skills-badge-border);
     border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--text-title);
+    color: var(--skills-badge-text) !important;
     cursor: default;
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 }
@@ -8350,7 +8358,7 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
     transform: translateX(-50%) translateY(4px);
     padding: 5px 10px;
     border-radius: 8px;
-    background: #0f172a;
+    background: var(--skills-tooltip-bg);
     border: 1px solid var(--accent-orange);
     color: #f8fafc;
     font-size: 0.75rem;
@@ -8374,7 +8382,7 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
     padding-top: 16px;
     font-size: 0.78rem;
     font-weight: 500;
-    color: var(--skills-muted-text);
+    color: var(--skills-muted-text) !important;
     letter-spacing: 0.02em;
 }
 
@@ -8436,7 +8444,42 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
     }
 }
 
+/* Thème clair : variante rouge pâle translucide lisible */
+html[data-theme="light"] body:not(.dark-theme) #skills {
+    --card-bg: linear-gradient(145deg, rgba(254, 226, 226, 0.78), rgba(254, 202, 202, 0.62));
+    --card-border: 1px solid rgba(220, 38, 38, 0.35);
+    --glow: 0 8px 26px rgba(185, 28, 28, 0.14);
+    --skills-border-hover: rgba(220, 38, 38, 0.72);
+    --skills-hover-glow: 0 12px 34px rgba(220, 38, 38, 0.22);
+    --skills-divider-track: rgba(220, 38, 38, 0.25);
+    --skills-badge-bg: rgba(220, 38, 38, 0.1);
+    --skills-badge-border: 1px solid rgba(220, 38, 38, 0.35);
+    --skills-badge-text: #7f1d1d;
+    --skills-muted-text: rgba(69, 10, 10, 0.72);
+    --skills-control-bg: rgba(254, 226, 226, 0.72);
+    --skills-tooltip-bg: #7f1d1d;
+}
+
+html[data-theme="light"] body:not(.dark-theme) #skills .skill-category-header h3 {
+    color: #7f1d1d !important;
+}
+
+html[data-theme="light"] body:not(.dark-theme) #skills .skills-filter-btn,
+html[data-theme="light"] body:not(.dark-theme) #skills .skills-search-input {
+    color: #7f1d1d !important;
+}
+
+html[data-theme="light"] body:not(.dark-theme) #skills .skills-filter-btn.is-active {
+    color: #ffffff !important;
+}
+
 /* Accessibilité : Contraste élevé & Police lisible */
+body.a11y-high-contrast #skills {
+    --card-bg: linear-gradient(145deg, rgba(90, 12, 12, 0.88), rgba(24, 4, 4, 0.95));
+    --skills-badge-bg: rgba(0, 0, 0, 0.55);
+    --skills-muted-text: #ffffff;
+}
+
 body.a11y-high-contrast #skills .skill-category-v2 {
     border-width: 2px;
     border-color: var(--accent-orange);
