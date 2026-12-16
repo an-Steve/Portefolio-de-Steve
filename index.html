@@ -1784,155 +1784,23 @@ python app.py</code></pre>
 <section id="skills">
     <div class="container">
         <h2 class="section-title" data-translate="section-skills">Compétences</h2>
-        <div class="skills-grid-v2">
 
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-chart-pie"></i></span>   <!-- Visualisation de données -->
-                <h3 data-translate="skill-data">Visualisation de données</h3>
+        <div class="skills-controls" aria-label="Filtres et recherche de compétences">
+            <div class="skills-filter-group" role="group" aria-label="Filtrer par domaine">
+                <button type="button" class="skills-filter-btn is-active" data-skill-filter="tout" aria-pressed="true">Tout</button>
+                <button type="button" class="skills-filter-btn" data-skill-filter="web" aria-pressed="false">Web</button>
+                <button type="button" class="skills-filter-btn" data-skill-filter="ia" aria-pressed="false">IA</button>
+                <button type="button" class="skills-filter-btn" data-skill-filter="data" aria-pressed="false">Data</button>
+                <button type="button" class="skills-filter-btn" data-skill-filter="outils" aria-pressed="false">Outils</button>
             </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-chart-bar"></i> Tableau Public</span>
-                <span class="skill-tag-v2"><i class="fas fa-file-excel"></i> Excel</span>
+            <div class="skills-search-wrap">
+                <i class="fas fa-search skills-search-icon" aria-hidden="true"></i>
+                <input type="search" id="skillsSearchInput" class="skills-search-input" placeholder="Filtrer une technologie" aria-label="Filtrer une technologie" autocomplete="off">
             </div>
         </div>
 
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-globe"></i></span><!-- Développement Web -->
-                <h3 data-translate="skill-web">Développement Web</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fab fa-html5"></i> HTML</span>
-                <span class="skill-tag-v2"><i class="fab fa-css3-alt"></i> CSS</span>
-                <span class="skill-tag-v2"><i class="fab fa-js"></i> JavaScript</span>
-                <span class="skill-tag-v2"><i class="fab fa-php"></i> PHP</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-mobile-screen-button"></i></span> <!-- Développement d'application -->
-                <h3 data-translate="skill-app">Développement d'application</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-cube"></i> QML</span>
-                <span class="skill-tag-v2"><i class="fab fa-android"></i> Kotlin</span>
-                <span class="skill-tag-v2"><i class="fab fa-python"></i> Python</span>
-                <span class="skill-tag-v2"><i class="fab fa-swift"></i> Swift</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-brain"></i></span> <!-- Intelligence Artificielle -->
-                <h3 data-translate="skill-ai">Intelligence Artificielle</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-brain"></i> Machine Learning</span>
-                <span class="skill-tag-v2"><i class="fas fa-network-wired"></i> Deep Learning</span>
-                <span class="skill-tag-v2"><i class="fas fa-robot"></i> <span data-translate="skill-openai">OpenAI</span></span>
-                <span class="skill-tag-v2"><i class="fas fa-layer-group"></i> <span data-translate="skill-rag">RAG</span></span>
-                <span class="skill-tag-v2"><i class="fas fa-puzzle-piece"></i> <span data-translate="skill-mcp">MCP</span></span>
-                <span class="skill-tag-v2"><i class="fas fa-wand-magic-sparkles"></i> <span data-translate="skill-generative-ai">IA générative</span></span>
-                <span class="skill-tag-v2"><i class="fas fa-comments"></i> <span data-translate="skill-llm">LLM</span></span>
-                <span class="skill-tag-v2"><i class="fas fa-microchip"></i> <span data-translate="skill-mistral-ai">Mistral AI</span></span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-list-check"></i></span>
-                <h3 data-translate="skill-project-management">Gestion de Projet</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-chart-gantt"></i> <span data-translate="skill-gantt">GANTT</span></span>
-                <span class="skill-tag-v2"><i class="fab fa-jira"></i> <span data-translate="skill-jira">JIRA</span></span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-database"></i></span>    <!-- Bases de Données -->
-                <h3 data-translate="skill-db">Bases de Données</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-database"></i> SQL</span>
-                <span class="skill-tag-v2"><i class="fas fa-server"></i> PHPMyAdmin</span>
-                <span class="skill-tag-v2"><i class="fas fa-layer-group"></i> Laragon</span>
-                <span class="skill-tag-v2"><i class="fas fa-server"></i> WampServeur</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-network-wired"></i></span> <!-- Réseaux et Routage -->
-                <h3 data-translate="skill-network">Réseaux et Routage</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-ethernet"></i> IPv4</span>
-                <span class="skill-tag-v2"><i class="fas fa-ethernet"></i> IPv6</span>
-                <span class="skill-tag-v2"><i class="fas fa-network-wired"></i> Cisco</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-terminal"></i></span>    <!-- Programmation Système -->
-                <h3 data-translate="skill-system">Programmation Système</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-code"></i> C</span>
-                <span class="skill-tag-v2"><i class="fas fa-code"></i> C++</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-microchip"></i></span>   <!-- Matériels -->
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-microchip"></i> Arduino</span>
-                <span class="skill-tag-v2"><i class="fas fa-microchip"></i> Raspberry Pi</span>
-                <span class="skill-tag-v2"><i class="fas fa-microchip"></i> Microcontrôleur</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-layer-group"></i></span> <!-- CMS -->
-                <h3 data-translate="skill-cms">CMS</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fab fa-wordpress"></i> WordPress</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-desktop"></i></span>     <!-- Système d'exploitation -->
-                <h3 data-translate="skill-os">Système d'exploitation</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fab fa-windows"></i> Windows</span>
-                <span class="skill-tag-v2"><i class="fab fa-linux"></i> Linux</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2">
-            <div class="skill-category-header">
-                <span class="skill-category-icon"><i class="fas fa-code"></i></span>        <!-- IDE -->
-                <h3 data-translate="skill-ide">IDE</h3>
-            </div>
-            <div class="skill-tags-v2">
-                <span class="skill-tag-v2"><i class="fas fa-terminal"></i> Visual Studio Code</span>
-                <span class="skill-tag-v2"><i class="fas fa-terminal"></i> Qt Creator</span>
-                <span class="skill-tag-v2"><i class="fab fa-android"></i> Android Studio</span>
-                <span class="skill-tag-v2"><i class="fas fa-edit"></i> Notepad ++</span>
-            </div>
-        </div>
-
-        <div class="skill-category-v2 skill-category-radar" id="personalSkillsCard">
+        <div class="skills-grid-v2" id="skillsGrid">
+            <div class="skill-category-v2 skill-category-radar" id="personalSkillsCard">
             <div class="skill-category-header">
                 <span class="skill-category-icon"><i class="fas fa-bullseye radar-bullseye-icon" aria-hidden="true"></i></span>
                 <h3 data-translate="skill-personal">Compétences personnelles</h3>

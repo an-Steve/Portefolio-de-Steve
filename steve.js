@@ -772,39 +772,10 @@ body.dark-theme #experience .timeline-content li {
 }
 
 
-body.dark-theme .skill-category-v2,
 body.dark-theme .skill-category-radar {
   background: var(--card-bg) !important;
   border: var(--card-border) !important;
   box-shadow: var(--glow) !important;
-}
-
-body.dark-theme .skill-category-header {
-  border-bottom-color: rgba(251, 146, 60, 0.25) !important;
-}
-
-body.dark-theme .skill-category-header h3 {
-  color: var(--text-title) !important;
-}
-
-body.dark-theme .skill-category-header i {
-  color: var(--accent-orange) !important;
-}
-
-body.dark-theme .skill-tag-v2 {
-  background: var(--badge-bg) !important;
-  border: var(--badge-border) !important;
-  color: var(--text-title) !important;
-}
-
-body.dark-theme .skill-tag-v2 i {
-  color: var(--accent-orange) !important;
-}
-
-body.dark-theme .skill-tag-v2:hover {
-  background: linear-gradient(135deg, #ea580c, #c2410c) !important;
-  border-color: var(--accent-orange) !important;
-  color: #ffffff !important;
 }
 
 body.dark-theme .certification-card {
@@ -6861,4 +6832,423 @@ function initSocialProfilePreviews() {
             if (modalClose) modalClose.focus();
         });
     });
+})();
+
+// ============================================
+// SECTION COMPÉTENCES : DONNÉES CENTRALISÉES, FILTRES & ANIMATIONS
+// ============================================
+(() => {
+    const competences = [
+    {
+        categorie: 'Visualisation de données',
+        translateKey: 'skill-data',
+        icone: 'fas fa-chart-pie',
+        filtres: ['data'],
+        outils: [
+            { nom: 'Tableau Public', icone: 'fas fa-chart-bar' },
+            { nom: 'Excel', icone: 'fas fa-file-excel' }
+        ]
+    },
+    {
+        categorie: 'Développement Web',
+        translateKey: 'skill-web',
+        icone: 'fas fa-globe',
+        filtres: ['web'],
+        outils: [
+            { nom: 'HTML', icone: 'fab fa-html5' },
+            { nom: 'CSS', icone: 'fab fa-css3-alt' },
+            { nom: 'JavaScript', icone: 'fab fa-js' },
+            { nom: 'PHP', icone: 'fab fa-php' }
+        ]
+    },
+    {
+        categorie: "Développement d'application",
+        translateKey: 'skill-app',
+        icone: 'fas fa-mobile-screen-button',
+        filtres: ['web'],
+        outils: [
+            { nom: 'QML', icone: 'fas fa-cube' },
+            { nom: 'Kotlin', icone: 'fab fa-android' },
+            { nom: 'Python', icone: 'fab fa-python' },
+            { nom: 'Swift', icone: 'fab fa-swift' }
+        ]
+    },
+    {
+        categorie: 'Intelligence Artificielle',
+        translateKey: 'skill-ai',
+        icone: 'fas fa-brain',
+        filtres: ['ia'],
+        outils: [
+            { nom: 'Machine Learning', icone: 'fas fa-brain' },
+            { nom: 'Deep Learning', icone: 'fas fa-network-wired' },
+            { nom: 'OpenAI', icone: 'fas fa-robot', translateKey: 'skill-openai' },
+            { nom: 'RAG', icone: 'fas fa-layer-group', translateKey: 'skill-rag' },
+            { nom: 'MCP', icone: 'fas fa-puzzle-piece', translateKey: 'skill-mcp' },
+            { nom: 'IA générative', icone: 'fas fa-wand-magic-sparkles', translateKey: 'skill-generative-ai' },
+            { nom: 'LLM', icone: 'fas fa-comments', translateKey: 'skill-llm' },
+            { nom: 'Mistral AI', icone: 'fas fa-microchip', translateKey: 'skill-mistral-ai' }
+        ]
+    },
+    {
+        categorie: 'Gestion de Projet',
+        translateKey: 'skill-project-management',
+        icone: 'fas fa-list-check',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'GANTT', icone: 'fas fa-chart-gantt', translateKey: 'skill-gantt' },
+            { nom: 'JIRA', icone: 'fab fa-jira', translateKey: 'skill-jira' }
+        ]
+    },
+    {
+        categorie: 'Bases de Données',
+        translateKey: 'skill-db',
+        icone: 'fas fa-database',
+        filtres: ['data'],
+        outils: [
+            { nom: 'SQL', icone: 'fas fa-database' },
+            { nom: 'PHPMyAdmin', icone: 'fas fa-server' },
+            { nom: 'Laragon', icone: 'fas fa-layer-group' },
+            { nom: 'WampServeur', icone: 'fas fa-server' }
+        ]
+    },
+    {
+        categorie: 'Réseaux et Routage',
+        translateKey: 'skill-network',
+        icone: 'fas fa-network-wired',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'IPv4', icone: 'fas fa-ethernet' },
+            { nom: 'IPv6', icone: 'fas fa-ethernet' },
+            { nom: 'Cisco', icone: 'fas fa-network-wired' }
+        ]
+    },
+    {
+        categorie: 'Programmation Système',
+        translateKey: 'skill-system',
+        icone: 'fas fa-terminal',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'C', icone: 'fas fa-code' },
+            { nom: 'C++', icone: 'fas fa-code' }
+        ]
+    },
+    {
+        categorie: 'Matériels',
+        translateKey: 'skill-hardware',
+        icone: 'fas fa-microchip',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'Arduino', icone: 'fas fa-microchip' },
+            { nom: 'Raspberry Pi', icone: 'fas fa-microchip' },
+            { nom: 'Microcontrôleur', icone: 'fas fa-microchip' }
+        ]
+    },
+    {
+        categorie: 'CMS',
+        translateKey: 'skill-cms',
+        icone: 'fas fa-layer-group',
+        filtres: ['web'],
+        outils: [
+            { nom: 'WordPress', icone: 'fab fa-wordpress' }
+        ]
+    },
+    {
+        categorie: "Système d'exploitation",
+        translateKey: 'skill-os',
+        icone: 'fas fa-desktop',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'Windows', icone: 'fab fa-windows' },
+            { nom: 'Linux', icone: 'fab fa-linux' }
+        ]
+    },
+    {
+        categorie: 'IDE',
+        translateKey: 'skill-ide',
+        icone: 'fas fa-code',
+        filtres: ['outils'],
+        outils: [
+            { nom: 'Visual Studio Code', icone: 'fas fa-terminal' },
+            { nom: 'Qt Creator', icone: 'fas fa-terminal' },
+            { nom: 'Android Studio', icone: 'fab fa-android' },
+            { nom: 'Notepad ++', icone: 'fas fa-edit' }
+        ]
+    }
+];
+
+    const section = document.getElementById('skills');
+    const grid = document.getElementById('skillsGrid');
+    if (!section || !grid) return;
+
+    const radarCard = document.getElementById('personalSkillsCard');
+    const filterButtons = Array.from(section.querySelectorAll('.skills-filter-btn'));
+    const searchInput = document.getElementById('skillsSearchInput');
+
+    const levelScores = {
+        'débutant': 1,
+        'debutant': 1,
+        'intermédiaire': 2,
+        'intermediaire': 2,
+        'avancé': 3,
+        'avance': 3
+    };
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    const normalizeText = (value) =>
+        String(value || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+
+    const buildBadgeElement = (outil) => {
+        const li = document.createElement('li');
+        li.className = 'skill-tag-item';
+
+        const badge = document.createElement('span');
+        badge.className = 'skill-tag-v2';
+        badge.tabIndex = 0;
+        badge.dataset.skillName = normalizeText(outil.nom);
+
+        const icon = document.createElement('i');
+        icon.className = outil.icone;
+        icon.setAttribute('aria-hidden', 'true');
+        badge.appendChild(icon);
+
+        const label = document.createElement('span');
+        label.className = 'skill-tag-label';
+        label.textContent = outil.nom;
+        if (outil.translateKey) {
+            label.setAttribute('data-translate', outil.translateKey);
+        }
+        badge.appendChild(label);
+
+        if (outil.niveau) {
+            const rawLevel = String(outil.niveau).trim();
+            const score = levelScores[normalizeText(rawLevel)] || 0;
+            if (score > 0) {
+                badge.dataset.level = rawLevel;
+                const dots = document.createElement('span');
+                dots.className = 'skill-level-dots';
+                dots.setAttribute('aria-hidden', 'true');
+                for (let i = 1; i <= 3; i += 1) {
+                    const dot = document.createElement('span');
+                    dot.className = i <= score ? 'skill-level-dot is-filled' : 'skill-level-dot';
+                    dots.appendChild(dot);
+                }
+                badge.appendChild(dots);
+
+                const srLevel = document.createElement('span');
+                srLevel.className = 'sr-only';
+                srLevel.textContent = ` (Niveau : ${rawLevel})`;
+                badge.appendChild(srLevel);
+
+                const tooltip = document.createElement('span');
+                tooltip.className = 'skill-tooltip';
+                tooltip.setAttribute('role', 'tooltip');
+                tooltip.textContent = `Niveau : ${rawLevel}`;
+                badge.appendChild(tooltip);
+            }
+        }
+
+        li.appendChild(badge);
+        return li;
+    };
+
+    const cards = competences.map((cat, index) => {
+        const card = document.createElement('section');
+        card.className = 'skill-category-v2';
+        card.dataset.filters = (cat.filtres || []).join(',');
+        const headingId = `skill-cat-${index}`;
+        card.setAttribute('aria-labelledby', headingId);
+
+        const header = document.createElement('div');
+        header.className = 'skill-category-header';
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'skill-category-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        const iconEl = document.createElement('i');
+        iconEl.className = cat.icone;
+        iconEl.setAttribute('aria-hidden', 'true');
+        iconWrap.appendChild(iconEl);
+
+        const title = document.createElement('h3');
+        title.id = headingId;
+        title.textContent = cat.categorie;
+        if (cat.translateKey) {
+            title.setAttribute('data-translate', cat.translateKey);
+        }
+
+        header.appendChild(iconWrap);
+        header.appendChild(title);
+        card.appendChild(header);
+
+        const divider = document.createElement('div');
+        divider.className = 'skill-divider';
+        divider.setAttribute('aria-hidden', 'true');
+        const dividerFill = document.createElement('span');
+        dividerFill.className = 'skill-divider-fill';
+        divider.appendChild(dividerFill);
+        card.appendChild(divider);
+
+        const list = document.createElement('ul');
+        list.className = 'skill-tags-v2';
+        (cat.outils || []).forEach((outil) => {
+            list.appendChild(buildBadgeElement(outil));
+        });
+        card.appendChild(list);
+
+        const countEl = document.createElement('p');
+        countEl.className = 'skill-card-count';
+        const count = (cat.outils || []).length;
+        countEl.textContent = `${count} ${count > 1 ? 'outils' : 'outil'}`;
+        card.appendChild(countEl);
+
+        if (radarCard && radarCard.parentElement === grid) {
+            grid.insertBefore(card, radarCard);
+        } else {
+            grid.appendChild(card);
+        }
+        return card;
+    });
+
+    if (typeof changeLanguage === 'function' && typeof currentLang === 'string') {
+        changeLanguage(currentLang);
+    }
+
+    let activeFilter = 'tout';
+    let searchQuery = '';
+
+    const applyFiltersAndSearch = () => {
+        const q = normalizeText(searchQuery);
+        const hasSearch = q.length > 0;
+        const hasFilter = activeFilter !== 'tout';
+
+        cards.forEach((card) => {
+            const cardFilters = (card.dataset.filters || '').split(',').filter(Boolean);
+            const filterMatches = !hasFilter || cardFilters.includes(activeFilter);
+
+            const badges = Array.from(card.querySelectorAll('.skill-tag-v2'));
+            let anyBadgeMatchesSearch = false;
+
+            badges.forEach((badge) => {
+                const textMatch = normalizeText(badge.textContent).includes(q);
+                if (hasSearch) {
+                    badge.classList.toggle('is-search-match', textMatch);
+                    badge.classList.toggle('is-search-dimmed', !textMatch);
+                    if (textMatch) anyBadgeMatchesSearch = true;
+                } else {
+                    badge.classList.remove('is-search-match', 'is-search-dimmed');
+                }
+            });
+
+            const cardMatches = filterMatches && (!hasSearch || anyBadgeMatchesSearch);
+            card.classList.toggle('is-filter-dimmed', !cardMatches);
+            card.classList.toggle('is-filter-highlight', (hasFilter || hasSearch) && cardMatches);
+        });
+    };
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.skillFilter || 'tout';
+            filterButtons.forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            applyFiltersAndSearch();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value || '';
+            applyFiltersAndSearch();
+        });
+    }
+
+    // Animation d'entrée une seule fois (IntersectionObserver + filet de sécurité 2 s)
+    let hasAnimated = false;
+    const allBadges = cards.flatMap((c) => Array.from(c.querySelectorAll('.skill-tag-v2')));
+
+    const finishImmediately = () => {
+        hasAnimated = true;
+        section.classList.remove('js-skills-anim');
+        section.classList.add('is-animated');
+        cards.forEach((card) => {
+            card.classList.add('is-revealed');
+            card.style.willChange = 'auto';
+        });
+        allBadges.forEach((badge) => {
+            badge.classList.add('is-badge-revealed');
+            badge.style.willChange = 'auto';
+        });
+    };
+
+    const triggerSkillsAnimation = () => {
+        if (hasAnimated) return;
+        hasAnimated = true;
+
+        if (isReducedMotion()) {
+            finishImmediately();
+            return;
+        }
+
+        cards.forEach((card) => {
+            card.style.willChange = 'transform, opacity';
+        });
+        allBadges.forEach((badge) => {
+            badge.style.willChange = 'transform, opacity';
+        });
+
+        window.requestAnimationFrame(() => {
+            section.classList.add('is-animated');
+
+            cards.forEach((card, cardIdx) => {
+                const cardDelay = cardIdx * 100;
+                window.setTimeout(() => {
+                    card.classList.add('is-revealed');
+                    const cardBadges = Array.from(card.querySelectorAll('.skill-tag-v2'));
+                    cardBadges.forEach((badge, badgeIdx) => {
+                        window.setTimeout(() => {
+                            badge.classList.add('is-badge-revealed');
+                            window.setTimeout(() => {
+                                badge.style.willChange = 'auto';
+                            }, 420);
+                        }, badgeIdx * 40);
+                    });
+                    window.setTimeout(() => {
+                        card.style.willChange = 'auto';
+                    }, 560);
+                }, cardDelay);
+            });
+        });
+    };
+
+    if (isReducedMotion() || !('IntersectionObserver' in window)) {
+        finishImmediately();
+    } else {
+        section.classList.add('js-skills-anim');
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    observer.disconnect();
+                    triggerSkillsAnimation();
+                }
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+        );
+        observer.observe(section);
+
+        window.setTimeout(() => {
+            if (!hasAnimated) {
+                observer.disconnect();
+                finishImmediately();
+            }
+        }, 2000);
+    }
 })();
