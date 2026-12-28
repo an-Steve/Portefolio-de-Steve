@@ -16809,3 +16809,137 @@ body.a11y-reduced-motion .hero-o-ring {
         height: 0.18em;
     }
 }
+
+/* ============================================================
+   ÉLÉMENTS IA DES LETTRES t, A, T, E — CYCLE SÉQUENTIEL 6s
+   ============================================================ */
+.hero-t-cursor {
+    opacity: 0.28;
+    animation: heroTCursorCycle 6s ease-in-out infinite;
+}
+
+.hero-a-sparkle {
+    opacity: 0.25;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: heroASparkleCycle 6s ease-in-out infinite;
+}
+
+.hero-t-bar-pulse {
+    stroke-dasharray: 16 70;
+    stroke-dashoffset: 16;
+    opacity: 0;
+    animation: heroTBarPulseCycle 6s ease-in-out infinite;
+}
+
+.hero-e-bar {
+    opacity: 0;
+}
+
+.hero-e-bar-1 {
+    animation: heroEBar1Cycle 6s ease-in-out infinite;
+}
+
+.hero-e-bar-2 {
+    animation: heroEBar2Cycle 6s ease-in-out infinite;
+}
+
+.hero-e-bar-3 {
+    animation: heroEBar3Cycle 6s ease-in-out infinite;
+}
+
+/* 1. Curseur de "t" (0s -> 1.3s) */
+@keyframes heroTCursorCycle {
+    0%, 24%, 100% { opacity: 0.25; }
+    4%, 12%, 20% { opacity: 1; }
+    8%, 16% { opacity: 0.12; }
+}
+
+/* 2. Étincelle 4 branches de "A" (1.5s -> 2.8s) */
+@keyframes heroASparkleCycle {
+    0%, 24%, 50%, 100% {
+        opacity: 0.25;
+        transform: scale(0.85) rotate(0deg);
+    }
+    33% {
+        opacity: 1;
+        transform: scale(1.22) rotate(12deg);
+    }
+    40% {
+        opacity: 0.75;
+        transform: scale(0.95) rotate(0deg);
+    }
+}
+
+/* 3. Impulsion barre horizontale de "T" (3.0s -> 4.3s) */
+@keyframes heroTBarPulseCycle {
+    0%, 49%, 75%, 100% {
+        stroke-dashoffset: 16;
+        opacity: 0;
+    }
+    53% {
+        opacity: 0.95;
+    }
+    68% {
+        stroke-dashoffset: -54;
+        opacity: 0.95;
+    }
+    72% {
+        stroke-dashoffset: -54;
+        opacity: 0;
+    }
+}
+
+/* 4. Chargement séquentiel des 3 barres de "E" (4.5s -> 5.8s) */
+@keyframes heroEBar1Cycle {
+    0%, 74%, 97%, 100% { opacity: 0; }
+    77%, 92% { opacity: 0.9; }
+}
+
+@keyframes heroEBar2Cycle {
+    0%, 79%, 97%, 100% { opacity: 0; }
+    82%, 92% { opacity: 0.9; }
+}
+
+@keyframes heroEBar3Cycle {
+    0%, 84%, 97%, 100% { opacity: 0; }
+    87%, 92% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-t-cursor,
+    .hero-a-sparkle,
+    .hero-t-bar-pulse,
+    .hero-e-bar {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .hero-t-cursor,
+    .hero-a-sparkle {
+        opacity: 0.85;
+    }
+
+    .hero-t-bar-pulse,
+    .hero-e-bar {
+        opacity: 0;
+    }
+}
+
+body.a11y-reduced-motion .hero-t-cursor,
+body.a11y-reduced-motion .hero-a-sparkle,
+body.a11y-reduced-motion .hero-t-bar-pulse,
+body.a11y-reduced-motion .hero-e-bar {
+    animation: none !important;
+    transform: none !important;
+}
+
+body.a11y-reduced-motion .hero-t-cursor,
+body.a11y-reduced-motion .hero-a-sparkle {
+    opacity: 0.85;
+}
+
+body.a11y-reduced-motion .hero-t-bar-pulse,
+body.a11y-reduced-motion .hero-e-bar {
+    opacity: 0;
+}
