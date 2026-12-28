@@ -16959,12 +16959,34 @@ body.a11y-reduced-motion .hero-e-bar {
     font-family: 'Syne', 'Space Grotesk', sans-serif !important;
     font-weight: 800;
     letter-spacing: 0.06em;
-    background: linear-gradient(135deg, #ffffff 0%, #fecaca 55%, #f87171 100%) !important;
+    background: linear-gradient(90deg, #ff4d4d 0%, #ffffff 45%, #ef4444 75%, #ff4d4d 100%) !important;
+    background-size: 220% auto !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
     color: transparent !important;
-    filter: drop-shadow(0 2px 12px rgba(248, 113, 113, 0.35));
+    animation: splashNameRedFlow 3.2s ease-in-out infinite;
+}
+
+@keyframes splashNameRedFlow {
+    0%, 100% {
+        background-position: 0% center;
+        filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.65));
+    }
+    50% {
+        background-position: 100% center;
+        filter: drop-shadow(0 0 18px rgba(255, 77, 77, 0.95));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #simple-splash .splash-name {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion #simple-splash .splash-name {
+    animation: none !important;
 }
 
 #simple-splash .simple-splash-text {
@@ -17119,56 +17141,44 @@ body.dark-theme .hero-lastname .hero-s-wrap {
     --s-glow: rgba(14, 165, 233, 0.78);
 }
 
-/* Badges Big Data & Intelligence Artificielle différenciés */
-.hero .subtitle-badge--bigdata {
-    background: linear-gradient(135deg, rgba(234, 88, 12, 0.34), rgba(154, 52, 18, 0.44)) !important;
-    border-color: rgba(251, 146, 60, 0.65) !important;
-    color: #ffedd5 !important;
-}
-
-.hero .subtitle-badge--bigdata i {
-    color: #fdba74 !important;
-}
-
-.hero .subtitle-badge--ia {
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.38), rgba(136, 19, 55, 0.48)) !important;
-    border-color: rgba(244, 63, 94, 0.72) !important;
-    color: #ffe4e6 !important;
-}
-
-.hero .subtitle-badge--ia i {
-    color: #fda4af !important;
-}
-
-body.dark-theme .hero .subtitle-badge--bigdata {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.38), rgba(15, 118, 110, 0.48)) !important;
-    border-color: rgba(45, 212, 191, 0.65) !important;
-    color: #ccfbf1 !important;
-}
-
-body.dark-theme .hero .subtitle-badge--bigdata i {
-    color: #5eead4 !important;
-}
-
+/* Badges Big Data & Intelligence Artificielle : sans encadré, écriture en rouge */
+.hero .subtitle-badge--bigdata,
+.hero .subtitle-badge--ia,
+body.dark-theme .hero .subtitle-badge--bigdata,
 body.dark-theme .hero .subtitle-badge--ia {
-    background: linear-gradient(135deg, rgba(79, 70, 229, 0.42), rgba(49, 46, 129, 0.52)) !important;
-    border-color: rgba(129, 140, 248, 0.72) !important;
-    color: #e0e7ff !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    padding: 8px 10px !important;
+    color: #ff4d4d !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
 }
 
+.hero .subtitle-badge--bigdata i,
+.hero .subtitle-badge--ia i,
+body.dark-theme .hero .subtitle-badge--bigdata i,
 body.dark-theme .hero .subtitle-badge--ia i {
-    color: #a5b4fc !important;
+    color: #ff4d4d !important;
 }
 
-/* Splash screen : couleurs distinctes pour Big Data et IA */
-#simple-splash .splash-highlight--data {
-    color: #fed7aa !important;
-    background: rgba(234, 88, 12, 0.25) !important;
-    border-color: rgba(251, 146, 60, 0.5) !important;
+.hero .subtitle-badge--bigdata:hover,
+.hero .subtitle-badge--ia:hover,
+body.dark-theme .hero .subtitle-badge--bigdata:hover,
+body.dark-theme .hero .subtitle-badge--ia:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #ff6b6b !important;
 }
 
+/* Splash screen : sans encadré sur Big Data et IA, écriture en rouge */
+#simple-splash .splash-highlight--data,
 #simple-splash .splash-highlight--ia {
-    color: #fecdd3 !important;
-    background: rgba(225, 29, 72, 0.25) !important;
-    border-color: rgba(244, 63, 94, 0.5) !important;
+    color: #ff4d4d !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 2px !important;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
 }
