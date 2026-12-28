@@ -17289,3 +17289,13 @@ body.dark-theme .hero .subtitle-badge:hover {
         opacity: 1 !important;
     }
 }
+
+/* Masquer le bouton de l'Agent IA tant que la page d'ouverture est affichée */
+#simple-splash:not(.hide) ~ footer #ragAgentFab,
+#simple-splash:not(.hide) ~ #ragAgentFab,
+body:has(#simple-splash:not(.hide)) #ragAgentFab {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
