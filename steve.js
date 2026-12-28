@@ -1187,19 +1187,20 @@ function normalizeChatText(str) {
 const knowledgeBase = {
     nom: "Steve ANTON NELCON",
     profession: {
-        fr: "Alternant Ingénieur Data & IA chez Thales — Étudiant en Master 2 Ingénierie en Intelligence Artificielle (Université Paris 8)",
-        en: "Data & AI Apprentice Engineer at Thales — Master's student in AI Engineering (Université Paris 8)"
+        fr: "Ingénieur Data & Intelligence Artificielle (Alternant chez Thales, Master 2 Paris 8) — Recherche un CDI dès octobre 2027",
+        en: "Data & Artificial Intelligence Engineer (Apprentice at Thales, Master 2 Paris 8) — Seeking a permanent role (CDI) from October 2027"
     },
     competences: {
-        iaData: ["Python", "Machine Learning", "Deep Learning (CNN / PyTorch)", "Big Data", "SQL / NoSQL", "Power BI", "Analyse de données"],
-        webDev: ["HTML5", "CSS3", "JavaScript", "PHP", "Git / GitHub", "APIs REST"]
+        iaData: ["Python", "Machine Learning", "Deep Learning (TensorFlow / PyTorch)", "IA générative (LLM, RAG, MCP, LangGraph, OpenAI, Mistral AI)", "Big Data", "Power BI / Power Automate / Power Apps", "Scikit-learn / Pandas / NumPy / Plotly"],
+        webDev: ["SQL / MySQL / SQLite / ChromaDB", "C++", "FastAPI", "Streamlit", "React", "HTML5 / CSS3 / JavaScript / PHP", "Git / GitHub / Jira"]
     },
     experiences: [
-        { fr: "Thales (Oct. 2026 – Sept. 2027) : Alternance Data & IA", en: "Thales (Oct 2026 – Sep 2027): Data & AI Apprenticeship" },
-        { fr: "Capgemini (Juin – Sept. 2026) : Stage Ingénieur Data & Automatisation IA", en: "Capgemini (Jun – Sep 2026): Data & AI Automation Intern" },
-        { fr: "TiqTec (Mai – Juil. 2025) : Stage Développeur Web & Application", en: "TiqTec (May – Jul 2025): Web & App Developer Intern" },
-        { fr: "StreamVision (2024) : Affichage dynamique (JO 2024)", en: "StreamVision (2024): Digital Signage (Paris 2024 Olympics)" },
-        { fr: "Diocèse de Nanterre (Depuis sept. 2024) : Bénévolat & encadrement", en: "Diocese of Nanterre (Since Sep 2024): Volunteering & Youth Supervision" }
+        { fr: "Thales (Oct. 2026 – Sept. 2027) : Apprenti Ingénieur Data & IA", en: "Thales (Oct 2026 – Sep 2027): Data & AI Apprentice Engineer" },
+        { fr: "Capgemini (Juin – Sept. 2026) : Stagiaire Ingénieur Automatisation IA", en: "Capgemini (Jun – Sep 2026): AI Automation Engineer Intern" },
+        { fr: "TiqTec (Mai – Juil. 2025) : Stagiaire Développeur Web & Application", en: "TiqTec (May – Jul 2025): Web & App Developer Intern" },
+        { fr: "StreamVision (Mai – Juil. 2023) : Stagiaire Développeur Informatique (JO 2024)", en: "StreamVision (May – Jul 2023): Software Developer Intern (Paris 2024 Olympics)" },
+        { fr: "Carrefour Supply Chain (Juil. 2022 – Présent) : Préparateur de commandes (intérim)", en: "Carrefour Supply Chain (Jul 2022 – Present): Order Picker (temp)" },
+        { fr: "Diocèse de Saint-Denis (Depuis sept. 2024) : Animateur bénévole", en: "Diocese of Saint-Denis (Since Sep 2024): Volunteer Youth Animator" }
     ],
     certifications: [
         "Agent IA & Claude (2026)",
@@ -2141,6 +2142,8 @@ const translations = {
         'ai-help-title': "Centre d'aide",
         'ai-help-subtitle': 'Personnalise ton affichage et navigue rapidement',
         'ai-help-reset-all': 'Tout réinitialiser',
+        'hero-badge-role': 'Ingénieur Data & IA',
+        'hero-badge-cdi': 'Recherche CDI • Oct. 2027',
         'cv-pill-label': 'Mon CV',
         'cv-preview-title': 'Mon CV',
         'cv-preview-sub': 'Mis à jour : Décembre 2026 • PDF',
@@ -2600,6 +2603,8 @@ const translations = {
         'ai-help-title': 'Help Center',
         'ai-help-subtitle': 'Customize your display and navigate quickly',
         'ai-help-reset-all': 'Reset all',
+        'hero-badge-role': 'Data & AI Engineer',
+        'hero-badge-cdi': 'Seeking CDI • Oct. 2027',
         'cv-pill-label': 'My CV',
         'cv-preview-title': 'My CV',
         'cv-preview-sub': 'Updated: December 2026 • PDF',
@@ -6862,7 +6867,10 @@ function initSocialProfilePreviews() {
             { nom: 'HTML', icone: 'fab fa-html5' },
             { nom: 'CSS', icone: 'fab fa-css3-alt' },
             { nom: 'JavaScript', icone: 'fab fa-js' },
-            { nom: 'PHP', icone: 'fab fa-php' }
+            { nom: 'PHP', icone: 'fab fa-php' },
+            { nom: 'React', icone: 'fab fa-react' },
+            { nom: 'FastAPI', icone: 'fas fa-bolt' },
+            { nom: 'Streamlit', icone: 'fas fa-chart-line' }
         ]
     },
     {
@@ -6885,9 +6893,13 @@ function initSocialProfilePreviews() {
         outils: [
             { nom: 'Machine Learning', icone: 'fas fa-brain' },
             { nom: 'Deep Learning', icone: 'fas fa-network-wired' },
+            { nom: 'TensorFlow', icone: 'fas fa-diagram-project' },
+            { nom: 'PyTorch', icone: 'fas fa-fire' },
+            { nom: 'Scikit-learn', icone: 'fas fa-chart-scatter' },
             { nom: 'OpenAI', icone: 'fas fa-robot', translateKey: 'skill-openai' },
             { nom: 'RAG', icone: 'fas fa-layer-group', translateKey: 'skill-rag' },
             { nom: 'MCP', icone: 'fas fa-puzzle-piece', translateKey: 'skill-mcp' },
+            { nom: 'LangGraph', icone: 'fas fa-sitemap' },
             { nom: 'IA générative', icone: 'fas fa-wand-magic-sparkles', translateKey: 'skill-generative-ai' },
             { nom: 'LLM', icone: 'fas fa-comments', translateKey: 'skill-llm' },
             { nom: 'Mistral AI', icone: 'fas fa-microchip', translateKey: 'skill-mistral-ai' }
@@ -6910,6 +6922,9 @@ function initSocialProfilePreviews() {
         filtres: ['data'],
         outils: [
             { nom: 'SQL', icone: 'fas fa-database' },
+            { nom: 'MySQL', icone: 'fas fa-database' },
+            { nom: 'SQLite', icone: 'fas fa-database' },
+            { nom: 'ChromaDB', icone: 'fas fa-cubes' },
             { nom: 'PHPMyAdmin', icone: 'fas fa-server' },
             { nom: 'Laragon', icone: 'fas fa-layer-group' },
             { nom: 'WampServeur', icone: 'fas fa-server' }
