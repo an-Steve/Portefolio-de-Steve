@@ -7762,3 +7762,22 @@ function initSocialProfilePreviews() {
         }
     });
 })();
+
+// ============================================================
+// HAUTEUR RÉELLE DE LA BARRE DE NAVIGATION (--nav-height)
+// ============================================================
+(function syncNavHeightVar() {
+    const navbar = document.getElementById('navbar');
+    if (!navbar) return;
+    const update = () => {
+        const h = navbar.getBoundingClientRect().height;
+        if (h > 0) {
+            document.documentElement.style.setProperty('--nav-height', `${Math.round(h)}px`);
+        }
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(update);
+    }
+})();

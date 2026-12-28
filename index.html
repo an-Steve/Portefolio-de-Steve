@@ -253,14 +253,20 @@
 
 <section class="hero" id="home">
     <div class="hero-container">
-        <!-- Groupe de barres à gauche (Agrandies) -->
-        <div class="bar-group left">
-            <div class="bar" style="height: 80px; background: linear-gradient(180deg, #ff6b6b, #7a0000);"></div>
-            <div class="bar" style="height: 140px; background: linear-gradient(180deg, #ff4d4d, #7a0000);"></div>
-            <div class="bar" style="height: 90px; background: linear-gradient(180deg, #e74c3c, #4a0000);"></div>
-        </div>
-        <!-- Contenu central avec forçage de ligne unique -->
+        <!-- Contenu central avec barres alignées au bas du cadre des boutons -->
         <div class="hero-content">
+                 <!-- Groupe de barres à gauche -->
+                 <div class="bar-group left" aria-hidden="true">
+                     <div class="bar" style="height: 80px; background: linear-gradient(180deg, #ff6b6b, #7a0000);"></div>
+                     <div class="bar" style="height: 140px; background: linear-gradient(180deg, #ff4d4d, #7a0000);"></div>
+                     <div class="bar" style="height: 90px; background: linear-gradient(180deg, #e74c3c, #4a0000);"></div>
+                 </div>
+                 <!-- Groupe de barres à droite -->
+                 <div class="bar-group right" aria-hidden="true">
+                     <div class="bar" style="height: 160px; background: linear-gradient(180deg, #e74c3c, #4a0000);"></div>
+                     <div class="bar" style="height: 80px; background: linear-gradient(180deg, #ff6b6b, #7a0000);"></div>
+                     <div class="bar" style="height: 130px; background: linear-gradient(180deg, #ff4d4d, #7a0000);"></div>
+                 </div>
                  <h1 class="name-title" tabindex="-1" aria-label="Steve ANTON NELCON">
                      <span class="hero-s-wrap" style="--pulse-delay: 0s;" role="img" aria-label="S">
                          <svg class="hero-s-svg" viewBox="0 0 84 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -316,12 +322,6 @@
                     <span data-translate="btn-rag">Agent IA RAG</span>
                 </button>
             </div>
-        </div>
-        <!-- Groupe de barres à droite -->
-        <div class="bar-group right">
-            <div class="bar" style="height: 160px; background: linear-gradient(180deg, #e74c3c, #4a0000);"></div>
-            <div class="bar" style="height: 80px; background: linear-gradient(180deg, #ff6b6b, #7a0000);"></div>
-            <div class="bar" style="height: 130px; background: linear-gradient(180deg, #ff4d4d, #7a0000);"></div>
         </div>
     </div>
 </section>

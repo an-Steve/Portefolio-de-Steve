@@ -16661,10 +16661,14 @@ body.a11y-reduced-motion .hero-o-ring {
     transform: none !important;
 }
 
-/* Correction centrage, espace sous navbar et affichage complet du titre "Steve ANTON NELCON" */
+/* Section d'accueil plein écran sous la navbar + barres alignées au bas des boutons */
 .hero {
-    min-height: auto !important;
-    padding: clamp(5.2rem, 8vh, 6.8rem) 16px 2.5rem !important;
+    min-height: calc(100svh - var(--nav-height, 64px)) !important;
+    padding: clamp(1.5rem, 3.5vh, 2.5rem) 16px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
     overflow: visible !important;
 }
 
@@ -16676,12 +16680,12 @@ body.a11y-reduced-motion .hero-o-ring {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(10px, 1.5vw, 24px);
 }
 
 .hero .hero-content {
-    flex: 1 1 0%;
-    width: auto !important;
+    position: relative;
+    flex: 1 1 auto;
+    width: 100% !important;
     min-width: 0;
     max-width: 100%;
     padding-inline: 8px;
@@ -16689,7 +16693,74 @@ body.a11y-reduced-motion .hero-o-ring {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     text-align: center;
+}
+
+.hero .name-title,
+.hero .hero-subtitle-badges,
+.hero .cta-buttons {
+    position: relative;
+    z-index: 2;
+}
+
+.hero .cta-buttons {
+    margin-bottom: 0 !important;
+}
+
+/* Les 6 barres décoratives dans .hero-content, collées en bas (bottom: 0) */
+.hero .hero-content .bar-group {
+    position: absolute;
+    bottom: 0;
+    z-index: 1;
+    pointer-events: none;
+    height: auto !important;
+    align-items: flex-end;
+}
+
+.hero .hero-content .bar-group.left {
+    left: 0;
+}
+
+.hero .hero-content .bar-group.right {
+    right: 0;
+}
+
+.hero .hero-content .bar-group .bar {
+    transform-origin: bottom center !important;
+}
+
+@media (max-width: 900px) {
+    .hero .bar-group {
+        display: none !important;
+    }
+}
+
+@media (max-height: 700px) {
+    .hero {
+        padding: 1rem 16px !important;
+    }
+
+    .hero .name-title {
+        font-size: clamp(1.9rem, 5.6vw, 5.8rem) !important;
+        margin-bottom: 10px !important;
+    }
+
+    .hero .hero-subtitle-badges {
+        margin-bottom: 12px !important;
+    }
+}
+
+/* Ancrage propre sous la barre de navigation */
+#about,
+#formations,
+#experience,
+#projects,
+#skills,
+#certifications,
+#interests,
+#contact {
+    scroll-margin-top: calc(var(--nav-height, 64px) + 8px);
 }
 
 .hero .name-title {
