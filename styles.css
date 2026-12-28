@@ -16943,3 +16943,136 @@ body.a11y-reduced-motion .hero-t-bar-pulse,
 body.a11y-reduced-motion .hero-e-bar {
     opacity: 0;
 }
+
+/* ============================================================
+   TYPOGRAPHIE PREMIUM & PROFONDEUR VISUELLE (HERO + SPLASH)
+   ============================================================ */
+#simple-splash .simple-splash-content h1 {
+    font-family: 'Syne', 'Space Grotesk', sans-serif !important;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+}
+
+#simple-splash .splash-name {
+    display: inline-block;
+    font-family: 'Syne', 'Space Grotesk', sans-serif !important;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #ffffff 0%, #fecaca 55%, #f87171 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    filter: drop-shadow(0 2px 12px rgba(248, 113, 113, 0.35));
+}
+
+#simple-splash .simple-splash-text {
+    font-family: 'Manrope', 'Space Grotesk', sans-serif !important;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    color: rgba(255, 255, 255, 0.88) !important;
+}
+
+#simple-splash .splash-highlight {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-weight: 700;
+    color: #fecaca !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    padding: 2px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(254, 202, 202, 0.28);
+}
+
+/* Halo d'ambiance subtil derrière le titre Hero */
+.hero .hero-content::before {
+    content: "";
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    width: min(86vw, 960px);
+    height: clamp(160px, 28vh, 280px);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.2) 0%, rgba(127, 29, 29, 0.08) 48%, transparent 74%);
+    filter: blur(22px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.dark-theme .hero .hero-content::before {
+    background: radial-gradient(ellipse at center, rgba(0, 131, 168, 0.22) 0%, rgba(0, 65, 95, 0.1) 48%, transparent 74%);
+}
+
+/* Profondeur subtile sur les lettres SVG du titre */
+.hero .name-title {
+    font-family: 'Syne', 'Space Grotesk', sans-serif;
+    letter-spacing: 0.02em;
+}
+
+.hero .hero-s-svg {
+    filter:
+        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48))
+        drop-shadow(0 0 9px var(--s-glow));
+}
+
+/* Badges sous-titre harmonisés (contraste net, verre dépoli, hiérarchie typo) */
+.hero .hero-subtitle-badges {
+    gap: 10px 12px;
+    margin-bottom: clamp(1.35rem, 2.8vh, 2.1rem);
+}
+
+.hero .subtitle-badge {
+    font-family: 'Space Grotesk', 'Manrope', sans-serif !important;
+    font-size: clamp(0.84rem, 1.35vw, 1.02rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.025em;
+    padding: 8px 17px !important;
+    color: #f8fafc !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(248, 113, 113, 0.34) !important;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero .subtitle-badge.highlight {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(127, 29, 29, 0.34)) !important;
+    border-color: rgba(248, 113, 113, 0.52) !important;
+    font-weight: 700 !important;
+}
+
+.hero .subtitle-badge i {
+    color: #fca5a5 !important;
+}
+
+.hero .subtitle-badge:hover {
+    transform: translateY(-2px);
+    border-color: rgba(252, 165, 165, 0.78) !important;
+    box-shadow:
+        0 8px 20px rgba(220, 38, 38, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+body.dark-theme .hero .subtitle-badge {
+    color: #f1f5f9 !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+body.dark-theme .hero .subtitle-badge.highlight {
+    background: linear-gradient(135deg, rgba(0, 105, 148, 0.42), rgba(0, 65, 95, 0.52)) !important;
+    border-color: rgba(56, 189, 248, 0.55) !important;
+}
+
+body.dark-theme .hero .subtitle-badge i {
+    color: #7dd3fc !important;
+}
+
+body.dark-theme .hero .subtitle-badge:hover {
+    border-color: rgba(125, 211, 252, 0.8) !important;
+    box-shadow:
+        0 8px 20px rgba(0, 131, 168, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
