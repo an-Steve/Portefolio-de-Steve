@@ -519,15 +519,15 @@ body.dark-theme #home .subtitle-badge {
         color: #cbd5e1 !important;
       }
       
-/* Boutons génériques (hors filtres et toggle thème) */
-body.dark-theme .btn,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow) {  background-color: #333 !important;
+/* Boutons génériques (hors filtres, toggle thème et agent IA) */
+body.dark-theme .btn:not(#heroRagBtn),
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn) {  background-color: #333 !important;
   border: 1px solid #555 !important;
   color: #ffffff !important;
 }
 
-body.dark-theme .btn:hover,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):hover {  background-color: #444 !important;
+body.dark-theme .btn:not(#heroRagBtn):hover,
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):hover {  background-color: #444 !important;
 }
 
       
@@ -1215,44 +1215,234 @@ const knowledgeBase = {
     }
 };
 
+const CHAT_SVG_ICONS = {
+    target: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    graduation: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    briefcase: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    rocket: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+    wrench: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    award: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+    file: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>',
+    mail: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    sparkles: '<svg class="chat-prompt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>'
+};
+
+function stripLeadingEmoji(text) {
+    return String(text || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\s]+/u, '').trim();
+}
+
+function resolvePromptIconSvg(item) {
+    if (item && item.iconKey && CHAT_SVG_ICONS[item.iconKey]) {
+        return CHAT_SVG_ICONS[item.iconKey];
+    }
+    const text = `${item?.title || ''} ${item?.label || ''} ${item?.query || ''}`.toLowerCase();
+    if (/synthese|recrut|summary|recruiter/.test(text)) return CHAT_SVG_ICONS.target;
+    if (/master|parcours|education|formation|paris 8/.test(text)) return CHAT_SVG_ICONS.graduation;
+    if (/thales|capgemini|experience|stage|alternance/.test(text)) return CHAT_SVG_ICONS.briefcase;
+    if (/projet|project|cnn|ia|ai/.test(text)) return CHAT_SVG_ICONS.rocket;
+    if (/competence|skill|stack|llm|rag/.test(text)) return CHAT_SVG_ICONS.wrench;
+    if (/certif/.test(text)) return CHAT_SVG_ICONS.award;
+    if (/contact|email|mail/.test(text)) return CHAT_SVG_ICONS.mail;
+    if (/cv|pdf|resume/.test(text)) return CHAT_SVG_ICONS.file;
+    return CHAT_SVG_ICONS.sparkles;
+}
+
 const chatQuickPrompts = {
     fr: [
-        { label: "🎯 Synthèse Recruteur", query: "Synthèse Recruteur" },
-        { label: "🎓 Parcours & Master", query: "Quel est son parcours et son Master ?" },
-        { label: "💼 Expériences", query: "Parle-moi de ses expériences (Thales, Capgemini)" },
-        { label: "🚀 Projets IA & Data", query: "Quels projets a-t-il réalisés ?" },
-        { label: "🛠️ Compétences", query: "Quelles sont ses compétences ?" },
-        { label: "🏆 Certifications", query: "Quelles certifications a-t-il ?" },
-        { label: "📄 CV & Contact", query: "Comment le contacter et télécharger son CV ?" }
+        {
+            iconKey: "target",
+            title: "Synthèse Recruteur",
+            example: "Générer un résumé ciblé selon le poste",
+            label: "Synthèse Recruteur",
+            query: "Synthèse Recruteur",
+            fullWidth: true
+        },
+        {
+            iconKey: "graduation",
+            title: "Parcours & Master",
+            example: "Quel est son Master à Paris 8 ?",
+            label: "Parcours & Master",
+            query: "Quel est son parcours universitaire et son Master 2 à Paris 8 ?"
+        },
+        {
+            iconKey: "briefcase",
+            title: "Expériences",
+            example: "Parle-moi de Thales et Capgemini",
+            label: "Expériences",
+            query: "Parle-moi de ses expériences professionnelles chez Thales et Capgemini"
+        },
+        {
+            iconKey: "rocket",
+            title: "Projets IA & Data",
+            example: "Quels projets IA a-t-il réalisés ?",
+            label: "Projets IA & Data",
+            query: "Quels projets IA, Data et Deep Learning a-t-il réalisés ?"
+        },
+        {
+            iconKey: "wrench",
+            title: "Compétences",
+            example: "Quelle est sa stack Python & RAG ?",
+            label: "Compétences",
+            query: "Quelles sont ses compétences techniques en IA, Data et développement ?"
+        },
+        {
+            iconKey: "award",
+            title: "Certifications",
+            example: "Quelles certifications a-t-il ?",
+            label: "Certifications",
+            query: "Quelles certifications IA, Data et langues a-t-il obtenues ?"
+        },
+        {
+            iconKey: "file",
+            title: "CV & Contact",
+            example: "Télécharger son CV ou le contacter",
+            label: "CV & Contact",
+            query: "Comment contacter Steve et télécharger son CV en PDF ?"
+        }
     ],
     en: [
-        { label: "🎯 Recruiter Summary", query: "Recruiter Summary" },
-        { label: "🎓 Education & Master", query: "What is his education and Master degree?" },
-        { label: "💼 Experience", query: "Tell me about his experience (Thales, Capgemini)" },
-        { label: "🚀 AI & Data Projects", query: "What projects has he built?" },
-        { label: "🛠️ Skills", query: "What are his technical skills?" },
-        { label: "🏆 Certifications", query: "What certifications does he have?" },
-        { label: "📄 CV & Contact", query: "How can I contact him or download his CV?" }
+        {
+            iconKey: "target",
+            title: "Recruiter Summary",
+            example: "Generate a role-tailored profile summary",
+            label: "Recruiter Summary",
+            query: "Recruiter Summary",
+            fullWidth: true
+        },
+        {
+            iconKey: "graduation",
+            title: "Education & Master",
+            example: "What is his Master's degree at Paris 8?",
+            label: "Education & Master",
+            query: "What is his education background and Master's degree at Paris 8?"
+        },
+        {
+            iconKey: "briefcase",
+            title: "Experience",
+            example: "Tell me about Thales & Capgemini",
+            label: "Experience",
+            query: "Tell me about his professional experience at Thales and Capgemini"
+        },
+        {
+            iconKey: "rocket",
+            title: "AI & Data Projects",
+            example: "What AI projects has he built?",
+            label: "AI & Data Projects",
+            query: "What AI, Data, and Deep Learning projects has he built?"
+        },
+        {
+            iconKey: "wrench",
+            title: "Skills",
+            example: "What is his Python & RAG stack?",
+            label: "Skills",
+            query: "What are his technical skills in AI, Data, and software engineering?"
+        },
+        {
+            iconKey: "award",
+            title: "Certifications",
+            example: "What certifications does he hold?",
+            label: "Certifications",
+            query: "What AI, Data, and language certifications does he hold?"
+        },
+        {
+            iconKey: "file",
+            title: "CV & Contact",
+            example: "Download his CV or reach out",
+            label: "CV & Contact",
+            query: "How can I contact Steve and download his PDF CV?"
+        }
     ]
 };
+
+let hasUserInteracted = false;
+let showAllInitialPrompts = false;
 
 function renderQuickChips(customPrompts = null) {
     if (!chatQuickChips) return;
     const lang = currentLang === 'en' ? 'en' : 'fr';
-    const prompts = customPrompts || chatQuickPrompts[lang];
+    const allPrompts = customPrompts || chatQuickPrompts[lang];
+    const isConversationStarted = hasUserInteracted || Boolean(chatboxMessages && chatboxMessages.querySelector('.user-message'));
+
     chatQuickChips.innerHTML = '';
-    prompts.forEach(item => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chat-chip-btn';
-        chip.textContent = item.label;
-        chip.addEventListener('click', () => {
+    chatQuickChips.classList.toggle('is-stack-mode', !isConversationStarted);
+    chatQuickChips.classList.toggle('is-strip-mode', isConversationStarted);
+
+    if (!isConversationStarted) {
+        // À l'ouverture : seulement "Synthèse Recruteur" et "Projets IA & Data" (sauf si "Plus de questions" est ouvert)
+        const primaryKeys = new Set(['target', 'rocket']);
+        const visiblePrompts = showAllInitialPrompts
+            ? allPrompts
+            : allPrompts.filter(item => primaryKeys.has(item.iconKey));
+
+        visiblePrompts.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isFeatured = Boolean(item.fullWidth || item.iconKey === 'target');
+            btn.className = 'chat-prompt-card' + (isFeatured ? ' is-featured' : '');
+
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'chat-prompt-icon';
+            iconSpan.setAttribute('aria-hidden', 'true');
+            iconSpan.innerHTML = resolvePromptIconSvg(item);
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'chat-prompt-title';
+            titleSpan.textContent = stripLeadingEmoji(item.title || item.label);
+
+            btn.appendChild(iconSpan);
+            btn.appendChild(titleSpan);
+
+            btn.addEventListener('click', () => {
+                if (chatInput) {
+                    chatInput.value = item.query;
+                    sendMessage();
+                }
+            });
+            chatQuickChips.appendChild(btn);
+        });
+
+        if (allPrompts.length > visiblePrompts.length || showAllInitialPrompts) {
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'chat-prompts-toggle';
+            toggleBtn.setAttribute('aria-expanded', showAllInitialPrompts ? 'true' : 'false');
+            toggleBtn.textContent = showAllInitialPrompts
+                ? (lang === 'en' ? 'Fewer questions' : 'Moins de questions')
+                : (lang === 'en' ? 'More questions' : 'Plus de questions');
+
+            toggleBtn.addEventListener('click', () => {
+                showAllInitialPrompts = !showAllInitialPrompts;
+                renderQuickChips(customPrompts);
+            });
+            chatQuickChips.appendChild(toggleBtn);
+        }
+        return;
+    }
+
+    // Après le premier message : une seule ligne de puces avec défilement horizontal
+    allPrompts.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chat-chip-btn';
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'chat-chip-icon';
+        iconSpan.setAttribute('aria-hidden', 'true');
+        iconSpan.innerHTML = resolvePromptIconSvg(item);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = stripLeadingEmoji(item.title || item.label);
+
+        btn.appendChild(iconSpan);
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener('click', () => {
             if (chatInput) {
                 chatInput.value = item.query;
                 sendMessage();
             }
         });
-        chatQuickChips.appendChild(chip);
+        chatQuickChips.appendChild(btn);
     });
 }
 
@@ -1263,10 +1453,42 @@ function getAssistantWelcome() {
     return `Bonjour ! Je suis <strong>l'assistant virtuel de Steve</strong>.<br><br>Posez-moi vos questions sur son <strong>Master 2 IA</strong>, son alternance chez <strong>Thales</strong>, son stage chez <strong>Capgemini</strong>, ses <strong>projets</strong>, <strong>certifications</strong> ou son <strong>CV</strong>, ou cliquez sur une suggestion ci-dessous !`;
 }
 
+function renderWelcomeScreen() {
+    if (!chatboxMessages) return;
+    const isEn = currentLang === 'en';
+    const welcome = document.createElement('div');
+    welcome.id = 'chatWelcomeScreen';
+    welcome.className = 'chat-welcome-screen';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'chat-welcome-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.textContent = '🤖';
+
+    const titleEl = document.createElement('h4');
+    titleEl.className = 'chat-welcome-title';
+    titleEl.textContent = isEn
+        ? "Welcome to Steve's RAG Agent"
+        : "Bienvenue dans l'agent RAG de Steve";
+
+    const subtitleEl = document.createElement('p');
+    subtitleEl.className = 'chat-welcome-subtitle';
+    subtitleEl.textContent = isEn
+        ? 'Ask any question about his background here'
+        : "Posez ici n'importe quelle question sur son parcours";
+
+    welcome.appendChild(iconWrap);
+    welcome.appendChild(titleEl);
+    welcome.appendChild(subtitleEl);
+    chatboxMessages.appendChild(welcome);
+}
+
 function resetChatbox() {
     if (!chatboxMessages) return;
+    hasUserInteracted = false;
+    showAllInitialPrompts = false;
     chatboxMessages.innerHTML = '';
-    addMessage(getAssistantWelcome(), false);
+    renderWelcomeScreen();
     renderQuickChips();
 }
 
@@ -1593,8 +1815,176 @@ if (chatboxHeader) {
     chatboxHeader.style.cursor = 'grab';
 }
 
+function createMessageActionsBar(messageTextEl) {
+    const isEn = currentLang === 'en';
+    const bar = document.createElement('div');
+    bar.className = 'msg-actions-bar';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-action-btn msg-copy-btn';
+    copyBtn.setAttribute('aria-label', isEn ? 'Copy response' : 'Copier la réponse');
+    const copyLabel = isEn ? 'Copy' : 'Copier';
+    const copiedLabel = isEn ? 'Copied!' : 'Copié !';
+    copyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>${copyLabel}</span>`;
+
+    copyBtn.addEventListener('click', () => {
+        const clone = messageTextEl.cloneNode(true);
+        clone.querySelectorAll('.rag-sources-bar, .msg-actions-bar').forEach(el => el.remove());
+        const plainText = (clone.innerText || clone.textContent || '').trim();
+        const doneCopy = () => {
+            copyBtn.classList.add('is-copied');
+            const span = copyBtn.querySelector('span');
+            if (span) span.textContent = copiedLabel;
+            setTimeout(() => {
+                copyBtn.classList.remove('is-copied');
+                if (span) span.textContent = copyLabel;
+            }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(plainText).then(doneCopy).catch(() => doneCopy());
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = plainText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+            doneCopy();
+        }
+    });
+
+    const THUMB_UP_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+    const THUMB_DOWN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+
+    const feedbackGroup = document.createElement('div');
+    feedbackGroup.className = 'msg-feedback-group';
+
+    const makeFeedbackBtn = (type, svgIcon, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'msg-action-btn msg-feedback-btn';
+        btn.innerHTML = svgIcon;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', () => {
+            const wasActive = btn.classList.contains('is-active');
+            feedbackGroup.querySelectorAll('.msg-feedback-btn').forEach(b => {
+                b.classList.remove('is-active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            if (!wasActive) {
+                btn.classList.add('is-active');
+                btn.setAttribute('aria-pressed', 'true');
+                try {
+                    const log = JSON.parse(localStorage.getItem('rag_feedback_log') || '[]');
+                    log.push({ type, at: new Date().toISOString() });
+                    localStorage.setItem('rag_feedback_log', JSON.stringify(log.slice(-50)));
+                } catch (e) {}
+            }
+        });
+        return btn;
+    };
+
+    feedbackGroup.appendChild(makeFeedbackBtn('up', THUMB_UP_SVG, isEn ? 'Helpful response' : 'Réponse utile'));
+    feedbackGroup.appendChild(makeFeedbackBtn('down', THUMB_DOWN_SVG, isEn ? 'Needs improvement' : 'Réponse à améliorer'));
+
+    bar.appendChild(copyBtn);
+    bar.appendChild(feedbackGroup);
+    return bar;
+}
+
+function streamHtmlIntoElement(targetEl, html, onComplete) {
+    const prefersReduced =
+        document.body.classList.contains('a11y-reduced-motion') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    if (prefersReduced) {
+        targetEl.innerHTML = html;
+        if (onComplete) onComplete();
+        return;
+    }
+
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+
+    // Extraire les nœuds à révéler progressivement (en gardant les barres d'action/sources pour la fin)
+    const deferredNodes = [];
+    Array.from(temp.querySelectorAll('.rag-sources-bar, .rag-mini-card, .rag-action-row')).forEach(el => {
+        el.classList.add('rag-stream-hidden');
+        deferredNodes.push(el);
+    });
+
+    const textSteps = [];
+    function cloneAndCollect(srcNode, destParent) {
+        if (srcNode.nodeType === Node.TEXT_NODE) {
+            const text = srcNode.textContent || '';
+            if (!text.trim()) {
+                destParent.appendChild(document.createTextNode(text));
+                return;
+            }
+            const tNode = document.createTextNode('');
+            destParent.appendChild(tNode);
+            const words = text.split(/(\s+)/);
+            textSteps.push({ node: tNode, words, index: 0 });
+            return;
+        }
+        if (srcNode.nodeType === Node.ELEMENT_NODE) {
+            const clone = srcNode.cloneNode(false);
+            destParent.appendChild(clone);
+            Array.from(srcNode.childNodes).forEach(child => cloneAndCollect(child, clone));
+        }
+    }
+
+    targetEl.innerHTML = '';
+    Array.from(temp.childNodes).forEach(child => cloneAndCollect(child, targetEl));
+
+    if (textSteps.length === 0) {
+        deferredNodes.forEach(n => n.classList.remove('rag-stream-hidden'));
+        targetEl.querySelectorAll('.rag-stream-hidden').forEach(n => n.classList.remove('rag-stream-hidden'));
+        if (onComplete) onComplete();
+        return;
+    }
+
+    let stepIdx = 0;
+    const wordsPerTick = textSteps.reduce((acc, s) => acc + s.words.length, 0) > 140 ? 3 : 2;
+
+    const timer = setInterval(() => {
+        let count = 0;
+        while (stepIdx < textSteps.length && count < wordsPerTick) {
+            const step = textSteps[stepIdx];
+            if (step.index < step.words.length) {
+                step.node.textContent += step.words[step.index];
+                step.index += 1;
+                if (step.words[step.index - 1].trim()) count += 1;
+            } else {
+                stepIdx += 1;
+            }
+        }
+
+        if (chatboxMessages) {
+            chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+        }
+
+        if (stepIdx >= textSteps.length) {
+            clearInterval(timer);
+            targetEl.querySelectorAll('.rag-stream-hidden').forEach(el => {
+                el.classList.remove('rag-stream-hidden');
+            });
+            if (chatboxMessages) {
+                chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+            }
+            if (onComplete) onComplete();
+        }
+    }, 22);
+}
+
 // Ajouter un message (protection XSS sur les messages utilisateur)
-function addMessage(text, isUser = false) {
+function addMessage(text, isUser = false, stream = false) {
     if (!chatboxMessages) return;
 
     const messageDiv = document.createElement('div');
@@ -1616,18 +2006,36 @@ function addMessage(text, isUser = false) {
     content.appendChild(timestamp);
 
     const messageText = document.createElement('div');
-    if (isUser) {
-        messageText.textContent = text;
-    } else {
-        messageText.innerHTML = text;
-    }
     content.appendChild(messageText);
 
     messageDiv.appendChild(avatar);
     messageDiv.appendChild(content);
-
     chatboxMessages.appendChild(messageDiv);
-    chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+
+    if (isUser) {
+        messageText.textContent = text;
+        chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+        return;
+    }
+
+    const appendActions = () => {
+        const actionsBar = createMessageActionsBar(messageText);
+        const sourcesBar = messageText.querySelector('.rag-sources-bar');
+        if (sourcesBar) {
+            actionsBar.classList.add('is-in-sources');
+            sourcesBar.appendChild(actionsBar);
+        } else {
+            content.appendChild(actionsBar);
+        }
+        chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+    };
+
+    if (stream) {
+        streamHtmlIntoElement(messageText, text, appendActions);
+    } else {
+        messageText.innerHTML = text;
+        appendActions();
+    }
 }
 
 function showTypingIndicator() {
@@ -1656,15 +2064,39 @@ function sendMessage() {
     const message = chatInput.value.trim();
     if (!message) return;
 
-    addMessage(message, true);
+    hasUserInteracted = true;
     chatInput.value = '';
-    showTypingIndicator();
 
-    setTimeout(() => {
-        removeTypingIndicator();
-        const response = getBotResponse(message);
-        addMessage(response, false);
-    }, 550);
+    const submitFlow = () => {
+        addMessage(message, true);
+        showTypingIndicator();
+
+        setTimeout(() => {
+            removeTypingIndicator();
+            const response = getBotResponse(message);
+            addMessage(response, false, true);
+        }, 420);
+    };
+
+    const welcomeEl = document.getElementById('chatWelcomeScreen');
+    if (welcomeEl) {
+        const prefersReduced =
+            document.body.classList.contains('a11y-reduced-motion') ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        if (prefersReduced) {
+            welcomeEl.remove();
+            submitFlow();
+        } else {
+            welcomeEl.classList.add('is-leaving');
+            setTimeout(() => {
+                if (welcomeEl.parentNode) welcomeEl.remove();
+                submitFlow();
+            }, 200);
+        }
+    } else {
+        submitFlow();
+    }
 }
 
 if (sendButton) {
@@ -1679,9 +2111,20 @@ if (chatInput) {
     });
 }
 
-// Initialisation de l'assistant au chargement
+// Initialisation de l'assistant au chargement + masquage des boutons flottants quand le chat est ouvert
+function syncFloatingControlsWithChatbox() {
+    if (!chatbox) return;
+    const isOpen = !chatbox.classList.contains('hidden');
+    document.body.classList.toggle('chatbox-is-open', isOpen);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     resetChatbox();
+    syncFloatingControlsWithChatbox();
+    if (chatbox && typeof MutationObserver !== 'undefined') {
+        const chatObserver = new MutationObserver(syncFloatingControlsWithChatbox);
+        chatObserver.observe(chatbox, { attributes: true, attributeFilter: ['class'] });
+    }
 });
 
 // Boutons flottants GitHub et Email
@@ -1728,6 +2171,8 @@ const translations = {
         'btn-projects': 'Voir mes projets',
         'btn-contact': 'Me contacter',
         'btn-cv': 'Télécharger mon CV',
+        'btn-rag': 'Agent IA RAG',
+        'rag-fab-label': 'Agent RAG',
         
         // Sections
         'section-about': 'À propos',
@@ -2131,9 +2576,9 @@ const translations = {
         'contact-info-github': 'GitHub',
         'master-pending': 'En cours — Obtention prévue en septembre 2027',
         'exp-tiqtec-report': 'Voir le rapport de stage',
-        'chat-title': 'Assistant de Steve',
-        'chat-status': 'En ligne • IA Portfolio',
-        'chat-input-placeholder': 'Posez une question sur Steve...',
+        'chat-title': 'Agent IA RAG de Steve',
+        'chat-status': 'En ligne • Portfolio',
+        'chat-input-placeholder': 'Posez une question sur le portfolio...',
         'ai-search-btn': 'Rechercher...',
         'ai-cmd-placeholder': 'Rechercher un projet, une compétence (RAG, Python, Thales, CV...)',
         'ai-cmd-hint': '↑↓ naviguer • Entrée ouvrir • Échap fermer',
@@ -2189,6 +2634,8 @@ const translations = {
         'btn-projects': 'View my projects',
         'btn-contact': 'Contact me',
         'btn-cv': 'Download my CV',
+        'btn-rag': 'RAG AI Agent',
+        'rag-fab-label': 'RAG Agent',
         
         // Sections
         'section-about': 'About',
@@ -2592,9 +3039,9 @@ const translations = {
         'contact-info-github': 'GitHub',
         'master-pending': 'In progress — Expected graduation September 2027',
         'exp-tiqtec-report': 'View internship report',
-        'chat-title': "Steve's Assistant",
-        'chat-status': 'Online • Portfolio AI',
-        'chat-input-placeholder': 'Ask a question about Steve...',
+        'chat-title': "Steve's RAG AI Agent",
+        'chat-status': 'Online • Portfolio',
+        'chat-input-placeholder': 'Ask a question about the portfolio...',
         'ai-search-btn': 'Search...',
         'ai-cmd-placeholder': 'Search projects, skills (RAG, Python, Thales, CV...)',
         'ai-cmd-hint': '↑↓ navigate • Enter open • Esc close',
@@ -7270,4 +7717,48 @@ function initSocialProfilePreviews() {
             }
         }, 2000);
     }
+})();
+
+
+
+
+
+// ============================================================
+// INTERACTION 3D & ONDE AU CLIC SUR LE LOGO DE NAVIGATION
+// ============================================================
+(function initNavLogoInteractions() {
+    const logoWrap = document.getElementById('navLogoWrap');
+    if (!logoWrap) return;
+
+    const isReduced = () =>
+        document.body.classList.contains('a11y-reduced-motion') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    logoWrap.addEventListener('mousemove', (e) => {
+        if (isReduced()) return;
+        const rect = logoWrap.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const maxDeg = 10;
+        logoWrap.style.setProperty('--tilt-x', `${(-y * maxDeg * 2).toFixed(2)}deg`);
+        logoWrap.style.setProperty('--tilt-y', `${(x * maxDeg * 2).toFixed(2)}deg`);
+    });
+
+    logoWrap.addEventListener('mouseleave', () => {
+        logoWrap.style.setProperty('--tilt-x', '0deg');
+        logoWrap.style.setProperty('--tilt-y', '0deg');
+    });
+
+    logoWrap.addEventListener('click', (e) => {
+        if (!isReduced()) {
+            logoWrap.classList.remove('is-rippling');
+            void logoWrap.offsetWidth;
+            logoWrap.classList.add('is-rippling');
+        }
+        const homeEl = document.getElementById('home');
+        if (homeEl) {
+            e.preventDefault();
+            homeEl.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' });
+        }
+    });
 })();
