@@ -17076,3 +17076,99 @@ body.dark-theme .hero .subtitle-badge:hover {
         0 8px 20px rgba(0, 131, 168, 0.26),
         inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 }
+
+/* ============================================================
+   STYLE BICOLORE DISTINCTIF : PRÉNOM vs NOM & BIG DATA vs IA
+   ============================================================ */
+.hero-firstname,
+.hero-lastname {
+    display: contents;
+}
+
+/* Mode rouge : Prénom clair corail-blanc / Nom rouge intense doré */
+.hero-firstname .hero-s-wrap {
+    --s-primary: #fff1f2;
+    --s-secondary: #fb7185;
+    --s-eye: #ffffff;
+    --s-node: #fecdd3;
+    --s-glow: rgba(251, 113, 133, 0.78);
+}
+
+.hero-lastname .hero-s-wrap {
+    --s-primary: #ff4d4d;
+    --s-secondary: #991b1b;
+    --s-eye: #fef08a;
+    --s-node: #fca5a5;
+    --s-glow: rgba(239, 68, 68, 0.82);
+}
+
+/* Mode bleu : Prénom blanc-glacier cyan / Nom bleu cobalt électrique */
+body.dark-theme .hero-firstname .hero-s-wrap {
+    --s-primary: #f0f9ff;
+    --s-secondary: #38bdf8;
+    --s-eye: #ffffff;
+    --s-node: #bae6fd;
+    --s-glow: rgba(56, 189, 248, 0.84);
+}
+
+body.dark-theme .hero-lastname .hero-s-wrap {
+    --s-primary: #0ea5e9;
+    --s-secondary: #1e3a8a;
+    --s-eye: #a5f3fc;
+    --s-node: #7dd3fc;
+    --s-glow: rgba(14, 165, 233, 0.78);
+}
+
+/* Badges Big Data & Intelligence Artificielle différenciés */
+.hero .subtitle-badge--bigdata {
+    background: linear-gradient(135deg, rgba(234, 88, 12, 0.34), rgba(154, 52, 18, 0.44)) !important;
+    border-color: rgba(251, 146, 60, 0.65) !important;
+    color: #ffedd5 !important;
+}
+
+.hero .subtitle-badge--bigdata i {
+    color: #fdba74 !important;
+}
+
+.hero .subtitle-badge--ia {
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.38), rgba(136, 19, 55, 0.48)) !important;
+    border-color: rgba(244, 63, 94, 0.72) !important;
+    color: #ffe4e6 !important;
+}
+
+.hero .subtitle-badge--ia i {
+    color: #fda4af !important;
+}
+
+body.dark-theme .hero .subtitle-badge--bigdata {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.38), rgba(15, 118, 110, 0.48)) !important;
+    border-color: rgba(45, 212, 191, 0.65) !important;
+    color: #ccfbf1 !important;
+}
+
+body.dark-theme .hero .subtitle-badge--bigdata i {
+    color: #5eead4 !important;
+}
+
+body.dark-theme .hero .subtitle-badge--ia {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.42), rgba(49, 46, 129, 0.52)) !important;
+    border-color: rgba(129, 140, 248, 0.72) !important;
+    color: #e0e7ff !important;
+}
+
+body.dark-theme .hero .subtitle-badge--ia i {
+    color: #a5b4fc !important;
+}
+
+/* Splash screen : couleurs distinctes pour Big Data et IA */
+#simple-splash .splash-highlight--data {
+    color: #fed7aa !important;
+    background: rgba(234, 88, 12, 0.25) !important;
+    border-color: rgba(251, 146, 60, 0.5) !important;
+}
+
+#simple-splash .splash-highlight--ia {
+    color: #fecdd3 !important;
+    background: rgba(225, 29, 72, 0.25) !important;
+    border-color: rgba(244, 63, 94, 0.5) !important;
+}
