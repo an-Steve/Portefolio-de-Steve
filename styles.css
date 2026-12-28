@@ -16709,8 +16709,20 @@ body.a11y-reduced-motion .hero-o-ring {
         padding: 4.8rem 12px 2rem !important;
     }
 
+    .hero .hero-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-inline: 4px;
+    }
+
+    .hero .hero-subtitle-badges,
+    .hero .cta-buttons {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
     .hero .name-title {
-        font-size: clamp(1.35rem, 5.8vw, 2.8rem) !important;
+        font-size: clamp(1.25rem, 5.4vw, 2.8rem) !important;
         white-space: normal;
         text-align: center !important;
     }
