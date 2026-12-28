@@ -1367,8 +1367,8 @@ const chatIntents = [
         id: 'cv',
         patterns: [/\bcv\b/, /\bresume\b/, /\bcurriculum\b/, /\btelecharg\w*/, /\bdownload\w*/, /\bpdf\b/],
         reply: (isEn) => isEn
-            ? `You can download Steve's latest CV directly here:<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Download CV (PDF)</a>`
-            : `Vous pouvez télécharger le CV de Steve directement ici :<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON-2.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Télécharger le CV (PDF)</a>`
+            ? `You can download Steve's latest CV directly here:<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Download CV (PDF)</a>`
+            : `Vous pouvez télécharger le CV de Steve directement ici :<br><br><a class="chat-link-btn" href="CV_Steve_ANTON_NELCON.pdf" download="CV_ANTONNELCON_Steve.pdf">📄 Télécharger le CV (PDF)</a>`
     },
     {
         id: 'contact',
@@ -2143,7 +2143,7 @@ const translations = {
         'ai-help-reset-all': 'Tout réinitialiser',
         'cv-pill-label': 'Mon CV',
         'cv-preview-title': 'Mon CV',
-        'cv-preview-sub': 'Mis à jour : Octobre 2026 • PDF',
+        'cv-preview-sub': 'Mis à jour : Décembre 2026 • PDF',
         'cv-btn-view': 'Voir',
         'cv-btn-download': 'Télécharger',
         'cv-btn-close': 'Fermer',
@@ -2602,7 +2602,7 @@ const translations = {
         'ai-help-reset-all': 'Reset all',
         'cv-pill-label': 'My CV',
         'cv-preview-title': 'My CV',
-        'cv-preview-sub': 'Updated: October 2026 • PDF',
+        'cv-preview-sub': 'Updated: December 2026 • PDF',
         'cv-btn-view': 'View',
         'cv-btn-download': 'Download',
         'cv-btn-close': 'Close',
@@ -5891,7 +5891,7 @@ function attachFloatingPreview({ btn, card, onBeforeShow, onDesktopClick }) {
 
 function downloadSteveCV() {
     const a = document.createElement('a');
-    a.href = 'CV_Steve_ANTON_NELCON-2.pdf';
+    a.href = 'CV_Steve_ANTON_NELCON.pdf';
     a.download = 'CV_ANTONNELCON_Steve.pdf';
     document.body.appendChild(a);
     a.click();
