@@ -17099,78 +17099,10 @@ body.dark-theme .hero .subtitle-badge:hover {
         inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 }
 
-/* ============================================================
-   STYLE BICOLORE DISTINCTIF : PRÉNOM vs NOM & BIG DATA vs IA
-   ============================================================ */
+/* Prénom et Nom sur le Hero : même couleur unifiée selon le mode actif (rouge ou bleu) */
 .hero-firstname,
 .hero-lastname {
     display: contents;
-}
-
-/* Mode rouge : Prénom clair corail-blanc / Nom rouge intense doré */
-.hero-firstname .hero-s-wrap {
-    --s-primary: #fff1f2;
-    --s-secondary: #fb7185;
-    --s-eye: #ffffff;
-    --s-node: #fecdd3;
-    --s-glow: rgba(251, 113, 133, 0.78);
-}
-
-.hero-lastname .hero-s-wrap {
-    --s-primary: #ff4d4d;
-    --s-secondary: #991b1b;
-    --s-eye: #fef08a;
-    --s-node: #fca5a5;
-    --s-glow: rgba(239, 68, 68, 0.82);
-}
-
-/* Mode bleu : Prénom blanc-glacier cyan / Nom bleu cobalt électrique */
-body.dark-theme .hero-firstname .hero-s-wrap {
-    --s-primary: #f0f9ff;
-    --s-secondary: #38bdf8;
-    --s-eye: #ffffff;
-    --s-node: #bae6fd;
-    --s-glow: rgba(56, 189, 248, 0.84);
-}
-
-body.dark-theme .hero-lastname .hero-s-wrap {
-    --s-primary: #0ea5e9;
-    --s-secondary: #1e3a8a;
-    --s-eye: #a5f3fc;
-    --s-node: #7dd3fc;
-    --s-glow: rgba(14, 165, 233, 0.78);
-}
-
-/* Badges Big Data & Intelligence Artificielle : sans encadré, écriture en rouge */
-.hero .subtitle-badge--bigdata,
-.hero .subtitle-badge--ia,
-body.dark-theme .hero .subtitle-badge--bigdata,
-body.dark-theme .hero .subtitle-badge--ia {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    padding: 8px 10px !important;
-    color: #ff4d4d !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
-}
-
-.hero .subtitle-badge--bigdata i,
-.hero .subtitle-badge--ia i,
-body.dark-theme .hero .subtitle-badge--bigdata i,
-body.dark-theme .hero .subtitle-badge--ia i {
-    color: #ff4d4d !important;
-}
-
-.hero .subtitle-badge--bigdata:hover,
-.hero .subtitle-badge--ia:hover,
-body.dark-theme .hero .subtitle-badge--bigdata:hover,
-body.dark-theme .hero .subtitle-badge--ia:hover {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: #ff6b6b !important;
 }
 
 /* Splash screen : sans encadré sur Big Data et IA, écriture en rouge */
