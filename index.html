@@ -100,45 +100,32 @@
                             <circle cx="25.5" cy="30.5" r="4" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 3" />
                             <circle cx="38.5" cy="30.5" r="4" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 3" />
                         </g>
+                        <g class="splash-robot-x-eyes">
+                            <path d="M22.5 27.5 L29 33.5 M29 27.5 L22.5 33.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" />
+                            <path d="M35 27.5 L41.5 33.5 M41.5 27.5 L35 33.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" />
+                        </g>
                         <g class="splash-robot-dizzy-stars">
                             <text x="6" y="12" fill="#fde047" font-size="9" font-weight="800">✦</text>
                             <text x="51" y="12" fill="#ffffff" font-size="9" font-weight="800">✦</text>
                         </g>
                         <path class="splash-robot-sad-mouth" d="M25 53 Q32 48 39 53" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
                         <path class="splash-robot-tear" d="M23.5 34.5 C21.3 37.8, 21.3 40.5, 23.5 40.5 C25.7 40.5, 25.7 37.8, 23.5 34.5 Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.7" />
+                        <g class="splash-robot-shield">
+                            <path class="splash-shield-arc" d="M4 40 C6 56, 20 66, 36 62" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" fill="none" />
+                            <path class="splash-shield-core" d="M4 40 C6 56, 20 66, 36 62" stroke="#86efac" stroke-width="2" stroke-linecap="round" fill="none" />
+                            <path class="splash-shield-dome" d="M2 36 C2 58, 22 68, 40 62 C26 60, 12 50, 8 34 Z" fill="rgba(34, 197, 94, 0.24)" />
+                        </g>
                     </svg>
                 </div>
                 <div class="splash-robot-shadow"></div>
                 <div id="splashCompanionBubble" class="splash-companion-bubble">Bienvenue ! Cliquez sur Entrer, je vous fais visiter.</div>
             </div>
         </div>
-        <h1>Bienvenue sur le <span class="splash-secret-p">p</span><span class="splash-secret-o">o</span>rtfolio de <span class="splash-name">ANTON NELC<span class="splash-goal-o">O</span>N Steve</span></h1>
+        <h1>Bienvenue sur le <span class="splash-secret-p">p</span><span class="splash-secret-o">o</span><span class="splash-secret-r">r</span>tfolio de <span class="splash-name"><span class="splash-anton-a">A</span>N<span class="splash-anton-t">T</span><span class="splash-anton-o">O</span>N <span class="splash-name-reverence">NELC<span class="splash-goal-o">O</span>N Steve</span></span></h1>
         <p class="simple-splash-text">Étudiant en <span class="splash-highlight splash-highlight--data">Big Data</span> & <span class="splash-highlight splash-highlight--ia">Intelligence Artificielle</span></p>
        
         <button id="simpleEnter" class="simple-enter" disabled>
-            <svg class="simple-enter-cnn" viewBox="0 0 220 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <!-- CNN gauche convergeant vers le centre -->
-                <g class="cnn-branch cnn-left">
-                    <line x1="14" y1="14" x2="36" y2="24" stroke="rgba(255,107,107,0.55)" stroke-width="1.3" />
-                    <line x1="14" y1="34" x2="36" y2="24" stroke="rgba(255,107,107,0.55)" stroke-width="1.3" />
-                    <line x1="36" y1="24" x2="62" y2="24" stroke="#ff4d4d" stroke-width="1.6" />
-                    <circle cx="14" cy="14" r="2.6" fill="#fca5a5" />
-                    <circle cx="14" cy="34" r="2.6" fill="#fca5a5" />
-                    <circle cx="36" cy="24" r="3" fill="#ff4d4d" />
-                    <circle class="cnn-tip" cx="62" cy="24" r="3.2" fill="#ffffff" />
-                </g>
-                <!-- CNN droit convergeant vers le centre -->
-                <g class="cnn-branch cnn-right">
-                    <line x1="206" y1="14" x2="184" y2="24" stroke="rgba(255,107,107,0.55)" stroke-width="1.3" />
-                    <line x1="206" y1="34" x2="184" y2="24" stroke="rgba(255,107,107,0.55)" stroke-width="1.3" />
-                    <line x1="184" y1="24" x2="158" y2="24" stroke="#ff4d4d" stroke-width="1.6" />
-                    <circle cx="206" cy="14" r="2.6" fill="#fca5a5" />
-                    <circle cx="206" cy="34" r="2.6" fill="#fca5a5" />
-                    <circle cx="184" cy="24" r="3" fill="#ff4d4d" />
-                    <circle class="cnn-tip" cx="158" cy="24" r="3.2" fill="#ffffff" />
-                </g>
-            </svg>
-            <span class="simple-enter-label">Entrer</span>
+            <span class="simple-enter-label">Entrer <i class="fa-solid fa-arrow-right simple-enter-arrow" aria-hidden="true"></i></span>
         </button>
             
 
@@ -266,6 +253,48 @@
 
 <!-- Palette de commande IA (Ctrl+K) -->
 <div id="aiCommandPalette" class="ai-cmd-overlay modal--search hidden" role="dialog" aria-modal="true" aria-label="Recherche IA">
+    <div id="aiCmdRobotStage" class="ai-cmd-robot-stage" aria-hidden="true">
+        <div id="aiCmdRobotBubble" class="ai-cmd-robot-bubble">Coucou ! Que cherchez-vous ?</div>
+        <div class="ai-cmd-hole-wrap">
+            <svg class="ai-cmd-robot-svg" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <clipPath id="aiCmdHoleClip">
+                        <rect x="0" y="0" width="90" height="72" />
+                    </clipPath>
+                </defs>
+                <g clip-path="url(#aiCmdHoleClip)">
+                    <g class="ai-cmd-robot-body">
+                        <line x1="45" y1="20" x2="45" y2="9" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                        <circle class="ai-cmd-antenna-dot" cx="45" cy="8" r="4" fill="#ff4d4d" stroke="#ffffff" stroke-width="1.5" />
+                        <rect x="19" y="21" width="52" height="38" rx="13" fill="#1e293b" stroke="#ffffff" stroke-width="2.4" />
+                        <rect x="25" y="27" width="40" height="23" rx="7" fill="#090d16" />
+                        <g class="ai-cmd-robot-eyes">
+                            <rect class="ai-cmd-eye" x="32" y="34" width="6.5" height="9" rx="3.2" fill="#ffffff" />
+                            <rect class="ai-cmd-eye" x="51.5" y="34" width="6.5" height="9" rx="3.2" fill="#ffffff" />
+                        </g>
+                        <path d="M36 63 Q45 68 54 63" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                        <g class="ai-cmd-miner-hat">
+                            <path d="M18 27 C20 12, 70 12, 72 27 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.6" />
+                            <path d="M14 27 Q45 31 76 27" stroke="#eab308" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="45" cy="20" r="4.5" fill="#ffffff" stroke="#ca8a04" stroke-width="1.4" />
+                            <polygon class="ai-cmd-miner-beam" points="42,20 10,8 10,32" fill="rgba(253, 224, 71, 0.25)" />
+                        </g>
+                    </g>
+                </g>
+                <g class="ai-cmd-nuggets">
+                    <polygon points="14,62 19,56 24,62 19,67" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                    <polygon points="66,58 71,52 76,58 71,63" fill="#fbbf24" stroke="#ffffff" stroke-width="1" />
+                    <text x="10" y="50" fill="#fde047" font-size="9" font-weight="900">✦</text>
+                    <text x="72" y="48" fill="#fde047" font-size="9" font-weight="900">✦</text>
+                </g>
+                <ellipse class="ai-cmd-hole-pit" cx="45" cy="72" rx="34" ry="8" fill="#29170b" stroke="#78350f" stroke-width="2" />
+                <path class="ai-cmd-crack" d="M14 72 L30 70 L45 73 L62 70 L76 72" stroke="#451a03" stroke-width="2.5" stroke-linecap="round" />
+                <path class="ai-cmd-mound" d="M8 75 Q22 63 34 74 Q48 64 62 74 Q74 63 82 75 Z" fill="#78350f" stroke="#451a03" stroke-width="1.6" />
+                <circle class="ai-cmd-pebble" cx="18" cy="76" r="2.5" fill="#a8a29e" />
+                <circle class="ai-cmd-pebble" cx="72" cy="75" r="2.8" fill="#a8a29e" />
+            </svg>
+        </div>
+    </div>
     <div class="ai-cmd-modal">
         <div class="ai-cmd-input-wrap">
             <i class="fa-solid fa-magnifying-glass ai-cmd-icon" aria-hidden="true"></i>
@@ -281,6 +310,72 @@
 
 <!-- Palette d'aide et d'accessibilité (?) -->
 <div id="aiHelpPalette" class="ai-cmd-overlay modal--help hidden" role="dialog" aria-modal="true" aria-label="Centre d'aide et accessibilité">
+    <div id="aiHelpRobotStage" class="ai-help-big-robot" aria-hidden="true">
+        <div id="aiHelpRobotBubble" class="ai-help-robot-bubble">Besoin d'un coup de main ?</div>
+        <div class="ai-help-robot-row">
+            <svg class="ai-help-big-robot-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="40" y1="18" x2="40" y2="8" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                <circle class="ai-help-robot-dot" cx="40" cy="7" r="4" fill="#ff4d4d" stroke="#ffffff" stroke-width="1.5" />
+                <rect class="ai-help-robot-shell" x="14" y="19" width="52" height="40" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+                <rect x="20" y="26" width="40" height="24" rx="8" fill="#0f172a" />
+                <rect class="ai-help-robot-eye" x="28" y="33" width="7" height="10" rx="3.5" fill="#ff4d4d" />
+                <rect class="ai-help-robot-eye" x="45" y="33" width="7" height="10" rx="3.5" fill="#ff4d4d" />
+                <g class="ai-help-evil-brows">
+                    <line x1="25" y1="29" x2="36" y2="33" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                    <line x1="55" y1="29" x2="44" y2="33" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                </g>
+                <g class="ai-help-round-glasses">
+                    <circle cx="31.5" cy="38" r="6.5" stroke="#ffffff" stroke-width="2.2" fill="rgba(255,255,255,0.12)" />
+                    <circle cx="48.5" cy="38" r="6.5" stroke="#ffffff" stroke-width="2.2" fill="rgba(255,255,255,0.12)" />
+                    <line x1="38" y1="38" x2="42" y2="38" stroke="#ffffff" stroke-width="2.2" />
+                </g>
+                <path d="M31 64 Q40 69 49 64" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                <g class="ai-help-robot-sparkles">
+                    <text x="4" y="16" fill="#fde047" font-size="11" font-weight="900">✦</text>
+                    <text x="66" y="16" fill="#fde047" font-size="11" font-weight="900">✦</text>
+                </g>
+                <g class="ai-help-book">
+                    <path class="ai-help-book-cover" d="M16 56 Q28 53 40 57 Q52 53 64 56 L64 75 Q52 72 40 76 Q28 72 16 75 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.6" />
+                    <path d="M19 58 Q29 56 39 59 L39 73 Q29 70 19 72 Z M61 58 Q51 56 41 59 L41 73 Q51 70 61 72 Z" fill="#f0fdf4" />
+                </g>
+                <g class="ai-help-theme-moon">
+                    <path d="M62 8 A8 8 0 1 0 72 18 A6 6 0 1 1 62 8 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.2" />
+                </g>
+                <g class="ai-help-theme-sun">
+                    <circle cx="67" cy="13" r="5" fill="#fde047" stroke="#ffffff" stroke-width="1.2" />
+                </g>
+                <g class="ai-help-hat-en">
+                    <path d="M26 20 C26 8, 54 8, 54 20 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.6" />
+                    <rect x="26" y="17" width="28" height="3.5" fill="#38bdf8" />
+                    <path d="M18 21 Q40 25 62 21" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+                <g class="ai-help-hat-fr">
+                    <path d="M40 5 L42 9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                    <path d="M20 19 C22 9, 58 8, 60 18 C60 22, 50 24, 38 24 C26 24, 20 22, 20 19 Z" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                </g>
+                <g class="ai-help-fullscreen-arrows">
+                    <path d="M6 12 L2 8 M2 8 L7 8 M2 8 L2 13" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <path d="M74 12 L78 8 M78 8 L73 8 M78 8 L78 13" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <path d="M6 68 L2 72 M2 72 L7 72 M2 72 L2 67" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <path d="M74 68 L78 72 M78 72 L73 72 M78 72 L78 67" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                </g>
+            </svg>
+            <div id="aiHelpNavSignpost" class="ai-help-nav-signpost">
+                <svg viewBox="0 0 140 52" width="144" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path class="ai-help-sign-path" d="M4 42 Q28 20 52 34" stroke="#fde047" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round" />
+                    <line x1="94" y1="32" x2="94" y2="50" stroke="#94a3b8" stroke-width="3.4" stroke-linecap="round" />
+                    <path class="ai-help-sign-board" d="M52 6 L124 6 L136 19 L124 32 L52 32 Z" fill="#1e293b" stroke="#ff4d4d" stroke-width="2.2" stroke-linejoin="round" />
+                </svg>
+                <span id="aiHelpSignText" class="ai-help-sign-text">Projets</span>
+            </div>
+            <div id="aiHelpDevice" class="ai-help-device">
+                <div class="ai-help-device-frame">
+                    <span class="ai-help-device-notch"></span>
+                    <i id="aiHelpDeviceIcon" class="fa-brands fa-github" aria-hidden="true"></i>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="ai-cmd-modal">
         <div class="ai-help-header" id="aiHelpDragHandle">
             <div class="ai-help-header-top">
@@ -369,7 +464,7 @@
                      <div class="bar" style="height: 130px; background: linear-gradient(180deg, #ff4d4d, #7a0000);"></div>
                  </div>
                  <h1 class="name-title" tabindex="-1" aria-label="Steve ANTON NELCON">
-                     <span class="hero-firstname"><span class="hero-s-wrap" style="--pulse-delay: 0s;" role="img" aria-label="S">
+                     <span class="hero-firstname"><span class="hero-s-wrap" id="heroSSlot" style="--pulse-delay: 0s;" role="img" aria-label="S"><span class="s-secret-robot" aria-hidden="true"><span class="s-secret-bubble">Coucou !</span><svg class="s-secret-svg" viewBox="0 0 34 34" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="17" y1="9" x2="17" y2="3" stroke="#fed7aa" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="2.5" r="2" fill="#fb923c"/><rect x="6" y="9" width="22" height="17" rx="6" fill="#ea580c" stroke="#fed7aa" stroke-width="1.6"/><rect x="9.5" y="13" width="15" height="9" rx="3.5" fill="#431407"/><circle cx="13.5" cy="17.5" r="1.8" fill="#fed7aa"/><path d="M18.5 17.5 Q20.5 15.5 22.5 17.5" stroke="#fed7aa" stroke-width="1.6" stroke-linecap="round"/><path d="M13 24 Q17 27 21 24" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round"/></svg></span>
                          <svg class="hero-s-svg" viewBox="0 0 84 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                              <defs>
                                  <linearGradient id="heroSGrad" x1="12" y1="18" x2="72" y2="92" gradientUnits="userSpaceOnUse">
@@ -403,7 +498,7 @@
                                  <rect class="hero-s-eye" x="62.3" y="18.2" width="4.2" height="5" rx="2" fill="var(--s-eye)" />
                              </g>
                          </svg>
-                     </span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.15s;" role="img" aria-label="t"><svg class="hero-s-svg" viewBox="0 0 50 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroT1Grad" x1="8" y1="18" x2="42" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M25 28 L25 74 Q25 86 38 85 M11 43 L39 43" stroke="url(#heroT1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M25 28 L25 74 Q25 86 38 85" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><circle cx="25" cy="43" r="3.1" fill="var(--s-eye)" /><line class="hero-s-detail" x1="25" y1="43" x2="25" y2="70" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="25" cy="68" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="38" cy="85" r="4.5" fill="var(--s-eye)" /><g class="hero-t-cursor-wrap"><rect class="hero-t-cursor" x="23.5" y="12" width="3" height="11" rx="1.5" fill="var(--s-eye)" /></g></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.25s;" role="img" aria-label="e"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE1Grad" x1="12" y1="42" x2="54" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 62 L52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="url(#heroE1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="62" x2="48" y2="62" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="18" cy="62" r="2.8" fill="var(--s-node)" /><circle cx="34" cy="46" r="3" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="33" cy="84" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="82" r="4.5" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.35s;" role="img" aria-label="v"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroV1Grad" x1="12" y1="42" x2="52" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M14 45 L32 85 L50 45" stroke="url(#heroV1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M14 45 L32 85 L50 45" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="19" y1="56" x2="45" y2="56" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="19" cy="56" r="2.6" fill="var(--s-node)" /><circle class="hero-s-detail" cx="45" cy="56" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="32" cy="85" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.45s;" role="img" aria-label="e"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE2Grad" x1="12" y1="42" x2="54" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 62 L52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="url(#heroE2Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="62" x2="48" y2="62" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="18" cy="62" r="2.8" fill="var(--s-node)" /><circle cx="34" cy="46" r="3" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="33" cy="84" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="82" r="4.5" fill="var(--s-eye)" /></svg></span><span class="mobile-name-break"></span></span> <span class="hero-lastname"><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.6s;" role="img" aria-label="A"><svg class="hero-s-svg" viewBox="0 0 76 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroAGrad" x1="12" y1="22" x2="64" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M14 86 L38 28 L62 86 M22 66 L54 66" stroke="url(#heroAGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M38 28 L14 86 M38 28 L62 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="25" y1="66" x2="51" y2="66" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.75" /><circle class="hero-s-detail" cx="25" cy="66" r="2.8" fill="var(--s-node)" /><circle class="hero-s-detail" cx="51" cy="66" r="2.8" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="14" cy="86" r="4.5" fill="var(--s-eye)" /><circle class="hero-s-end-node" cx="62" cy="86" r="4.5" fill="var(--s-eye)" /><path class="hero-a-sparkle" d="M38 9 L40 15 L46 17 L40 19 L38 25 L36 19 L30 17 L36 15 Z" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 0.75s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad0" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad0)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.9s;" role="img" aria-label="T"><svg class="hero-s-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroT2Grad" x1="10" y1="22" x2="64" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M12 28 L62 28 M37 28 L37 86" stroke="url(#heroT2Grad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M37 28 L37 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle class="hero-s-detail" cx="14" cy="28" r="2.8" fill="var(--s-node)" /><circle class="hero-s-detail" cx="60" cy="28" r="2.8" fill="var(--s-node)" /><circle cx="37" cy="57" r="3" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="37" cy="86" r="4.8" fill="var(--s-eye)" /><path class="hero-t-bar-pulse" d="M12 28 L62 28" stroke="var(--s-eye)" stroke-width="4" stroke-linecap="round" /></svg></span><span class="hero-s-wrap hero-o-wrap" id="donutSlot" style="--pulse-delay: 1.05s;" role="img" aria-label="O"><svg class="hero-s-svg hero-o-svg" viewBox="0 0 78 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="39" cy="58" r="25" stroke="var(--o-s1)" stroke-width="12.5" stroke-dasharray="15.71 157.08" stroke-dashoffset="-141.37" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s2)" stroke-width="12.5" stroke-dasharray="23.56 157.08" stroke-dashoffset="-117.81" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s3)" stroke-width="12.5" stroke-dasharray="31.42 157.08" stroke-dashoffset="-86.39" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s4)" stroke-width="12.5" stroke-dasharray="39.27 157.08" stroke-dashoffset="-47.12" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s5)" stroke-width="12.5" stroke-dasharray="47.12 157.08" stroke-dashoffset="0" transform="rotate(-90 39 58)" /><circle class="hero-o-ring" cx="39" cy="58" r="33.5" stroke="var(--o-ring)" stroke-width="2.6" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 1.2s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad1" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span> <span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 1.35s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad2" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad2)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 1.5s;" role="img" aria-label="E"><svg class="hero-s-svg" viewBox="0 0 68 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE3Grad" x1="12" y1="22" x2="58" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M52 28 L18 28 L18 86 L52 86 M18 56 L45 56" stroke="url(#heroE3Grad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 28 L18 28 L18 86 L52 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle cx="18" cy="56" r="3.1" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="45" cy="56" r="2.7" fill="var(--s-node)" /><circle class="hero-s-detail" cx="18" cy="86" r="2.8" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="52" cy="86" r="4.6" fill="var(--s-eye)" /><path class="hero-e-bar hero-e-bar-1" d="M18 28 L52 28" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /><path class="hero-e-bar hero-e-bar-2" d="M18 56 L45 56" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /><path class="hero-e-bar hero-e-bar-3" d="M18 86 L52 86" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 1.65s;" role="img" aria-label="L"><svg class="hero-s-svg" viewBox="0 0 62 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroLGrad" x1="12" y1="22" x2="54" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M18 28 L18 86 L50 86" stroke="url(#heroLGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M18 28 L18 86 L50 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle class="hero-s-detail" cx="18" cy="28" r="3" fill="var(--s-node)" /><circle cx="18" cy="57" r="2.8" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="18" cy="86" r="3" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="86" r="4.6" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 1.8s;" role="img" aria-label="C"><svg class="hero-s-svg" viewBox="0 0 72 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroCGrad" x1="12" y1="22" x2="60" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M56 35 C46 23, 16 23, 16 57 C16 90, 46 91, 56 79" stroke="url(#heroCGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M56 35 C46 23, 16 23, 16 57 C16 90, 46 91, 56 79" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="57" x2="29" y2="35" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle cx="16" cy="57" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="29" cy="79" r="2.7" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="56" cy="79" r="4.8" fill="var(--s-eye)" /><g class="hero-s-head"><path d="M43 26 C43 15, 67 15, 67 26 L67 33 L43 33 Z" fill="var(--s-secondary)" stroke="var(--s-node)" stroke-width="1.8" /><rect x="46.5" y="21" width="17" height="8.5" rx="3.5" fill="#090d16" /><rect class="hero-s-eye" x="49.5" y="23.5" width="4" height="3.8" rx="1.5" fill="var(--s-eye)" /><rect class="hero-s-eye" x="56.5" y="23.5" width="4" height="3.8" rx="1.5" fill="var(--s-eye)" /></g></svg></span><span class="hero-s-wrap hero-o-wrap" id="pieSlot" style="--pulse-delay: 1.95s;" role="img" aria-label="O"><svg class="hero-s-svg hero-o-svg" viewBox="0 0 78 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="39" cy="57" r="30.5" fill="var(--o-s1)" /><path d="M39 57 L39 26.5 A30.5 30.5 0 0 1 68.46 64.89 Z" fill="var(--o-s5)" /><path d="M39 57 L68.46 64.89 A30.5 30.5 0 0 1 32.66 86.83 Z" fill="var(--o-s4)" /><path d="M39 57 L32.66 86.83 A30.5 30.5 0 0 1 9.54 49.11 Z" fill="var(--o-s3)" /><path d="M39 57 L9.54 49.11 A30.5 30.5 0 0 1 39 26.5 Z" fill="var(--o-s2)" /><circle cx="39" cy="57" r="30.5" stroke="var(--o-outline)" stroke-width="1.6" /><circle class="hero-o-ring" cx="39" cy="57" r="33.5" stroke="var(--o-ring)" stroke-width="2.6" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 2.1s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad3" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad3)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span></span>
+                     </span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.15s;" role="img" aria-label="t"><svg class="hero-s-svg" viewBox="0 0 50 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroT1Grad" x1="8" y1="18" x2="42" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M25 28 L25 74 Q25 86 38 85 M11 43 L39 43" stroke="url(#heroT1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M25 28 L25 74 Q25 86 38 85" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><circle cx="25" cy="43" r="3.1" fill="var(--s-eye)" /><line class="hero-s-detail" x1="25" y1="43" x2="25" y2="70" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="25" cy="68" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="38" cy="85" r="4.5" fill="var(--s-eye)" /><g class="hero-t-cursor-wrap"><rect class="hero-t-cursor" x="23.5" y="12" width="3" height="11" rx="1.5" fill="var(--s-eye)" /></g></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.25s;" role="img" aria-label="e"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE1Grad" x1="12" y1="42" x2="54" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 62 L52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="url(#heroE1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="62" x2="48" y2="62" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="18" cy="62" r="2.8" fill="var(--s-node)" /><circle cx="34" cy="46" r="3" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="33" cy="84" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="82" r="4.5" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.35s;" role="img" aria-label="v"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroV1Grad" x1="12" y1="42" x2="52" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M14 45 L32 85 L50 45" stroke="url(#heroV1Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M14 45 L32 85 L50 45" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="19" y1="56" x2="45" y2="56" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="19" cy="56" r="2.6" fill="var(--s-node)" /><circle class="hero-s-detail" cx="45" cy="56" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="32" cy="85" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.45s;" role="img" aria-label="e"><svg class="hero-s-svg" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE2Grad" x1="12" y1="42" x2="54" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 62 L52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="url(#heroE2Grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 62 C52 44, 16 42, 16 63 C16 83, 36 88, 50 82" stroke="var(--s-node)" stroke-width="2.8" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="62" x2="48" y2="62" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle class="hero-s-detail" cx="18" cy="62" r="2.8" fill="var(--s-node)" /><circle cx="34" cy="46" r="3" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="33" cy="84" r="2.6" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="82" r="4.5" fill="var(--s-eye)" /></svg></span><span class="mobile-name-break"></span></span> <span class="hero-lastname"><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.6s;" role="img" aria-label="A"><svg class="hero-s-svg" viewBox="0 0 76 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroAGrad" x1="12" y1="22" x2="64" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M14 86 L38 28 L62 86 M22 66 L54 66" stroke="url(#heroAGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M38 28 L14 86 M38 28 L62 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="25" y1="66" x2="51" y2="66" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.75" /><circle class="hero-s-detail" cx="25" cy="66" r="2.8" fill="var(--s-node)" /><circle class="hero-s-detail" cx="51" cy="66" r="2.8" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="14" cy="86" r="4.5" fill="var(--s-eye)" /><circle class="hero-s-end-node" cx="62" cy="86" r="4.5" fill="var(--s-eye)" /><path class="hero-a-sparkle" d="M38 9 L40 15 L46 17 L40 19 L38 25 L36 19 L30 17 L36 15 Z" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 0.75s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad0" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad0)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 0.9s;" role="img" aria-label="T"><svg class="hero-s-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroT2Grad" x1="10" y1="22" x2="64" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M12 28 L62 28 M37 28 L37 86" stroke="url(#heroT2Grad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M37 28 L37 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle class="hero-s-detail" cx="14" cy="28" r="2.8" fill="var(--s-node)" /><circle class="hero-s-detail" cx="60" cy="28" r="2.8" fill="var(--s-node)" /><circle cx="37" cy="57" r="3" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="37" cy="86" r="4.8" fill="var(--s-eye)" /><path class="hero-t-bar-pulse" d="M12 28 L62 28" stroke="var(--s-eye)" stroke-width="4" stroke-linecap="round" /></svg></span><span class="hero-s-wrap hero-o-wrap" id="donutSlot" style="--pulse-delay: 1.05s;" role="img" aria-label="O"><span class="donut-secret-robot" aria-hidden="true"><span class="donut-secret-bubble">Chut !</span><svg class="donut-secret-svg" viewBox="0 0 34 34" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="17" y1="9" x2="17" y2="3" stroke="#86efac" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="2.5" r="2" fill="#4ade80"/><rect x="6" y="9" width="22" height="17" rx="6" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.6"/><rect x="9.5" y="13" width="15" height="9" rx="3.5" fill="#052e16"/><g class="donut-secret-eyes"><circle cx="13.5" cy="17.5" r="1.8" fill="#86efac"/><circle cx="20.5" cy="17.5" r="1.8" fill="#86efac"/></g><line class="donut-secret-finger" x1="17" y1="28" x2="17" y2="21" stroke="#bbf7d0" stroke-width="2.2" stroke-linecap="round"/></svg></span><svg class="hero-s-svg hero-o-svg" viewBox="0 0 78 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="39" cy="58" r="25" stroke="var(--o-s1)" stroke-width="12.5" stroke-dasharray="15.71 157.08" stroke-dashoffset="-141.37" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s2)" stroke-width="12.5" stroke-dasharray="23.56 157.08" stroke-dashoffset="-117.81" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s3)" stroke-width="12.5" stroke-dasharray="31.42 157.08" stroke-dashoffset="-86.39" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s4)" stroke-width="12.5" stroke-dasharray="39.27 157.08" stroke-dashoffset="-47.12" transform="rotate(-90 39 58)" /><circle cx="39" cy="58" r="25" stroke="var(--o-s5)" stroke-width="12.5" stroke-dasharray="47.12 157.08" stroke-dashoffset="0" transform="rotate(-90 39 58)" /><circle class="hero-o-ring" cx="39" cy="58" r="33.5" stroke="var(--o-ring)" stroke-width="2.6" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 1.2s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad1" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span> <span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 1.35s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad2" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad2)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 1.5s;" role="img" aria-label="E"><svg class="hero-s-svg" viewBox="0 0 68 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroE3Grad" x1="12" y1="22" x2="58" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M52 28 L18 28 L18 86 L52 86 M18 56 L45 56" stroke="url(#heroE3Grad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M52 28 L18 28 L18 86 L52 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle cx="18" cy="56" r="3.1" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="45" cy="56" r="2.7" fill="var(--s-node)" /><circle class="hero-s-detail" cx="18" cy="86" r="2.8" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="52" cy="86" r="4.6" fill="var(--s-eye)" /><path class="hero-e-bar hero-e-bar-1" d="M18 28 L52 28" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /><path class="hero-e-bar hero-e-bar-2" d="M18 56 L45 56" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /><path class="hero-e-bar hero-e-bar-3" d="M18 86 L52 86" stroke="var(--s-eye)" stroke-width="4.5" stroke-linecap="round" /></svg></span><span class="hero-s-wrap hero-letter-wrap" style="--pulse-delay: 1.65s;" role="img" aria-label="L"><svg class="hero-s-svg" viewBox="0 0 62 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroLGrad" x1="12" y1="22" x2="54" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M18 28 L18 86 L50 86" stroke="url(#heroLGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M18 28 L18 86 L50 86" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><circle class="hero-s-detail" cx="18" cy="28" r="3" fill="var(--s-node)" /><circle cx="18" cy="57" r="2.8" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="18" cy="86" r="3" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="50" cy="86" r="4.6" fill="var(--s-eye)" /></svg></span><span class="hero-s-wrap hero-letter-wrap" id="heroCSlot" style="--pulse-delay: 1.8s;" role="img" aria-label="C"><span class="c-secret-robot" aria-hidden="true"><span class="c-secret-bubble">Hi hi !</span><svg class="c-secret-svg" viewBox="0 0 34 34" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="17" y1="9" x2="17" y2="3" stroke="#fbcfe8" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="2.5" r="2" fill="#f472b6"/><rect x="6" y="9" width="22" height="17" rx="6" fill="#db2777" stroke="#fbcfe8" stroke-width="1.6"/><rect x="9.5" y="13" width="15" height="9" rx="3.5" fill="#500724"/><path d="M11.5 18 Q13.5 15 15.5 18" stroke="#fbcfe8" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 18 Q20.5 15 22.5 18" stroke="#fbcfe8" stroke-width="1.6" stroke-linecap="round"/><path d="M13 24 Q17 28 21 24 Z" fill="#fbcfe8"/></svg></span><svg class="hero-s-svg" viewBox="0 0 72 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroCGrad" x1="12" y1="22" x2="60" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M56 35 C46 23, 16 23, 16 57 C16 90, 46 91, 56 79" stroke="url(#heroCGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M56 35 C46 23, 16 23, 16 57 C16 90, 46 91, 56 79" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="57" x2="29" y2="35" stroke="var(--s-node)" stroke-width="1.6" stroke-opacity="0.7" /><circle cx="16" cy="57" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="29" cy="79" r="2.7" fill="var(--s-node)" /></g><circle class="hero-s-end-node" cx="56" cy="79" r="4.8" fill="var(--s-eye)" /><g class="hero-s-head"><path d="M43 26 C43 15, 67 15, 67 26 L67 33 L43 33 Z" fill="var(--s-secondary)" stroke="var(--s-node)" stroke-width="1.8" /><rect x="46.5" y="21" width="17" height="8.5" rx="3.5" fill="#090d16" /><rect class="hero-s-eye" x="49.5" y="23.5" width="4" height="3.8" rx="1.5" fill="var(--s-eye)" /><rect class="hero-s-eye" x="56.5" y="23.5" width="4" height="3.8" rx="1.5" fill="var(--s-eye)" /></g></svg></span><span class="hero-s-wrap hero-o-wrap" id="pieSlot" style="--pulse-delay: 1.95s;" role="img" aria-label="O"><svg class="hero-s-svg hero-o-svg" viewBox="0 0 78 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="39" cy="57" r="30.5" fill="var(--o-s1)" /><path d="M39 57 L39 26.5 A30.5 30.5 0 0 1 68.46 64.89 Z" fill="var(--o-s5)" /><path d="M39 57 L68.46 64.89 A30.5 30.5 0 0 1 32.66 86.83 Z" fill="var(--o-s4)" /><path d="M39 57 L32.66 86.83 A30.5 30.5 0 0 1 9.54 49.11 Z" fill="var(--o-s3)" /><path d="M39 57 L9.54 49.11 A30.5 30.5 0 0 1 39 26.5 Z" fill="var(--o-s2)" /><circle cx="39" cy="57" r="30.5" stroke="var(--o-outline)" stroke-width="1.6" /><circle class="hero-o-ring" cx="39" cy="57" r="33.5" stroke="var(--o-ring)" stroke-width="2.6" /></svg></span><span class="hero-s-wrap hero-n-wrap" style="--pulse-delay: 2.1s;" role="img" aria-label="N"><svg class="hero-s-svg hero-n-svg" viewBox="0 0 74 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroNGrad3" x1="12" y1="22" x2="62" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--s-primary)" /><stop offset="100%" stop-color="var(--s-secondary)" /></linearGradient></defs><path class="hero-s-body" d="M16 86 L16 28 L58 86 L58 28" stroke="url(#heroNGrad3)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /><path class="hero-s-pulse-path" d="M16 86 L16 28 L58 86 L58 28" stroke="var(--s-node)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g class="hero-s-network"><line class="hero-s-detail" x1="16" y1="54" x2="37" y2="57" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><line class="hero-s-detail" x1="37" y1="57" x2="58" y2="58" stroke="var(--s-node)" stroke-width="1.7" stroke-opacity="0.72" /><circle class="hero-s-detail" cx="16" cy="86" r="3.2" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="16" cy="28" r="3.2" fill="var(--s-eye)" /><circle cx="37" cy="57" r="3.4" fill="var(--s-eye)" /><circle class="hero-s-detail" cx="58" cy="86" r="3.2" fill="var(--s-eye)" /></g><circle class="hero-s-end-node" cx="58" cy="28" r="4.8" fill="var(--s-eye)" /></svg></span></span>
             </h1>            
             <div class="hero-subtitle-badges">
                 <span class="subtitle-badge"><i class="fa-solid fa-graduation-cap"></i> <span data-translate="hero-badge-role">Ingénieur Data &amp; IA</span></span>
@@ -2434,6 +2529,33 @@ python app.py</code></pre>
                 <p>Big Data <span aria-hidden="true">·</span> Intelligence Artificielle</p>
             </div>
         </div>
+        <div id="footerRobotDock" class="footer-robot-dock">
+            <button type="button" id="footerRobotBtn" class="footer-robot-btn hidden" aria-label="Revenir en haut">
+                <span id="footerRobotBubble" class="footer-robot-bubble" aria-live="polite">Fin de la visite ! Cliquez sur moi pour remonter.</span>
+                <span class="footer-robot-stage">
+                    <span class="footer-robot-head">
+                        <svg class="footer-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <line class="footer-robot-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                            <circle class="footer-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" />
+                            <rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                            <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+                            <rect class="footer-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                            <rect class="footer-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                            <path class="footer-robot-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />
+                        </svg>
+                        <span class="footer-robot-flames" aria-hidden="true">
+                            <svg viewBox="0 0 28 24" width="28" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 24 C5 17, 5 7, 14 1 C23 7, 23 17, 14 24 Z" fill="#f97316" />
+                                <path d="M14 20 C9 15, 9 8, 14 3 C19 8, 19 15, 14 20 Z" fill="#fde047" />
+                            </svg>
+                        </span>
+                    </span>
+                    <span class="footer-robot-up-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </span>
+                </span>
+            </button>
+        </div>
         <div class="footer-contact">
             <h2>Me contacter</h2>
             <div class="footer-contact-links">
@@ -2570,7 +2692,179 @@ python app.py</code></pre>
     </button>
     <button type="button" id="ragAgentFab" class="rag-agent-fab" aria-label="Ouvrir l'Agent IA" aria-expanded="false" aria-controls="chatbox">
         <span class="rag-fab-pulse" aria-hidden="true"></span>
-        <span class="rag-fab-icon"><svg class="rag-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="rag-prop rag-prop--headphones"><path d="M10 33 C10 15, 54 15, 54 33" stroke="#ffffff" stroke-width="3" stroke-linecap="round" /><rect x="6" y="26" width="6" height="12" rx="3" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" /><rect x="52" y="26" width="6" height="12" rx="3" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" /></g><line class="rag-robot-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" /><circle class="rag-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" /><g class="rag-prop rag-prop--nightcap"><path d="M16 19 C22 4, 44 5, 49 18 Z" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" /><circle cx="49" cy="11" r="3.5" fill="#ffffff" /></g><rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" /><rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" /><rect class="rag-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><rect class="rag-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><g class="rag-robot-closed-eyes"><path d="M22 31 Q25.75 34 29.5 31" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" /><path d="M34.5 31 Q38.25 34 42 31" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" /></g><g class="rag-prop rag-prop--glasses"><rect x="20" y="25" width="11" height="9" rx="3" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.12)" /><rect x="33" y="25" width="11" height="9" rx="3" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.12)" /><line x1="31" y1="29.5" x2="33" y2="29.5" stroke="#ffffff" stroke-width="2" /></g><path class="rag-robot-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8" /><g class="rag-prop rag-prop--coffee"><rect x="44" y="42" width="11" height="11" rx="2.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" /><path d="M55 44 C59 44, 59 50, 55 50" stroke="#ffffff" stroke-width="1.8" fill="none" /><path d="M47 39 Q48 36 47 34 M51 39 Q52 36 51 34" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" /></g><g class="rag-prop rag-prop--sandwich"><path d="M42 46 L56 46 L54 53 L44 53 Z" fill="#fde68a" stroke="#ffffff" stroke-width="1.3" /><line x1="43" y1="49.5" x2="55" y2="49.5" stroke="#ef4444" stroke-width="2" /></g><g class="rag-prop rag-prop--gamepad"><rect x="20" y="48" width="24" height="11" rx="5" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" /><circle cx="26" cy="53.5" r="1.8" fill="#ffffff" /><circle cx="38" cy="52.5" r="1.4" fill="var(--rag-prop-accent, #ff4d4d)" /><circle cx="40.5" cy="54.5" r="1.4" fill="#ffffff" /></g><g class="rag-prop rag-prop--zzz"><text x="41" y="18" fill="#090d16" stroke="#ffffff" stroke-width="1.1" paint-order="stroke" font-size="8" font-weight="900" class="rag-zzz-1">Z</text><text x="47" y="12" fill="#090d16" stroke="#ffffff" stroke-width="1.1" paint-order="stroke" font-size="10.5" font-weight="900" class="rag-zzz-2">z</text><text x="53" y="6" fill="#090d16" stroke="#ffffff" stroke-width="1.2" paint-order="stroke" font-size="13" font-weight="900" class="rag-zzz-3">Z</text></g></svg></span>
+        <span class="rag-fab-icon"><svg class="rag-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="rag-prop rag-prop--headphones"><path d="M10 33 C10 15, 54 15, 54 33" stroke="#ffffff" stroke-width="3" stroke-linecap="round" /><rect x="6" y="26" width="6" height="12" rx="3" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" /><rect x="52" y="26" width="6" height="12" rx="3" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" /></g><line class="rag-robot-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" /><circle class="rag-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" /><g class="rag-prop rag-prop--nightcap"><path d="M16 19 C22 4, 44 5, 49 18 Z" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" /><circle cx="49" cy="11" r="3.5" fill="#ffffff" /></g><rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" /><rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" /><rect class="rag-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><rect class="rag-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><g class="rag-robot-closed-eyes"><path d="M22 31 Q25.75 34 29.5 31" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" /><path d="M34.5 31 Q38.25 34 42 31" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" /></g><g class="rag-robot-happy-eyes"><path d="M21.5 32.5 Q25.75 26 30 32.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" /><path d="M34 32.5 Q38.25 26 42.5 32.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" /></g><g class="rag-prop rag-prop--glasses"><rect x="20" y="25" width="11" height="9" rx="3" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.12)" /><rect x="33" y="25" width="11" height="9" rx="3" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.12)" /><line x1="31" y1="29.5" x2="33" y2="29.5" stroke="#ffffff" stroke-width="2" /></g><path class="rag-robot-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8" /><g class="rag-prop rag-prop--coffee"><rect x="44" y="42" width="11" height="11" rx="2.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" /><path d="M55 44 C59 44, 59 50, 55 50" stroke="#ffffff" stroke-width="1.8" fill="none" /><path d="M47 39 Q48 36 47 34 M51 39 Q52 36 51 34" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" /></g><g class="rag-prop rag-prop--sandwich"><path d="M42 46 L56 46 L54 53 L44 53 Z" fill="#fde68a" stroke="#ffffff" stroke-width="1.3" /><line x1="43" y1="49.5" x2="55" y2="49.5" stroke="#ef4444" stroke-width="2" /></g><g class="rag-prop rag-prop--gamepad"><rect x="20" y="48" width="24" height="11" rx="5" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" /><circle cx="26" cy="53.5" r="1.8" fill="#ffffff" /><circle cx="38" cy="52.5" r="1.4" fill="var(--rag-prop-accent, #ff4d4d)" /><circle cx="40.5" cy="54.5" r="1.4" fill="#ffffff" /></g><g class="rag-prop rag-prop--zzz"><text x="41" y="18" fill="#090d16" stroke="#ffffff" stroke-width="1.1" paint-order="stroke" font-size="8" font-weight="900" class="rag-zzz-1">Z</text><text x="47" y="12" fill="#090d16" stroke="#ffffff" stroke-width="1.1" paint-order="stroke" font-size="10.5" font-weight="900" class="rag-zzz-2">z</text><text x="53" y="6" fill="#090d16" stroke="#ffffff" stroke-width="1.2" paint-order="stroke" font-size="13" font-weight="900" class="rag-zzz-3">Z</text></g></svg></span>
+        <span class="rag-cv-book" aria-hidden="true">
+            <svg class="rag-cv-book-svg" viewBox="0 0 56 32" width="56" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path class="rag-cv-book-cover" d="M6 7 Q17 4 28 8 Q39 4 50 7 L50 26 Q39 23 28 27 Q17 23 6 26 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.5" stroke-linejoin="round" />
+                <path class="rag-cv-book-pages" d="M9 8 Q18 6 27 9 L27 24 Q18 21 9 23 Z M47 8 Q38 6 29 9 L29 24 Q38 21 47 23 Z" fill="#f0fdf4" stroke="#86efac" stroke-width="0.9" />
+                <line x1="28" y1="8" x2="28" y2="26" stroke="#15803d" stroke-width="1.4" />
+                <path d="M12 12 L23 13 M12 16 L23 17 M12 20 L21 20.5 M33 13 L44 12 M33 17 L44 16 M35 20.5 L44 20" stroke="#4ade80" stroke-width="1.1" stroke-linecap="round" />
+                <path class="rag-cv-book-page-turn" d="M28 9 Q37 6 46 8 L46 23 Q37 21 28 24 Z" fill="#dcfce7" stroke="#4ade80" stroke-width="0.8" />
+                <circle class="rag-cv-hand" cx="6" cy="18" r="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                <circle class="rag-cv-hand" cx="50" cy="18" r="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+            </svg>
+        </span>
+        <span class="rag-loupe" aria-hidden="true">
+            <svg class="rag-loupe-svg" viewBox="0 0 44 44" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-loupe-lens-group">
+                    <line class="rag-loupe-handle" x1="27" y1="27" x2="39" y2="39" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+                    <circle class="rag-loupe-rim" cx="18" cy="18" r="12" fill="rgba(186, 230, 253, 0.25)" stroke="#ffffff" stroke-width="2.6" />
+                    <text class="rag-loupe-code" x="18" y="21" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">&lt;/&gt;</text>
+                </g>
+                <g class="rag-loupe-screen-group">
+                    <rect class="rag-loupe-screen-frame" x="4" y="8" width="32" height="22" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="2.2" />
+                    <polygon points="17,14 17,24 26,19" fill="#ffffff" />
+                    <g class="rag-loupe-popcorn">
+                        <circle cx="34" cy="7" r="2.6" fill="#fde047" />
+                        <circle cx="38" cy="9" r="2.2" fill="#fef3c7" />
+                        <circle cx="36" cy="4" r="2.1" fill="#ffffff" />
+                    </g>
+                </g>
+            </svg>
+        </span>
+        <span class="rag-skills-tools" aria-hidden="true">
+            <svg class="rag-skills-tools-svg" viewBox="0 0 72 56" width="72" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-tool-gear">
+                    <circle class="rag-tool-accent" cx="15" cy="18" r="7" stroke="#ff4d4d" stroke-width="2.5" stroke-dasharray="3.2 2.2" />
+                    <circle cx="15" cy="18" r="3" fill="#ffffff" />
+                </g>
+                <g class="rag-tool-wrench">
+                    <path d="M51 34 L63 46" stroke="#e2e8f0" stroke-width="3.6" stroke-linecap="round" />
+                    <circle cx="49" cy="32" r="5" fill="#1e293b" stroke="#ffffff" stroke-width="2" />
+                    <path d="M46 29 L49 32 L52 29" stroke="#090d16" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+                <g class="rag-tool-screwdriver">
+                    <line x1="12" y1="45" x2="22" y2="35" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" />
+                    <line class="rag-tool-accent-stroke" x1="7" y1="50" x2="13" y2="44" stroke="#ff4d4d" stroke-width="4.5" stroke-linecap="round" />
+                </g>
+            </svg>
+        </span>
+        <span class="rag-cert-medal" aria-hidden="true">
+            <svg viewBox="0 0 26 30" width="24" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 16 L6 28 L11 25 L13 28 L13 16 Z" fill="#a855f7" />
+                <path d="M13 16 L13 28 L15 25 L20 28 L17 16 Z" fill="#facc15" />
+                <circle cx="13" cy="11" r="7.5" fill="#9333ea" stroke="#fde047" stroke-width="2" />
+                <circle cx="13" cy="11" r="3.5" fill="#facc15" />
+            </svg>
+        </span>
+        <span class="rag-exp-business" aria-hidden="true">
+            <svg class="rag-exp-business-svg" viewBox="0 0 82 50" width="56" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-exp-shirt-tie">
+                    <path d="M24 10 L41 18 L58 10 L62 24 L20 24 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-linejoin="round" />
+                    <path d="M31 11 L41 18 L36 22 Z" fill="#e2e8f0" />
+                    <path d="M51 11 L41 18 L46 22 Z" fill="#e2e8f0" />
+                    <polygon class="rag-exp-tie" points="41,17 37,23 41,37 45,23" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+                </g>
+                <g class="rag-exp-suitcase">
+                    <path d="M4 22 L4 18 C4 16, 16 16, 16 18 L16 22" stroke="#fbbf24" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                    <rect x="-4" y="21" width="28" height="22" rx="4" fill="#92400e" stroke="#fef3c7" stroke-width="1.6" />
+                    <line x1="-4" y1="29" x2="24" y2="29" stroke="#451a03" stroke-width="1.5" />
+                    <rect x="2" y="27" width="4" height="4" rx="1" fill="#fbbf24" />
+                    <rect x="14" y="27" width="4" height="4" rx="1" fill="#fbbf24" />
+                </g>
+            </svg>
+        </span>
+        <span class="rag-formations-laptop" aria-hidden="true">
+            <svg class="rag-formations-laptop-svg" viewBox="0 0 64 36" width="44" height="25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect class="rag-laptop-screen" x="12" y="4" width="40" height="22" rx="3" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
+                <line class="rag-laptop-code" x1="17" y1="10" x2="36" y2="10" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" />
+                <line x1="17" y1="15" x2="43" y2="15" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                <line class="rag-laptop-code" x1="17" y1="20" x2="30" y2="20" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M6 27 L58 27 L53 33 L11 33 Z" fill="#334155" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                <circle class="rag-laptop-hand-l" cx="22" cy="28" r="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+                <circle class="rag-laptop-hand-r" cx="42" cy="28" r="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+            </svg>
+        </span>
+        <span class="rag-interests-fx" aria-hidden="true">
+            <svg viewBox="0 0 72 40" width="72" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text class="rag-interest-note-1" x="6" y="16" fill="#fde047" font-size="12" font-weight="900">♪</text>
+                <text class="rag-interest-note-2" x="58" y="14" fill="#ff4d4d" font-size="11" font-weight="900">✦</text>
+            </svg>
+        </span>
+        <span class="rag-contact-mail" aria-hidden="true">
+            <svg viewBox="0 0 42 32" width="28" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-contact-envelope">
+                    <rect x="4" y="6" width="32" height="20" rx="3.5" fill="#ffffff" stroke="#ff4d4d" stroke-width="2" />
+                    <path d="M5 7 L20 18 L35 7" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <path class="rag-contact-plane" d="M30 4 L40 2 L35 12 L33 7 Z" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+            </svg>
+        </span>
+        <span class="rag-projects-idea" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-idea-rays">
+                    <line x1="18" y1="2" x2="18" y2="6" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <line x1="6" y1="7" x2="9" y2="10" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <line x1="30" y1="7" x2="27" y2="10" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <line x1="3" y1="17" x2="7" y2="17" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <line x1="33" y1="17" x2="29" y2="17" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <path d="M18 8 C12.5 8, 9 12, 9 16.5 C9 19.8, 11.2 21.8, 13 23.5 L13.5 26 L22.5 26 L23 23.5 C24.8 21.8, 27 19.8, 27 16.5 C27 12, 23.5 8, 18 8 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                <rect x="14" y="27" width="8" height="3.5" rx="1.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1" />
+            </svg>
+        </span>
+        <span class="rag-grad-cap" aria-hidden="true">
+            <svg viewBox="0 0 44 26" width="42" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="22,3 42,11 22,19 2,11" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M11 15 L11 21 Q22 25 33 21 L33 15" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                <line x1="38" y1="12" x2="38" y2="22" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                <circle cx="38" cy="23" r="2" fill="#fde047" />
+            </svg>
+        </span>
+        <span class="rag-skills-notepad" aria-hidden="true">
+            <svg viewBox="0 0 32 36" width="28" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="5" width="24" height="28" rx="3" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8" />
+                <rect x="10" y="2" width="12" height="5" rx="1.5" fill="#94a3b8" />
+                <path d="M9 14 L12 17 L18 11" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <line x1="9" y1="22" x2="22" y2="22" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="9" y1="27" x2="19" y2="27" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+        </span>
+        <span class="rag-exp-thales-fx" aria-hidden="true">
+            <svg viewBox="0 0 32 24" width="28" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 14 L27 7 L19 19 L14 14 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+            </svg>
+        </span>
+        <span class="rag-exp-capgemini-fx" aria-hidden="true">
+            <svg viewBox="0 0 24 30" width="22" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="14,2 4,16 12,16 10,28 20,13 12,13" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+            </svg>
+        </span>
+        <span class="rag-hero-binoculars" aria-hidden="true">
+            <svg viewBox="0 0 46 28" width="42" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="7" width="14" height="14" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="2" />
+                <rect x="28" y="7" width="14" height="14" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="2" />
+                <line x1="18" y1="13" x2="28" y2="13" stroke="#ffffff" stroke-width="2.4" />
+                <circle class="rag-bino-lens" cx="11" cy="14" r="3.5" fill="#38bdf8" />
+                <circle class="rag-bino-lens" cx="35" cy="14" r="3.5" fill="#38bdf8" />
+            </svg>
+        </span>
+        <span class="rag-hero-winged-mail" aria-hidden="true">
+            <svg viewBox="0 0 48 32" width="42" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path class="rag-wing-l" d="M12 16 Q3 8 2 14 Q5 19 12 18 Z" fill="#ffffff" />
+                <path class="rag-wing-r" d="M36 16 Q45 8 46 14 Q43 19 36 18 Z" fill="#ffffff" />
+                <rect x="12" y="9" width="24" height="15" rx="3" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.8" />
+                <path d="M13 10 L24 18 L35 10" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </span>
+        <span class="rag-hero-cv-sheet" aria-hidden="true">
+            <svg viewBox="0 0 36 40" width="32" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="4" width="24" height="30" rx="3" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.6" />
+                <line x1="11" y1="12" x2="25" y2="12" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" />
+                <line x1="11" y1="18" x2="25" y2="18" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="11" y1="24" x2="20" y2="24" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+        </span>
+        <span class="rag-hero-neurons" aria-hidden="true">
+            <svg viewBox="0 0 76 76" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="18" x2="64" y2="18" stroke="#fde047" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="12" y1="58" x2="64" y2="58" stroke="#fde047" stroke-width="1.3" stroke-dasharray="3 3" />
+                <circle cx="12" cy="18" r="3" fill="#ffffff" />
+                <circle cx="64" cy="18" r="3" fill="#fde047" />
+                <circle cx="12" cy="58" r="3" fill="#fde047" />
+                <circle cx="64" cy="58" r="3" fill="#ffffff" />
+            </svg>
+        </span>
     </button>
 </footer>
 

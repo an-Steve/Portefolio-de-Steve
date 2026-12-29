@@ -3107,7 +3107,9 @@ let currentLang = localStorage.getItem('language') || 'fr';
 // Fonction pour changer la langue
 function changeLanguage(lang) {
     currentLang = lang;
+    document.documentElement.lang = lang;
     localStorage.setItem('language', lang);
+    window.dispatchEvent(new CustomEvent('portfolio-lang-changed', { detail: { lang } }));
     
     // Mettre à jour tous les éléments avec data-translate
     document.querySelectorAll('[data-translate]').forEach(element => {
@@ -8936,7 +8938,7 @@ function initRagRobotGuide() {
             experience: "Steve est apprenti ingénieur Data & IA chez Thales. Avant, il a fait un stage chez Capgemini.",
             projects: "RAG, NLP, Deep Learning : découvrez ses projets !",
             skills: "Voici les technologies que Steve utilise.",
-            certifications: "Agent IA, Power BI, cybersécurité il continue d'apprendre.",
+            certifications: "Oh, une pluie de certifications ! Steve continue d'apprendre !",
             interests: "Bénévolat, jeux vidéo et sport : voici Steve hors du code.",
             contact: "Un poste à proposer ? Écrivez-lui !"
         },
@@ -8947,7 +8949,7 @@ function initRagRobotGuide() {
             experience: "Steve is a Data & AI Engineering apprentice at Thales. Previously, he interned at Capgemini.",
             projects: "RAG, NLP, Deep Learning: explore his projects!",
             skills: "Here are the technologies Steve uses.",
-            certifications: "AI Agents, Power BI, cybersecurity — he keeps learning.",
+            certifications: "Oh, a rain of certifications! Steve keeps learning!",
             interests: "Volunteering, video games and sports: here is Steve beyond code.",
             contact: "Have an opportunity to offer? Send him a message!"
         }
@@ -8999,7 +9001,9 @@ function initRagRobotGuide() {
         const splashOpen = sp && !sp.classList.contains('hide') && sp.style.display !== 'none';
         const chatOpen = chatbox && !chatbox.classList.contains('hidden');
         const previewOpen = ragPreview && !ragPreview.classList.contains('hidden');
-        return Boolean(splashOpen || chatOpen || previewOpen);
+        const helpEl = document.getElementById('aiHelpPalette');
+        const helpOpen = helpEl && !helpEl.classList.contains('hidden');
+        return Boolean(splashOpen || chatOpen || previewOpen || helpOpen);
     };
 
     const stopTyping = () => {
@@ -9042,7 +9046,7 @@ function initRagRobotGuide() {
     };
 
     const showSectionBubble = (key, durationMs = 6000, forceRepeat = false) => {
-        if (guideMuted || isSleeping || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
         const msg = (GUIDE_MESSAGES[getLang()] || GUIDE_MESSAGES.fr)[key];
         if (!msg) return;
 
@@ -9280,6 +9284,12 @@ function initRagRobotGuide() {
 
             if (bestKey && bestKey !== activeKey) {
                 activeKey = bestKey;
+                ragFab.classList.toggle('is-skills-workshop', bestKey === 'skills');
+                ragFab.classList.toggle('is-exp-business', bestKey === 'experience');
+                ragFab.classList.toggle('is-formations-study', bestKey === 'formations');
+                ragFab.classList.toggle('is-interests-fun', bestKey === 'interests');
+                ragFab.classList.toggle('is-contact-mail', bestKey === 'contact');
+                ragFab.classList.toggle('is-projects-idea', bestKey === 'projects');
                 clearTimeout(dwellTimer);
                 if (!guideMuted && !shownSections.has(bestKey) && !isBlockedByOverlay() && !currentCardKey) {
                     dwellTimer = setTimeout(() => {
@@ -9349,7 +9359,7 @@ function initRagRobotGuide() {
     };
 
     const canRunIdle = () =>
-        !guideMuted && !isSleeping && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
+        !guideMuted && !isSleeping && !isInFooter && !isReadingCv && !isSocialVisiting && !isSkating && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
 
     // ========================================================================
     // ROUTINE HORAIRE (?heure=N) + SOMMEIL (22h–7h)
@@ -9403,6 +9413,11 @@ function initRagRobotGuide() {
 
     let currentRoutineSlot = null;
     let isSleeping = false;
+    let isInFooter = false;
+    let isFooterTakingOff = false;
+    let isReadingCv = false;
+    let isSocialVisiting = false;
+    let isSkating = false;
     let idleSleepTimer = null;
     let contactNextTimer = null;
     let contactBubbleActive = false;
@@ -9431,7 +9446,7 @@ function initRagRobotGuide() {
     };
 
     const enterSleepState = () => {
-        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused()) return;
+        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused() || isInFooter || isReadingCv || isSocialVisiting || isSkating) return;
         isSleeping = true;
         ragFab.classList.add('is-sleeping');
         ragFab.classList.remove('is-yawning');
@@ -9444,7 +9459,7 @@ function initRagRobotGuide() {
 
     const scheduleNextContact = (delayMs = 10000) => {
         clearTimeout(contactNextTimer);
-        if (guideMuted || isSleeping || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
             return;
         }
         contactNextTimer = setTimeout(() => {
@@ -9453,7 +9468,7 @@ function initRagRobotGuide() {
     };
 
     const showIdleContactPrompt = () => {
-        if (guideMuted || isSleeping || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
             return;
         }
         const item = IDLE_PROMPTS[idlePromptIdx % IDLE_PROMPTS.length];
@@ -9585,6 +9600,3021 @@ function initRagRobotGuide() {
     }
 
     resetIdle();
+
+    // ========================================================================
+    // ROBOT GUIDE AU PIED DE PAGE (DOCK + VOL + DÉCOLLAGE FUSÉE)
+    // ========================================================================
+    const siteFooter = document.querySelector('footer.site-footer');
+    const footerRobotBtn = document.getElementById('footerRobotBtn');
+    const footerRobotBubble = document.getElementById('footerRobotBubble');
+
+    if (siteFooter && footerRobotBtn && footerRobotBubble) {
+        const FOOTER_END_FR = 'Fin de la visite ! Cliquez sur moi pour remonter.';
+        const FOOTER_END_EN = 'End of the tour! Click me to go back up.';
+        const FOOTER_READY_FR = 'Prêt au décollage !';
+        const FOOTER_READY_EN = 'Ready for takeoff!';
+        const FOOTER_TOP_FR = 'Et nous revoilà en haut !';
+        const FOOTER_TOP_EN = 'And here we are back at the top!';
+
+        let footerFlyRaf = null;
+        let footerFlyEl = null;
+        const footerBarViz = siteFooter.querySelector('.footer-bar-viz');
+        const footerBottom = siteFooter.querySelector('.footer-bottom');
+
+        const positionFooterRobotToBars = () => {
+            if (!footerBottom) return;
+            footerRobotBtn.style.transform = '';
+            const wasHidden = footerRobotBtn.classList.contains('hidden');
+            if (wasHidden) {
+                footerRobotBtn.style.opacity = '0';
+                footerRobotBtn.classList.remove('hidden');
+            }
+            const headEl = footerRobotBtn.querySelector('.footer-robot-head');
+            const headRect = (headEl || footerRobotBtn).getBoundingClientRect();
+            const bottomRect = footerBottom.getBoundingClientRect();
+            const barRect = footerBarViz ? footerBarViz.getBoundingClientRect() : { width: 0, left: 0 };
+
+            const targetCenterX = barRect.width > 0
+                ? barRect.left + barRect.width / 2
+                : bottomRect.left + bottomRect.width / 2;
+            const targetBottomY = bottomRect.top - 15;
+
+            const currentCenterX = headRect.left + headRect.width / 2;
+            const currentBottomY = headRect.bottom;
+            const dx = targetCenterX - currentCenterX;
+            const dy = targetBottomY - currentBottomY;
+
+            footerRobotBtn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+            if (wasHidden) {
+                footerRobotBtn.classList.add('hidden');
+                footerRobotBtn.style.opacity = '';
+            }
+        };
+
+        const createFlyHeadEl = (withFlames = false) => {
+            const el = document.createElement('div');
+            el.className = withFlames ? 'footer-robot-fly is-taking-off' : 'footer-robot-fly';
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = `<svg class="footer-robot-fly-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line class="footer-robot-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <circle class="footer-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" />
+                <rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+                <rect class="footer-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                <rect class="footer-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                <path class="footer-robot-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />
+            </svg>${withFlames ? `<span class="footer-robot-flames"><svg viewBox="0 0 28 24" width="28" height="24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 24 C5 17, 5 7, 14 1 C23 7, 23 17, 14 24 Z" fill="#f97316" /><path d="M14 20 C9 15, 9 8, 14 3 C19 8, 19 15, 14 20 Z" fill="#fde047" /></svg></span>` : ''}`;
+            return el;
+        };
+
+        const cancelFooterFly = () => {
+            if (footerFlyRaf) {
+                cancelAnimationFrame(footerFlyRaf);
+                footerFlyRaf = null;
+            }
+            if (footerFlyEl) {
+                footerFlyEl.remove();
+                footerFlyEl = null;
+            }
+        };
+
+        const showBackAtTopBubble = () => {
+            if (guideMuted || isBlockedByOverlay()) return;
+            const msg = getLang() === 'en' ? FOOTER_TOP_EN : FOOTER_TOP_FR;
+            clearTimeout(hideTimer);
+            clearTimeout(contactNextTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            currentCardQuestion = '';
+            contactBubbleActive = false;
+            bubble.classList.remove('is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            bubble.classList.remove('hidden');
+            typeOrSetText(msg, true);
+            hideTimer = setTimeout(() => {
+                if (!isMouseOnBubble && !currentCardKey && !isInFooter) hideBubble();
+            }, 4500);
+        };
+
+        const dockRobotInFooter = () => {
+            if (isInFooter || isFooterTakingOff || isBlockedByOverlay()) return;
+            isInFooter = true;
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            contactBubbleActive = false;
+            hideBubble();
+
+            const en = getLang() === 'en';
+            footerRobotBtn.setAttribute('aria-label', en ? 'Back to top' : 'Revenir en haut');
+            footerRobotBubble.textContent = en ? FOOTER_END_EN : FOOTER_END_FR;
+            ragFab.classList.add('is-footer-docked');
+            positionFooterRobotToBars();
+
+            if (isReducedMotion()) {
+                footerRobotBtn.classList.remove('hidden');
+                return;
+            }
+
+            const fabRect = ragFab.getBoundingClientRect();
+            footerRobotBtn.style.opacity = '0';
+            footerRobotBtn.classList.remove('hidden');
+            const headEl = footerRobotBtn.querySelector('.footer-robot-head');
+            const headRect = (headEl || footerRobotBtn).getBoundingClientRect();
+            footerRobotBtn.classList.add('hidden');
+            footerRobotBtn.style.opacity = '';
+
+            const startX = fabRect.left + (fabRect.width - 60) / 2;
+            const startY = fabRect.top + (fabRect.height - 60) / 2;
+            const endX = headRect.left + (headRect.width - 60) / 2;
+            const endY = headRect.top + (headRect.height - 60) / 2;
+            const ctrlX = Math.min(startX, endX) - 90;
+            const ctrlY = (startY + endY) / 2 - 40;
+
+            cancelFooterFly();
+            footerFlyEl = createFlyHeadEl(false);
+            footerFlyEl.style.left = `${startX.toFixed(1)}px`;
+            footerFlyEl.style.top = `${startY.toFixed(1)}px`;
+            document.body.appendChild(footerFlyEl);
+
+            const t0 = performance.now();
+            const flyDur = 950;
+            const stepFlyIn = (now) => {
+                if (!isInFooter || isFooterTakingOff) {
+                    cancelFooterFly();
+                    return;
+                }
+                const t = Math.min(1, (now - t0) / flyDur);
+                const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                const inv = 1 - ease;
+                const x = inv * inv * startX + 2 * inv * ease * ctrlX + ease * ease * endX;
+                const y = inv * inv * startY + 2 * inv * ease * ctrlY + ease * ease * endY;
+                footerFlyEl.style.left = `${x.toFixed(1)}px`;
+                footerFlyEl.style.top = `${y.toFixed(1)}px`;
+                footerFlyEl.style.transform = `rotate(${(Math.sin(t * Math.PI) * -14).toFixed(1)}deg)`;
+                if (t < 1) {
+                    footerFlyRaf = requestAnimationFrame(stepFlyIn);
+                } else {
+                    cancelFooterFly();
+                    footerRobotBtn.classList.remove('hidden');
+                }
+            };
+            footerFlyRaf = requestAnimationFrame(stepFlyIn);
+        };
+
+        const undockRobotToTop = () => {
+            if (!isInFooter || isFooterTakingOff) return;
+            cancelFooterFly();
+            isInFooter = false;
+            footerRobotBtn.classList.add('hidden');
+            ragFab.classList.remove('is-footer-docked');
+            resetIdle();
+        };
+
+        const setFooterHoverState = (hovering) => {
+            if (isFooterTakingOff) return;
+            const en = getLang() === 'en';
+            footerRobotBubble.textContent = hovering
+                ? (en ? FOOTER_READY_EN : FOOTER_READY_FR)
+                : (en ? FOOTER_END_EN : FOOTER_END_FR);
+        };
+        footerRobotBtn.addEventListener('mouseenter', () => setFooterHoverState(true));
+        footerRobotBtn.addEventListener('focus', () => setFooterHoverState(true));
+        footerRobotBtn.addEventListener('mouseleave', () => setFooterHoverState(false));
+        footerRobotBtn.addEventListener('blur', () => setFooterHoverState(false));
+
+        footerRobotBtn.addEventListener('click', () => {
+            if (isFooterTakingOff) return;
+            isFooterTakingOff = true;
+            cancelFooterFly();
+
+            if (isReducedMotion()) {
+                footerRobotBtn.classList.add('hidden');
+                ragFab.classList.remove('is-footer-docked');
+                isInFooter = false;
+                isFooterTakingOff = false;
+                window.scrollTo({ top: 0, behavior: 'auto' });
+                showBackAtTopBubble();
+                resetIdle();
+                return;
+            }
+
+            const headEl = footerRobotBtn.querySelector('.footer-robot-head');
+            const headRect = (headEl || footerRobotBtn).getBoundingClientRect();
+            const fabRect = ragFab.getBoundingClientRect();
+            footerRobotBtn.classList.add('hidden');
+
+            const startX = headRect.left + (headRect.width - 60) / 2;
+            const startY = headRect.top + (headRect.height - 60) / 2;
+            const endX = fabRect.left + (fabRect.width - 60) / 2;
+            const endY = fabRect.top + (fabRect.height - 60) / 2;
+            const ctrlX = (startX + endX) / 2 + 60;
+            const ctrlY = Math.min(startY, endY) - 40;
+
+            footerFlyEl = createFlyHeadEl(true);
+            footerFlyEl.style.left = `${startX.toFixed(1)}px`;
+            footerFlyEl.style.top = `${startY.toFixed(1)}px`;
+            document.body.appendChild(footerFlyEl);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const t0 = performance.now();
+            const takeoffDur = 920;
+            const stepTakeoff = (now) => {
+                const t = Math.min(1, (now - t0) / takeoffDur);
+                const ease = 1 - Math.pow(1 - t, 3);
+                const inv = 1 - ease;
+                const x = inv * inv * startX + 2 * inv * ease * ctrlX + ease * ease * endX;
+                const y = inv * inv * startY + 2 * inv * ease * ctrlY + ease * ease * endY;
+                footerFlyEl.style.left = `${x.toFixed(1)}px`;
+                footerFlyEl.style.top = `${y.toFixed(1)}px`;
+                if (t < 1) {
+                    footerFlyRaf = requestAnimationFrame(stepTakeoff);
+                } else {
+                    cancelFooterFly();
+                    ragFab.classList.remove('is-footer-docked');
+                    isInFooter = false;
+                    isFooterTakingOff = false;
+                    showBackAtTopBubble();
+                    resetIdle();
+                }
+            };
+            footerFlyRaf = requestAnimationFrame(stepTakeoff);
+        });
+
+        const footerObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    dockRobotInFooter();
+                } else {
+                    undockRobotToTop();
+                }
+            });
+        }, { threshold: 0.35 });
+
+        footerObserver.observe(siteFooter);
+        window.addEventListener('resize', () => {
+            if (isInFooter && !isFooterTakingOff) {
+                positionFooterRobotToBars();
+            }
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // ANIMATIONS AU CHANGEMENT DE MODE (ROUGE/BLEU) ET DE LANGUE (FR/EN)
+    // ========================================================================
+    const THEME_MSGS_FR = ["Nouveau look !", "Ça me va bien, non ?"];
+    const THEME_MSGS_EN = ["New look!", "Looks good on me, right?"];
+
+    const getActiveRobotContext = () => {
+        const sp = document.getElementById('simple-splash');
+        const splashOpen = sp && !sp.classList.contains('hide') && sp.style.display !== 'none';
+        if (splashOpen) {
+            const comp = document.getElementById('splashCompanion');
+            const spBubble = document.getElementById('splashCompanionBubble');
+            if (comp) {
+                comp.classList.remove('is-sleeping');
+                return {
+                    mode: 'splash',
+                    headEl: comp.querySelector('.splash-robot-bob') || comp,
+                    setBubble: (msg) => {
+                        if (spBubble) spBubble.textContent = msg;
+                    }
+                };
+            }
+        }
+        if (isInFooter && footerRobotBtn && !footerRobotBtn.classList.contains('hidden')) {
+            return {
+                mode: 'footer',
+                headEl: footerRobotBtn.querySelector('.footer-robot-head') || footerRobotBtn,
+                setBubble: (msg) => {
+                    if (footerRobotBubble) footerRobotBubble.textContent = msg;
+                }
+            };
+        }
+        isSleeping = false;
+        ragFab.classList.remove('is-sleeping', 'is-yawning');
+        return {
+            mode: 'fab',
+            headEl: ragFab.querySelector('.rag-fab-icon') || ragFab,
+            setBubble: (msg) => {
+                if (guideMuted || (chatbox && !chatbox.classList.contains('hidden'))) return;
+                clearTimeout(hideTimer);
+                clearTimeout(contactNextTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                currentCardQuestion = '';
+                contactBubbleActive = false;
+                bubble.classList.remove('is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                bubble.classList.remove('hidden');
+                typeOrSetText(msg, !isReducedMotion());
+                hideTimer = setTimeout(() => {
+                    if (!isMouseOnBubble && !currentCardKey && !isInFooter) hideBubble();
+                }, 3600);
+            }
+        };
+    };
+
+    let themeAnimTimer = null;
+    const themeNodes = [];
+    const cleanupThemeAnim = () => {
+        clearTimeout(themeAnimTimer);
+        while (themeNodes.length) {
+            const n = themeNodes.pop();
+            if (n && n.parentNode) n.remove();
+        }
+        document.querySelectorAll('.robot-head-shaking').forEach((el) => el.classList.remove('robot-head-shaking'));
+    };
+
+    const playThemeChangeAnim = (isDark) => {
+        cleanupThemeAnim();
+        const ctx = getActiveRobotContext();
+        if (!ctx || !ctx.headEl) return;
+
+        const list = getLang() === 'en' ? THEME_MSGS_EN : THEME_MSGS_FR;
+        const msg = list[Math.floor(Math.random() * list.length)];
+        ctx.setBubble(msg);
+
+        if (isReducedMotion()) return;
+
+        const rect = ctx.headEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.42;
+        const col = isDark ? '#38bdf8' : '#ff4d4d';
+        const colLight = isDark ? '#bae6fd' : '#fecaca';
+
+        ctx.headEl.classList.add('robot-head-shaking');
+
+        const splashEl = document.createElement('div');
+        splashEl.className = 'robot-theme-splash';
+        splashEl.setAttribute('aria-hidden', 'true');
+        splashEl.style.left = `${cx.toFixed(1)}px`;
+        splashEl.style.top = `${cy.toFixed(1)}px`;
+        splashEl.innerHTML = `<svg viewBox="0 0 56 56" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="28" cy="28" r="18" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 5" />
+            <circle cx="28" cy="28" r="12" stroke="${colLight}" stroke-width="1.6" stroke-opacity="0.85" />
+        </svg>`;
+        document.body.appendChild(splashEl);
+        themeNodes.push(splashEl);
+
+        const dropAngles = [-2.4, -1.6, -0.8, 0.2, 0.9, 2.2];
+        dropAngles.forEach((ang, i) => {
+            const drop = document.createElement('span');
+            drop.className = 'robot-theme-drop';
+            drop.setAttribute('aria-hidden', 'true');
+            const dist = 16 + (i % 2) * 9;
+            drop.style.left = `${(cx - 3).toFixed(1)}px`;
+            drop.style.top = `${(cy - 3).toFixed(1)}px`;
+            drop.style.backgroundColor = i % 2 === 0 ? col : colLight;
+            drop.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+            drop.style.setProperty('--dy', `${(Math.sin(ang) * dist - 8).toFixed(1)}px`);
+            document.body.appendChild(drop);
+            themeNodes.push(drop);
+        });
+
+        themeAnimTimer = setTimeout(cleanupThemeAnim, 760);
+    };
+
+    let langAnimTimer = null;
+    let activeHatEl = null;
+    const cleanupLangAnim = () => {
+        clearTimeout(langAnimTimer);
+        if (activeHatEl) {
+            activeHatEl.remove();
+            activeHatEl = null;
+        }
+    };
+
+    const playLangChangeAnim = (newLang) => {
+        cleanupLangAnim();
+        const ctx = getActiveRobotContext();
+        if (!ctx || !ctx.headEl) return;
+
+        const isFr = newLang === 'fr';
+        ctx.setBubble(isFr ? 'Bonjour !' : 'Hello!');
+
+        const rect = ctx.headEl.getBoundingClientRect();
+        const hat = document.createElement('div');
+        hat.className = isReducedMotion() ? 'robot-lang-hat' : 'robot-lang-hat is-animated';
+        hat.setAttribute('aria-hidden', 'true');
+        hat.style.left = `${(rect.left + rect.width / 2).toFixed(1)}px`;
+        hat.style.top = `${(rect.top - 8).toFixed(1)}px`;
+        if (isReducedMotion()) {
+            hat.style.transform = 'translate(-50%, 0px)';
+        }
+
+        const accent = document.body.classList.contains('dark-theme') ? '#38bdf8' : '#ff4d4d';
+        hat.innerHTML = isFr
+            ? `<svg viewBox="0 0 40 26" width="40" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 4 L22 8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                <path d="M5 17 C6 8, 34 7, 36 16 C36 20, 28 22, 18 22 C9 22, 5 20, 5 17 Z" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+                <path d="M9 19 Q20 22 32 19" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+               </svg>`
+            : `<svg viewBox="0 0 40 26" width="40" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 18 C10 6, 30 6, 30 18 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.6"/>
+                <rect x="10" y="15" width="20" height="3" fill="${accent}"/>
+                <path d="M4 19 Q20 23 36 19" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+               </svg>`;
+
+        document.body.appendChild(hat);
+        activeHatEl = hat;
+
+        langAnimTimer = setTimeout(() => {
+            if (activeHatEl) {
+                activeHatEl.style.transition = 'opacity 0.25s ease';
+                activeHatEl.style.opacity = '0';
+                setTimeout(cleanupLangAnim, 260);
+            }
+        }, 3000);
+    };
+
+    let prevIsDark = document.body.classList.contains('dark-theme');
+    const themeClassObserver = new MutationObserver(() => {
+        const nextIsDark = document.body.classList.contains('dark-theme');
+        if (nextIsDark !== prevIsDark) {
+            prevIsDark = nextIsDark;
+            playThemeChangeAnim(nextIsDark);
+        }
+    });
+    themeClassObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    let prevDocLang = getLang();
+    const handleLangChanged = () => {
+        const nextLang = getLang();
+        if (nextLang !== prevDocLang) {
+            prevDocLang = nextLang;
+            playLangChangeAnim(nextLang);
+        }
+    };
+    window.addEventListener('portfolio-lang-changed', handleLangChanged);
+    const langAttrObserver = new MutationObserver(handleLangChanged);
+    langAttrObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    // ========================================================================
+    // LECTURE DU CV AVEC LIVRE VERT (#cvFullModal)
+    // ========================================================================
+    const cvFullModal = document.getElementById('cvFullModal');
+    if (cvFullModal) {
+        const CV_READ_MSGS_FR = [
+            "Ah, le CV de Steve ! Lisons ensemble.",
+            "Apprenti Data & IA chez Thales, intéressant !",
+            "RAG, LLM, MCP il connaît mes secrets.",
+            "Il recherche un CDI dès octobre 2027.",
+            "Il vous plaît ? Cliquez sur Télécharger !"
+        ];
+        const CV_READ_MSGS_EN = [
+            "Ah, Steve's CV! Let's read together.",
+            "Data & AI apprentice at Thales, interesting!",
+            "RAG, LLM, MCP—he knows my secrets.",
+            "He's looking for a permanent contract from October 2027.",
+            "Like it? Click Download!"
+        ];
+
+        let cvPhraseIdx = 0;
+        let cvShowTimer = null;
+        let cvPauseTimer = null;
+        let cvReactionTimer = null;
+
+        const clearCvTimers = () => {
+            clearTimeout(cvShowTimer);
+            clearTimeout(cvPauseTimer);
+            clearTimeout(cvReactionTimer);
+        };
+
+        const showCvBubbleMsg = (msg, visibleMs = 5000, onDone = null) => {
+            if (!isReadingCv || guideMuted || isTouchOrMobile()) return;
+            clearTimeout(hideTimer);
+            clearTimeout(contactNextTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            currentCardQuestion = '';
+            contactBubbleActive = false;
+            bubble.classList.remove('is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            bubble.classList.add('is-reading-cv');
+            bubble.classList.remove('hidden');
+            typeOrSetText(msg, !isReducedMotion());
+
+            cvShowTimer = setTimeout(() => {
+                if (!isReadingCv) return;
+                hideBubble();
+                if (onDone) onDone();
+            }, visibleMs);
+        };
+
+        const scheduleNextCvPhrase = () => {
+            if (!isReadingCv) return;
+            const list = getLang() === 'en' ? CV_READ_MSGS_EN : CV_READ_MSGS_FR;
+            const msg = list[cvPhraseIdx % list.length];
+            cvPhraseIdx += 1;
+            showCvBubbleMsg(msg, 5000, () => {
+                if (!isReadingCv) return;
+                cvPauseTimer = setTimeout(scheduleNextCvPhrase, 6000);
+            });
+        };
+
+        const startCvReading = () => {
+            if (isReadingCv) return;
+            isReadingCv = true;
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            ragFab.classList.add('is-reading-cv');
+            bubble.classList.add('is-reading-cv');
+            cvPhraseIdx = 0;
+            scheduleNextCvPhrase();
+        };
+
+        const stopCvReading = () => {
+            if (!isReadingCv) return;
+            if (!isReducedMotion()) {
+                const bookEl = ragFab.querySelector('.rag-cv-book');
+                const bRect = (bookEl || ragFab).getBoundingClientRect();
+                const pof = document.createElement('span');
+                pof.className = 'rag-cv-pof';
+                pof.setAttribute('aria-hidden', 'true');
+                pof.textContent = getLang() === 'en' ? 'Poof!' : 'Pof !';
+                pof.style.left = `${(bRect.left + bRect.width / 2).toFixed(1)}px`;
+                pof.style.top = `${(bRect.top + bRect.height / 2).toFixed(1)}px`;
+                document.body.appendChild(pof);
+                setTimeout(() => pof.remove(), 580);
+            }
+            isReadingCv = false;
+            clearCvTimers();
+            ragFab.classList.remove('is-reading-cv', 'is-cv-zoom', 'is-cv-download');
+            bubble.classList.remove('is-reading-cv');
+            hideBubble();
+            resetIdle();
+        };
+
+        const triggerCvReaction = (cls, msgFr, msgEn, durMs = 3500) => {
+            if (!isReadingCv) return;
+            clearCvTimers();
+            ragFab.classList.remove('is-cv-zoom', 'is-cv-download');
+            ragFab.classList.add(cls);
+            cvReactionTimer = setTimeout(() => {
+                ragFab.classList.remove(cls);
+            }, 1800);
+
+            const msg = getLang() === 'en' ? msgEn : msgFr;
+            showCvBubbleMsg(msg, durMs, () => {
+                if (!isReadingCv) return;
+                cvPauseTimer = setTimeout(scheduleNextCvPhrase, 6000);
+            });
+        };
+
+        const cvZoomIn = document.getElementById('cvZoomIn');
+        const cvZoomOut = document.getElementById('cvZoomOut');
+        const cvFullImg = document.getElementById('cvFullImg');
+        const cvDlBtn = cvFullModal.querySelector('.cv-preview-btn--dl');
+
+        if (cvZoomIn) cvZoomIn.addEventListener('click', () => triggerCvReaction('is-cv-zoom', 'On voit mieux !', 'Much clearer!'));
+        if (cvZoomOut) cvZoomOut.addEventListener('click', () => triggerCvReaction('is-cv-zoom', 'On voit mieux !', 'Much clearer!'));
+        if (cvFullImg) cvFullImg.addEventListener('dblclick', () => triggerCvReaction('is-cv-zoom', 'On voit mieux !', 'Much clearer!'));
+        if (cvDlBtn) cvDlBtn.addEventListener('click', () => triggerCvReaction('is-cv-download', 'Excellent choix, bonne lecture !', 'Excellent choice, enjoy reading!', 4000));
+
+        const cvObserver = new MutationObserver(() => {
+            const isOpen = !cvFullModal.classList.contains('hidden');
+            if (isOpen && !isReadingCv) {
+                startCvReading();
+            } else if (!isOpen && isReadingCv) {
+                stopCvReading();
+            }
+        });
+        cvObserver.observe(cvFullModal, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // ========================================================================
+    // VISITE DU ROBOT SUR LES BOUTONS FLOTTANTS GITHUB & LINKEDIN (DESKTOP)
+    // ========================================================================
+    const ghFloatBtn = document.getElementById('github-btn');
+    const liFloatBtn = document.getElementById('linkedin-btn');
+    const mailFloatBtn = document.getElementById('mail-btn');
+    if (ghFloatBtn || liFloatBtn || mailFloatBtn) {
+        const GH_MSG_FR = "51 dépôts à explorer, venez voir son code !";
+        const GH_MSG_EN = "51 repositories to explore, come check out his code!";
+        const LI_MSG_FR = "Connectez-vous avec Steve !";
+        const LI_MSG_EN = "Connect with Steve!";
+        const MAIL_MSG_FR = "Écrivez-lui à antonsteve05@gmail.com !";
+        const MAIL_MSG_EN = "Email him at antonsteve05@gmail.com!";
+
+        let socialHoverTimer = null;
+        let socialReturnTimer = null;
+        let socialCleanupTimer = null;
+        let socialFxTimer = null;
+        let visitorEl = null;
+        let reducedBubbleEl = null;
+        let currentSocialMode = null;
+
+        const clearSocialParticles = () => {
+            clearInterval(socialFxTimer);
+            socialFxTimer = null;
+        };
+
+        const spawnSocialParticle = (mode) => {
+            if (!visitorEl || isReducedMotion()) return;
+            const vRect = visitorEl.getBoundingClientRect();
+            const p = document.createElement('span');
+            p.setAttribute('aria-hidden', 'true');
+            if (mode === 'github') {
+                p.className = 'rag-social-float';
+                p.textContent = Math.random() < 0.5 ? '</>' : '{ }';
+                p.style.left = `${(vRect.left + (Math.random() < 0.5 ? -8 : vRect.width - 4)).toFixed(1)}px`;
+                p.style.top = `${(vRect.top + 10 + Math.random() * 24).toFixed(1)}px`;
+            } else if (mode === 'mail') {
+                p.className = 'rag-social-float';
+                p.textContent = Math.random() < 0.5 ? '@' : '✉';
+                p.style.left = `${(vRect.left + 8 + Math.random() * (vRect.width - 16)).toFixed(1)}px`;
+                p.style.top = `${(vRect.top + 6).toFixed(1)}px`;
+            } else {
+                p.className = 'rag-social-plus1';
+                p.textContent = '+1';
+                p.style.left = `${(vRect.left + 8 + Math.random() * (vRect.width - 16)).toFixed(1)}px`;
+                p.style.top = `${(vRect.top + 6).toFixed(1)}px`;
+            }
+            p.style.setProperty('--fx', `${((Math.random() - 0.5) * 20).toFixed(1)}px`);
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1220);
+        };
+
+        const createVisitorEl = () => {
+            const el = document.createElement('div');
+            el.className = 'rag-social-visitor';
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = `<svg class="rag-social-visitor-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-sv-github">
+                    <path d="M8 28 C8 10, 56 10, 56 28 L54 49 Q32 54 10 49 Z" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                </g>
+                <line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <circle class="rag-sv-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" />
+                <rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+                <rect class="rag-sv-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                <rect class="rag-sv-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                <g class="rag-sv-github">
+                    <rect x="20" y="25" width="11" height="9" rx="2.5" stroke="#38bdf8" stroke-width="2" fill="rgba(15,23,42,0.5)" />
+                    <rect x="33" y="25" width="11" height="9" rx="2.5" stroke="#38bdf8" stroke-width="2" fill="rgba(15,23,42,0.5)" />
+                    <line x1="31" y1="29.5" x2="33" y2="29.5" stroke="#38bdf8" stroke-width="2" />
+                </g>
+                <path d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />
+                <g class="rag-sv-linkedin">
+                    <polygon points="32,47 28.5,52 32,63 35.5,52" fill="#0a66c2" stroke="#7dd3fc" stroke-width="1.2" stroke-linejoin="round" />
+                    <g class="rag-sv-hand">
+                        <path d="M50 42 L60 46" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                        <circle cx="61" cy="46.5" r="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                    </g>
+                </g>
+                <g class="rag-sv-mail">
+                    <rect class="rag-sv-letter" x="19" y="45" width="26" height="14" rx="2" fill="#fefce8" stroke="#fde047" stroke-width="1.2" />
+                    <rect x="16" y="49" width="32" height="18" rx="3" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.8" />
+                    <path d="M17 50 L32 60 L47 50" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+            </svg><div class="rag-social-bubble"></div>`;
+            return el;
+        };
+
+        const cleanupReducedBubble = () => {
+            if (reducedBubbleEl) {
+                reducedBubbleEl.remove();
+                reducedBubbleEl = null;
+            }
+        };
+
+        const finishSocialVisit = () => {
+            clearSocialParticles();
+            clearTimeout(socialCleanupTimer);
+            cleanupReducedBubble();
+            currentSocialMode = null;
+            if (isReducedMotion()) {
+                isSocialVisiting = false;
+                return;
+            }
+            if (!visitorEl) {
+                ragFab.classList.remove('is-social-visiting');
+                isSocialVisiting = false;
+                return;
+            }
+            const fabRect = ragFab.getBoundingClientRect();
+            visitorEl.style.left = `${fabRect.left.toFixed(1)}px`;
+            visitorEl.style.top = `${fabRect.top.toFixed(1)}px`;
+            const b = visitorEl.querySelector('.rag-social-bubble');
+            if (b) b.style.opacity = '0';
+            socialCleanupTimer = setTimeout(() => {
+                if (visitorEl) {
+                    visitorEl.remove();
+                    visitorEl = null;
+                }
+                ragFab.classList.remove('is-social-visiting');
+                isSocialVisiting = false;
+                resetIdle();
+            }, 520);
+        };
+
+        const computeSocialSpot = (btn, card) => {
+            const btnRect = btn.getBoundingClientRect();
+            const cardRect = (card && !card.classList.contains('hidden')) ? card.getBoundingClientRect() : btnRect;
+            const robotW = 64;
+            const robotH = 64;
+            const gap = 16;
+            const bubbleH = 54;
+
+            // 1. À droite de la carte d'aperçu, à hauteur du bouton survolé
+            const rightLeft = cardRect.right + gap;
+            if (rightLeft + robotW <= window.innerWidth - 8) {
+                const top = Math.max(bubbleH + 8, Math.min(window.innerHeight - robotH - 8, btnRect.top + btnRect.height / 2 - robotH / 2));
+                return { left: rightLeft, top };
+            }
+
+            // 2. Sinon au-dessus de la carte
+            const aboveTop = cardRect.top - gap - robotH;
+            if (aboveTop >= bubbleH + 8) {
+                const left = Math.max(8, Math.min(window.innerWidth - robotW - 8, cardRect.left + cardRect.width / 2 - robotW / 2));
+                return { left, top: aboveTop };
+            }
+
+            // 3. Sinon pas assez de place : ne pas afficher le robot
+            return null;
+        };
+
+        const startSocialVisit = (btn, card, mode) => {
+            if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter || isFooterTakingOff) return;
+            clearTimeout(socialReturnTimer);
+            clearTimeout(socialCleanupTimer);
+
+            const spot = computeSocialSpot(btn, card);
+            if (!spot) {
+                if (visitorEl) finishSocialVisit();
+                return;
+            }
+
+            isSocialVisiting = true;
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            currentSocialMode = mode;
+            const en = getLang() === 'en';
+            const msg = mode === 'github'
+                ? (en ? GH_MSG_EN : GH_MSG_FR)
+                : (mode === 'mail' ? (en ? MAIL_MSG_EN : MAIL_MSG_FR) : (en ? LI_MSG_EN : LI_MSG_FR));
+
+            if (isReducedMotion()) {
+                cleanupReducedBubble();
+                reducedBubbleEl = document.createElement('div');
+                reducedBubbleEl.className = 'rag-social-reduced-bubble';
+                reducedBubbleEl.setAttribute('aria-hidden', 'true');
+                reducedBubbleEl.textContent = msg;
+                reducedBubbleEl.style.left = `${Math.min(window.innerWidth - 235, spot.left).toFixed(1)}px`;
+                reducedBubbleEl.style.top = `${Math.max(8, spot.top).toFixed(1)}px`;
+                document.body.appendChild(reducedBubbleEl);
+                return;
+            }
+
+            if (!visitorEl) {
+                const fabRect = ragFab.getBoundingClientRect();
+                ragFab.classList.add('is-social-visiting');
+                visitorEl = createVisitorEl();
+                visitorEl.style.left = `${fabRect.left.toFixed(1)}px`;
+                visitorEl.style.top = `${fabRect.top.toFixed(1)}px`;
+                document.body.appendChild(visitorEl);
+                void visitorEl.offsetWidth;
+            }
+
+            visitorEl.classList.toggle('is-github', mode === 'github');
+            visitorEl.classList.toggle('is-linkedin', mode === 'linkedin');
+            visitorEl.classList.toggle('is-mail', mode === 'mail');
+            const b = visitorEl.querySelector('.rag-social-bubble');
+            if (b) {
+                b.style.opacity = '1';
+                b.textContent = msg;
+                // Éviter que la bulle centrée ne dépasse à droite de l'écran
+                const maxBubbleRight = window.innerWidth - 8;
+                const estHalf = 112;
+                const center = spot.left + 32;
+                if (center + estHalf > maxBubbleRight) {
+                    b.style.left = 'auto';
+                    b.style.right = '0';
+                    b.style.transform = 'none';
+                } else {
+                    b.style.left = '50%';
+                    b.style.right = 'auto';
+                    b.style.transform = 'translateX(-50%)';
+                }
+            }
+            visitorEl.style.left = `${spot.left.toFixed(1)}px`;
+            visitorEl.style.top = `${spot.top.toFixed(1)}px`;
+
+            clearSocialParticles();
+            setTimeout(() => {
+                if (isSocialVisiting && currentSocialMode === mode) {
+                    spawnSocialParticle(mode);
+                    socialFxTimer = setInterval(() => {
+                        if (isSocialVisiting && currentSocialMode === mode) {
+                            spawnSocialParticle(mode);
+                        }
+                    }, 420);
+                }
+            }, 380);
+        };
+
+        const bindSocialHover = (btn, card, mode) => {
+            if (!btn) return;
+            const onEnter = () => {
+                if (isTouchOrMobile()) return;
+                clearTimeout(socialHoverTimer);
+                clearTimeout(socialReturnTimer);
+                socialHoverTimer = setTimeout(() => {
+                    // Attendre la fin de l'ouverture de la carte d'aperçu
+                    setTimeout(() => {
+                        startSocialVisit(btn, card, mode);
+                    }, 180);
+                }, 300);
+            };
+            const onLeave = () => {
+                if (isTouchOrMobile()) return;
+                clearTimeout(socialHoverTimer);
+                clearTimeout(socialReturnTimer);
+                socialReturnTimer = setTimeout(finishSocialVisit, 1000);
+            };
+            btn.addEventListener('mouseenter', onEnter);
+            btn.addEventListener('mouseleave', onLeave);
+            if (card) {
+                card.addEventListener('mouseenter', () => {
+                    if (isTouchOrMobile()) return;
+                    clearTimeout(socialReturnTimer);
+                });
+                card.addEventListener('mouseleave', onLeave);
+            }
+        };
+
+        bindSocialHover(ghFloatBtn, document.getElementById('githubPreviewCard'), 'github');
+        bindSocialHover(liFloatBtn, document.getElementById('linkedinPreviewCard'), 'linkedin');
+        bindSocialHover(mailFloatBtn, null, 'mail');
+    }
+
+    // ========================================================================
+    // LOUPE & MINI-ÉCRAN SUR LES BOUTONS PROJETS & "ACCÉDER À MON GITHUB"
+    // ========================================================================
+    let loupeHoverTimer = null;
+    let loupeClickTimer = null;
+
+    const clearLoupeClasses = () => {
+        ragFab.classList.remove('is-loupe-main', 'is-loupe-github', 'is-loupe-demo', 'is-loupe-click');
+    };
+
+    const showLoupeBubble = (msg) => {
+        if (guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+        clearTimeout(hideTimer);
+        clearTimeout(contactNextTimer);
+        clearTimeout(cardHoverTimer);
+        clearTimeout(cardLeaveTimer);
+        currentVisibleKey = null;
+        currentCardKey = null;
+        currentCardQuestion = '';
+        contactBubbleActive = false;
+        bubble.classList.remove('is-avoiding-card');
+        if (moreBtn) moreBtn.classList.add('hidden');
+        if (actionLink) actionLink.classList.add('hidden');
+        bubble.classList.remove('hidden');
+        typeOrSetText(msg, !isReducedMotion());
+    };
+
+    const getShortProjectName = (card) => {
+        if (!card) return '';
+        const titleEl = card.querySelector('.project-mini-title, h4, h3');
+        let raw = titleEl ? titleEl.textContent.trim() : '';
+        if (!raw) return '';
+        if (raw.length > 26) {
+            const cut = raw.split(/\s*[—–:]\s*/)[0].trim();
+            raw = cut.length >= 4 ? cut : raw;
+        }
+        return raw.length > 26 ? `${raw.slice(0, 24).trim()}…` : raw;
+    };
+
+    const mainGithubCta = document.querySelector('.github-btn-container .github-btn');
+    if (mainGithubCta) {
+        mainGithubCta.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+            clearTimeout(loupeHoverTimer);
+            clearTimeout(loupeClickTimer);
+            loupeHoverTimer = setTimeout(() => {
+                if (isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                if (isSleeping) {
+                    isSleeping = false;
+                    ragFab.classList.remove('is-sleeping', 'is-yawning');
+                }
+                clearLoupeClasses();
+                ragFab.classList.add('is-loupe-main');
+                const msg = getLang() === 'en'
+                    ? "I'm curious, let's take a look!"
+                    : "Je suis curieux, allons jeter un œil !";
+                showLoupeBubble(msg);
+            }, 200);
+        });
+        mainGithubCta.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            clearTimeout(loupeHoverTimer);
+            clearTimeout(loupeClickTimer);
+            clearLoupeClasses();
+            hideBubble();
+        });
+        mainGithubCta.addEventListener('click', () => {
+            if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+            ragFab.classList.add('is-loupe-main', 'is-loupe-click');
+            showLoupeBubble(getLang() === 'en' ? "Let's go!" : "C'est parti !");
+            clearTimeout(loupeClickTimer);
+            loupeClickTimer = setTimeout(() => {
+                clearLoupeClasses();
+                hideBubble();
+            }, 1300);
+        });
+    }
+
+    const bindProjectCardButtons = () => {
+        document.querySelectorAll('.projects-outer-section .project-mini-card, .projects-outer-section .dashboard-card').forEach((card) => {
+            card.querySelectorAll('.project-mini-links a').forEach((link) => {
+                if (link.dataset.ragLoupeBound === 'true') return;
+                const txt = (link.textContent || '').trim().toLowerCase();
+                const isGh = link.classList.contains('link-github') || txt.includes('github');
+                const isDemo = !isGh && (link.classList.contains('link-site') || /démo|demo|jouer|play|site/.test(txt));
+                if (!isGh && !isDemo) return;
+                link.dataset.ragLoupeBound = 'true';
+
+                link.addEventListener('mouseenter', () => {
+                    if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                    clearTimeout(loupeHoverTimer);
+                    clearTimeout(loupeClickTimer);
+                    clearTimeout(cardHoverTimer);
+                    clearTimeout(cardLeaveTimer);
+                    loupeHoverTimer = setTimeout(() => {
+                        if (isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                        if (isSleeping) {
+                            isSleeping = false;
+                            ragFab.classList.remove('is-sleeping', 'is-yawning');
+                        }
+                        clearLoupeClasses();
+                        ragFab.classList.add(isGh ? 'is-loupe-github' : 'is-loupe-demo');
+                        const name = getShortProjectName(card) || (getLang() === 'en' ? 'this project' : 'ce projet');
+                        const msg = isGh
+                            ? (getLang() === 'en' ? `Let's check out the code for ${name}!` : `Allons jeter un œil au code de ${name} !`)
+                            : (getLang() === 'en' ? `I'm curious, let's see ${name} in action!` : `Je suis curieux, voyons ${name} en action !`);
+                        showLoupeBubble(msg);
+                    }, 200);
+                });
+
+                link.addEventListener('mouseleave', () => {
+                    if (isTouchOrMobile()) return;
+                    clearTimeout(loupeHoverTimer);
+                    clearTimeout(loupeClickTimer);
+                    clearLoupeClasses();
+                    if (isMouseOnCard && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                        const cardKey = getCardKey(card);
+                        if (cardKey) {
+                            showCardBubble(card, cardKey);
+                            return;
+                        }
+                    }
+                    hideBubble();
+                });
+
+                link.addEventListener('click', () => {
+                    if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                    ragFab.classList.add(isGh ? 'is-loupe-github' : 'is-loupe-demo', 'is-loupe-click');
+                    showLoupeBubble(getLang() === 'en' ? "Let's go!" : "C'est parti !");
+                    clearTimeout(loupeClickTimer);
+                    loupeClickTimer = setTimeout(() => {
+                        clearLoupeClasses();
+                        hideBubble();
+                    }, 1200);
+                });
+            });
+        });
+    };
+
+    bindProjectCardButtons();
+
+    // ========================================================================
+    // PLUIE DE RUBANS DE CERTIFICATION (#certifications)
+    // ========================================================================
+    const certSection = document.getElementById('certifications');
+    if (certSection && 'IntersectionObserver' in window) {
+        let isInCertSection = false;
+        let lastCertRainAt = 0;
+
+        const createCertRibbonEl = (isPurple, sizePx) => {
+            const el = document.createElement('div');
+            el.className = 'rag-cert-ribbon';
+            el.setAttribute('aria-hidden', 'true');
+            el.style.width = `${sizePx}px`;
+            el.style.height = `${Math.round(sizePx * 1.15)}px`;
+            const mainCol = isPurple ? '#a855f7' : '#facc15';
+            const darkCol = isPurple ? '#7e22ce' : '#ca8a04';
+            const centerCol = isPurple ? '#fde047' : '#9333ea';
+            el.innerHTML = `<svg viewBox="0 0 26 30" width="${sizePx}" height="${Math.round(sizePx * 1.15)}" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 16 L6 28 L11 25 L13 28 L13 16 Z" fill="${darkCol}" />
+                <path d="M13 16 L13 28 L15 25 L20 28 L17 16 Z" fill="${mainCol}" />
+                <circle cx="13" cy="11" r="7.5" fill="${mainCol}" stroke="${centerCol}" stroke-width="1.8" />
+                <circle cx="13" cy="11" r="3.2" fill="${centerCol}" />
+            </svg>`;
+            return el;
+        };
+
+        const triggerCertRain = () => {
+            if (isBlockedByOverlay() || isReadingCv || isInFooter || isSocialVisiting) return;
+            ragFab.classList.add('has-cert-medal');
+
+            const now = Date.now();
+            if (now - lastCertRainAt < 30000) return;
+            lastCertRainAt = now;
+
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            shownSections.add('certifications');
+            if (!guideMuted) {
+                clearTimeout(hideTimer);
+                currentVisibleKey = 'certifications';
+                currentCardKey = null;
+                currentCardQuestion = '';
+                contactBubbleActive = false;
+                bubble.classList.remove('is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                bubble.classList.remove('hidden');
+                typeOrSetText(GUIDE_MESSAGES[getLang()].certifications, !isReducedMotion());
+                hideTimer = setTimeout(() => {
+                    if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                }, 5500);
+            }
+
+            if (isReducedMotion()) return;
+
+            ragFab.classList.add('is-cert-lookup');
+            setTimeout(() => {
+                ragFab.classList.remove('is-cert-lookup');
+                ragFab.classList.add('is-cert-startle');
+            }, 340);
+            setTimeout(() => {
+                ragFab.classList.remove('is-cert-startle');
+                ragFab.classList.add('is-cert-happy');
+            }, 680);
+            setTimeout(() => {
+                ragFab.classList.remove('is-cert-happy');
+            }, 3000);
+
+            const fabRect = ragFab.getBoundingClientRect();
+            const fabCenterX = fabRect.left + fabRect.width / 2;
+            const count = isTouchOrMobile() ? 8 : 15;
+
+            for (let i = 0; i < count; i++) {
+                const size = 20 + Math.floor(Math.random() * 11);
+                const isPurple = i % 2 === 0;
+                const ribbon = createCertRibbonEl(isPurple, size);
+                const offsetX = (Math.random() - 0.5) * 110;
+                const startX = Math.max(8, Math.min(window.innerWidth - size - 4, fabCenterX - size / 2 + offsetX));
+                const startY = -36 - Math.random() * 60;
+                ribbon.style.left = `${startX.toFixed(1)}px`;
+                ribbon.style.top = `${startY.toFixed(1)}px`;
+                document.body.appendChild(ribbon);
+
+                const sway = (Math.random() - 0.5) * 44;
+                const rot = (Math.random() - 0.5) * 420;
+                const nearHead = Math.abs(startX - fabCenterX) < 34 && i % 3 === 0;
+                const fallDist = fabRect.bottom + 110 + Math.random() * 70;
+                const dur = 2200 + Math.random() * 650;
+                const delay = i * 85;
+
+                const keyframes = nearHead
+                    ? [
+                        { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 0.95 },
+                        { transform: `translate(${(sway * 0.4).toFixed(1)}px, ${(fabRect.top - startY - 6).toFixed(1)}px) rotate(${(rot * 0.4).toFixed(0)}deg)`, opacity: 1, offset: 0.42 },
+                        { transform: `translate(${(sway * 0.7).toFixed(1)}px, ${(fabRect.top - startY - 34).toFixed(1)}px) rotate(${(rot * 0.65).toFixed(0)}deg)`, opacity: 1, offset: 0.56 },
+                        { transform: `translate(${sway.toFixed(1)}px, ${fallDist.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)`, opacity: 0 }
+                    ]
+                    : [
+                        { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 0.95 },
+                        { transform: `translate(${(sway * 0.5).toFixed(1)}px, ${(fallDist * 0.5).toFixed(1)}px) rotate(${(rot * 0.5).toFixed(0)}deg)`, opacity: 1, offset: 0.55 },
+                        { transform: `translate(${sway.toFixed(1)}px, ${fallDist.toFixed(1)}px) rotate(${rot.toFixed(0)}deg)`, opacity: 0 }
+                    ];
+
+                const anim = ribbon.animate(keyframes, {
+                    duration: dur,
+                    delay,
+                    easing: 'ease-in-out',
+                    fill: 'forwards'
+                });
+                anim.onfinish = () => ribbon.remove();
+            }
+        };
+
+        const certObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    if (!isInCertSection) {
+                        isInCertSection = true;
+                        triggerCertRain();
+                    }
+                } else if (isInCertSection) {
+                    isInCertSection = false;
+                    ragFab.classList.remove('has-cert-medal', 'is-cert-lookup', 'is-cert-startle', 'is-cert-happy');
+                }
+            });
+        }, { threshold: 0.05 });
+
+        certObserver.observe(certSection);
+    }
+
+    // ========================================================================
+    // TOUR DE KART AUTOUR DE LA CARTE "JEUX VIDÉO"
+    // ========================================================================
+    const videoGamesTitle = document.querySelector('[data-translate="interest-videogames-title"]');
+    const videoGamesCard = videoGamesTitle ? videoGamesTitle.closest('.interest-card') : null;
+
+    if (videoGamesCard) {
+        let isKartBusy = false;
+        let isHoveringMario = false;
+        let kartCooldownUntil = 0;
+
+        const createKartEl = (isRival = false) => {
+            const el = document.createElement('div');
+            el.className = isRival ? 'rag-kart-racer rag-kart-racer--rival' : 'rag-kart-racer';
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = `<svg class="rag-kart-svg" viewBox="0 0 46 46" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="8" width="9" height="5" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                <rect x="8" y="33" width="9" height="5" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                <rect x="29" y="8" width="9" height="5" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                <rect x="29" y="33" width="9" height="5" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                <path class="rag-kart-body" d="M6 15 L33 13 L42 20 L42 26 L33 33 L6 31 Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="13" y="16" width="16" height="14" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="1.4"/>
+                <path class="rag-kart-helmet" d="M14 21 C14 13, 28 13, 28 21 Z" stroke="#ffffff" stroke-width="1.3"/>
+                <rect x="21" y="18" width="7" height="5" rx="2" fill="#090d16" stroke="#bae6fd" stroke-width="1"/>
+            </svg>`;
+            return el;
+        };
+
+        const getRoundedPerimeterPoint = (rect, t, inset = 24) => {
+            const left = rect.left + inset;
+            const top = rect.top + inset;
+            const width = Math.max(40, rect.width - inset * 2);
+            const height = Math.max(40, rect.height - inset * 2);
+            const r = Math.min(14, width / 4, height / 4);
+
+            const topLen = width - 2 * r;
+            const rightLen = height - 2 * r;
+            const botLen = topLen;
+            const leftLen = rightLen;
+            const arcLen = (Math.PI * r) / 2;
+            const total = topLen + rightLen + botLen + leftLen + 4 * arcLen;
+            let d = (t % 1) * total;
+
+            if (d < topLen) return { x: left + r + d, y: top, angle: 0, drift: false };
+            d -= topLen;
+            if (d < arcLen) {
+                const a = -Math.PI / 2 + (d / arcLen) * (Math.PI / 2);
+                return { x: left + width - r + Math.cos(a) * r, y: top + r + Math.sin(a) * r, angle: (a + Math.PI / 2) * (180 / Math.PI), drift: true };
+            }
+            d -= arcLen;
+            if (d < rightLen) return { x: left + width, y: top + r + d, angle: 90, drift: false };
+            d -= rightLen;
+            if (d < arcLen) {
+                const a = (d / arcLen) * (Math.PI / 2);
+                return { x: left + width - r + Math.cos(a) * r, y: top + height - r + Math.sin(a) * r, angle: (a + Math.PI / 2) * (180 / Math.PI), drift: true };
+            }
+            d -= arcLen;
+            if (d < botLen) return { x: left + width - r - d, y: top + height, angle: 180, drift: false };
+            d -= botLen;
+            if (d < arcLen) {
+                const a = Math.PI / 2 + (d / arcLen) * (Math.PI / 2);
+                return { x: left + r + Math.cos(a) * r, y: top + height - r + Math.sin(a) * r, angle: (a + Math.PI / 2) * (180 / Math.PI), drift: true };
+            }
+            d -= arcLen;
+            if (d < leftLen) return { x: left, y: top + height - r - d, angle: 270, drift: false };
+            d -= leftLen;
+            const a = Math.PI + (d / arcLen) * (Math.PI / 2);
+            return { x: left + r + Math.cos(a) * r, y: top + r + Math.sin(a) * r, angle: (a + Math.PI / 2) * (180 / Math.PI), drift: true };
+        };
+
+        const spawnKartFx = (x, y, drift) => {
+            const smoke = document.createElement('span');
+            smoke.className = 'rag-kart-smoke';
+            smoke.style.left = `${(x - 4).toFixed(1)}px`;
+            smoke.style.top = `${(y - 4).toFixed(1)}px`;
+            document.body.appendChild(smoke);
+            setTimeout(() => smoke.remove(), 520);
+
+            if (drift) {
+                const spark = document.createElement('span');
+                spark.className = 'rag-kart-spark';
+                spark.style.left = `${(x - 2).toFixed(1)}px`;
+                spark.style.top = `${(y - 2).toFixed(1)}px`;
+                spark.style.setProperty('--sx', `${((Math.random() - 0.5) * 24).toFixed(1)}px`);
+                spark.style.setProperty('--sy', `${((Math.random() - 0.5) * 24).toFixed(1)}px`);
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 360);
+            }
+        };
+
+        const startKartRace = () => {
+            if (isKartBusy || Date.now() < kartCooldownUntil || isBlockedByOverlay() || isReadingCv || isInFooter || isSocialVisiting) return;
+            isKartBusy = true;
+
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(cardHoverTimer);
+            clearTimeout(cardLeaveTimer);
+
+            const msg = getLang() === 'en' ? "First place! Steve loves video games!" : "Premier ! Steve adore les jeux vidéo !";
+
+            if (isReducedMotion()) {
+                const cRect = videoGamesCard.getBoundingClientRect();
+                ragFab.classList.add('is-kart-racing');
+                const kart = createKartEl();
+                kart.style.left = `${(cRect.right - 22).toFixed(1)}px`;
+                kart.style.top = `${(cRect.top - 22).toFixed(1)}px`;
+                document.body.appendChild(kart);
+
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(msg, false);
+
+                setTimeout(() => {
+                    kart.remove();
+                    ragFab.classList.remove('is-kart-racing');
+                    hideBubble();
+                    isKartBusy = false;
+                    kartCooldownUntil = Date.now() + 2000;
+                }, 2500);
+                return;
+            }
+
+            const fabRect = ragFab.getBoundingClientRect();
+            const cRect0 = videoGamesCard.getBoundingClientRect();
+            const startPt = getRoundedPerimeterPoint(cRect0, 0, 24);
+            const rivalStartPt = getRoundedPerimeterPoint(cRect0, 0.97, 40);
+
+            ragFab.classList.add('is-kart-racing');
+            const kart = createKartEl(false);
+            kart.style.left = `${(fabRect.left + 9).toFixed(1)}px`;
+            kart.style.top = `${(fabRect.top + 9).toFixed(1)}px`;
+            document.body.appendChild(kart);
+
+            const rivalKart = createKartEl(true);
+            rivalKart.style.left = `${(rivalStartPt.x - 23).toFixed(1)}px`;
+            rivalKart.style.top = `${(rivalStartPt.y - 23).toFixed(1)}px`;
+            rivalKart.style.opacity = '0';
+            document.body.appendChild(rivalKart);
+            rivalKart.animate([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, fill: 'forwards' });
+
+            // Vol vers la ligne de départ
+            const entryT0 = performance.now();
+            const entryDur = 360;
+            const stepEntry = (now) => {
+                const t = Math.min(1, (now - entryT0) / entryDur);
+                const ease = 1 - Math.pow(1 - t, 2);
+                const x = (fabRect.left + 9) + ((startPt.x - 23) - (fabRect.left + 9)) * ease;
+                const y = (fabRect.top + 9) + ((startPt.y - 23) - (fabRect.top + 9)) * ease;
+                kart.style.left = `${x.toFixed(1)}px`;
+                kart.style.top = `${y.toFixed(1)}px`;
+                if (t < 1) {
+                    requestAnimationFrame(stepEntry);
+                } else {
+                    // Décompte 3, 2, 1, GO !
+                    const cd = document.createElement('span');
+                    cd.className = 'rag-kart-countdown';
+                    cd.style.left = `${startPt.x.toFixed(1)}px`;
+                    cd.style.top = `${(startPt.y - 24).toFixed(1)}px`;
+                    document.body.appendChild(cd);
+
+                    const steps = ['3', '2', '1', 'GO !'];
+                    steps.forEach((lbl, idx) => {
+                        setTimeout(() => { cd.textContent = lbl; }, idx * 140);
+                    });
+
+                    setTimeout(() => {
+                        cd.remove();
+                        let lapT0 = performance.now();
+                        const lapDur = 4200;
+                        let lastFx = 0;
+
+                        const stepLap = (now2) => {
+                            const t2 = Math.min(1, (now2 - lapT0) / lapDur);
+                            const cRect = videoGamesCard.getBoundingClientRect();
+                            const pt = getRoundedPerimeterPoint(cRect, t2, 24);
+                            const driftAngle = pt.drift ? 14 : 0;
+                            kart.style.left = `${(pt.x - 23).toFixed(1)}px`;
+                            kart.style.top = `${(pt.y - 23).toFixed(1)}px`;
+                            kart.style.transform = `rotate(${(pt.angle + driftAngle).toFixed(1)}deg)`;
+
+                            // Deuxième robot rival : prend brièvement de l'avance au milieu puis se fait doubler
+                            const rivalT = Math.max(0, Math.min(0.97, t2 + Math.sin(t2 * Math.PI) * 0.045 - 0.025));
+                            const rPt = getRoundedPerimeterPoint(cRect, rivalT, 40);
+                            const rDrift = rPt.drift ? 14 : 0;
+                            rivalKart.style.left = `${(rPt.x - 23).toFixed(1)}px`;
+                            rivalKart.style.top = `${(rPt.y - 23).toFixed(1)}px`;
+                            rivalKart.style.transform = `rotate(${(rPt.angle + rDrift).toFixed(1)}deg)`;
+
+                            if (now2 - lastFx > 65 && t2 < 0.96) {
+                                lastFx = now2;
+                                spawnKartFx(pt.x, pt.y, pt.drift);
+                                spawnKartFx(rPt.x, rPt.y, rPt.drift);
+                            }
+
+                            if (t2 < 1) {
+                                requestAnimationFrame(stepLap);
+                            } else if (isHoveringMario && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                                lapT0 = performance.now();
+                                lastFx = 0;
+                                requestAnimationFrame(stepLap);
+                            } else {
+                                // Drapeau à damier + bulle
+                                const flag = document.createElement('div');
+                                flag.className = 'rag-kart-flag';
+                                flag.setAttribute('aria-hidden', 'true');
+                                flag.style.left = `${(pt.x + 16).toFixed(1)}px`;
+                                flag.style.top = `${(pt.y - 34).toFixed(1)}px`;
+                                flag.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="5" y1="4" x2="5" y2="26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                                    <rect x="6" y="4" width="18" height="12" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+                                    <rect x="6" y="4" width="4.5" height="4" fill="#0f172a"/><rect x="15" y="4" width="4.5" height="4" fill="#0f172a"/>
+                                    <rect x="10.5" y="8" width="4.5" height="4" fill="#0f172a"/><rect x="19.5" y="8" width="4.5" height="4" fill="#0f172a"/>
+                                    <rect x="6" y="12" width="4.5" height="4" fill="#0f172a"/><rect x="15" y="12" width="4.5" height="4" fill="#0f172a"/>
+                                </svg>`;
+                                document.body.appendChild(flag);
+
+                                clearTimeout(hideTimer);
+                                currentVisibleKey = null;
+                                currentCardKey = null;
+                                bubble.classList.remove('hidden', 'is-avoiding-card');
+                                if (moreBtn) moreBtn.classList.add('hidden');
+                                if (actionLink) actionLink.classList.add('hidden');
+                                typeOrSetText(msg, true);
+
+                                setTimeout(() => {
+                                    flag.remove();
+                                    rivalKart.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.5)' }], { duration: 280, fill: 'forwards' });
+                                    setTimeout(() => rivalKart.remove(), 300);
+                                    const backFab = ragFab.getBoundingClientRect();
+                                    const retT0 = performance.now();
+                                    const retDur = 360;
+                                    const curLeft = parseFloat(kart.style.left);
+                                    const curTop = parseFloat(kart.style.top);
+                                    const stepReturn = (now3) => {
+                                        const t3 = Math.min(1, (now3 - retT0) / retDur);
+                                        const ease3 = 1 - Math.pow(1 - t3, 2);
+                                        kart.style.left = `${(curLeft + ((backFab.left + 9) - curLeft) * ease3).toFixed(1)}px`;
+                                        kart.style.top = `${(curTop + ((backFab.top + 9) - curTop) * ease3).toFixed(1)}px`;
+                                        kart.style.transform = `rotate(${((1 - ease3) * 10).toFixed(1)}deg)`;
+                                        if (t3 < 1) {
+                                            requestAnimationFrame(stepReturn);
+                                        } else {
+                                            kart.remove();
+                                            ragFab.classList.remove('is-kart-racing');
+                                            isKartBusy = false;
+                                            kartCooldownUntil = Date.now() + 2000;
+                                            hideTimer = setTimeout(() => {
+                                                if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                                            }, 2200);
+                                            resetIdle();
+                                        }
+                                    };
+                                    requestAnimationFrame(stepReturn);
+                                }, 320);
+                            }
+                        };
+                        requestAnimationFrame(stepLap);
+                    }, 580);
+                }
+            };
+            requestAnimationFrame(stepEntry);
+        };
+
+        videoGamesCard.addEventListener('mouseenter', () => {
+            isHoveringMario = true;
+            startKartRace();
+        });
+        videoGamesCard.addEventListener('mouseleave', () => {
+            isHoveringMario = false;
+        });
+        videoGamesCard.addEventListener('touchstart', () => {
+            isHoveringMario = false;
+            startKartRace();
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // TERRAIN DE TENNIS SUR LA CARTE "SPORT" (2 JOUEURS + BOUCLE AU SURVOL)
+    // ========================================================================
+    const sportTitle = document.querySelector('[data-translate="interest-sports-title"]');
+    const sportCard = sportTitle ? sportTitle.closest('.interest-card') : null;
+
+    if (sportCard) {
+        let isTennisBusy = false;
+        let isHoveringSport = false;
+        let tennisCooldownUntil = 0;
+
+        const createTennisPlayerEl = (isRival = false) => {
+            const el = document.createElement('div');
+            el.className = 'rag-tennis-player';
+            el.setAttribute('aria-hidden', 'true');
+            const bandCol = isRival ? '#22c55e' : (document.body.classList.contains('dark-theme') ? '#38bdf8' : '#ef4444');
+            const racketX = isRival ? 4 : 36;
+            el.innerHTML = `<svg viewBox="0 0 46 46" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="11" y="12" width="24" height="19" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.8"/>
+                <rect x="14" y="15" width="18" height="12" rx="4" fill="#090d16"/>
+                <rect x="17" y="18" width="4" height="5" rx="2" fill="#ffffff"/>
+                <rect x="25" y="18" width="4" height="5" rx="2" fill="#ffffff"/>
+                <rect x="11" y="12" width="24" height="4" rx="2" fill="${bandCol}"/>
+                <line x1="${isRival ? 12 : 34}" y1="29" x2="${racketX}" y2="23" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="${racketX}" cy="17" rx="5.5" ry="7" fill="rgba(255,255,255,0.16)" stroke="${bandCol}" stroke-width="1.8"/>
+            </svg>`;
+            return el;
+        };
+
+        const createCourtOverlay = () => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'rag-tennis-court-overlay');
+            svg.setAttribute('viewBox', '0 0 200 120');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.innerHTML = `
+                <rect x="8" y="8" width="184" height="104" rx="4" stroke="rgba(255,255,255,0.85)" stroke-width="2" fill="none"/>
+                <line x1="8" y1="22" x2="192" y2="22" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+                <line x1="8" y1="98" x2="192" y2="98" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+                <line x1="52" y1="22" x2="52" y2="98" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+                <line x1="148" y1="22" x2="148" y2="98" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+                <line x1="52" y1="60" x2="148" y2="60" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+                <line x1="100" y1="4" x2="100" y2="116" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="4 3"/>
+            `;
+            return svg;
+        };
+
+        const startTennisMatch = () => {
+            if (isTennisBusy || Date.now() < tennisCooldownUntil || isBlockedByOverlay() || isReadingCv || isInFooter || isSocialVisiting) return;
+            isTennisBusy = true;
+
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(cardHoverTimer);
+            clearTimeout(cardLeaveTimer);
+
+            const msg = getLang() === 'en' ? "Game, set, and match!" : "Jeu, set et match !";
+            sportCard.classList.add('is-tennis-court');
+            const courtSvg = createCourtOverlay();
+            sportCard.appendChild(courtSvg);
+
+            ragFab.classList.add('is-tennis-playing');
+            const p1 = createTennisPlayerEl(false);
+            const p2 = createTennisPlayerEl(true);
+            const ball = document.createElement('span');
+            ball.className = 'rag-tennis-ball';
+            ball.setAttribute('aria-hidden', 'true');
+
+            const cRect0 = sportCard.getBoundingClientRect();
+            const p1X = cRect0.left + 12;
+            const p2X = cRect0.right - 54;
+            const midY = cRect0.top + cRect0.height / 2 - 21;
+
+            if (isReducedMotion()) {
+                p1.style.left = `${p1X.toFixed(1)}px`;
+                p1.style.top = `${midY.toFixed(1)}px`;
+                p2.style.left = `${p2X.toFixed(1)}px`;
+                p2.style.top = `${midY.toFixed(1)}px`;
+                ball.style.left = `${(cRect0.left + cRect0.width / 2 - 6).toFixed(1)}px`;
+                ball.style.top = `${(cRect0.top + cRect0.height / 2 - 6).toFixed(1)}px`;
+                document.body.append(p1, p2, ball);
+
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(msg, false);
+
+                setTimeout(() => {
+                    p1.remove();
+                    p2.remove();
+                    ball.remove();
+                    courtSvg.remove();
+                    sportCard.classList.remove('is-tennis-court');
+                    ragFab.classList.remove('is-tennis-playing');
+                    hideBubble();
+                    isTennisBusy = false;
+                    tennisCooldownUntil = Date.now() + 2000;
+                }, 2500);
+                return;
+            }
+
+            const fabRect = ragFab.getBoundingClientRect();
+            p1.style.left = `${(fabRect.left + 10).toFixed(1)}px`;
+            p1.style.top = `${(fabRect.top + 10).toFixed(1)}px`;
+            p2.style.left = `${p2X.toFixed(1)}px`;
+            p2.style.top = `${midY.toFixed(1)}px`;
+            p2.style.opacity = '0';
+            ball.style.opacity = '0';
+            document.body.append(p1, p2, ball);
+            p2.animate([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, fill: 'forwards' });
+
+            const flyInT0 = performance.now();
+            const flyInDur = 360;
+            const stepEnter = (now) => {
+                const t = Math.min(1, (now - flyInT0) / flyInDur);
+                const ease = 1 - Math.pow(1 - t, 2);
+                const cRect = sportCard.getBoundingClientRect();
+                const targetX = cRect.left + 12;
+                const targetY = cRect.top + cRect.height / 2 - 21;
+                p1.style.left = `${((fabRect.left + 10) + (targetX - (fabRect.left + 10)) * ease).toFixed(1)}px`;
+                p1.style.top = `${((fabRect.top + 10) + (targetY - (fabRect.top + 10)) * ease).toFixed(1)}px`;
+                if (t < 1) {
+                    requestAnimationFrame(stepEnter);
+                } else {
+                    ball.style.opacity = '1';
+                    let rallyStart = performance.now();
+                    let minRalliesDone = false;
+                    setTimeout(() => { minRalliesDone = true; }, 1400);
+
+                    const stepRally = (now2) => {
+                        const cRect = sportCard.getBoundingClientRect();
+                        const elapsed = (now2 - rallyStart) / 1000;
+                        const cycle = (elapsed % 1.3);
+                        const goingRight = cycle < 0.65;
+                        const segT = goingRight ? (cycle / 0.65) : ((cycle - 0.65) / 0.65);
+
+                        const x1 = cRect.left + 12;
+                        const x2 = cRect.right - 54;
+                        const yMin = cRect.top + 16;
+                        const yMax = cRect.bottom - 56;
+                        const ySpan = Math.max(12, yMax - yMin);
+                        const p1Y = yMin + ySpan * (0.5 + 0.35 * Math.sin(elapsed * 2.8));
+                        const p2Y = yMin + ySpan * (0.5 + 0.35 * Math.cos(elapsed * 2.5));
+
+                        p1.style.left = `${x1.toFixed(1)}px`;
+                        p1.style.top = `${p1Y.toFixed(1)}px`;
+                        p2.style.left = `${x2.toFixed(1)}px`;
+                        p2.style.top = `${p2Y.toFixed(1)}px`;
+
+                        const bxStart = goingRight ? (x1 + 36) : (x2 + 2);
+                        const bxEnd = goingRight ? (x2 + 2) : (x1 + 36);
+                        const byStart = goingRight ? (p1Y + 14) : (p2Y + 14);
+                        const byEnd = goingRight ? (p2Y + 14) : (p1Y + 14);
+                        const bx = bxStart + (bxEnd - bxStart) * segT;
+                        const by = byStart + (byEnd - byStart) * segT - Math.sin(segT * Math.PI) * 24;
+                        ball.style.left = `${(bx - 6).toFixed(1)}px`;
+                        ball.style.top = `${(by - 6).toFixed(1)}px`;
+
+                        const shouldContinue = isHoveringSport || !minRalliesDone;
+                        if (shouldContinue && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                            requestAnimationFrame(stepRally);
+                        } else {
+                            ball.remove();
+                            p2.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
+                            setTimeout(() => p2.remove(), 250);
+                            courtSvg.style.opacity = '0';
+                            setTimeout(() => {
+                                courtSvg.remove();
+                                sportCard.classList.remove('is-tennis-court');
+                            }, 850);
+
+                            clearTimeout(hideTimer);
+                            currentVisibleKey = null;
+                            currentCardKey = null;
+                            bubble.classList.remove('hidden', 'is-avoiding-card');
+                            if (moreBtn) moreBtn.classList.add('hidden');
+                            if (actionLink) actionLink.classList.add('hidden');
+                            typeOrSetText(msg, true);
+
+                            const backFab = ragFab.getBoundingClientRect();
+                            const curX = parseFloat(p1.style.left);
+                            const curY = parseFloat(p1.style.top);
+                            const retT0 = performance.now();
+                            const stepRet = (now3) => {
+                                const t3 = Math.min(1, (now3 - retT0) / 360);
+                                const ease3 = 1 - Math.pow(1 - t3, 2);
+                                p1.style.left = `${(curX + ((backFab.left + 10) - curX) * ease3).toFixed(1)}px`;
+                                p1.style.top = `${(curY + ((backFab.top + 10) - curY) * ease3).toFixed(1)}px`;
+                                if (t3 < 1) {
+                                    requestAnimationFrame(stepRet);
+                                } else {
+                                    p1.remove();
+                                    ragFab.classList.remove('is-tennis-playing');
+                                    isTennisBusy = false;
+                                    tennisCooldownUntil = Date.now() + 2000;
+                                    hideTimer = setTimeout(() => {
+                                        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                                    }, 2200);
+                                    resetIdle();
+                                }
+                            };
+                            requestAnimationFrame(stepRet);
+                        }
+                    };
+                    requestAnimationFrame(stepRally);
+                }
+            };
+            requestAnimationFrame(stepEnter);
+        };
+
+        sportCard.addEventListener('mouseenter', () => {
+            isHoveringSport = true;
+            startTennisMatch();
+        });
+        sportCard.addEventListener('mouseleave', () => {
+            isHoveringSport = false;
+        });
+        sportCard.addEventListener('touchstart', () => {
+            isHoveringSport = false;
+            startTennisMatch();
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // PROF & PETITS ÉLÈVES DANS L'ÉGLISE SUR LA CARTE "BÉNÉVOLAT"
+    // ========================================================================
+    const volTitle = document.querySelector('[data-translate="interest-volunteering-title"]');
+    const volCard = volTitle ? volTitle.closest('.interest-card') : null;
+
+    if (volCard) {
+        let isVolBusy = false;
+        let isHoveringVol = false;
+        let volCooldownUntil = 0;
+
+        const createTeacherEl = () => {
+            const el = document.createElement('div');
+            el.className = 'rag-volunteer-actor';
+            el.style.width = '44px';
+            el.style.height = '44px';
+            el.setAttribute('aria-hidden', 'true');
+            const accent = document.body.classList.contains('dark-theme') ? '#38bdf8' : '#ef4444';
+            el.innerHTML = `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="11" y="10" width="26" height="20" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.8"/>
+                <rect x="15" y="14" width="18" height="12" rx="4" fill="#090d16"/>
+                <rect x="17" y="17" width="5" height="5" rx="2" stroke="#ffffff" stroke-width="1.4" fill="rgba(255,255,255,0.15)"/>
+                <rect x="26" y="17" width="5" height="5" rx="2" stroke="#ffffff" stroke-width="1.4" fill="rgba(255,255,255,0.15)"/>
+                <line x1="22" y1="19.5" x2="26" y2="19.5" stroke="#ffffff" stroke-width="1.3"/>
+                <polygon points="24,31 21,35 24,43 27,35" fill="${accent}" stroke="#ffffff" stroke-width="1"/>
+                <line x1="34" y1="30" x2="45" y2="20" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`;
+            return el;
+        };
+
+        const createKidEl = (col) => {
+            const el = document.createElement('div');
+            el.className = 'rag-volunteer-actor';
+            el.style.width = '24px';
+            el.style.height = '24px';
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = `<svg viewBox="0 0 28 28" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="7" width="18" height="14" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+                <rect x="8" y="10" width="12" height="8" rx="3" fill="#090d16"/>
+                <circle cx="11.5" cy="14" r="1.5" fill="${col}"/>
+                <circle cx="16.5" cy="14" r="1.5" fill="${col}"/>
+                <line x1="23" y1="14" x2="26" y2="6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`;
+            return el;
+        };
+
+        const startVolunteerClass = () => {
+            if (isVolBusy || Date.now() < volCooldownUntil || isBlockedByOverlay() || isReadingCv || isInFooter || isSocialVisiting) return;
+            isVolBusy = true;
+
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(cardHoverTimer);
+            clearTimeout(cardLeaveTimer);
+
+            const msg = getLang() === 'en' ? "Sharing and helping is precious!" : "Transmettre et aider, c'est précieux !";
+
+            ragFab.classList.add('is-volunteer-teaching');
+            const teacher = createTeacherEl();
+            const kidColors = ['#fde047', '#38bdf8', '#f472b6'];
+            const kids = kidColors.map((c) => createKidEl(c));
+
+            const cRect0 = volCard.getBoundingClientRect();
+            const tTargetX = cRect0.left + 16;
+            const tTargetY = cRect0.bottom - 54;
+
+            if (isReducedMotion()) {
+                teacher.style.left = `${tTargetX.toFixed(1)}px`;
+                teacher.style.top = `${tTargetY.toFixed(1)}px`;
+                document.body.appendChild(teacher);
+                kids.forEach((k, i) => {
+                    k.style.left = `${(cRect0.right - 96 + i * 28).toFixed(1)}px`;
+                    k.style.top = `${(cRect0.bottom - 34).toFixed(1)}px`;
+                    document.body.appendChild(k);
+                });
+
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(msg, false);
+
+                setTimeout(() => {
+                    teacher.remove();
+                    kids.forEach((k) => k.remove());
+                    ragFab.classList.remove('is-volunteer-teaching');
+                    hideBubble();
+                    isVolBusy = false;
+                    volCooldownUntil = Date.now() + 2000;
+                }, 2500);
+                return;
+            }
+
+            const fabRect = ragFab.getBoundingClientRect();
+            teacher.style.left = `${(fabRect.left + 10).toFixed(1)}px`;
+            teacher.style.top = `${(fabRect.top + 10).toFixed(1)}px`;
+            document.body.appendChild(teacher);
+            kids.forEach((k, i) => {
+                k.style.left = `${(cRect0.right - 96 + i * 28).toFixed(1)}px`;
+                k.style.top = `${(cRect0.bottom - 34).toFixed(1)}px`;
+                k.style.opacity = '0';
+                document.body.appendChild(k);
+                k.animate([{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: i * 80, fill: 'forwards' });
+            });
+
+            const flyInT0 = performance.now();
+            const flyInDur = 360;
+            const stepEnter = (now) => {
+                const t = Math.min(1, (now - flyInT0) / flyInDur);
+                const ease = 1 - Math.pow(1 - t, 2);
+                const cRect = volCard.getBoundingClientRect();
+                const tx = cRect.left + 16;
+                const ty = cRect.bottom - 54;
+                teacher.style.left = `${((fabRect.left + 10) + (tx - (fabRect.left + 10)) * ease).toFixed(1)}px`;
+                teacher.style.top = `${((fabRect.top + 10) + (ty - (fabRect.top + 10)) * ease).toFixed(1)}px`;
+                if (t < 1) {
+                    requestAnimationFrame(stepEnter);
+                } else {
+                    const classT0 = performance.now();
+                    let minDone = false;
+                    let lastSpark = 0;
+                    setTimeout(() => { minDone = true; }, 1600);
+
+                    const stepClass = (now2) => {
+                        const cRect = volCard.getBoundingClientRect();
+                        const elapsed = (now2 - classT0) / 1000;
+                        const tx = cRect.left + 16;
+                        const ty = cRect.bottom - 54;
+                        teacher.style.left = `${tx.toFixed(1)}px`;
+                        teacher.style.top = `${(ty + Math.sin(elapsed * 4) * 2.5).toFixed(1)}px`;
+                        teacher.style.transform = `rotate(${(Math.sin(elapsed * 3) * 6).toFixed(1)}deg)`;
+
+                        kids.forEach((k, i) => {
+                            k.style.left = `${(cRect.right - 96 + i * 28).toFixed(1)}px`;
+                            k.style.top = `${(cRect.bottom - 34 + Math.sin(elapsed * 5 + i * 1.4) * 3).toFixed(1)}px`;
+                        });
+
+                        if (now2 - lastSpark > 520) {
+                            lastSpark = now2;
+                            const sp = document.createElement('span');
+                            sp.className = 'rag-volunteer-spark';
+                            sp.textContent = ['♥', '✦', '!', '?'][Math.floor(Math.random() * 4)];
+                            const rk = kids[Math.floor(Math.random() * kids.length)].getBoundingClientRect();
+                            sp.style.left = `${(rk.left + 8).toFixed(1)}px`;
+                            sp.style.top = `${(rk.top - 6).toFixed(1)}px`;
+                            sp.style.setProperty('--sx', `${((Math.random() - 0.5) * 14).toFixed(1)}px`);
+                            sp.style.setProperty('--sy', '-20px');
+                            document.body.appendChild(sp);
+                            setTimeout(() => sp.remove(), 860);
+                        }
+
+                        if ((isHoveringVol || !minDone) && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                            requestAnimationFrame(stepClass);
+                        } else {
+                            kids.forEach((k) => {
+                                k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
+                                setTimeout(() => k.remove(), 250);
+                            });
+
+                            clearTimeout(hideTimer);
+                            currentVisibleKey = null;
+                            currentCardKey = null;
+                            bubble.classList.remove('hidden', 'is-avoiding-card');
+                            if (moreBtn) moreBtn.classList.add('hidden');
+                            if (actionLink) actionLink.classList.add('hidden');
+                            typeOrSetText(msg, true);
+
+                            const backFab = ragFab.getBoundingClientRect();
+                            const curX = parseFloat(teacher.style.left);
+                            const curY = parseFloat(teacher.style.top);
+                            const retT0 = performance.now();
+                            const stepRet = (now3) => {
+                                const t3 = Math.min(1, (now3 - retT0) / 360);
+                                const ease3 = 1 - Math.pow(1 - t3, 2);
+                                teacher.style.left = `${(curX + ((backFab.left + 10) - curX) * ease3).toFixed(1)}px`;
+                                teacher.style.top = `${(curY + ((backFab.top + 10) - curY) * ease3).toFixed(1)}px`;
+                                teacher.style.transform = 'rotate(0deg)';
+                                if (t3 < 1) {
+                                    requestAnimationFrame(stepRet);
+                                } else {
+                                    teacher.remove();
+                                    ragFab.classList.remove('is-volunteer-teaching');
+                                    isVolBusy = false;
+                                    volCooldownUntil = Date.now() + 2000;
+                                    hideTimer = setTimeout(() => {
+                                        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                                    }, 2200);
+                                    resetIdle();
+                                }
+                            };
+                            requestAnimationFrame(stepRet);
+                        }
+                    };
+                    requestAnimationFrame(stepClass);
+                }
+            };
+            requestAnimationFrame(stepEnter);
+        };
+
+        volCard.addEventListener('mouseenter', () => {
+            isHoveringVol = true;
+            startVolunteerClass();
+        });
+        volCard.addEventListener('mouseleave', () => {
+            isHoveringVol = false;
+        });
+        volCard.addEventListener('touchstart', () => {
+            isHoveringVol = false;
+            startVolunteerClass();
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // BULLES PRÉCISES AU SURVOL DES CASES DE LA SECTION CONTACT (#contact)
+    // ========================================================================
+    const contactItems = document.querySelectorAll('#contact .contact-info .contact-item');
+    if (contactItems.length) {
+        const CONTACT_ITEM_MSGS = {
+            'contact-info-email': {
+                fr: "Écrivez-lui à antonsteve05@gmail.com !",
+                en: "Email him at antonsteve05@gmail.com!"
+            },
+            'contact-info-phone': {
+                fr: "Appelez-le au 06 52 04 59 92 !",
+                en: "Call him at 06 52 04 59 92!"
+            },
+            'contact-info-location': {
+                fr: "Il habite en région parisienne (Paris, Île-de-France) !",
+                en: "He lives in the Paris region (Paris, Île-de-France)!"
+            },
+            'contact-info-linkedin': {
+                fr: "Retrouvez son parcours sur LinkedIn : linkedin.com/in/ansteve !",
+                en: "Check out his profile on LinkedIn: linkedin.com/in/ansteve!"
+            },
+            'contact-info-github': {
+                fr: "Explorez ses dépôts sur GitHub : github.com/an-Steve !",
+                en: "Explore his repositories on GitHub: github.com/an-Steve!"
+            }
+        };
+
+        let contactItemTimer = null;
+        contactItems.forEach((item) => {
+            const labelEl = item.querySelector('[data-translate]');
+            const key = labelEl ? labelEl.getAttribute('data-translate') : '';
+            const entry = CONTACT_ITEM_MSGS[key];
+            if (!entry) return;
+
+            item.addEventListener('mouseenter', () => {
+                if (isTouchOrMobile() || guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter || isSocialVisiting) return;
+                clearTimeout(contactItemTimer);
+                contactItemTimer = setTimeout(() => {
+                    if (isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                    if (isSleeping) {
+                        isSleeping = false;
+                        ragFab.classList.remove('is-sleeping', 'is-yawning');
+                    }
+                    clearTimeout(idleSleepTimer);
+                    clearTimeout(contactNextTimer);
+                    clearTimeout(hideTimer);
+                    currentVisibleKey = null;
+                    currentCardKey = null;
+                    currentCardQuestion = '';
+                    contactBubbleActive = false;
+                    bubble.classList.remove('is-avoiding-card');
+                    if (moreBtn) moreBtn.classList.add('hidden');
+                    if (actionLink) actionLink.classList.add('hidden');
+                    bubble.classList.remove('hidden');
+                    typeOrSetText(getLang() === 'en' ? entry.en : entry.fr, !isReducedMotion());
+                }, 150);
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (isTouchOrMobile()) return;
+                clearTimeout(contactItemTimer);
+                hideBubble();
+            });
+        });
+    }
+
+    // ========================================================================
+    // 1. SCAN IA SUR .about-photo + TOQUE UNIVERSITAIRE PARIS 8
+    // ========================================================================
+    const aboutPhoto = document.querySelector('#about .about-photo');
+    if (aboutPhoto) {
+        aboutPhoto.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile() || guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            aboutPhoto.classList.add('is-ai-scanning');
+            clearTimeout(hideTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            bubble.classList.remove('hidden', 'is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            typeOrSetText(
+                getLang() === 'en'
+                    ? "Profile detected: Steve • Master's in AI & Big Data • 100% motivated!"
+                    : "Profil détecté : Steve • Master 2 IA & Big Data • 100 % motivé !",
+                !isReducedMotion()
+            );
+        });
+        aboutPhoto.addEventListener('mouseleave', () => {
+            aboutPhoto.classList.remove('is-ai-scanning');
+            if (!isMouseOnBubble) hideBubble();
+        });
+    }
+
+    document.querySelectorAll('[data-translate="formation-licence-school"], [data-translate="formation-master-school"]').forEach((schoolEl) => {
+        schoolEl.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile() || guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+            if (isSleeping) {
+                isSleeping = false;
+                ragFab.classList.remove('is-sleeping', 'is-yawning');
+            }
+            ragFab.classList.add('is-grad-cap');
+            clearTimeout(hideTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            bubble.classList.remove('hidden', 'is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            typeOrSetText(
+                getLang() === 'en'
+                    ? "Université Paris 8: Master's in AI & Big Data!"
+                    : "Université Paris 8 : Master 2 IA & Big Data !",
+                !isReducedMotion()
+            );
+        });
+        schoolEl.addEventListener('mouseleave', () => {
+            ragFab.classList.remove('is-grad-cap');
+            if (!isMouseOnCard && !isMouseOnBubble) hideBubble();
+        });
+    });
+
+    // ========================================================================
+    // 2. BARRE DE RECHERCHE COMPÉTENCES (#skillsSearchInput) -> BLOC-NOTES
+    // ========================================================================
+    const skillsSearchInput = document.getElementById('skillsSearchInput');
+    if (skillsSearchInput) {
+        let searchNoteTimer = null;
+        let searchBubbleTimer = null;
+        skillsSearchInput.addEventListener('input', () => {
+            clearTimeout(searchNoteTimer);
+            clearTimeout(searchBubbleTimer);
+            const q = (skillsSearchInput.value || '').trim();
+            if (!q) {
+                ragFab.classList.remove('is-skills-notepad');
+                hideBubble();
+                return;
+            }
+            searchNoteTimer = setTimeout(() => {
+                if (guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                if (isSleeping) {
+                    isSleeping = false;
+                    ragFab.classList.remove('is-sleeping', 'is-yawning');
+                }
+                const visibleTools = document.querySelectorAll('#skillsGrid .skill-category-v2:not(#personalSkillsCard) .skill-item:not([hidden]):not(.is-hidden), #skillsGrid .skill-category-v2:not(#personalSkillsCard) .skill-tag:not([hidden]):not(.is-hidden), #skillsGrid .skill-category-v2:not(#personalSkillsCard) .skill-pill:not([hidden]):not(.is-hidden)');
+                const count = visibleTools.length;
+                ragFab.classList.add('is-skills-notepad');
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                const en = getLang() === 'en';
+                const msg = count === 0
+                    ? (en ? "No tools found…" : "Aucun outil trouvé…")
+                    : (en ? `${count} tool${count > 1 ? 's' : ''} found!` : `${count} outil${count > 1 ? 's' : ''} trouvé${count > 1 ? 's' : ''} !`);
+                typeOrSetText(msg, !isReducedMotion());
+                searchBubbleTimer = setTimeout(() => {
+                    ragFab.classList.remove('is-skills-notepad');
+                    if (!isMouseOnBubble) hideBubble();
+                }, 2600);
+            }, 180);
+        });
+    }
+
+    // ========================================================================
+    // 3. FORMULAIRE DE CONTACT : HOCHEMENT + ENVELOPPE VOLANTE À L'ENVOI
+    // ========================================================================
+    const contactFormEl = document.querySelector('#contact .contact-form');
+    if (contactFormEl) {
+        let nodTimer = null;
+        contactFormEl.querySelectorAll('input, textarea').forEach((field) => {
+            field.addEventListener('input', () => {
+                if (isBlockedByOverlay() || isReadingCv || isInFooter) return;
+                if (isSleeping) {
+                    isSleeping = false;
+                    ragFab.classList.remove('is-sleeping', 'is-yawning');
+                }
+                ragFab.classList.add('is-form-nodding');
+                clearTimeout(nodTimer);
+                nodTimer = setTimeout(() => ragFab.classList.remove('is-form-nodding'), 900);
+            });
+        });
+
+        contactFormEl.addEventListener('submit', () => {
+            if (guideMuted || isBlockedByOverlay() || isReadingCv || isInFooter) return;
+            const sendBtn = contactFormEl.querySelector('button[type="submit"]');
+            const msg = getLang() === 'en' ? "Message received, I'll pass it on!" : "Message bien reçu, je lui transmets !";
+            if (isReducedMotion() || !sendBtn) {
+                clearTimeout(hideTimer);
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(msg, false);
+                return;
+            }
+            const sRect = sendBtn.getBoundingClientRect();
+            const fRect = ragFab.getBoundingClientRect();
+            const plane = document.createElement('div');
+            plane.className = 'rag-contact-fly-plane';
+            plane.setAttribute('aria-hidden', 'true');
+            plane.style.left = `${(sRect.left + sRect.width / 2 - 14).toFixed(1)}px`;
+            plane.style.top = `${(sRect.top + sRect.height / 2 - 14).toFixed(1)}px`;
+            plane.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 14 L25 4 L17 24 L13 16 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+            document.body.appendChild(plane);
+
+            const dx = (fRect.left + fRect.width / 2) - (sRect.left + sRect.width / 2);
+            const dy = (fRect.top + fRect.height / 2) - (sRect.top + sRect.height / 2);
+            const anim = plane.animate([
+                { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(0.65)`, opacity: 0.9 }
+            ], { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+            anim.onfinish = () => {
+                plane.remove();
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(msg, true);
+                hideTimer = setTimeout(() => {
+                    if (!isMouseOnBubble) hideBubble();
+                }, 4000);
+            };
+        });
+    }
+
+    // ========================================================================
+    // 4. EXPÉRIENCES : THALES (AVION) & CAPGEMINI (ÉCLAIR)
+    // ========================================================================
+    const thalesCard = document.querySelector('[data-exp-id="thales"]');
+    if (thalesCard) {
+        thalesCard.addEventListener('mouseenter', () => {
+            if (!isTouchOrMobile() && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                ragFab.classList.add('is-exp-thales');
+            }
+        });
+        thalesCard.addEventListener('mouseleave', () => {
+            ragFab.classList.remove('is-exp-thales');
+        });
+    }
+    const capgeminiCard = document.querySelector('[data-exp-id="capgemini"]');
+    if (capgeminiCard) {
+        capgeminiCard.addEventListener('mouseenter', () => {
+            if (!isTouchOrMobile() && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
+                ragFab.classList.add('is-exp-capgemini');
+            }
+        });
+        capgeminiCard.addEventListener('mouseleave', () => {
+            ragFab.classList.remove('is-exp-capgemini');
+        });
+    }
+
+    // ========================================================================
+    // CENTRE D'AIDE : GROS ROBOT BLANC À GAUCHE + RÉACTION À CHAQUE BOUTON
+    // ========================================================================
+    const aiHelpPalette = document.getElementById('aiHelpPalette');
+    const aiHelpRobot = document.getElementById('aiHelpRobotStage');
+    const aiHelpRobotBubble = document.getElementById('aiHelpRobotBubble');
+
+    if (aiHelpPalette && aiHelpRobot && aiHelpRobotBubble) {
+        const HELP_REACTION_CLASSES = [
+            'is-help-wave', 'is-help-sparkle', 'is-help-spin',
+            'is-help-shrink', 'is-help-grow', 'is-help-bounce',
+            'is-help-tile', 'is-help-nav', 'is-help-link',
+            'is-help-contrast', 'is-help-dyslexia', 'is-help-reduced',
+            'is-help-theme', 'is-help-theme-moon', 'is-help-theme-sun',
+            'is-help-lang-en', 'is-help-lang-fr', 'is-help-reading',
+            'is-help-fullscreen'
+        ];
+        const getHelpDefaultMsg = () => getLang() === 'en' ? 'Need a hand?' : "Besoin d'un coup de main ?";
+
+        const resetHelpRobot = () => {
+            aiHelpRobot.classList.remove(...HELP_REACTION_CLASSES);
+            aiHelpRobotBubble.textContent = getHelpDefaultMsg();
+        };
+
+        const reactHelpRobot = (target) => {
+            if (!target) return;
+            const en = getLang() === 'en';
+            aiHelpRobot.classList.remove(...HELP_REACTION_CLASSES);
+
+            if (target.id === 'aiHelpClose') {
+                aiHelpRobot.classList.add('is-help-wave');
+                aiHelpRobotBubble.textContent = en ? 'See you soon!' : 'À bientôt !';
+                return;
+            }
+            if (target.id === 'aiHelpAssistantBtn') {
+                aiHelpRobot.classList.add('is-help-sparkle');
+                aiHelpRobotBubble.textContent = en ? 'Ask me anything!' : 'Posez-moi vos questions !';
+                return;
+            }
+            if (target.id === 'aiHelpResetAll') {
+                aiHelpRobot.classList.add('is-help-spin');
+                aiHelpRobotBubble.textContent = en ? 'Start from scratch?' : 'On repart à zéro ?';
+                return;
+            }
+            if (target.classList.contains('ai-help-zoom-btn')) {
+                const txt = (target.textContent || '').trim();
+                if (txt === 'A-') {
+                    aiHelpRobot.classList.add('is-help-shrink');
+                    aiHelpRobotBubble.textContent = en ? "I'm shrinking tiny!" : 'Je deviens minuscule !';
+                } else if (txt === 'A+') {
+                    aiHelpRobot.classList.add('is-help-grow');
+                    aiHelpRobotBubble.textContent = en ? "Look, I'm giant!" : 'Me voilà géant !';
+                } else {
+                    aiHelpRobot.classList.add('is-help-bounce');
+                    aiHelpRobotBubble.textContent = en ? 'Good as new!' : 'Comme neuf !';
+                }
+                return;
+            }
+            if (target.classList.contains('ai-help-tile')) {
+                const rawLabel = (target.querySelector('.ai-help-tile-label') || target).textContent.trim().toLowerCase();
+                if (rawLabel.includes('contraste') || rawLabel.includes('contrast')) {
+                    aiHelpRobot.classList.add('is-help-contrast');
+                    aiHelpRobotBubble.textContent = en ? 'Mwahahaha! Maximum contrast!' : 'Mouahaha ! Contraste maximal !';
+                } else if (rawLabel.includes('police') || rawLabel.includes('readable') || rawLabel.includes('dyslex')) {
+                    aiHelpRobot.classList.add('is-help-dyslexia');
+                    aiHelpRobotBubble.textContent = en ? 'Readable for everyone!' : 'Lisible pour tous !';
+                } else if (rawLabel.includes('animation') || rawLabel.includes('motion')) {
+                    aiHelpRobot.classList.add('is-help-reduced');
+                    aiHelpRobotBubble.textContent = en ? 'Shh, calming down.' : 'Chut je me calme.';
+                } else if (rawLabel.includes('thème') || rawLabel.includes('theme')) {
+                    const isDarkNow = document.body.classList.contains('dark-theme');
+                    aiHelpRobot.classList.add('is-help-theme', isDarkNow ? 'is-help-theme-sun' : 'is-help-theme-moon');
+                    aiHelpRobotBubble.textContent = en ? 'New vibe?' : 'Nouvelle ambiance ?';
+                } else if (rawLabel.includes('langue') || rawLabel.includes('language')) {
+                    if (en) {
+                        aiHelpRobot.classList.add('is-help-lang-fr');
+                        aiHelpRobotBubble.textContent = 'Bonjour !';
+                    } else {
+                        aiHelpRobot.classList.add('is-help-lang-en');
+                        aiHelpRobotBubble.textContent = 'Hello!';
+                    }
+                } else if (rawLabel.includes('lecture') || rawLabel.includes('reading')) {
+                    aiHelpRobot.classList.add('is-help-reading');
+                    aiHelpRobotBubble.textContent = en ? 'Quiet time for reading.' : 'Au calme pour lire.';
+                } else if (rawLabel.includes('plein écran') || rawLabel.includes('fullscreen')) {
+                    aiHelpRobot.classList.add('is-help-fullscreen');
+                    aiHelpRobotBubble.textContent = en ? 'Full screen!' : 'En grand !';
+                } else {
+                    const label = (target.querySelector('.ai-help-tile-label') || target).textContent.trim();
+                    aiHelpRobot.classList.add('is-help-tile');
+                    aiHelpRobotBubble.textContent = label || (en ? 'Display option!' : 'Option d’affichage !');
+                }
+                return;
+            }
+            if (target.classList.contains('ai-help-chip')) {
+                const label = (target.textContent || '').trim();
+                const shortSign = label.replace(/^(aller à|aller vers|go to)\s+/i, '').trim() || label;
+                const signEl = document.getElementById('aiHelpSignText');
+                if (signEl) signEl.textContent = shortSign;
+                aiHelpRobot.classList.add('is-help-nav');
+                aiHelpRobotBubble.textContent = en ? `Go to ${shortSign}!` : `Aller vers ${shortSign} !`;
+                return;
+            }
+            if (target.classList.contains('ai-help-link') || target.closest('.ai-help-links-list')) {
+                const label = (target.textContent || '').trim();
+                const iconEl = target.querySelector('i');
+                const devIcon = document.getElementById('aiHelpDeviceIcon');
+                if (devIcon) {
+                    const low = label.toLowerCase();
+                    if (iconEl && iconEl.className) {
+                        devIcon.className = iconEl.className;
+                    } else if (low.includes('github')) {
+                        devIcon.className = 'fa-brands fa-github';
+                    } else if (low.includes('linkedin')) {
+                        devIcon.className = 'fa-brands fa-linkedin-in';
+                    } else if (low.includes('mail') || low.includes('email')) {
+                        devIcon.className = 'fa-solid fa-envelope';
+                    } else if (low.includes('cv') || low.includes('pdf')) {
+                        devIcon.className = 'fa-solid fa-file-pdf';
+                    } else {
+                        devIcon.className = 'fa-solid fa-mobile-screen';
+                    }
+                }
+                aiHelpRobot.classList.add('is-help-link');
+                aiHelpRobotBubble.textContent = en ? `Open ${label}!` : `Ouvrir ${label} !`;
+            }
+        };
+
+        const HELP_BTN_SELECTOR = '#aiHelpClose, #aiHelpAssistantBtn, #aiHelpResetAll, .ai-help-zoom-btn, .ai-help-tile, .ai-help-chip, .ai-help-link, .ai-help-links-list button, .ai-help-links-list a';
+        aiHelpPalette.addEventListener('mouseover', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest(HELP_BTN_SELECTOR) : null;
+            if (btn) reactHelpRobot(btn);
+        });
+        aiHelpPalette.addEventListener('focusin', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest(HELP_BTN_SELECTOR) : null;
+            if (btn) reactHelpRobot(btn);
+        });
+        aiHelpPalette.addEventListener('touchstart', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest(HELP_BTN_SELECTOR) : null;
+            if (btn) reactHelpRobot(btn);
+        }, { passive: true });
+        aiHelpPalette.addEventListener('click', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest(HELP_BTN_SELECTOR) : null;
+            if (btn && btn.id !== 'aiHelpClose') {
+                setTimeout(() => {
+                    if (!aiHelpPalette.classList.contains('hidden')) {
+                        aiHelpRobotBubble.textContent = getLang() === 'en' ? 'Done!' : "C'est fait !";
+                    }
+                }, 40);
+            }
+        });
+        aiHelpPalette.addEventListener('mouseout', (e) => {
+            const leavingBtn = e.target && e.target.closest ? e.target.closest(HELP_BTN_SELECTOR) : null;
+            const nextBtn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(HELP_BTN_SELECTOR) : null;
+            if (leavingBtn && !nextBtn) resetHelpRobot();
+        });
+        aiHelpPalette.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                setTimeout(() => {
+                    const selected = aiHelpPalette.querySelector('.is-selected');
+                    if (selected) reactHelpRobot(selected);
+                }, 15);
+            }
+        });
+
+        new MutationObserver(() => {
+            const isOpen = !aiHelpPalette.classList.contains('hidden');
+            if (isOpen) {
+                ragFab.classList.add('is-help-open');
+                bubble.classList.add('is-help-open');
+                ragFab.setAttribute('tabindex', '-1');
+                clearTimeout(dwellTimer);
+                clearTimeout(idleSleepTimer);
+                clearTimeout(contactNextTimer);
+                hideBubble();
+                resetHelpRobot();
+            } else {
+                ragFab.classList.remove('is-help-open');
+                bubble.classList.remove('is-help-open');
+                ragFab.removeAttribute('tabindex');
+                resetIdle();
+            }
+        }).observe(aiHelpPalette, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // ========================================================================
+    // TRAJET EN SKATE AU CLIC SUR LE MENU DU HAUT (#primaryNavigation)
+    // ========================================================================
+    const navLinks = document.querySelectorAll('#primaryNavigation a[href^="#"]');
+    if (navLinks.length) {
+        let skateRaf = null;
+        let skateEl = null;
+        let skateEndTimer = null;
+
+        const getNavSectionLabel = (link) => {
+            const textEl = link.querySelector('.text');
+            if (textEl && textEl.textContent.trim()) return textEl.textContent.trim();
+            return getLang() === 'en' ? 'Home' : 'Accueil';
+        };
+
+        const createSkaterEl = () => {
+            const el = document.createElement('div');
+            el.className = 'rag-skate-rider';
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = `<div class="rag-skate-bubble"></div>
+            <svg class="rag-skate-svg" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle class="rag-skate-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff"/>
+                <rect x="14" y="16" width="36" height="27" rx="10" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+                <path class="rag-skate-cap" d="M14 21 C14 11, 50 11, 50 21 Z" stroke="#ffffff" stroke-width="1.4"/>
+                <path class="rag-skate-cap" d="M44 19 L58 21 L44 23 Z" stroke="#ffffff" stroke-width="1.2"/>
+                <rect x="19" y="22" width="26" height="16" rx="5" fill="#090d16"/>
+                <rect class="rag-skate-eye" x="24" y="26" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
+                <rect class="rag-skate-eye" x="35" y="26" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
+                <rect class="rag-skate-deck" x="6" y="54" width="52" height="6" rx="3" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="17" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+                <circle cx="47" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+            </svg>`;
+            return el;
+        };
+
+        const stopSkateRide = () => {
+            if (!isSkating && !skateEl) return;
+            if (skateRaf) {
+                cancelAnimationFrame(skateRaf);
+                skateRaf = null;
+            }
+            clearTimeout(skateEndTimer);
+            if (skateEl) {
+                skateEl.remove();
+                skateEl = null;
+            }
+            ragFab.classList.remove('is-skating');
+            isSkating = false;
+            resetIdle();
+        };
+
+        const startSkateRide = (sectionLabel, targetHref) => {
+            if (isBlockedByOverlay() || isReadingCv) return;
+            const en = getLang() === 'en';
+            const hereMsg = en ? `We've arrived at ${sectionLabel}!` : `Nous sommes arrivés à ${sectionLabel} !`;
+
+            if (isReducedMotion()) {
+                if (guideMuted) return;
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                typeOrSetText(hereMsg, false);
+                hideTimer = setTimeout(() => {
+                    if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                }, 3200);
+                return;
+            }
+
+            const targetEl = targetHref ? document.querySelector(targetHref) : null;
+            const goingUp = targetEl ? targetEl.getBoundingClientRect().top < -20 : false;
+
+            clearTimeout(skateEndTimer);
+            if (skateRaf) cancelAnimationFrame(skateRaf);
+            isSkating = true;
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            const mobile = isTouchOrMobile();
+            const riderW = mobile ? 45 : 70;
+            const riderH = mobile ? 50 : 76;
+            const padX = mobile ? 14 : 28;
+            const minX = padX;
+            const maxX = Math.max(minX + 40, window.innerWidth - riderW - padX);
+            const centerX = (minX + maxX) / 2;
+            const halfSpan = (maxX - minX) / 2;
+
+            const topY = 82;
+            const botY = Math.max(topY + 60, window.innerHeight - riderH - (mobile ? 18 : 26));
+            const startY = goingUp ? botY : topY;
+            const endY = goingUp ? topY : botY;
+
+            let blendStartX = centerX;
+            let blendStartY = startY;
+
+            if (!skateEl) {
+                ragFab.classList.add('is-skating');
+                skateEl = createSkaterEl();
+                skateEl.style.left = `${centerX.toFixed(1)}px`;
+                skateEl.style.top = `${startY.toFixed(1)}px`;
+                document.body.appendChild(skateEl);
+            } else {
+                blendStartX = parseFloat(skateEl.style.left) || centerX;
+                blendStartY = parseFloat(skateEl.style.top) || startY;
+            }
+
+            const sb = skateEl.querySelector('.rag-skate-bubble');
+            if (sb) {
+                sb.style.display = 'none';
+            }
+            if (!guideMuted) {
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                bubble.classList.remove('hidden', 'is-avoiding-card');
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                textEl.textContent = en ? `Off to ${sectionLabel}!` : `C'est parti pour ${sectionLabel} !`;
+            }
+
+            const t0 = performance.now();
+            const rideDur = 2300;
+            let lastTrail = 0;
+
+            const stepSkate = (now) => {
+                if (!isSkating || !skateEl) return;
+                const t = Math.min(1, (now - t0) / rideDur);
+                const zigX = -Math.sin(t * Math.PI * 2) * halfSpan;
+                const curLeft = Math.max(minX, Math.min(maxX, centerX + zigX));
+                const curTop = startY + (endY - startY) * t;
+                const tilt = -Math.cos(t * Math.PI * 2) * 18;
+
+                const blend = t < 0.1 ? (t / 0.1) : 1;
+                const drawX = blendStartX + (curLeft - blendStartX) * blend;
+                const drawY = blendStartY + (curTop - blendStartY) * blend;
+
+                skateEl.style.left = `${drawX.toFixed(1)}px`;
+                skateEl.style.top = `${drawY.toFixed(1)}px`;
+                skateEl.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+
+                if (sb) {
+                    if (drawX < 85) {
+                        sb.style.left = '0';
+                        sb.style.right = 'auto';
+                        sb.style.transform = 'none';
+                    } else if (drawX + riderW > window.innerWidth - 85) {
+                        sb.style.left = 'auto';
+                        sb.style.right = '0';
+                        sb.style.transform = 'none';
+                    } else {
+                        sb.style.left = '50%';
+                        sb.style.right = 'auto';
+                        sb.style.transform = 'translateX(-50%)';
+                    }
+                }
+
+                if (now - lastTrail > 45 && t < 0.96) {
+                    lastTrail = now;
+                    const tr = document.createElement('span');
+                    tr.className = 'rag-skate-trail';
+                    tr.style.left = `${(drawX + riderW * 0.4).toFixed(1)}px`;
+                    tr.style.top = `${(drawY + riderH - 8).toFixed(1)}px`;
+                    tr.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+                    document.body.appendChild(tr);
+                    setTimeout(() => tr.remove(), 540);
+                }
+
+                if (t < 1) {
+                    skateRaf = requestAnimationFrame(stepSkate);
+                } else {
+                    if (!guideMuted && !isBlockedByOverlay()) {
+                        textEl.textContent = hereMsg;
+                    }
+                    const ollie = skateEl.animate([
+                        { transform: 'translateY(0) rotate(0deg)' },
+                        { transform: 'translateY(-26px) rotate(-14deg)', offset: 0.45 },
+                        { transform: 'translateY(0) rotate(0deg)' }
+                    ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+
+                    ollie.onfinish = () => {
+                        if (!skateEl) return;
+                        const fabRect = ragFab.getBoundingClientRect();
+                        const fromX = parseFloat(skateEl.style.left) || centerX;
+                        const fromY = parseFloat(skateEl.style.top) || endY;
+                        const retT0 = performance.now();
+                        const retDur = 420;
+                        const stepFlyBack = (now2) => {
+                            if (!isSkating || !skateEl) return;
+                            const rt = Math.min(1, (now2 - retT0) / retDur);
+                            const ease = 1 - Math.pow(1 - rt, 2);
+                            skateEl.style.left = `${(fromX + (fabRect.left - fromX) * ease).toFixed(1)}px`;
+                            skateEl.style.top = `${(fromY + (fabRect.top - fromY) * ease).toFixed(1)}px`;
+                            skateEl.style.transform = `scale(${(1 - 0.15 * ease).toFixed(2)})`;
+                            if (rt < 1) {
+                                skateRaf = requestAnimationFrame(stepFlyBack);
+                            } else {
+                                stopSkateRide();
+                                if (!guideMuted && !isBlockedByOverlay()) {
+                                    clearTimeout(hideTimer);
+                                    bubble.classList.remove('hidden', 'is-avoiding-card');
+                                    if (moreBtn) moreBtn.classList.add('hidden');
+                                    if (actionLink) actionLink.classList.add('hidden');
+                                    typeOrSetText(hereMsg, true);
+                                    hideTimer = setTimeout(() => {
+                                        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                                    }, 2600);
+                                }
+                            }
+                        };
+                        skateRaf = requestAnimationFrame(stepFlyBack);
+                    };
+                }
+            };
+            skateRaf = requestAnimationFrame(stepSkate);
+        };
+
+        navLinks.forEach((link) => {
+            link.addEventListener('click', () => {
+                startSkateRide(getNavSectionLabel(link), link.getAttribute('href'));
+            });
+        });
+
+        // Arrêt propre si l'utilisateur fait défiler manuellement
+        ['wheel', 'touchmove'].forEach((evt) => {
+            window.addEventListener(evt, () => {
+                if (isSkating) stopSkateRide();
+            }, { passive: true });
+        });
+        window.addEventListener('keydown', (e) => {
+            if (isSkating && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp' || e.key === ' ')) {
+                stopSkateRide();
+            }
+        });
+    }
+
+    // ========================================================================
+    // ROBOT MINEUR DANS LA RECHERCHE (#aiCommandPalette)
+    // ========================================================================
+    const aiCmdPalette = document.getElementById('aiCommandPalette');
+    const aiCmdStage = document.getElementById('aiCmdRobotStage');
+    const aiCmdBubble = document.getElementById('aiCmdRobotBubble');
+    const aiCmdInput = document.getElementById('aiCommandInput');
+    const aiCmdResults = document.getElementById('aiCommandResults');
+
+    if (aiCmdPalette && aiCmdStage && aiCmdBubble) {
+        const aiCmdEyes = aiCmdStage.querySelector('.ai-cmd-robot-eyes');
+        let cmdTimers = [];
+        let cmdSearchTimer = null;
+
+        const clearCmdTimers = () => {
+            cmdTimers.forEach((t) => clearTimeout(t));
+            cmdTimers = [];
+            clearTimeout(cmdSearchTimer);
+        };
+
+        const resetCmdStage = () => {
+            clearCmdTimers();
+            aiCmdStage.classList.remove(
+                'is-cmd-shaking', 'is-cmd-hole-open', 'is-cmd-antenna',
+                'is-cmd-peeking', 'is-cmd-emerged', 'is-cmd-dusting',
+                'is-cmd-mining', 'is-cmd-found', 'is-bubble-on'
+            );
+            if (aiCmdEyes) aiCmdEyes.style.transform = '';
+        };
+
+        const spawnCmdDust = () => {
+            if (isReducedMotion()) return;
+            const wrap = aiCmdStage.querySelector('.ai-cmd-hole-wrap');
+            if (!wrap) return;
+            const r = wrap.getBoundingClientRect();
+            for (let i = 0; i < 6; i++) {
+                const d = document.createElement('span');
+                d.className = 'ai-cmd-dust';
+                d.setAttribute('aria-hidden', 'true');
+                d.style.left = `${(r.left + r.width / 2 + (Math.random() - 0.5) * 32).toFixed(1)}px`;
+                d.style.top = `${(r.top + r.height * 0.72).toFixed(1)}px`;
+                d.style.setProperty('--sx', `${((Math.random() - 0.5) * 38).toFixed(1)}px`);
+                d.style.setProperty('--sy', `${(-12 - Math.random() * 18).toFixed(1)}px`);
+                document.body.appendChild(d);
+                setTimeout(() => d.remove(), 580);
+            }
+        };
+
+        const startCmdEmergence = () => {
+            resetCmdStage();
+            const en = getLang() === 'en';
+            const greet = en ? 'Hi there! What are you looking for?' : 'Coucou ! Que cherchez-vous ?';
+            aiCmdBubble.textContent = greet;
+
+            ragFab.setAttribute('tabindex', '-1');
+            clearTimeout(dwellTimer);
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            hideBubble();
+
+            if (isReducedMotion()) {
+                aiCmdStage.classList.add('is-cmd-hole-open', 'is-cmd-emerged', 'is-bubble-on');
+                return;
+            }
+
+            // 0 -> 700ms : sol tremble + fissure
+            aiCmdStage.classList.add('is-cmd-shaking');
+            cmdTimers.push(setTimeout(() => {
+                // 700ms : trou + monticule + poussière
+                aiCmdStage.classList.remove('is-cmd-shaking');
+                aiCmdStage.classList.add('is-cmd-hole-open');
+                spawnCmdDust();
+            }, 700));
+            cmdTimers.push(setTimeout(() => {
+                // 1300ms : antenne sort en premier
+                aiCmdStage.classList.add('is-cmd-antenna');
+            }, 1300));
+            cmdTimers.push(setTimeout(() => {
+                // 1900ms -> 3400ms : yeux regardent à gauche et à droite plus longtemps
+                aiCmdStage.classList.remove('is-cmd-antenna');
+                aiCmdStage.classList.add('is-cmd-peeking');
+            }, 1900));
+            cmdTimers.push(setTimeout(() => {
+                // 3400ms : toute la tête bondit + secoue la terre + bulle
+                aiCmdStage.classList.remove('is-cmd-peeking');
+                aiCmdStage.classList.add('is-cmd-emerged', 'is-cmd-dusting', 'is-bubble-on');
+                spawnCmdDust();
+            }, 3400));
+            cmdTimers.push(setTimeout(() => {
+                aiCmdStage.classList.remove('is-cmd-dusting');
+            }, 4100));
+        };
+
+        const playCmdDiveClose = () => {
+            clearCmdTimers();
+            ragFab.removeAttribute('tabindex');
+            if (isReducedMotion()) {
+                resetCmdStage();
+                resetIdle();
+                return;
+            }
+            // Clone bref pour montrer le plongeon dans le trou qui se referme
+            const rect = aiCmdStage.getBoundingClientRect();
+            if (rect.width > 0) {
+                const clone = aiCmdStage.cloneNode(true);
+                clone.id = '';
+                clone.style.position = 'fixed';
+                clone.style.left = `${rect.left}px`;
+                clone.style.top = `${rect.top}px`;
+                clone.style.right = 'auto';
+                clone.style.bottom = 'auto';
+                clone.style.transform = 'none';
+                clone.classList.remove('is-bubble-on');
+                document.body.appendChild(clone);
+                const bodyG = clone.querySelector('.ai-cmd-robot-body');
+                if (bodyG) {
+                    bodyG.style.transform = 'translateY(72px)';
+                }
+                setTimeout(() => {
+                    clone.classList.remove('is-cmd-hole-open');
+                    setTimeout(() => clone.remove(), 380);
+                }, 550);
+            }
+            resetCmdStage();
+            resetIdle();
+        };
+
+        if (aiCmdInput) {
+            aiCmdInput.addEventListener('input', () => {
+                if (aiCmdPalette.classList.contains('hidden')) return;
+                clearTimeout(cmdSearchTimer);
+                const en = getLang() === 'en';
+                const q = (aiCmdInput.value || '').trim();
+                aiCmdStage.classList.remove('is-cmd-found');
+
+                if (!q) {
+                    aiCmdStage.classList.remove('is-cmd-mining');
+                    aiCmdBubble.textContent = en ? 'Hi there! What are you looking for?' : 'Coucou ! Que cherchez-vous ?';
+                    return;
+                }
+
+                if (!isReducedMotion()) {
+                    aiCmdStage.classList.add('is-cmd-mining');
+                }
+                aiCmdStage.classList.add('is-bubble-on');
+                aiCmdBubble.textContent = en ? 'Digging…' : 'Je fouille…';
+
+                cmdSearchTimer = setTimeout(() => {
+                    if (aiCmdPalette.classList.contains('hidden')) return;
+                    aiCmdStage.classList.remove('is-cmd-mining');
+                    const items = aiCmdResults ? aiCmdResults.querySelectorAll('.ai-cmd-item, [role="option"]') : [];
+                    if (items.length > 0) {
+                        if (!isReducedMotion()) aiCmdStage.classList.add('is-cmd-found');
+                        aiCmdBubble.textContent = en ? 'Found it!' : "J'ai trouvé !";
+                    } else {
+                        aiCmdStage.classList.remove('is-cmd-found');
+                        aiCmdBubble.textContent = en ? 'Nothing here… try Python or RAG.' : 'Rien ici… essayez Python ou RAG.';
+                    }
+                }, 850);
+            });
+        }
+
+        if (aiCmdResults) {
+            aiCmdResults.addEventListener('mouseover', (e) => {
+                if (isReducedMotion() || !aiCmdEyes) return;
+                const item = e.target && e.target.closest ? e.target.closest('.ai-cmd-item, [role="option"]') : null;
+                if (!item) return;
+                const iRect = item.getBoundingClientRect();
+                const sRect = aiCmdStage.getBoundingClientRect();
+                const dy = Math.max(-2.2, Math.min(2.2, (iRect.top + iRect.height / 2 - (sRect.top + sRect.height / 2)) / 90));
+                aiCmdEyes.style.transform = `translate(-3px, ${dy.toFixed(1)}px)`;
+            });
+            aiCmdResults.addEventListener('mouseleave', () => {
+                if (aiCmdEyes) aiCmdEyes.style.transform = '';
+            });
+        }
+
+        let wasCmdOpen = !aiCmdPalette.classList.contains('hidden');
+        new MutationObserver(() => {
+            const isOpen = !aiCmdPalette.classList.contains('hidden');
+            if (isOpen && !wasCmdOpen) {
+                wasCmdOpen = true;
+                startCmdEmergence();
+            } else if (!isOpen && wasCmdOpen) {
+                wasCmdOpen = false;
+                playCmdDiveClose();
+            }
+        }).observe(aiCmdPalette, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // ========================================================================
+    // 4 BOUTONS HERO (.cta-buttons) : POINTS RELIÉS + RÉACTIONS DU ROBOT
+    // ========================================================================
+    const heroCtaBtns = document.querySelectorAll('.cta-buttons .btn');
+    if (heroCtaBtns.length) {
+        const HERO_CTA_CLASSES = ['is-hero-projects', 'is-hero-contact', 'is-hero-cv', 'is-hero-rag'];
+        let orbitRaf = null;
+
+        const stopOrbit = () => {
+            if (orbitRaf) {
+                cancelAnimationFrame(orbitRaf);
+                orbitRaf = null;
+            }
+        };
+
+        const clearHeroCtaReaction = () => {
+            stopOrbit();
+            ragFab.classList.remove(...HERO_CTA_CLASSES);
+        };
+
+        const getRectPerimeterPoint = (w, h, t) => {
+            const r = Math.min(12, w / 4, h / 4);
+            const perim = 2 * (w + h);
+            let d = (t % 1) * perim;
+            if (d < w) return { x: d, y: 0 };
+            d -= w;
+            if (d < h) return { x: w, y: d };
+            d -= h;
+            if (d < w) return { x: w - d, y: h };
+            d -= w;
+            return { x: 0, y: h - d };
+        };
+
+        const getHeroBtnConfig = (btn) => {
+            if (btn.classList.contains('btn-primary')) {
+                return { cls: 'is-hero-projects', fr: 'Allons voir ses projets !', en: "Let's check out his projects!" };
+            }
+            if (btn.classList.contains('btn-secondary')) {
+                return { cls: 'is-hero-contact', fr: 'Écrivez à Steve !', en: 'Write to Steve!' };
+            }
+            if (btn.classList.contains('btn-download')) {
+                return { cls: 'is-hero-cv', fr: 'Son CV, tout chaud !', en: 'Fresh off the press: his CV!' };
+            }
+            return { cls: 'is-hero-rag', fr: 'Posez-moi vos questions !', en: 'Ask me anything!' };
+        };
+
+        heroCtaBtns.forEach((btn) => {
+            const orbitSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            orbitSvg.setAttribute('class', 'cta-neural-orbit');
+            orbitSvg.setAttribute('aria-hidden', 'true');
+            orbitSvg.innerHTML = `
+                <line class="cta-orbit-line" x1="0" y1="0" x2="20" y2="0" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" stroke-dasharray="3 3" />
+                <circle class="cta-orbit-dot1" cx="0" cy="0" r="3" fill="#ffffff" />
+                <circle class="cta-orbit-dot2" cx="20" cy="0" r="3" fill="#fde047" />
+            `;
+            btn.appendChild(orbitSvg);
+
+            const lineEl = orbitSvg.querySelector('.cta-orbit-line');
+            const dot1 = orbitSvg.querySelector('.cta-orbit-dot1');
+            const dot2 = orbitSvg.querySelector('.cta-orbit-dot2');
+
+            btn.addEventListener('mouseenter', () => {
+                if (isTouchOrMobile() || isBlockedByOverlay() || isReadingCv || isInFooter || isSkating) return;
+                clearHeroCtaReaction();
+                if (isSleeping) {
+                    isSleeping = false;
+                    ragFab.classList.remove('is-sleeping', 'is-yawning');
+                }
+                clearTimeout(idleSleepTimer);
+                clearTimeout(contactNextTimer);
+                clearTimeout(dwellTimer);
+
+                const cfg = getHeroBtnConfig(btn);
+                ragFab.classList.add(cfg.cls);
+
+                if (!guideMuted) {
+                    clearTimeout(hideTimer);
+                    currentVisibleKey = null;
+                    currentCardKey = null;
+                    currentCardQuestion = '';
+                    contactBubbleActive = false;
+                    bubble.classList.remove('hidden', 'is-avoiding-card');
+                    if (moreBtn) moreBtn.classList.add('hidden');
+                    if (actionLink) actionLink.classList.add('hidden');
+                    typeOrSetText(getLang() === 'en' ? cfg.en : cfg.fr, !isReducedMotion());
+                }
+
+                if (isReducedMotion()) return;
+                const w = Math.max(40, btn.offsetWidth - 4);
+                const h = Math.max(20, btn.offsetHeight - 4);
+                orbitSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+                const t0 = performance.now();
+                const stepOrbit = (now) => {
+                    const t = ((now - t0) / 2200) % 1;
+                    const p1 = getRectPerimeterPoint(w, h, t);
+                    const p2 = getRectPerimeterPoint(w, h, t + 0.08);
+                    if (dot1 && dot2 && lineEl) {
+                        dot1.setAttribute('cx', p1.x.toFixed(1));
+                        dot1.setAttribute('cy', p1.y.toFixed(1));
+                        dot2.setAttribute('cx', p2.x.toFixed(1));
+                        dot2.setAttribute('cy', p2.y.toFixed(1));
+                        lineEl.setAttribute('x1', p1.x.toFixed(1));
+                        lineEl.setAttribute('y1', p1.y.toFixed(1));
+                        lineEl.setAttribute('x2', p2.x.toFixed(1));
+                        lineEl.setAttribute('y2', p2.y.toFixed(1));
+                    }
+                    orbitRaf = requestAnimationFrame(stepOrbit);
+                };
+                orbitRaf = requestAnimationFrame(stepOrbit);
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                if (isTouchOrMobile()) return;
+                clearHeroCtaReaction();
+                hideBubble();
+            });
+        });
+    }
+
+    // ========================================================================
+    // PETIT ROBOT VERT SECRET DERRIÈRE LE "O" DONUT (#donutSlot)
+    // ========================================================================
+    const donutSlot = document.getElementById('donutSlot');
+    if (donutSlot) {
+        const donutBubble = donutSlot.querySelector('.donut-secret-bubble');
+        let donutTimers = [];
+        let donutMobileTimer = null;
+
+        const clearDonutTimers = () => {
+            donutTimers.forEach((t) => clearTimeout(t));
+            donutTimers = [];
+            clearTimeout(donutMobileTimer);
+        };
+
+        const hideDonutRobot = () => {
+            clearDonutTimers();
+            donutSlot.classList.remove('is-donut-antenna', 'is-donut-peek', 'is-donut-shh');
+        };
+
+        const showDonutRobot = () => {
+            clearDonutTimers();
+            hideBubble();
+            if (donutBubble) {
+                donutBubble.textContent = getLang() === 'en' ? 'Shh!' : 'Chut !';
+            }
+            if (isReducedMotion()) {
+                donutSlot.classList.add('is-donut-shh');
+                return;
+            }
+            donutSlot.classList.add('is-donut-antenna');
+            donutTimers.push(setTimeout(() => {
+                donutSlot.classList.remove('is-donut-antenna');
+                donutSlot.classList.add('is-donut-peek');
+            }, 550));
+            donutTimers.push(setTimeout(() => {
+                donutSlot.classList.remove('is-donut-peek');
+                donutSlot.classList.add('is-donut-shh');
+            }, 2050));
+        };
+
+        donutSlot.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            showDonutRobot();
+        });
+        donutSlot.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            hideDonutRobot();
+        });
+        donutSlot.addEventListener('touchstart', () => {
+            showDonutRobot();
+            donutMobileTimer = setTimeout(hideDonutRobot, 3500);
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // PETIT ROBOT ROSE QUI RIGOLE DERRIÈRE LE "C" (#heroCSlot)
+    // ========================================================================
+    const heroCSlot = document.getElementById('heroCSlot');
+    if (heroCSlot) {
+        const cBubble = heroCSlot.querySelector('.c-secret-bubble');
+        let cTimer = null;
+        let cMobileTimer = null;
+
+        const hideCRobot = () => {
+            clearTimeout(cTimer);
+            clearTimeout(cMobileTimer);
+            heroCSlot.classList.remove('is-c-antenna', 'is-c-laugh');
+        };
+
+        const showCRobot = () => {
+            clearTimeout(cTimer);
+            clearTimeout(cMobileTimer);
+            hideBubble();
+            if (cBubble) {
+                cBubble.textContent = getLang() === 'en' ? 'Hehe!' : 'Hi hi !';
+            }
+            if (isReducedMotion()) {
+                heroCSlot.classList.add('is-c-laugh');
+                return;
+            }
+            heroCSlot.classList.add('is-c-antenna');
+            cTimer = setTimeout(() => {
+                heroCSlot.classList.remove('is-c-antenna');
+                heroCSlot.classList.add('is-c-laugh');
+            }, 420);
+        };
+
+        heroCSlot.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            showCRobot();
+        });
+        heroCSlot.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            hideCRobot();
+        });
+        heroCSlot.addEventListener('touchstart', () => {
+            showCRobot();
+            cMobileTimer = setTimeout(hideCRobot, 3500);
+        }, { passive: true });
+    }
+
+    // ========================================================================
+    // PETIT ROBOT ORANGE SECRET DERRIÈRE LE "S" (#heroSSlot)
+    // ========================================================================
+    const heroSSlot = document.getElementById('heroSSlot');
+    if (heroSSlot) {
+        const sBubble = heroSSlot.querySelector('.s-secret-bubble');
+        let sTimer = null;
+        let sMobileTimer = null;
+
+        const hideSRobot = () => {
+            clearTimeout(sTimer);
+            clearTimeout(sMobileTimer);
+            heroSSlot.classList.remove('is-s-antenna', 'is-s-wave');
+        };
+
+        const showSRobot = () => {
+            clearTimeout(sTimer);
+            clearTimeout(sMobileTimer);
+            hideBubble();
+            if (sBubble) {
+                sBubble.textContent = getLang() === 'en' ? 'Hey!' : 'Coucou !';
+            }
+            if (isReducedMotion()) {
+                heroSSlot.classList.add('is-s-wave');
+                return;
+            }
+            heroSSlot.classList.add('is-s-antenna');
+            sTimer = setTimeout(() => {
+                heroSSlot.classList.remove('is-s-antenna');
+                heroSSlot.classList.add('is-s-wave');
+            }, 420);
+        };
+
+        heroSSlot.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            showSRobot();
+        });
+        heroSSlot.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            hideSRobot();
+        });
+        heroSSlot.addEventListener('touchstart', () => {
+            showSRobot();
+            sMobileTimer = setTimeout(hideSRobot, 3500);
+        }, { passive: true });
+    }
 }
 
 
@@ -9631,9 +12661,44 @@ function initRagRobotGuide() {
     });
     resetSplashIdle();
 
+    // 5. Triple clic sur le robot de la page d'ouverture -> Mode Danse / Disco (3 s)
+    let discoClicks = 0;
+    let discoClickReset = null;
+    let discoEndTimer = null;
+    companion.addEventListener('click', () => {
+        if (splash.classList.contains('hide')) return;
+        discoClicks += 1;
+        clearTimeout(discoClickReset);
+        discoClickReset = setTimeout(() => { discoClicks = 0; }, 650);
+        if (discoClicks >= 3) {
+            discoClicks = 0;
+            clearTimeout(discoEndTimer);
+            companion.classList.remove('is-sleeping', 'is-tickled', 'is-mega-tickled');
+            companion.classList.add('is-splash-dancing');
+            if (bubble) bubble.textContent = isEn() ? "Disco Mode activated! Woohoo!" : "Mode Disco activé ! Youhou !";
+            discoEndTimer = setTimeout(() => {
+                companion.classList.remove('is-splash-dancing');
+                if (bubble && !companion.classList.contains('is-tickled')) {
+                    bubble.textContent = WELCOME_MSG();
+                }
+            }, 3000);
+        }
+    });
+
     // Traduction éventuelle de la bulle d'ouverture
     const isEn = () => (typeof currentLang === 'string' && currentLang === 'en') || document.documentElement.lang === 'en';
     const WELCOME_MSG = () => isEn() ? "Welcome! Click Enter, let me show you around." : "Bienvenue ! Cliquez sur Entrer, je vous fais visiter.";
+    const IDLE_HINTS_FR = [
+        "Bienvenue ! Cliquez sur Entrer, je vous fais visiter.",
+        "Psst... survole les lettres de « portfolio » !",
+        "Astuce : survole le p, le o ou le r de « portfolio » !"
+    ];
+    const IDLE_HINTS_EN = [
+        "Welcome! Click Enter, let me show you around.",
+        "Psst... hover over the letters of \"portfolio\"!",
+        "Tip: hover over the p, o, or r in \"portfolio\"!"
+    ];
+    let idleHintIdx = 0;
     const TICKLE_MSGS_FR = [
         "Hihi, ça chatouille !",
         "Arrête, mes circuits rigolent !",
@@ -9781,7 +12846,8 @@ function initRagRobotGuide() {
         'is-tickled', 'is-mega-tickled', 'is-startled', 'is-admiring',
         'is-react-enter', 'is-react-linkedin', 'is-react-github',
         'is-react-data', 'is-react-ia', 'is-react-name',
-        'is-react-dizzy', 'is-react-leaving', 'is-react-back'
+        'is-react-dizzy', 'is-react-leaving', 'is-react-back',
+        'is-arrow-shield', 'is-arrow-hit'
     ];
     let reactionTimer = null;
     const clearAllReactions = () => {
@@ -9822,7 +12888,7 @@ function initRagRobotGuide() {
     bindHoverReaction('.simple-splash-socials a[href*="github"]', 'is-react-github', 'Allez voir son code !', 'Go check out his code!');
     bindHoverReaction('.splash-highlight--data', 'is-react-data', 'Des données, miam !', 'Data, yum!');
     bindHoverReaction('.splash-highlight--ia', 'is-react-ia', 'Ça, c\'est mon domaine !', 'That\'s my specialty!');
-    bindHoverReaction('.splash-name', 'is-react-name', 'Enchanté, voici Steve !', 'Nice to meet you, meet Steve!');
+    bindHoverReaction('.splash-name-reverence', 'is-react-name', 'Enchanté, voici Steve !', 'Nice to meet you, meet Steve!');
 
     // 6. Souris secouée très vite -> tournis (desktop uniquement)
     const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -10238,28 +13304,613 @@ function initRagRobotGuide() {
         secretO.addEventListener('touchstart', launchSecretGoal, { passive: true });
     }
 
-    // Au clic sur Entrer, il s'envole vers le bouton flottant #ragAgentFab
+    // Animation secrète : survol / appui sur le "r" de "portfolio" -> arc et flèche sur le robot
+    const secretR = splash.querySelector('.splash-secret-r');
+    const SHIELD_MSGS_FR = [
+        "Raté ! Mon bouclier est activé !",
+        "Pare-feu opérationnel !"
+    ];
+    const SHIELD_MSGS_EN = [
+        "Missed! My shield is active!",
+        "Firewall operational!"
+    ];
+    const HIT_MSGS_FR = [
+        "Aïe ! Touché !",
+        "Hé, je suis un gentil robot !"
+    ];
+    const HIT_MSGS_EN = [
+        "Ouch! Hit!",
+        "Hey, I'm a friendly robot!"
+    ];
+
+    const createArrowSvg = () => `<svg viewBox="0 0 34 16" width="34" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 5 L7 8 L2 11" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 5 L10 8 L5 11" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="6" y1="8" x2="26" y2="8" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M25 4.5 C29.5 4.5, 32.5 6.2, 32.5 8 C32.5 9.8, 29.5 11.5, 25 11.5 C26.5 9.5, 26.5 6.5, 25 4.5 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/>
+    </svg>`;
+
+    const launchSecretArrow = () => {
+        if (isBurgerBusy || !secretR || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+
+        const wasSleeping = companion.classList.contains('is-sleeping');
+        companion.classList.remove('is-sleeping');
+        clearAllReactions();
+
+        const isShield = Math.random() < 0.5;
+        const msgList = isShield
+            ? (isEn() ? SHIELD_MSGS_EN : SHIELD_MSGS_FR)
+            : (isEn() ? HIT_MSGS_EN : HIT_MSGS_FR);
+        const msg = msgList[Math.floor(Math.random() * msgList.length)];
+
+        if (isReduced()) {
+            if (wasSleeping) {
+                companion.classList.add('is-startled');
+                setTimeout(() => companion.classList.remove('is-startled'), 260);
+            }
+            if (bubble) bubble.textContent = msg;
+            setTimeout(() => {
+                isBurgerBusy = false;
+                if (bubble && !companion.classList.contains('is-tickled')) {
+                    bubble.textContent = WELCOME_MSG();
+                }
+            }, 2500);
+            return;
+        }
+
+        const startArrowSequence = () => {
+            const rRect = secretR.getBoundingClientRect();
+            const cRect = companion.getBoundingClientRect();
+            const startX = rRect.left + rRect.width / 2;
+            const startY = rRect.top + rRect.height / 2;
+            const targetX = isShield ? (cRect.left + cRect.width * 0.28) : (cRect.left + cRect.width * 0.48);
+            const targetY = isShield ? (cRect.top + cRect.height * 0.52) : (cRect.top + cRect.height * 0.28);
+            const angleDeg = Math.atan2(targetY - startY, targetX - startX) * (180 / Math.PI);
+
+            secretR.classList.add('is-bow-active');
+            const bowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            bowSvg.setAttribute('class', 'splash-bow-svg');
+            bowSvg.setAttribute('viewBox', '0 0 35 35');
+            bowSvg.style.transform = `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+            bowSvg.innerHTML = `
+                <path d="M13 3 C26 9, 26 26, 13 32" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M13 3 C25 9, 25 26, 13 32" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+                <path class="splash-bow-string" d="M13 3 L13 17.5 L13 32" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <g class="splash-bow-nocked">
+                    <line x1="12" y1="17.5" x2="29" y2="17.5" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M28 14.5 C31.5 14.5, 33.5 16, 33.5 17.5 C33.5 19, 31.5 20.5, 28 20.5 Z" fill="#ef4444"/>
+                </g>
+            `;
+            secretR.appendChild(bowSvg);
+
+            const bowString = bowSvg.querySelector('.splash-bow-string');
+            const bowNocked = bowSvg.querySelector('.splash-bow-nocked');
+
+            bowSvg.animate([
+                { opacity: 0, transform: `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg) scale(0.5)` },
+                { opacity: 1, transform: `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg) scale(1)` }
+            ], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+
+            // Tension de la corde
+            setTimeout(() => {
+                if (bowString) bowString.setAttribute('d', 'M13 3 L4 17.5 L13 32');
+                if (bowNocked) {
+                    bowNocked.animate([
+                        { transform: 'translateX(0px)' },
+                        { transform: 'translateX(-8px)' }
+                    ], { duration: 280, easing: 'ease-out', fill: 'forwards' });
+                }
+            }, 180);
+
+            // Tir de la flèche avec traînée
+            setTimeout(() => {
+                if (bowString) bowString.setAttribute('d', 'M13 3 L13 17.5 L13 32');
+                if (bowNocked) bowNocked.style.display = 'none';
+
+                const arrowEl = document.createElement('div');
+                arrowEl.className = 'splash-arrow-fly';
+                arrowEl.setAttribute('aria-hidden', 'true');
+                arrowEl.innerHTML = createArrowSvg();
+                arrowEl.style.left = `${startX - 17}px`;
+                arrowEl.style.top = `${startY - 8}px`;
+                arrowEl.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+                splash.appendChild(arrowEl);
+
+                const flyStart = performance.now();
+                const flyDur = 440;
+                let lastTrailTime = 0;
+
+                const stepFly = (now) => {
+                    const t = Math.min(1, (now - flyStart) / flyDur);
+                    const easeT = 1 - Math.pow(1 - t, 2);
+                    const x = startX + (targetX - startX) * easeT;
+                    const y = startY + (targetY - startY) * easeT - Math.sin(t * Math.PI) * 14;
+                    arrowEl.style.left = `${(x - 17).toFixed(1)}px`;
+                    arrowEl.style.top = `${(y - 8).toFixed(1)}px`;
+
+                    if (now - lastTrailTime > 38 && t < 0.95) {
+                        lastTrailTime = now;
+                        const trail = document.createElement('span');
+                        trail.className = 'splash-arrow-trail';
+                        trail.style.left = `${(x - 3).toFixed(1)}px`;
+                        trail.style.top = `${(y - 1.5).toFixed(1)}px`;
+                        trail.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+                        splash.appendChild(trail);
+                        setTimeout(() => trail.remove(), 330);
+                    }
+
+                    if (t < 1) {
+                        window.requestAnimationFrame(stepFly);
+                    } else if (isShield) {
+                        companion.classList.add('is-arrow-shield');
+                        if (bubble) bubble.textContent = msg;
+
+                        arrowEl.animate([
+                            { transform: `rotate(${angleDeg.toFixed(1)}deg) translate(0, 0)`, opacity: 1 },
+                            { transform: `rotate(${(angleDeg - 135).toFixed(1)}deg) translate(-28px, 48px)`, opacity: 0 }
+                        ], { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+                        setTimeout(() => {
+                            arrowEl.remove();
+                            companion.classList.remove('is-arrow-shield');
+                            bowSvg.remove();
+                            secretR.classList.remove('is-bow-active');
+                            isBurgerBusy = false;
+                            setTimeout(() => {
+                                if (!isBurgerBusy && bubble && !companion.classList.contains('is-tickled')) {
+                                    bubble.textContent = WELCOME_MSG();
+                                }
+                            }, 700);
+                        }, 1350);
+                    } else {
+                        companion.classList.add('is-arrow-hit');
+                        if (bubble) bubble.textContent = msg;
+
+                        arrowEl.className = 'splash-arrow-stuck';
+                        arrowEl.style.left = `${(targetX - 13).toFixed(1)}px`;
+                        arrowEl.style.top = `${(targetY - 10).toFixed(1)}px`;
+                        arrowEl.animate([
+                            { transform: `rotate(${angleDeg.toFixed(1)}deg) scale(1)` },
+                            { transform: `rotate(${(angleDeg + 8).toFixed(1)}deg) translate(5px, -3px)` },
+                            { transform: `rotate(${angleDeg.toFixed(1)}deg) translate(4px, -2px)` }
+                        ], { duration: 350, easing: 'ease-out', fill: 'forwards' });
+
+                        setTimeout(() => {
+                            const pop = document.createElement('span');
+                            pop.className = 'splash-pop-text';
+                            pop.textContent = 'Pop !';
+                            pop.style.left = `${(targetX - 10).toFixed(1)}px`;
+                            pop.style.top = `${(targetY - 22).toFixed(1)}px`;
+                            splash.appendChild(pop);
+                            setTimeout(() => pop.remove(), 490);
+
+                            arrowEl.animate([
+                                { transform: `rotate(${angleDeg.toFixed(1)}deg) translate(4px, -2px)`, opacity: 1 },
+                                { transform: `rotate(${(angleDeg + 55).toFixed(1)}deg) translate(16px, 54px)`, opacity: 0 }
+                            ], { duration: 480, easing: 'ease-in', fill: 'forwards' });
+
+                            setTimeout(() => {
+                                arrowEl.remove();
+                                companion.classList.remove('is-arrow-hit');
+                                bowSvg.remove();
+                                secretR.classList.remove('is-bow-active');
+                                isBurgerBusy = false;
+                                setTimeout(() => {
+                                    if (!isBurgerBusy && bubble && !companion.classList.contains('is-tickled')) {
+                                        bubble.textContent = WELCOME_MSG();
+                                    }
+                                }, 700);
+                            }, 520);
+                        }, 850);
+                    }
+                };
+                window.requestAnimationFrame(stepFly);
+            }, 480);
+        };
+
+        if (wasSleeping) {
+            companion.classList.add('is-startled');
+            setTimeout(() => {
+                companion.classList.remove('is-startled');
+                startArrowSequence();
+            }, 260);
+        } else {
+            startArrowSequence();
+        }
+    };
+
+    if (secretR) {
+        secretR.addEventListener('mouseenter', launchSecretArrow);
+        secretR.addEventListener('touchstart', launchSecretArrow, { passive: true });
+    }
+
+    // 5 animations secrètes sur les lettres de "ANTON" (délai 0.3s au survol, appui mobile)
+    const isDarkTheme = () => document.body.classList.contains('dark-theme') || document.documentElement.getAttribute('data-theme') === 'dark';
+    const getAntonAccent = () => isDarkTheme() ? '#38bdf8' : '#ff4d4d';
+
+    const bindDelayedLetterTrigger = (el, handler) => {
+        if (!el) return;
+        let hoverTimer = null;
+        el.addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(handler, 300);
+        });
+        el.addEventListener('mouseleave', () => {
+            clearTimeout(hoverTimer);
+        });
+        el.addEventListener('touchstart', (e) => {
+            clearTimeout(hoverTimer);
+            handler(e);
+        }, { passive: true });
+    };
+
+    const wakeAndRun = (cb) => {
+        const wasSleeping = companion.classList.contains('is-sleeping');
+        companion.classList.remove('is-sleeping');
+        clearAllReactions();
+        if (wasSleeping && !isReduced()) {
+            companion.classList.add('is-startled');
+            setTimeout(() => {
+                companion.classList.remove('is-startled');
+                cb(true);
+            }, 220);
+        } else {
+            cb(false);
+        }
+    };
+
+    const finishAntonAnimation = () => {
+        isBurgerBusy = false;
+        setTimeout(() => {
+            if (!isBurgerBusy && bubble && !companion.classList.contains('is-tickled')) {
+                bubble.textContent = WELCOME_MSG();
+            }
+        }, 700);
+    };
+
+    const createLetterCopy = (el, char) => {
+        const rect = el.getBoundingClientRect();
+        const cs = window.getComputedStyle(el);
+        const copy = document.createElement('div');
+        copy.className = 'splash-anton-copy';
+        copy.setAttribute('aria-hidden', 'true');
+        copy.textContent = char;
+        copy.style.left = `${rect.left}px`;
+        copy.style.top = `${rect.top}px`;
+        copy.style.fontSize = cs.fontSize;
+        copy.style.lineHeight = cs.lineHeight;
+        splash.appendChild(copy);
+        return { copy, rect };
+    };
+
+    // 1. "A", la fusée : décolle avec des flammes, le robot s'accroche, ils montent puis redescendent
+    const letterA = splash.querySelector('.splash-anton-a');
+    const launchAntonA = () => {
+        if (isBurgerBusy || !letterA || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+
+        const msg = isEn() ? "Off to a permanent contract!" : "Direction le CDI !";
+        if (isReduced()) {
+            wakeAndRun(() => {
+                if (bubble) bubble.textContent = msg;
+                setTimeout(finishAntonAnimation, 2400);
+            });
+            return;
+        }
+
+        wakeAndRun(() => {
+            letterA.classList.add('is-anton-hidden');
+            const { copy, rect } = createLetterCopy(letterA, 'A');
+            const flames = document.createElement('div');
+            flames.className = 'splash-rocket-flames';
+            flames.innerHTML = `<svg viewBox="0 0 18 20" width="18" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 20 C3 14, 3 6, 9 1 C15 6, 15 14, 9 20 Z" fill="#f97316"/>
+                <path d="M9 17 C6 13, 6 7, 9 3 C12 7, 12 13, 9 17 Z" fill="#fde047"/>
+            </svg>`;
+            copy.appendChild(flames);
+
+            const cRect = companion.getBoundingClientRect();
+            const dockX = cRect.left - rect.width * 0.65 - rect.left;
+            const dockY = (cRect.top + cRect.height * 0.35) - rect.top;
+
+            if (bubble) bubble.textContent = msg;
+
+            copy.animate([
+                { transform: 'translate(0px, 0px) rotate(0deg)' },
+                { transform: `translate(${dockX.toFixed(1)}px, ${dockY.toFixed(1)}px) rotate(-8deg)`, offset: 0.25 },
+                { transform: `translate(${dockX.toFixed(1)}px, ${(dockY - 42).toFixed(1)}px) rotate(0deg)`, offset: 0.55 },
+                { transform: `translate(${dockX.toFixed(1)}px, ${dockY.toFixed(1)}px) rotate(4deg)`, offset: 0.8 },
+                { transform: 'translate(0px, 0px) rotate(0deg)' }
+            ], { duration: 2050, easing: 'ease-in-out', fill: 'forwards' });
+
+            setTimeout(() => {
+                companion.animate([
+                    { transform: 'translateY(0px)' },
+                    { transform: 'translateY(-42px)', offset: 0.45 },
+                    { transform: 'translateY(0px)' }
+                ], { duration: 1150, easing: 'ease-in-out' });
+            }, 500);
+
+            setTimeout(() => {
+                copy.remove();
+                letterA.classList.remove('is-anton-hidden');
+                finishAntonAnimation();
+            }, 2100);
+        });
+    };
+    bindDelayedLetterTrigger(letterA, launchAntonA);
+
+    // 3. "T", le parapluie : pluie de 0 et 1, le T devient parapluie et abrite le robot
+    const letterT = splash.querySelector('.splash-anton-t');
+    const launchAntonT = () => {
+        if (isBurgerBusy || !letterT || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+
+        const msg = isEn() ? "Thanks, I'm afraid of bugs!" : "Merci, je crains les bugs !";
+        if (isReduced()) {
+            wakeAndRun(() => {
+                if (bubble) bubble.textContent = msg;
+                setTimeout(finishAntonAnimation, 2400);
+            });
+            return;
+        }
+
+        wakeAndRun(() => {
+            const tRect = letterT.getBoundingClientRect();
+            const cRect = companion.getBoundingClientRect();
+            const accent = getAntonAccent();
+            letterT.classList.add('is-anton-hidden');
+
+            const startX = tRect.left + tRect.width / 2 - 24;
+            const startY = tRect.top + tRect.height / 2 - 22;
+            const dx = (cRect.left + cRect.width / 2 - 24) - startX;
+            const dy = (cRect.top - 34) - startY;
+
+            const umbrella = document.createElement('div');
+            umbrella.className = 'splash-umbrella-t';
+            umbrella.setAttribute('aria-hidden', 'true');
+            umbrella.style.left = `${startX.toFixed(1)}px`;
+            umbrella.style.top = `${startY.toFixed(1)}px`;
+            umbrella.innerHTML = `<svg viewBox="0 0 48 44" width="48" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 22 C8 8, 40 8, 44 22 Q37 19 31 22 Q24 19 17 22 Q11 19 4 22 Z" fill="${accent}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M24 6 V35 C24 39, 19 39, 19 35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            </svg>`;
+            splash.appendChild(umbrella);
+
+            if (bubble) bubble.textContent = msg;
+
+            umbrella.animate([
+                { transform: 'translate(0px, 0px) scale(0.55)', opacity: 0.9 },
+                { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.06)`, opacity: 1, offset: 0.25 },
+                { transform: `translate(${dx.toFixed(1)}px, ${(dy + 3).toFixed(1)}px) scale(1)`, opacity: 1, offset: 0.78 },
+                { transform: 'translate(0px, 0px) scale(0.55)', opacity: 0.85 }
+            ], { duration: 2100, easing: 'ease-in-out', fill: 'forwards' });
+
+            const rainDrops = [];
+            const rainTimer = setInterval(() => {
+                const drop = document.createElement('span');
+                drop.className = 'splash-binary-rain';
+                drop.textContent = Math.random() < 0.5 ? '0' : '1';
+                drop.style.left = `${(cRect.left - 18 + Math.random() * (cRect.width + 36)).toFixed(1)}px`;
+                drop.style.top = `${(cRect.top - 52 + Math.random() * 14).toFixed(1)}px`;
+                splash.appendChild(drop);
+                rainDrops.push(drop);
+                setTimeout(() => drop.remove(), 960);
+            }, 110);
+
+            setTimeout(() => {
+                clearInterval(rainTimer);
+                umbrella.remove();
+                letterT.classList.remove('is-anton-hidden');
+                rainDrops.forEach((d) => d.remove());
+                finishAntonAnimation();
+            }, 2150);
+        });
+    };
+    bindDelayedLetterTrigger(letterT, launchAntonT);
+
+    // 4. "O", le portail : s'illumine et tourne, le robot plonge dedans et ressort par le "O" de "NELCON"
+    const letterO = splash.querySelector('.splash-anton-o');
+    const launchAntonO = () => {
+        if (isBurgerBusy || !letterO || !goalO || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+
+        const msg = isEn() ? "Teleportation successful!" : "Téléportation réussie !";
+        if (isReduced()) {
+            wakeAndRun(() => {
+                if (bubble) bubble.textContent = msg;
+                setTimeout(finishAntonAnimation, 2400);
+            });
+            return;
+        }
+
+        wakeAndRun(() => {
+            const oRect = letterO.getBoundingClientRect();
+            const gRect = goalO.getBoundingClientRect();
+            const cRect = companion.getBoundingClientRect();
+
+            const cCenterX = cRect.left + cRect.width / 2;
+            const cCenterY = cRect.top + cRect.height / 2;
+            const oCenterX = oRect.left + oRect.width / 2;
+            const oCenterY = oRect.top + oRect.height / 2;
+            const gCenterX = gRect.left + gRect.width / 2;
+            const gCenterY = gRect.top + gRect.height / 2;
+
+            const dxIn = oCenterX - cCenterX;
+            const dyIn = oCenterY - cCenterY;
+            const dxOut = gCenterX - cCenterX;
+            const dyOut = gCenterY - cCenterY;
+
+            const portalIn = document.createElement('div');
+            portalIn.className = 'splash-portal-ring';
+            portalIn.setAttribute('aria-hidden', 'true');
+            portalIn.style.left = `${(oCenterX - 19).toFixed(1)}px`;
+            portalIn.style.top = `${(oCenterY - 19).toFixed(1)}px`;
+            splash.appendChild(portalIn);
+
+            const portalOut = document.createElement('div');
+            portalOut.className = 'splash-portal-ring';
+            portalOut.setAttribute('aria-hidden', 'true');
+            portalOut.style.left = `${(gCenterX - 19).toFixed(1)}px`;
+            portalOut.style.top = `${(gCenterY - 19).toFixed(1)}px`;
+            portalOut.style.opacity = '0';
+            splash.appendChild(portalOut);
+
+            const anim = companion.animate([
+                { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1 },
+                { transform: `translate(${dxIn.toFixed(1)}px, ${dyIn.toFixed(1)}px) scale(0.18) rotate(200deg)`, opacity: 0, offset: 0.34 },
+                { transform: `translate(${dxOut.toFixed(1)}px, ${dyOut.toFixed(1)}px) scale(0.18) rotate(-140deg)`, opacity: 0, offset: 0.42 },
+                { transform: `translate(${dxOut.toFixed(1)}px, ${(dyOut - 24).toFixed(1)}px) scale(1.06) rotate(0deg)`, opacity: 1, offset: 0.68 },
+                { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1 }
+            ], { duration: 2050, easing: 'ease-in-out' });
+
+            setTimeout(() => {
+                portalOut.style.transition = 'opacity 0.2s ease';
+                portalOut.style.opacity = '1';
+                if (bubble) bubble.textContent = msg;
+            }, 720);
+
+            anim.onfinish = () => {
+                portalIn.remove();
+                portalOut.remove();
+                finishAntonAnimation();
+            };
+        });
+    };
+    bindDelayedLetterTrigger(letterO, launchAntonO);
+
+    // Rotation douce des astuces dans la bulle quand le robot est au repos
+    const splashHintTimer = setInterval(() => {
+        if (!bubble || splash.classList.contains('hide') || isBurgerBusy || companion.classList.contains('is-sleeping')) return;
+        const hasActiveReaction = ALL_REACTION_CLASSES.some((cls) => companion.classList.contains(cls));
+        if (hasActiveReaction) return;
+        idleHintIdx = (idleHintIdx + 1) % IDLE_HINTS_FR.length;
+        const hints = isEn() ? IDLE_HINTS_EN : IDLE_HINTS_FR;
+        bubble.textContent = hints[idleHintIdx];
+    }, 4500);
+
+    // Au survol de Entrer, il prépare sa fumée (blanche -> jaune -> orange/feu après 5 s)
+    let prepSmokeTimer = null;
+    let prepStartTime = 0;
+    const startEnterPrepSmoke = () => {
+        if (enterBtn.disabled || isReduced() || splash.classList.contains('hide')) return;
+        companion.classList.add('is-enter-prepping');
+        prepStartTime = performance.now();
+        clearInterval(prepSmokeTimer);
+        const spawnSmoke = () => {
+            if (enterBtn.disabled || splash.classList.contains('hide')) return;
+            const elapsed = performance.now() - prepStartTime;
+            const r = companion.getBoundingClientRect();
+            const sm = document.createElement('span');
+            sm.className = 'splash-enter-prep-smoke';
+            sm.setAttribute('aria-hidden', 'true');
+            sm.style.left = `${(r.left + r.width / 2 - 5 + (Math.random() - 0.5) * 14).toFixed(1)}px`;
+            sm.style.top = `${(r.top + r.height * 0.78).toFixed(1)}px`;
+            sm.style.setProperty('--px', `${((Math.random() - 0.5) * 26).toFixed(1)}px`);
+
+            if (elapsed >= 5000) {
+                const hotCols = ['#f97316', '#fde047', '#ef4444'];
+                const col = hotCols[Math.floor(Math.random() * hotCols.length)];
+                sm.style.setProperty('background', col, 'important');
+                sm.style.setProperty('box-shadow', `0 0 10px ${col}`, 'important');
+                if (bubble) bubble.textContent = isEn() ? "Overheating! Click fast!" : "Surchauffe ! Cliquez vite !";
+            } else if (elapsed >= 2500) {
+                const warmCols = ['#fde047', '#fef08a', '#fbbf24'];
+                const col = warmCols[Math.floor(Math.random() * warmCols.length)];
+                sm.style.setProperty('background', col, 'important');
+                sm.style.setProperty('box-shadow', '0 0 8px rgba(253, 224, 71, 0.7)', 'important');
+                if (bubble) bubble.textContent = isEn() ? "Engines warming up!" : "Moteurs en chauffe !";
+            }
+
+            document.body.appendChild(sm);
+            setTimeout(() => sm.remove(), 880);
+        };
+        spawnSmoke();
+        prepSmokeTimer = setInterval(spawnSmoke, 160);
+    };
+    const stopEnterPrepSmoke = () => {
+        clearInterval(prepSmokeTimer);
+        prepSmokeTimer = null;
+        companion.classList.remove('is-enter-prepping');
+        if (bubble && !splash.classList.contains('hide') && !companion.classList.contains('is-tickled')) {
+            bubble.textContent = WELCOME_MSG();
+        }
+    };
+    enterBtn.addEventListener('mouseenter', startEnterPrepSmoke);
+    enterBtn.addEventListener('focus', startEnterPrepSmoke);
+    enterBtn.addEventListener('mouseleave', stopEnterPrepSmoke);
+    enterBtn.addEventListener('blur', stopEnterPrepSmoke);
+
+    // Au clic sur Entrer, il s'approche vers le visiteur en fusée avec "Youuuhouuu, c'est parti !"
     enterBtn.addEventListener('click', () => {
+        stopEnterPrepSmoke();
         clearTimeout(splashIdleTimer);
+        clearInterval(splashHintTimer);
+        const goMsg = isEn() ? "Woohoo, let's go!" : "Youuuhouuu, c'est parti !";
+        if (bubble) {
+            bubble.textContent = goMsg;
+            bubble.style.opacity = '1';
+        }
         if (isReduced()) return;
 
-        const fab = document.getElementById('ragAgentFab');
         const compRect = companion.getBoundingClientRect();
-        const fabRect = fab ? fab.getBoundingClientRect() : { left: window.innerWidth - 76, top: 84, width: 64, height: 64 };
+        const centerX = window.innerWidth / 2 - (compRect.left + compRect.width / 2);
+        const centerY = window.innerHeight / 2 - (compRect.top + compRect.height / 2);
 
-        const dx = (fabRect.left + fabRect.width / 2) - (compRect.left + compRect.width / 2);
-        const dy = (fabRect.top + fabRect.height / 2) - (compRect.top + compRect.height / 2);
-
+        // Détacher sur document.body pour que le fondu du splash ne coupe pas l'envol
         companion.style.position = 'fixed';
         companion.style.left = `${compRect.left}px`;
         companion.style.top = `${compRect.top}px`;
         companion.style.margin = '0';
-        companion.classList.add('is-flying-out');
-        if (bubble) bubble.style.opacity = '0';
+        companion.style.zIndex = '100010';
+        companion.style.pointerEvents = 'none';
+        companion.classList.remove('is-sleeping', 'is-startled');
+        companion.classList.add('is-flying-out', 'is-tickled');
+        document.body.appendChild(companion);
 
-        window.requestAnimationFrame(() => {
-            companion.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.55)`;
-            companion.style.opacity = '0';
-        });
+        const bob = companion.querySelector('.splash-robot-bob');
+        if (bob && !bob.querySelector('.splash-enter-rocket-flames')) {
+            const flames = document.createElement('div');
+            flames.className = 'splash-enter-rocket-flames';
+            flames.setAttribute('aria-hidden', 'true');
+            flames.innerHTML = `<svg viewBox="0 0 34 36" width="34" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 35 C4 24, 4 9, 17 1 C30 9, 30 24, 17 35 Z" fill="#f97316"/>
+                <path d="M17 29 C9 20, 9 10, 17 4 C25 10, 25 20, 17 29 Z" fill="#fde047"/>
+                <path d="M17 22 C13 17, 13 11, 17 7 C21 11, 21 17, 17 22 Z" fill="#ffffff"/>
+            </svg>`;
+            bob.appendChild(flames);
+        }
+
+        // Étincelles au décollage
+        const sparkCols = ['#fde047', '#ff4d4d', '#38bdf8', '#ffffff'];
+        for (let i = 0; i < 10; i++) {
+            const sp = document.createElement('span');
+            sp.className = 'splash-enter-spark';
+            const ang = (Math.PI * 2 * i) / 10;
+            const dist = 36 + (i % 3) * 18;
+            sp.style.left = `${(compRect.left + compRect.width / 2).toFixed(1)}px`;
+            sp.style.top = `${(compRect.top + compRect.height * 0.75).toFixed(1)}px`;
+            sp.style.backgroundColor = sparkCols[i % sparkCols.length];
+            sp.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+            sp.style.setProperty('--sy', `${(Math.sin(ang) * dist + 14).toFixed(1)}px`);
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 980);
+        }
+
+        const anim = companion.animate([
+            { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1 },
+            { transform: 'translate3d(0, 6px, 0) scale(0.9) rotate(-4deg)', opacity: 1, offset: 0.16 },
+            { transform: `translate3d(${(centerX * 0.7).toFixed(1)}px, ${(centerY * 0.7).toFixed(1)}px, 0) scale(2.05) rotate(4deg)`, opacity: 1, offset: 0.74 },
+            { transform: `translate3d(${centerX.toFixed(1)}px, ${(centerY - 24).toFixed(1)}px, 0) scale(3.0) rotate(0deg)`, opacity: 0 }
+        ], { duration: 2400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+        anim.onfinish = () => {
+            companion.remove();
+        };
     });
 })();
