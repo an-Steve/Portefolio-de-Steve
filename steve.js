@@ -2319,7 +2319,7 @@ const translations = {
         'exp-carrefour-task1': 'Préparation commandes magasins',
         'exp-carrefour-task2': 'Construction palettes selon normes',
         'exp-carrefour-task3': 'CACES obtenu juillet 2022',
-        'project-ml-video': '▶ Regarder la vidéo',
+        'project-ml-video': 'Regarder la vidéo',
         
         // Diocèse
         'exp-diocese-badge': 'Bénévolat',
@@ -2786,7 +2786,7 @@ const translations = {
         'exp-carrefour-task1': 'Store order preparation',
         'exp-carrefour-task2': 'Pallet construction according to standards',
         'exp-carrefour-task3': 'CACES obtained July 2022',
-        'project-ml-video': '▶ Watch the video',
+        'project-ml-video': 'Watch the video',
         
         // Diocèse
         'exp-diocese-badge': 'Volunteering',
@@ -3978,7 +3978,8 @@ const GITHUB_STATS_FALLBACK = {
             const cachedRaw = sessionStorage.getItem(CACHE_KEY);
             if (cachedRaw) {
                 const cached = JSON.parse(cachedRaw);
-                if (cached && Date.now() - cached.ts < CACHE_TTL && cached.data) {
+                if (cached && Date.now() - cached.ts < CACHE_TTL && cached.data && Array.isArray(cached.data.repos) && cached.data.repos.length > 0) {
+                    window.__steveGithubRepos = cached.data.repos;
                     renderStatsAndDonut(cached.data, false);
                     return;
                 }
@@ -4009,12 +4010,21 @@ const GITHUB_STATS_FALLBACK = {
                 .sort((a, b) => b.count - a.count);
 
             if (languages.length > 0) {
+                const nonForkRepos = repos.filter(r => !r.fork && r.name && r.html_url);
+                const repoList = (nonForkRepos.length > 0 ? nonForkRepos : repos.filter(r => r.name && r.html_url))
+                    .map(r => ({
+                        name: r.name,
+                        html_url: r.html_url,
+                        language: r.language || ''
+                    }));
+                window.__steveGithubRepos = repoList;
                 const freshStats = {
                     totalRepos: repos.length,
                     totalLanguages: languages.length,
                     topLanguage: languages[0].label,
                     recentUpdates: recentUpdates || Math.min(repos.length, 5),
-                    languages
+                    languages,
+                    repos: repoList
                 };
                 try {
                     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: freshStats }));
@@ -8313,13 +8323,17 @@ function initSocialProfilePreviews() {
                 mo.observe(dateContainer, { childList: true, subtree: true });
             }
 
-            // Ajouter l'icône de fichier blanche dans les boutons rapport PDF
+            // Ajouter l'icône de fichier ou vidéo blanche dans les boutons doc
             item.querySelectorAll('.doc-btn').forEach((btn) => {
-                if (!btn.querySelector('.doc-btn__icon')) {
-                    const icon = document.createElement('i');
-                    icon.className = 'fas fa-file-pdf doc-btn__icon';
+                const isVideoBtn = btn.classList.contains('doc-btn--video');
+                let icon = btn.querySelector('.doc-btn__icon');
+                if (!icon) {
+                    icon = document.createElement('i');
+                    icon.className = isVideoBtn ? 'fas fa-video doc-btn__icon' : 'fas fa-file-pdf doc-btn__icon';
                     icon.setAttribute('aria-hidden', 'true');
                     btn.insertBefore(icon, btn.firstChild);
+                } else if (isVideoBtn) {
+                    icon.className = 'fas fa-video doc-btn__icon';
                 }
             });
         });
@@ -9046,7 +9060,7 @@ function initRagRobotGuide() {
     };
 
     const showSectionBubble = (key, durationMs = 6000, forceRepeat = false) => {
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
         const msg = (GUIDE_MESSAGES[getLang()] || GUIDE_MESSAGES.fr)[key];
         if (!msg) return;
 
@@ -9187,7 +9201,7 @@ function initRagRobotGuide() {
         document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
             if (card.dataset.ragGuideBound === 'true') return;
             const key = getCardKey(card);
-            if (!key) return;
+            if (!key || key === 'carrefour') return;
             card.dataset.ragGuideBound = 'true';
 
             card.addEventListener('mouseenter', () => {
@@ -9359,7 +9373,7 @@ function initRagRobotGuide() {
     };
 
     const canRunIdle = () =>
-        !guideMuted && !isSleeping && !isInFooter && !isReadingCv && !isSocialVisiting && !isSkating && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
+        !guideMuted && !isSleeping && !isInFooter && !isReadingCv && !isSocialVisiting && !isAboutVisiting && !isWarehouseWorking && !isSkating && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
 
     // ========================================================================
     // ROUTINE HORAIRE (?heure=N) + SOMMEIL (22h–7h)
@@ -9417,6 +9431,8 @@ function initRagRobotGuide() {
     let isFooterTakingOff = false;
     let isReadingCv = false;
     let isSocialVisiting = false;
+    let isAboutVisiting = false;
+    let isWarehouseWorking = false;
     let isSkating = false;
     let idleSleepTimer = null;
     let contactNextTimer = null;
@@ -9446,7 +9462,7 @@ function initRagRobotGuide() {
     };
 
     const enterSleepState = () => {
-        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused() || isInFooter || isReadingCv || isSocialVisiting || isSkating) return;
+        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused() || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating) return;
         isSleeping = true;
         ragFab.classList.add('is-sleeping');
         ragFab.classList.remove('is-yawning');
@@ -9459,7 +9475,7 @@ function initRagRobotGuide() {
 
     const scheduleNextContact = (delayMs = 10000) => {
         clearTimeout(contactNextTimer);
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
             return;
         }
         contactNextTimer = setTimeout(() => {
@@ -9468,7 +9484,7 @@ function initRagRobotGuide() {
     };
 
     const showIdleContactPrompt = () => {
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
             return;
         }
         const item = IDLE_PROMPTS[idlePromptIdx % IDLE_PROMPTS.length];
@@ -12614,6 +12630,1337 @@ function initRagRobotGuide() {
             showSRobot();
             sMobileTimer = setTimeout(hideSRobot, 3500);
         }, { passive: true });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE INTERACTIF DANS LA SECTION À PROPOS (#about)
+    // ========================================================================
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+        let aboutVisitorEl = null;
+        let aboutReducedBubbleEl = null;
+        let aboutHoverTimer = null;
+        let aboutReturnTimer = null;
+        let aboutCleanupTimer = null;
+        let aboutDonutMineTimer = null;
+        let aboutDonutHideTimer = null;
+        let aboutDirtInterval = null;
+        let aboutMobileTimer = null;
+        let currentAboutTarget = null;
+        let currentAboutReaction = null;
+        let currentDiamondRepo = null;
+        let isMouseOnAboutBubble = false;
+        let isDonutDiamondActive = false;
+        let lastPickedRepoName = '';
+        let aboutVisitToken = 0;
+        let aboutFlyRaf = null;
+
+        const FALLBACK_GITHUB_REPOS = [
+            { name: 'JobMatch', html_url: 'https://github.com/an-Steve?tab=repositories' },
+            { name: 'Exoplanet-Studio', html_url: 'https://github.com/an-Steve?tab=repositories' },
+            { name: 'JurisConsult-AI', html_url: 'https://github.com/an-Steve?tab=repositories' },
+            { name: 'Portefolio-de-Steve', html_url: 'https://github.com/an-Steve?tab=repositories' }
+        ];
+
+        const getLoadedGithubRepos = () => {
+            if (Array.isArray(window.__steveGithubRepos) && window.__steveGithubRepos.length > 0) {
+                return window.__steveGithubRepos;
+            }
+            return FALLBACK_GITHUB_REPOS;
+        };
+
+        const pickRandomGithubRepo = () => {
+            const list = getLoadedGithubRepos();
+            if (list.length === 1) return list[0];
+            const candidates = list.filter(r => r.name !== lastPickedRepoName);
+            const pool = candidates.length > 0 ? candidates : list;
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            lastPickedRepoName = chosen.name;
+            return chosen;
+        };
+
+        const getFlagPalette = (flagCode) => {
+            if (flagCode === 'en') return ['#1d4ed8', '#ffffff', '#ef4444'];
+            if (flagCode === 'es') return ['#dc2626', '#facc15', '#dc2626'];
+            if (flagCode === 'ta') return ['#f97316', '#facc15', '#dc2626'];
+            return ['#2563eb', '#ffffff', '#ef4444'];
+        };
+
+        const getAboutElementReaction = (el) => {
+            if (!el) return null;
+            if (el.classList.contains('gh-donut-box')) {
+                return { isDonut: true, propKey: 'miner', fr: 'Je creuse dans ses dépôts...', en: 'Digging through his repos...' };
+            }
+            if (el.classList.contains('about-photo')) {
+                return { propKey: 'camera', fr: 'Souriez !', en: 'Smile!' };
+            }
+            if (el.querySelector('[data-translate="about-location"]')) {
+                return { propKey: 'map', fr: 'Steve est à Paris !', en: 'Steve is in Paris!' };
+            }
+            if (el.querySelector('[data-translate="about-email"]')) {
+                return { propKey: 'envelope', fr: 'Écrivez-lui !', en: 'Write to him!' };
+            }
+            if (el.querySelector('[data-translate="about-phone"]')) {
+                return { propKey: 'phone', fr: 'Dring dring !', en: 'Ring ring!' };
+            }
+            if (el.querySelector('[data-translate="about-formation"]')) {
+                return { propKey: 'gradcap', fr: 'Cap sur le Master 2 !', en: 'Full speed to Master 2!' };
+            }
+            if (el.querySelector('.fa-github')) {
+                return { propKey: 'glasses', fr: 'Code & projets open-source !', en: 'Code & open-source projects!' };
+            }
+            if (el.querySelector('.fa-linkedin')) {
+                return { propKey: 'tie', fr: 'Son réseau pro !', en: 'His pro network!' };
+            }
+            if (el.closest('#extraQualitiesList')) {
+                const txt = (el.textContent || '').trim().toLowerCase();
+                if (txt.includes('ponctuel') || txt.includes('punctual')) {
+                    return { propKey: 'watch', fr: "Toujours à l'heure !", en: 'Always on time!' };
+                }
+                if (txt.includes('équipe') || txt.includes('team')) {
+                    return { propKey: 'team', fr: "L'union fait la force !", en: 'Stronger together!' };
+                }
+                if (txt.includes('motiv') || txt.includes('driven')) {
+                    return { propKey: 'rocket', fr: 'Toujours à fond !', en: 'Always driven!' };
+                }
+                return { propKey: 'star', fr: 'Un vrai atout !', en: 'A true asset!' };
+            }
+            if (el.closest('#extraLanguagesList')) {
+                const nameEl = el.querySelector('.extra-lang-name');
+                const txt = ((nameEl && nameEl.textContent) || el.textContent || '').trim().toLowerCase();
+                if (txt.includes('français') || txt.includes('french')) {
+                    return { propKey: 'flag', flagCode: 'fr', fr: 'Bonjour !', en: 'Bonjour!' };
+                }
+                if (txt.includes('anglais') || txt.includes('english')) {
+                    return { propKey: 'flag', flagCode: 'en', fr: 'Hello !', en: 'Hello!' };
+                }
+                if (txt.includes('espagnol') || txt.includes('spanish')) {
+                    return { propKey: 'flag', flagCode: 'es', fr: '¡Hola !', en: '¡Hola!' };
+                }
+                if (txt.includes('tamoul') || txt.includes('tamil')) {
+                    return { propKey: 'flag', flagCode: 'ta', fr: 'Vanakkam ! (வணக்கம்)', en: 'Vanakkam! (வணக்கம்)' };
+                }
+                return { propKey: 'flag', flagCode: 'fr', fr: 'Bonjour !', en: 'Hello!' };
+            }
+            if (el.closest('#extraInterestsList')) {
+                const txt = (el.textContent || '').trim().toLowerCase();
+                if (txt.includes('jeu') || txt.includes('game') || txt.includes('mario')) {
+                    return { propKey: 'gamepad', fr: 'Prêt à jouer !', en: 'Ready to play!' };
+                }
+                if (txt.includes('sport') || txt.includes('tennis') || txt.includes('badminton') || txt.includes('raquette')) {
+                    return { propKey: 'racket', fr: 'Jeu, set et match !', en: 'Game, set and match!' };
+                }
+                if (txt.includes('bénévolat') || txt.includes('volunteer')) {
+                    return { propKey: 'heart', fr: 'Engagé et solidaire !', en: 'Community-minded!' };
+                }
+                return { propKey: 'spark', fr: 'Une vraie passion !', en: 'A true passion!' };
+            }
+            if (el.closest('#extraCertsList')) {
+                const txt = (el.textContent || '').trim().toUpperCase();
+                if (txt.includes('CACES')) {
+                    return { propKey: 'medal', fr: 'Conduite en sécurité !', en: 'Safe operation!' };
+                }
+                if (txt.includes('PIX')) {
+                    return { propKey: 'medal', fr: 'Compétences numériques !', en: 'Digital skills!' };
+                }
+                if (txt.includes('TOEIC')) {
+                    return { propKey: 'medal', fr: 'Anglais professionnel !', en: 'Professional English!' };
+                }
+                if (txt.includes('KET')) {
+                    return { propKey: 'medal', fr: 'Cambridge English !', en: 'Cambridge English!' };
+                }
+                return { propKey: 'medal', fr: 'Certifié !', en: 'Certified!' };
+            }
+            return null;
+        };
+
+        const buildAboutVisitorSvg = () => `
+            <svg class="rag-about-visitor-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Casque de mineur (au-dessus de la tête) -->
+                <g class="rag-av-prop rag-av-miner">
+                    <path d="M13 21 C14 7, 50 7, 51 21 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+                    <path d="M9 21 L55 21" stroke="#eab308" stroke-width="3.2" stroke-linecap="round" />
+                    <circle cx="32" cy="14" r="3.6" fill="#fef08a" stroke="#ffffff" stroke-width="1.3" />
+                    <polygon points="35,12 54,5 54,23 35,16" fill="rgba(254, 240, 138, 0.32)" />
+                    <g class="rag-av-pickaxe">
+                        <line x1="50" y1="48" x2="62" y2="34" stroke="#a16207" stroke-width="2.6" stroke-linecap="round" />
+                        <path d="M55 31 Q62 33 65 40" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                    </g>
+                </g>
+
+                <!-- Toque de diplômé -->
+                <g class="rag-av-prop rag-av-gradcap">
+                    <polygon points="32,4 54,12 32,20 10,12" fill="#0f172a" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M20 15 L20 22 C20 24, 44 24, 44 22 L44 15" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                    <line x1="48" y1="14" x2="48" y2="25" stroke="#facc15" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="48" cy="26" r="2.2" fill="#facc15" />
+                </g>
+
+                <!-- Antenne + Tête du robot -->
+                <line class="rag-av-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <circle class="rag-av-antenna-dot" cx="32" cy="6" r="3" fill="#ff4d4d" />
+                <rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+                <rect class="rag-av-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ff4d4d" />
+                <rect class="rag-av-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ff4d4d" />
+                <path class="rag-av-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />
+
+                <!-- Lunettes de codeur -->
+                <g class="rag-av-prop rag-av-glasses">
+                    <rect x="19" y="24.5" width="12" height="10" rx="3" fill="rgba(56, 189, 248, 0.2)" stroke="#ffffff" stroke-width="2" />
+                    <rect x="33" y="24.5" width="12" height="10" rx="3" fill="rgba(56, 189, 248, 0.2)" stroke="#ffffff" stroke-width="2" />
+                    <line x1="31" y1="29" x2="33" y2="29" stroke="#ffffff" stroke-width="2" />
+                    <text x="25" y="31.5" text-anchor="middle" fill="#fde047" font-size="6.5" font-weight="900">&lt;/&gt;</text>
+                </g>
+
+                <!-- Carte dépliée + épingle -->
+                <g class="rag-av-prop rag-av-map">
+                    <polygon points="36,38 45,34 54,38 62,34 62,53 54,57 45,53 36,57" fill="#fef3c7" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                    <line x1="45" y1="34" x2="45" y2="53" stroke="#d97706" stroke-width="1" />
+                    <line x1="54" y1="38" x2="54" y2="57" stroke="#d97706" stroke-width="1" />
+                    <path class="rag-av-pin" d="M49 32 C46 32, 44 35, 44 37.5 C44 41, 49 46, 49 46 C49 46, 54 41, 54 37.5 C54 35, 52 32, 49 32 Z" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.2" />
+                    <circle class="rag-av-pin" cx="49" cy="37" r="1.8" fill="#ffffff" />
+                </g>
+
+                <!-- Enveloppe avec des ailes -->
+                <g class="rag-av-prop rag-av-envelope">
+                    <path class="rag-av-wing-l" d="M38 44 C31 37, 29 45, 36 48" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.3" />
+                    <path class="rag-av-wing-r" d="M58 44 C65 37, 67 45, 60 48" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.3" />
+                    <rect x="38" y="42" width="20" height="14" rx="2.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.3" />
+                    <path d="M38 43 L48 50 L58 43" stroke="var(--rag-prop-accent, #ff4d4d)" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+                </g>
+
+                <!-- Combiné qui sonne -->
+                <g class="rag-av-prop rag-av-phone">
+                    <path class="rag-av-phone-body" d="M42 40 C40 44, 41 51, 47 55 C51 58, 57 57, 59 54 L56 50 C54 52, 51 52, 49 50 C47 48, 46 45, 48 43 Z" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                    <path class="rag-av-ring-wave" d="M55 37 Q61 40 60 46" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                    <path class="rag-av-ring-wave" d="M58 34 Q66 39 64 48" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Cravate -->
+                <g class="rag-av-prop rag-av-tie">
+                    <polygon points="29,48 35,48 33.5,52 30.5,52" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.2" />
+                    <polygon points="30.5,52 33.5,52 36,62 32,66 28,62" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                </g>
+
+                <!-- Appareil photo -->
+                <g class="rag-av-prop rag-av-camera">
+                    <rect x="38" y="40" width="22" height="15" rx="3" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" />
+                    <rect x="44" y="37" width="8" height="3.5" rx="1" fill="#e2e8f0" />
+                    <circle cx="49" cy="47.5" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+                    <circle class="rag-av-flash" cx="56" cy="43" r="2.2" fill="#fde047" />
+                </g>
+
+                <!-- Montre -->
+                <g class="rag-av-prop rag-av-watch">
+                    <rect x="46" y="34" width="6" height="24" rx="2" fill="#475569" stroke="#ffffff" stroke-width="1.2" />
+                    <circle cx="49" cy="46" r="7.5" fill="#ffffff" stroke="var(--rag-prop-accent, #ff4d4d)" stroke-width="2" />
+                    <line x1="49" y1="46" x2="49" y2="41.5" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" />
+                    <line class="rag-av-watch-hand" x1="49" y1="46" x2="53" y2="46" stroke="var(--rag-prop-accent, #ff4d4d)" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Travail en équipe (duo solidaire) -->
+                <g class="rag-av-prop rag-av-team">
+                    <circle cx="44" cy="43" r="5" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.4" />
+                    <circle cx="54" cy="45" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" />
+                    <path d="M39 55 C39 50, 49 50, 49 55" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.3" />
+                    <path d="M49 56 C49 51, 59 51, 59 56" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3" />
+                </g>
+
+                <!-- Fusée (Motivé) -->
+                <g class="rag-av-prop rag-av-rocket">
+                    <path d="M50 32 C54 37, 55 44, 53 49 L47 49 C45 44, 46 37, 50 32 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.3" />
+                    <circle cx="50" cy="41" r="2.2" fill="#38bdf8" />
+                    <path d="M47 49 L44 53 L47 52 M53 49 L56 53 L53 52" stroke="var(--rag-prop-accent, #ff4d4d)" stroke-width="1.6" stroke-linecap="round" />
+                    <path class="rag-av-rocket-flame" d="M48 50 L50 57 L52 50 Z" fill="#facc15" />
+                </g>
+
+                <!-- Étoile générique -->
+                <g class="rag-av-prop rag-av-star">
+                    <polygon points="50,35 52.5,41.5 59.5,42 54,46.5 56,53.5 50,49.5 44,53.5 46,46.5 40.5,42 47.5,41.5" fill="#facc15" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                </g>
+
+                <!-- Drapeau langue -->
+                <g class="rag-av-prop rag-av-flag">
+                    <defs>
+                        <clipPath id="ragAvFlagClip">
+                            <rect x="43" y="33" width="20" height="14" rx="1" />
+                        </clipPath>
+                    </defs>
+                    <line x1="42" y1="32" x2="42" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                    <g class="rag-av-flag-cloth">
+                        <g clip-path="url(#ragAvFlagClip)">
+                            <g class="rag-av-flag-variant rag-av-flag-fr">
+                                <rect x="43" y="33" width="6.6" height="14" fill="#0055a4" />
+                                <rect x="49.6" y="33" width="6.8" height="14" fill="#ffffff" />
+                                <rect x="56.4" y="33" width="6.6" height="14" fill="#ef4135" />
+                            </g>
+                            <g class="rag-av-flag-variant rag-av-flag-en">
+                                <rect x="43" y="33" width="20" height="14" fill="#012169" />
+                                <line x1="43" y1="33" x2="63" y2="47" stroke="#ffffff" stroke-width="3" />
+                                <line x1="63" y1="33" x2="43" y2="47" stroke="#ffffff" stroke-width="3" />
+                                <line x1="43" y1="33" x2="63" y2="47" stroke="#c8102e" stroke-width="1.4" />
+                                <line x1="63" y1="33" x2="43" y2="47" stroke="#c8102e" stroke-width="1.4" />
+                                <rect x="50.5" y="33" width="5" height="14" fill="#ffffff" />
+                                <rect x="43" y="37.5" width="20" height="5" fill="#ffffff" />
+                                <rect x="51.5" y="33" width="3" height="14" fill="#c8102e" />
+                                <rect x="43" y="38.5" width="20" height="3" fill="#c8102e" />
+                            </g>
+                            <g class="rag-av-flag-variant rag-av-flag-es">
+                                <rect x="43" y="33" width="20" height="3.5" fill="#aa151b" />
+                                <rect x="43" y="36.5" width="20" height="7" fill="#f1bf00" />
+                                <rect x="43" y="43.5" width="20" height="3.5" fill="#aa151b" />
+                                <circle cx="48.5" cy="40" r="1.4" fill="#aa151b" />
+                            </g>
+                            <g class="rag-av-flag-variant rag-av-flag-ta">
+                                <rect x="43" y="33" width="20" height="14" fill="#ffbe29" />
+                                <rect x="44" y="34" width="2.7" height="12" fill="#00534e" />
+                                <rect x="46.7" y="34" width="2.7" height="12" fill="#eb7400" />
+                                <rect x="50.3" y="34" width="11.7" height="12" fill="#8d153a" />
+                                <circle cx="51.2" cy="35" r="0.6" fill="#ffbe29" />
+                                <circle cx="61.1" cy="35" r="0.6" fill="#ffbe29" />
+                                <circle cx="51.2" cy="45" r="0.6" fill="#ffbe29" />
+                                <circle cx="61.1" cy="45" r="0.6" fill="#ffbe29" />
+                                <path d="M53.5 42.5 C54 39.5, 56 37.5, 58.2 38.2 C59.2 38.5, 59.8 39.5, 59.2 40.5 L57.5 40.2 L58 42.5 L56.4 42.5 L56 41 L54.8 42.5 Z" fill="#ffbe29" />
+                                <line x1="53.6" y1="36.5" x2="53.6" y2="41.5" stroke="#ffbe29" stroke-width="1" stroke-linecap="round" />
+                            </g>
+                        </g>
+                        <rect x="43" y="33" width="20" height="14" rx="1" fill="none" stroke="#ffffff" stroke-width="1.1" />
+                    </g>
+                </g>
+
+                <!-- Manette -->
+                <g class="rag-av-prop rag-av-gamepad">
+                    <rect x="37" y="42" width="23" height="12" rx="5.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.6" />
+                    <circle cx="43" cy="48" r="1.8" fill="#ffffff" />
+                    <circle cx="53.5" cy="46.5" r="1.4" fill="var(--rag-prop-accent, #ff4d4d)" />
+                    <circle cx="55.5" cy="49.5" r="1.4" fill="#fde047" />
+                </g>
+
+                <!-- Raquette -->
+                <g class="rag-av-prop rag-av-racket">
+                    <ellipse cx="52" cy="40" rx="6.5" ry="8" transform="rotate(25 52 40)" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8" />
+                    <line x1="47" y1="47" x2="41" y2="56" stroke="var(--rag-prop-accent, #ff4d4d)" stroke-width="2.8" stroke-linecap="round" />
+                    <circle cx="59" cy="48" r="2.5" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                </g>
+
+                <!-- Cœur (Bénévolat) -->
+                <g class="rag-av-prop rag-av-heart">
+                    <path d="M50 53 C42 47, 40 40, 44.5 37.5 C47.5 36, 50 38.5, 50 40.5 C50 38.5, 52.5 36, 55.5 37.5 C60 40, 58 47, 50 53 Z" fill="var(--rag-prop-accent, #ff4d4d)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+                </g>
+
+                <!-- Étincelle / Passion -->
+                <g class="rag-av-prop rag-av-spark">
+                    <path d="M50 34 L52.5 42 L60 44.5 L52.5 47 L50 55 L47.5 47 L40 44.5 L47.5 42 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                </g>
+
+                <!-- Médaille (Certifications) -->
+                <g class="rag-av-prop rag-av-medal">
+                    <path d="M46 34 L44 43 L49 41 L50 43 L50 34 Z" fill="#a855f7" />
+                    <path d="M50 34 L50 43 L51 41 L56 43 L54 34 Z" fill="#facc15" />
+                    <circle cx="50" cy="48" r="6.5" fill="#9333ea" stroke="#fde047" stroke-width="1.8" />
+                    <circle cx="50" cy="48" r="2.8" fill="#facc15" />
+                </g>
+
+                <!-- Diamant (Pépite GitHub) -->
+                <g class="rag-av-prop rag-av-diamond">
+                    <polygon points="44,35 56,35 61,42 50,55 39,42" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    <polyline points="39,42 61,42" stroke="#e0f2fe" stroke-width="1.2" />
+                    <polyline points="44,35 47,42 50,55 53,42 56,35" stroke="#bae6fd" stroke-width="1.1" fill="none" />
+                </g>
+            </svg>
+            <div class="rag-about-bubble" role="status" aria-live="polite">
+                <p class="rag-about-bubble-text"></p>
+                <a class="rag-about-project-btn hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+        `;
+
+        const clearAboutTimers = () => {
+            clearTimeout(aboutHoverTimer);
+            clearTimeout(aboutReturnTimer);
+            clearTimeout(aboutCleanupTimer);
+            clearTimeout(aboutDonutMineTimer);
+            clearTimeout(aboutDonutHideTimer);
+            clearTimeout(aboutMobileTimer);
+            clearInterval(aboutDirtInterval);
+            aboutDirtInterval = null;
+            if (aboutFlyRaf) {
+                cancelAnimationFrame(aboutFlyRaf);
+                aboutFlyRaf = null;
+            }
+        };
+
+        const cleanupAboutReducedBubble = () => {
+            if (aboutReducedBubbleEl) {
+                aboutReducedBubbleEl.remove();
+                aboutReducedBubbleEl = null;
+            }
+        };
+
+        const spawnAboutDirtParticle = (cx, cy) => {
+            if (isReducedMotion()) return;
+            const p = document.createElement('span');
+            p.className = 'rag-about-dirt';
+            p.setAttribute('aria-hidden', 'true');
+            const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+            const dist = 22 + Math.random() * 26;
+            p.style.left = `${(cx + (Math.random() - 0.5) * 14).toFixed(1)}px`;
+            p.style.top = `${(cy + 8).toFixed(1)}px`;
+            p.style.setProperty('--dx', `${(Math.cos(ang) * dist * (Math.random() < 0.5 ? -1 : 1)).toFixed(1)}px`);
+            p.style.setProperty('--dy', `${(Math.sin(ang) * dist - 6).toFixed(1)}px`);
+            p.style.backgroundColor = Math.random() < 0.55 ? '#92400e' : '#78716c';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 680);
+        };
+
+        const getNavbarBottom = () => {
+            const nav = document.getElementById('navbar');
+            if (!nav) return 0;
+            const r = nav.getBoundingClientRect();
+            return r.bottom > 0 ? r.bottom : 0;
+        };
+
+        const getAboutObstacles = () => {
+            const selectors = [
+                '.about-photo',
+                '.about-grid .about-card',
+                '.about-grid .info-card',
+                '#moreInfoBtn',
+                '#extraInfoSection .extra-header',
+                '#extraInfoSection .info-block-label',
+                '#extraInfoSection .extra-badge',
+                '#extraInfoSection .extra-lang-row',
+                '#extraInfoSection .extra-interest-sub',
+                '#extraInfoSection .extra-cert-btn',
+                '#githubStatsSection .gh-header',
+                '#githubStatsSection .gh-stat-card',
+                '#githubStatsSection .gh-viz-block',
+                '#githubStatsSection .gh-footer-row'
+            ];
+            const rects = [];
+            aboutSection.querySelectorAll(selectors.join(', ')).forEach((node) => {
+                const r = node.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    rects.push(r);
+                }
+            });
+            return rects;
+        };
+
+        const rectsOverlap = (a, b, pad = 4) =>
+            !(a.right + pad <= b.left || a.left - pad >= b.right || a.bottom + pad <= b.top || a.top - pad >= b.bottom);
+
+        const getPreferredDirsForElement = (el) => {
+            if (el.classList.contains('about-photo')) {
+                return ['left', 'above', 'below', 'right'];
+            }
+            if (el.closest('#githubStatsSection')) {
+                return ['right', 'above', 'below', 'left'];
+            }
+            if (
+                el.querySelector('[data-translate="about-location"]') ||
+                el.querySelector('[data-translate="about-email"]') ||
+                el.querySelector('[data-translate="about-phone"]')
+            ) {
+                return ['above', 'below', 'left', 'right'];
+            }
+            if (
+                el.querySelector('[data-translate="about-formation"]') ||
+                el.querySelector('.fa-github') ||
+                el.querySelector('.fa-linkedin')
+            ) {
+                return ['below', 'above', 'left', 'right'];
+            }
+            return ['above', 'below', 'left', 'right'];
+        };
+
+        const buildCandidateBoxes = (targetRect, dir, bubbleDir, robotSize, bubbleW, bubbleH) => {
+            const gap = 10;
+            const bGap = 8;
+            let rLeft = 0;
+            let rTop = 0;
+            let bLeft = 0;
+            let bTop = 0;
+
+            if (dir === 'above') {
+                rLeft = targetRect.left + targetRect.width / 2 - robotSize / 2;
+                rTop = targetRect.top - gap - robotSize;
+            } else if (dir === 'below') {
+                rLeft = targetRect.left + targetRect.width / 2 - robotSize / 2;
+                rTop = targetRect.bottom + gap;
+            } else if (dir === 'left') {
+                rLeft = targetRect.left - gap - robotSize;
+                rTop = targetRect.top + targetRect.height / 2 - robotSize / 2;
+            } else {
+                rLeft = targetRect.right + gap;
+                rTop = targetRect.top + targetRect.height / 2 - robotSize / 2;
+            }
+
+            if (bubbleDir === 'above') {
+                bLeft = rLeft + robotSize / 2 - bubbleW / 2;
+                bTop = rTop - bGap - bubbleH;
+            } else if (bubbleDir === 'below') {
+                bLeft = rLeft + robotSize / 2 - bubbleW / 2;
+                bTop = rTop + robotSize + bGap;
+            } else if (bubbleDir === 'left') {
+                bLeft = rLeft - bGap - bubbleW;
+                bTop = rTop + robotSize / 2 - bubbleH / 2;
+            } else {
+                bLeft = rLeft + robotSize + bGap;
+                bTop = rTop + robotSize / 2 - bubbleH / 2;
+            }
+
+            return {
+                dir: bubbleDir,
+                robotSize,
+                left: rLeft,
+                top: rTop,
+                robotBox: { left: rLeft, top: rTop, right: rLeft + robotSize, bottom: rTop + robotSize },
+                bubbleBox: { left: bLeft, top: bTop, right: bLeft + bubbleW, bottom: bTop + bubbleH }
+            };
+        };
+
+        const isCandidateValid = (cand, obstacles, minTop) => {
+            const maxR = window.innerWidth - 8;
+            const maxB = window.innerHeight - 8;
+            const { robotBox, bubbleBox } = cand;
+
+            if (
+                robotBox.left < 8 || robotBox.right > maxR ||
+                robotBox.top < minTop || robotBox.bottom > maxB ||
+                bubbleBox.left < 8 || bubbleBox.right > maxR ||
+                bubbleBox.top < minTop || bubbleBox.bottom > maxB
+            ) {
+                return false;
+            }
+
+            for (let i = 0; i < obstacles.length; i += 1) {
+                if (rectsOverlap(robotBox, obstacles[i], 3) || rectsOverlap(bubbleBox, obstacles[i], 3)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+
+        const computeAboutSpot = (el, isDonut = false, bubbleW = 190, bubbleH = 44) => {
+            const rect = el.getBoundingClientRect();
+            const minTop = getNavbarBottom() + 8;
+
+            if (isDonut) {
+                const robotSize = 64;
+                const left = Math.max(8, Math.min(window.innerWidth - robotSize - 8, rect.left + rect.width / 2 - robotSize / 2));
+                const top = Math.max(minTop, Math.min(window.innerHeight - robotSize - 8, rect.top + rect.height / 2 - robotSize / 2));
+                const bubbleDir = top - bubbleH - 12 >= minTop ? 'above' : 'below';
+                return { left, top, robotSize, dir: bubbleDir, isDonutCenter: true };
+            }
+
+            const dirs = getPreferredDirsForElement(el);
+            const obstacles = getAboutObstacles();
+
+            for (const size of [64, 40]) {
+                for (const dir of dirs) {
+                    const bubbleDirs = (dir === 'left' || dir === 'right') ? [dir, 'above', 'below'] : [dir];
+                    for (const bDir of bubbleDirs) {
+                        const cand = buildCandidateBoxes(rect, dir, bDir, size, bubbleW, bubbleH);
+                        if (isCandidateValid(cand, obstacles, minTop)) {
+                            return cand;
+                        }
+                    }
+                }
+            }
+
+            return { fallbackBubbleOnly: true };
+        };
+
+        const updateAboutBubbleContent = (text, repo = null) => {
+            const container = aboutVisitorEl || aboutReducedBubbleEl;
+            if (!container) return;
+            const textNode = container.querySelector('.rag-about-bubble-text');
+            const btnNode = container.querySelector('.rag-about-project-btn');
+            const bubbleBox = container.classList.contains('rag-about-reduced-bubble')
+                ? container
+                : container.querySelector('.rag-about-bubble');
+
+            if (textNode) textNode.textContent = text;
+            if (btnNode) {
+                if (repo && repo.html_url) {
+                    btnNode.textContent = getLang() === 'en' ? 'View project' : 'Voir le projet';
+                    btnNode.href = repo.html_url;
+                    btnNode.classList.remove('hidden');
+                    btnNode.style.display = 'inline-block';
+                    if (bubbleBox) bubbleBox.classList.add('is-interactive');
+                } else {
+                    btnNode.classList.add('hidden');
+                    btnNode.style.display = '';
+                    if (bubbleBox) bubbleBox.classList.remove('is-interactive');
+                }
+            }
+        };
+
+        const positionAboutBubble = (spot) => {
+            if (!aboutVisitorEl || !spot) return;
+            const b = aboutVisitorEl.querySelector('.rag-about-bubble');
+            if (!b) return;
+            const dir = spot.dir || 'above';
+            b.setAttribute('data-dir', dir);
+            b.classList.remove('is-below');
+
+            if (dir === 'above' || dir === 'below') {
+                const size = spot.robotSize || 64;
+                const center = spot.left + size / 2;
+                if (center + 115 > window.innerWidth - 8) {
+                    b.style.left = 'auto';
+                    b.style.right = '0';
+                    b.style.transform = 'none';
+                } else if (center - 115 < 8) {
+                    b.style.left = '0';
+                    b.style.right = 'auto';
+                    b.style.transform = 'none';
+                } else {
+                    b.style.left = '50%';
+                    b.style.right = 'auto';
+                    b.style.transform = 'translateX(-50%)';
+                }
+            } else {
+                b.style.left = '';
+                b.style.right = '';
+                b.style.transform = '';
+            }
+        };
+
+        const setVisitorPropClass = (propKey, flagCode) => {
+            if (!aboutVisitorEl) return;
+            aboutVisitorEl.setAttribute('data-prop', propKey || '');
+            if (propKey === 'flag' && flagCode) {
+                aboutVisitorEl.setAttribute('data-flag', flagCode);
+            } else {
+                aboutVisitorEl.removeAttribute('data-flag');
+            }
+        };
+
+        const finishAboutVisit = (immediate = false) => {
+            aboutVisitToken += 1;
+            const myToken = aboutVisitToken;
+            clearAboutTimers();
+            cleanupAboutReducedBubble();
+            currentAboutTarget = null;
+            currentAboutReaction = null;
+            currentDiamondRepo = null;
+            isMouseOnAboutBubble = false;
+            isDonutDiamondActive = false;
+
+            if (!aboutVisitorEl) {
+                ragFab.classList.remove('is-about-visiting');
+                isAboutVisiting = false;
+                return;
+            }
+
+            if (immediate || isReducedMotion()) {
+                aboutVisitorEl.remove();
+                aboutVisitorEl = null;
+                ragFab.classList.remove('is-about-visiting');
+                isAboutVisiting = false;
+                resetIdle();
+                return;
+            }
+
+            const fabRect = ragFab.getBoundingClientRect();
+            aboutVisitorEl.classList.remove('is-mining', 'is-diamond', 'is-compact');
+            aboutVisitorEl.style.left = `${fabRect.left.toFixed(1)}px`;
+            aboutVisitorEl.style.top = `${fabRect.top.toFixed(1)}px`;
+            const b = aboutVisitorEl.querySelector('.rag-about-bubble');
+            if (b) b.style.opacity = '0';
+
+            aboutCleanupTimer = setTimeout(() => {
+                if (myToken !== aboutVisitToken) return;
+                if (aboutVisitorEl) {
+                    aboutVisitorEl.remove();
+                    aboutVisitorEl = null;
+                }
+                ragFab.classList.remove('is-about-visiting');
+                isAboutVisiting = false;
+                resetIdle();
+            }, 460);
+        };
+
+        const revealDonutDiamond = () => {
+            const repo = pickRandomGithubRepo();
+            currentDiamondRepo = repo;
+            isDonutDiamondActive = true;
+            clearInterval(aboutDirtInterval);
+            aboutDirtInterval = null;
+
+            const en = getLang() === 'en';
+            const msg = en
+                ? `I found a gem: ${repo.name}!`
+                : `J'ai trouvé une pépite : ${repo.name} !`;
+
+            if (isTouchOrMobile()) {
+                if (!guideMuted) {
+                    clearTimeout(hideTimer);
+                    if (moreBtn) moreBtn.classList.add('hidden');
+                    if (actionLink) {
+                        actionLink.textContent = en ? 'View project' : 'Voir le projet';
+                        actionLink.href = repo.html_url;
+                        actionLink.target = '_blank';
+                        actionLink.rel = 'noopener noreferrer';
+                        actionLink.removeAttribute('download');
+                        actionLink.classList.remove('hidden');
+                    }
+                    bubble.classList.remove('hidden');
+                    typeOrSetText(msg, false);
+                    aboutDonutHideTimer = setTimeout(() => {
+                        if (!isMouseOnBubble) hideBubble();
+                        isDonutDiamondActive = false;
+                    }, 6000);
+                }
+                return;
+            }
+
+            if (aboutVisitorEl) {
+                aboutVisitorEl.classList.remove('is-mining');
+                aboutVisitorEl.classList.add('is-diamond');
+                setVisitorPropClass('diamond');
+            }
+            updateAboutBubbleContent(msg, repo);
+
+            clearTimeout(aboutDonutHideTimer);
+            aboutDonutHideTimer = setTimeout(() => {
+                if (!isMouseOnAboutBubble) {
+                    finishAboutVisit();
+                }
+            }, 6000);
+        };
+
+        const startAboutVisit = (el, reaction) => {
+            if (!el || !reaction || isBlockedByOverlay()) return;
+            aboutVisitToken += 1;
+            const myToken = aboutVisitToken;
+            clearAboutTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isSkating = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-skating');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+
+            currentAboutTarget = el;
+            currentAboutReaction = reaction;
+            currentDiamondRepo = null;
+            isDonutDiamondActive = false;
+            const en = getLang() === 'en';
+            const msg = en ? reaction.en : reaction.fr;
+
+            // Sur mobile : réaction à l'appui, sans vol
+            if (isTouchOrMobile()) {
+                if (guideMuted) return;
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                currentCardQuestion = '';
+                contactBubbleActive = false;
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                bubble.classList.remove('hidden');
+                typeOrSetText(msg, false);
+
+                if (reaction.isDonut) {
+                    aboutDonutMineTimer = setTimeout(revealDonutDiamond, 2000);
+                } else {
+                    aboutMobileTimer = setTimeout(() => {
+                        if (!isMouseOnBubble) hideBubble();
+                    }, 4000);
+                }
+                return;
+            }
+
+            const showBubbleOnlyFallback = (msgText, repo = null) => {
+                if (aboutVisitorEl) {
+                    aboutVisitorEl.remove();
+                    aboutVisitorEl = null;
+                }
+                ragFab.classList.remove('is-about-visiting');
+                isAboutVisiting = false;
+                if (guideMuted) return;
+                clearTimeout(hideTimer);
+                currentVisibleKey = null;
+                currentCardKey = null;
+                currentCardQuestion = '';
+                contactBubbleActive = false;
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) {
+                    if (repo && repo.html_url) {
+                        actionLink.textContent = en ? 'View project' : 'Voir le projet';
+                        actionLink.href = repo.html_url;
+                        actionLink.target = '_blank';
+                        actionLink.rel = 'noopener noreferrer';
+                        actionLink.removeAttribute('download');
+                        actionLink.classList.remove('hidden');
+                    } else {
+                        actionLink.classList.add('hidden');
+                    }
+                }
+                bubble.classList.remove('hidden');
+                typeOrSetText(msgText, false);
+            };
+
+            const spot = computeAboutSpot(el, Boolean(reaction.isDonut));
+            if (spot.fallbackBubbleOnly) {
+                showBubbleOnlyFallback(msg, null);
+                if (reaction.isDonut) {
+                    aboutDonutMineTimer = setTimeout(revealDonutDiamond, 2000);
+                }
+                return;
+            }
+
+            hideBubble();
+            isAboutVisiting = true;
+
+            // Si animations réduites : pas de mouvement / pas de vol
+            if (isReducedMotion()) {
+                cleanupAboutReducedBubble();
+                aboutReducedBubbleEl = document.createElement('div');
+                aboutReducedBubbleEl.className = 'rag-about-reduced-bubble';
+                aboutReducedBubbleEl.innerHTML = `<p class="rag-about-bubble-text"></p><a class="rag-about-project-btn hidden" href="#" target="_blank" rel="noopener noreferrer"></a>`;
+                aboutReducedBubbleEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 235, spot.left)).toFixed(1)}px`;
+                aboutReducedBubbleEl.style.top = `${Math.max(getNavbarBottom() + 8, spot.top).toFixed(1)}px`;
+                aboutReducedBubbleEl.addEventListener('mouseenter', () => {
+                    isMouseOnAboutBubble = true;
+                    clearTimeout(aboutDonutHideTimer);
+                    clearTimeout(aboutReturnTimer);
+                });
+                aboutReducedBubbleEl.addEventListener('mouseleave', () => {
+                    isMouseOnAboutBubble = false;
+                    if (isDonutDiamondActive) {
+                        aboutDonutHideTimer = setTimeout(() => {
+                            if (!isMouseOnAboutBubble) finishAboutVisit(true);
+                        }, 800);
+                    }
+                });
+                document.body.appendChild(aboutReducedBubbleEl);
+                updateAboutBubbleContent(msg, null);
+                if (reaction.isDonut) {
+                    aboutDonutMineTimer = setTimeout(revealDonutDiamond, 2000);
+                }
+                return;
+            }
+
+            if (!aboutVisitorEl) {
+                const fabRect = ragFab.getBoundingClientRect();
+                ragFab.classList.add('is-about-visiting');
+                aboutVisitorEl = document.createElement('div');
+                aboutVisitorEl.className = 'rag-about-visitor';
+                aboutVisitorEl.setAttribute('aria-hidden', 'true');
+                aboutVisitorEl.innerHTML = buildAboutVisitorSvg();
+                aboutVisitorEl.style.left = `${fabRect.left.toFixed(1)}px`;
+                aboutVisitorEl.style.top = `${fabRect.top.toFixed(1)}px`;
+
+                const b = aboutVisitorEl.querySelector('.rag-about-bubble');
+                if (b) {
+                    b.addEventListener('mouseenter', () => {
+                        isMouseOnAboutBubble = true;
+                        clearTimeout(aboutReturnTimer);
+                        clearTimeout(aboutDonutHideTimer);
+                    });
+                    b.addEventListener('mouseleave', () => {
+                        isMouseOnAboutBubble = false;
+                        if (isDonutDiamondActive) {
+                            aboutDonutHideTimer = setTimeout(() => {
+                                if (!isMouseOnAboutBubble) finishAboutVisit();
+                            }, 6000);
+                        } else if (!currentAboutTarget) {
+                            aboutReturnTimer = setTimeout(() => finishAboutVisit(), 260);
+                        }
+                    });
+                }
+
+                document.body.appendChild(aboutVisitorEl);
+                void aboutVisitorEl.offsetWidth;
+            }
+
+            aboutVisitorEl.classList.remove('is-mining', 'is-diamond', 'is-compact');
+            setVisitorPropClass(reaction.propKey, reaction.flagCode);
+            updateAboutBubbleContent(msg, null);
+            const b = aboutVisitorEl.querySelector('.rag-about-bubble');
+            const measuredW = b ? Math.min(230, Math.max(68, b.offsetWidth || 120)) : 120;
+            const measuredH = b ? Math.max(32, b.offsetHeight || 38) : 38;
+            const finalSpot = computeAboutSpot(el, Boolean(reaction.isDonut), measuredW, measuredH);
+            if (finalSpot.fallbackBubbleOnly) {
+                showBubbleOnlyFallback(msg, null);
+                if (reaction.isDonut) {
+                    aboutDonutMineTimer = setTimeout(revealDonutDiamond, 2000);
+                }
+                return;
+            }
+            if (finalSpot.robotSize === 40) {
+                aboutVisitorEl.classList.add('is-compact');
+            }
+            positionAboutBubble(finalSpot);
+            if (b) b.style.opacity = '1';
+
+            aboutVisitorEl.style.left = `${finalSpot.left.toFixed(1)}px`;
+            aboutVisitorEl.style.top = `${finalSpot.top.toFixed(1)}px`;
+
+            if (reaction.isDonut) {
+                aboutVisitorEl.classList.add('is-mining');
+                const cx = finalSpot.left + 32;
+                const cy = finalSpot.top + 32;
+                setTimeout(() => {
+                    if (isAboutVisiting && currentAboutTarget === el) {
+                        spawnAboutDirtParticle(cx, cy);
+                        aboutDirtInterval = setInterval(() => {
+                            if (isAboutVisiting && currentAboutTarget === el && !isDonutDiamondActive) {
+                                spawnAboutDirtParticle(cx, cy);
+                            }
+                        }, 160);
+                    }
+                }, 280);
+                aboutDonutMineTimer = setTimeout(() => {
+                    if (isAboutVisiting && currentAboutTarget === el) {
+                        revealDonutDiamond();
+                    }
+                }, 2000);
+            }
+        };
+
+        const ABOUT_TARGET_SELECTOR = '.about-photo, .about-grid .about-card, .about-grid .info-card, #extraQualitiesList .extra-badge, #extraLanguagesList .extra-lang-row, #extraInterestsList .extra-badge, #extraCertsList .extra-cert-btn, .gh-donut-box';
+
+        const findAboutTarget = (node) => {
+            if (!node || !node.closest) return null;
+            const match = node.closest(ABOUT_TARGET_SELECTOR);
+            return match && aboutSection.contains(match) ? match : null;
+        };
+
+        // Attacher mouseenter / mouseleave directement sur chaque carte entière (y compris après ouverture du +)
+        const bindAboutTargets = () => {
+            aboutSection.querySelectorAll(ABOUT_TARGET_SELECTOR).forEach((target) => {
+                if (target.dataset.ragAboutBound === 'true') return;
+                target.dataset.ragAboutBound = 'true';
+
+                target.addEventListener('mouseenter', () => {
+                    if (isTouchOrMobile()) return;
+                    const reaction = getAboutElementReaction(target);
+                    if (!reaction) return;
+
+                    clearAboutTimers();
+                    aboutHoverTimer = setTimeout(() => {
+                        startAboutVisit(target, reaction);
+                    }, 300);
+                });
+
+                target.addEventListener('mouseleave', (e) => {
+                    if (isTouchOrMobile()) return;
+                    clearTimeout(aboutHoverTimer);
+                    const related = e.relatedTarget;
+                    if (related && aboutVisitorEl && aboutVisitorEl.contains(related)) return;
+
+                    const nextTarget = findAboutTarget(related);
+                    if (nextTarget && nextTarget !== target) return;
+
+                    // Ne pas interrompre la fouille du donut ni la bulle diamant si la souris reste dans #githubStatsSection
+                    if (target.classList.contains('gh-donut-box') && related && related.closest && related.closest('#githubStatsSection')) {
+                        return;
+                    }
+
+                    if (isDonutDiamondActive) {
+                        currentAboutTarget = null;
+                        return;
+                    }
+                    aboutReturnTimer = setTimeout(() => {
+                        if (!isMouseOnAboutBubble) finishAboutVisit();
+                    }, 220);
+                });
+            });
+        };
+
+        bindAboutTargets();
+
+        const extraInfoEl = document.getElementById('extraInfoSection');
+        const moreInfoSectionEl = document.getElementById('moreInfoSection');
+        const moreInfoToggleBtn = document.getElementById('moreInfoBtn');
+        if ('MutationObserver' in window) {
+            const aboutDomObserver = new MutationObserver(() => bindAboutTargets());
+            if (extraInfoEl) aboutDomObserver.observe(extraInfoEl, { childList: true, subtree: true });
+            if (moreInfoSectionEl) aboutDomObserver.observe(moreInfoSectionEl, { attributes: true, attributeFilter: ['class'] });
+        }
+        if (moreInfoToggleBtn) {
+            moreInfoToggleBtn.addEventListener('click', () => {
+                setTimeout(bindAboutTargets, 60);
+            });
+        }
+
+        // Recalcul au défilement et au redimensionnement
+        const repositionOnViewportChange = () => {
+            if (!isAboutVisiting || !currentAboutTarget || !currentAboutReaction || !aboutVisitorEl) return;
+            const b = aboutVisitorEl.querySelector('.rag-about-bubble');
+            const measuredW = b ? Math.min(230, Math.max(68, b.offsetWidth || 120)) : 120;
+            const measuredH = b ? Math.max(32, b.offsetHeight || 38) : 38;
+            const nextSpot = computeAboutSpot(currentAboutTarget, Boolean(currentAboutReaction.isDonut), measuredW, measuredH);
+            if (nextSpot.fallbackBubbleOnly) return;
+            aboutVisitorEl.classList.toggle('is-compact', nextSpot.robotSize === 40);
+            positionAboutBubble(nextSpot);
+            aboutVisitorEl.style.left = `${nextSpot.left.toFixed(1)}px`;
+            aboutVisitorEl.style.top = `${nextSpot.top.toFixed(1)}px`;
+        };
+        window.addEventListener('scroll', repositionOnViewportChange, { passive: true });
+        window.addEventListener('resize', repositionOnViewportChange, { passive: true });
+
+        // Quitter la section -> le robot reprend sa place
+        aboutSection.addEventListener('mouseleave', (e) => {
+            if (isTouchOrMobile()) return;
+            if (e.relatedTarget && aboutVisitorEl && aboutVisitorEl.contains(e.relatedTarget)) return;
+            clearTimeout(aboutHoverTimer);
+            if (!isMouseOnAboutBubble) {
+                finishAboutVisit();
+            }
+        });
+
+        if ('IntersectionObserver' in window) {
+            const aboutOutObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting && isAboutVisiting) {
+                        finishAboutVisit();
+                    }
+                });
+            }, { threshold: 0 });
+            aboutOutObserver.observe(aboutSection);
+        }
+
+        // Mobile : réaction à l'appui sans vol, sans bloquer aucun clic
+        aboutSection.addEventListener('click', (e) => {
+            if (!isTouchOrMobile()) return;
+            const target = findAboutTarget(e.target);
+            if (!target) return;
+            const reaction = getAboutElementReaction(target);
+            if (!reaction) return;
+            startAboutVisit(target, reaction);
+        }, { passive: true });
+
+        // Mise à jour si changement de langue pendant la visite
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isAboutVisiting && !aboutReducedBubbleEl) return;
+            const en = getLang() === 'en';
+            if (isDonutDiamondActive && currentDiamondRepo) {
+                const msg = en
+                    ? `I found a gem: ${currentDiamondRepo.name}!`
+                    : `J'ai trouvé une pépite : ${currentDiamondRepo.name} !`;
+                updateAboutBubbleContent(msg, currentDiamondRepo);
+            } else if (currentAboutReaction) {
+                updateAboutBubbleContent(en ? currentAboutReaction.en : currentAboutReaction.fr, null);
+            }
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE ENTREPÔT — PRÉPARATEUR DE COMMANDES (#experience [data-exp-id="carrefour"])
+    // ========================================================================
+    const carrefourCard = document.querySelector('#experience .exp-item[data-exp-id="carrefour"]');
+    if (carrefourCard) {
+        const carrefourContent = carrefourCard.querySelector('.timeline-content') || carrefourCard;
+        const carrefourVideoBtn = carrefourCard.querySelector('.doc-btn--video');
+        let whStageEl = null;
+        let whTimers = [];
+        let whMobileTimer = null;
+        let whPhase = 'idle'; // 'start' | 'ready' | 'popcorn'
+
+        const clearWhTimers = () => {
+            whTimers.forEach((t) => clearTimeout(t));
+            whTimers = [];
+            clearTimeout(whMobileTimer);
+            whMobileTimer = null;
+        };
+
+        const getWhMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'popcorn') return en ? "Let's see Steve in action!" : 'Voyons Steve en action !';
+            if (phase === 'ready') return en ? 'Order ready! Precision and speed.' : 'Commande prête ! Rigueur et rapidité.';
+            return en ? "CACES in hand, let's roll!" : "CACES en poche, c'est parti !";
+        };
+
+        const buildWhStageHtml = () => `
+            <div class="rag-wh-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-wh-beep" aria-hidden="true">${getLang() === 'en' ? 'beep beep!' : 'bip bip !'}</div>
+            <div class="rag-wh-scene" aria-hidden="true">
+                <svg class="rag-wh-forklift" viewBox="0 0 112 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Chariot élévateur jaune -->
+                    <rect x="14" y="42" width="46" height="20" rx="5" fill="#facc15" stroke="#ffffff" stroke-width="1.6" />
+                    <rect x="10" y="50" width="10" height="12" rx="3" fill="#eab308" stroke="#ffffff" stroke-width="1.3" />
+                    <!-- Arceau cabine -->
+                    <path d="M22 42 L24 14 L52 14 L55 42" stroke="#1e293b" stroke-width="3" fill="none" stroke-linejoin="round" />
+                    <line x1="24" y1="14" x2="52" y2="14" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
+                    <!-- Gyrophare -->
+                    <circle cx="38" cy="11" r="2.8" fill="#f97316" stroke="#ffffff" stroke-width="1" />
+                    <!-- Robot au volant (casque + gilet orange) -->
+                    <g class="rag-wh-driver">
+                        <!-- Gilet orange -->
+                        <path d="M29 36 L47 36 L49 44 L27 44 Z" fill="#f97316" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+                        <line x1="31" y1="40" x2="45" y2="40" stroke="#fde047" stroke-width="1.3" />
+                        <!-- Tête du robot -->
+                        <rect x="28" y="20" width="20" height="16" rx="5.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" />
+                        <rect x="31" y="23" width="14" height="10" rx="3" fill="#090d16" />
+                        <rect x="33.5" y="26" width="3" height="4" rx="1.4" fill="#ff4d4d" />
+                        <rect x="39.5" y="26" width="3" height="4" rx="1.4" fill="#ff4d4d" />
+                        <!-- Casque de chantier -->
+                        <path d="M27 22 C28 14, 48 14, 49 22 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.3" />
+                        <line x1="25" y1="22" x2="51" y2="22" stroke="#eab308" stroke-width="2.2" stroke-linecap="round" />
+                        <!-- Pop-corn (au clic vidéo) -->
+                        <g class="rag-wh-popcorn">
+                            <polygon points="48,30 57,30 55,42 50,42" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                            <line x1="51.5" y1="30" x2="51.5" y2="42" stroke="#ffffff" stroke-width="1.2" />
+                            <line x1="54" y1="30" x2="54" y2="42" stroke="#ffffff" stroke-width="1.2" />
+                            <circle cx="50" cy="28" r="2.2" fill="#fef08a" />
+                            <circle cx="53" cy="27" r="2.4" fill="#ffffff" />
+                            <circle cx="56" cy="29" r="2" fill="#fde047" />
+                        </g>
+                    </g>
+                    <!-- Roues -->
+                    <circle cx="24" cy="64" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="1.6" />
+                    <circle cx="24" cy="64" r="2.5" fill="#94a3b8" />
+                    <circle cx="52" cy="64" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="1.6" />
+                    <circle cx="52" cy="64" r="2.5" fill="#94a3b8" />
+                    <!-- Mât -->
+                    <rect x="61" y="16" width="4" height="48" rx="1.5" fill="#334155" stroke="#ffffff" stroke-width="1.2" />
+                    <!-- Fourche + palette portée -->
+                    <g class="rag-wh-fork-group">
+                        <path d="M65 56 L88 56 L88 59 L65 59 Z" fill="#94a3b8" stroke="#ffffff" stroke-width="1" />
+                        <rect x="67" y="51" width="22" height="5" rx="1" fill="#b45309" stroke="#fde68a" stroke-width="0.9" />
+                    </g>
+                </svg>
+                <svg class="rag-wh-stack" viewBox="0 0 58 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Palette au sol -->
+                    <rect x="6" y="55" width="46" height="6" rx="1.2" fill="#b45309" stroke="#fde68a" stroke-width="1" />
+                    <rect x="10" y="57" width="6" height="4" fill="#78350f" />
+                    <rect x="26" y="57" width="6" height="4" fill="#78350f" />
+                    <rect x="42" y="57" width="6" height="4" fill="#78350f" />
+                    <!-- Carton 1 -->
+                    <g class="rag-wh-box rag-wh-box-1">
+                        <rect x="11" y="40" width="36" height="15" rx="2" fill="#d97706" stroke="#fef3c7" stroke-width="1.2" />
+                        <line x1="25" y1="40" x2="33" y2="40" stroke="#fde68a" stroke-width="2.6" />
+                    </g>
+                    <!-- Carton 2 -->
+                    <g class="rag-wh-box rag-wh-box-2">
+                        <rect x="13" y="25" width="32" height="15" rx="2" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2" />
+                        <line x1="25" y1="25" x2="33" y2="25" stroke="#fde68a" stroke-width="2.6" />
+                    </g>
+                    <!-- Carton 3 -->
+                    <g class="rag-wh-box rag-wh-box-3">
+                        <rect x="16" y="10" width="26" height="15" rx="2" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.2" />
+                        <line x1="25" y1="10" x2="33" y2="10" stroke="#ffffff" stroke-width="2.4" />
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const computeWhStagePos = (compact = false) => {
+            const cardRect = carrefourContent.getBoundingClientRect();
+            const nav = document.getElementById('navbar');
+            const minTop = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 46;
+            const stageW = compact ? 148 : 196;
+            const stageH = compact ? 64 : 82;
+
+            // 1. Espace libre à droite de la carte
+            const rightLeft = cardRect.right + 14;
+            if (!compact && rightLeft + stageW <= window.innerWidth - 10) {
+                const top = Math.max(minTop, Math.min(window.innerHeight - stageH - 12, cardRect.top + 16));
+                return { left: rightLeft, top };
+            }
+
+            // 2. Le long du bord supérieur de la carte (au-dessus)
+            const aboveTop = cardRect.top - stageH - 8;
+            const alignedLeft = Math.max(10, Math.min(window.innerWidth - stageW - 10, cardRect.right - stageW - 8));
+            if (aboveTop >= minTop) {
+                return { left: alignedLeft, top: aboveTop };
+            }
+
+            // 3. Repli au-dessus du bord supérieur visible
+            return {
+                left: alignedLeft,
+                top: Math.max(minTop, Math.min(window.innerHeight - stageH - 12, cardRect.bottom + 8))
+            };
+        };
+
+        const positionWhStage = () => {
+            if (!whStageEl) return;
+            const compact = isTouchOrMobile();
+            whStageEl.classList.toggle('is-mobile-compact', compact);
+            const pos = computeWhStagePos(compact);
+            whStageEl.style.left = `${pos.left.toFixed(1)}px`;
+            whStageEl.style.top = `${pos.top.toFixed(1)}px`;
+        };
+
+        const stopWarehouseWork = () => {
+            clearWhTimers();
+            isWarehouseWorking = false;
+            whPhase = 'idle';
+            if (whStageEl) {
+                whStageEl.remove();
+                whStageEl = null;
+            }
+            ragFab.classList.remove('is-warehouse-working');
+            resetIdle();
+        };
+
+        const setWhBubble = (phase) => {
+            whPhase = phase;
+            if (!whStageEl) return;
+            const b = whStageEl.querySelector('.rag-wh-bubble');
+            if (b) b.textContent = getWhMsg(phase);
+        };
+
+        const startWarehouseWork = (initialPhase = 'start') => {
+            if (isBlockedByOverlay()) return;
+            clearWhTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isWarehouseWorking = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-warehouse-working');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!whStageEl) {
+                whStageEl = document.createElement('div');
+                whStageEl.className = 'rag-wh-stage';
+                whStageEl.setAttribute('aria-hidden', 'true');
+                whStageEl.innerHTML = buildWhStageHtml();
+                document.body.appendChild(whStageEl);
+            }
+            positionWhStage();
+
+            if (isReducedMotion()) {
+                whStageEl.classList.remove('is-entering', 'is-reversing', 'is-lifting');
+                whStageEl.classList.add('has-box-1', 'has-box-2', 'has-box-3', 'is-admiring');
+                whStageEl.classList.toggle('is-popcorn', initialPhase === 'popcorn');
+                setWhBubble(initialPhase === 'popcorn' ? 'popcorn' : 'ready');
+                return;
+            }
+
+            if (initialPhase === 'popcorn') {
+                whStageEl.classList.remove('is-entering', 'is-reversing', 'is-lifting');
+                whStageEl.classList.add('has-box-1', 'has-box-2', 'has-box-3', 'is-admiring', 'is-popcorn');
+                setWhBubble('popcorn');
+                return;
+            }
+
+            // Chorégraphie ~4 secondes
+            whStageEl.className = 'rag-wh-stage is-entering' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setWhBubble('start');
+            void whStageEl.offsetWidth;
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.remove('is-entering');
+            }, 60));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.add('is-lifting', 'is-reversing');
+            }, 850));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.remove('is-reversing');
+                whStageEl.classList.add('has-box-1');
+            }, 1550));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.add('has-box-2');
+            }, 2200));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.add('has-box-3');
+            }, 2850));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.remove('is-lifting');
+                whStageEl.classList.add('is-reversing');
+            }, 3400));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl) return;
+                whStageEl.classList.remove('is-reversing');
+                whStageEl.classList.add('is-admiring');
+                setWhBubble('ready');
+            }, 4000));
+
+            // Effet inverse : il enlève les cartons un par un puis recommence en boucle
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl || !isWarehouseWorking || whPhase === 'popcorn') return;
+                whStageEl.classList.remove('is-admiring');
+                whStageEl.classList.add('is-lifting');
+            }, 5400));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl || !isWarehouseWorking || whPhase === 'popcorn') return;
+                whStageEl.classList.remove('has-box-3');
+                whStageEl.classList.add('is-reversing');
+            }, 5900));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl || !isWarehouseWorking || whPhase === 'popcorn') return;
+                whStageEl.classList.remove('has-box-2');
+            }, 6550));
+
+            whTimers.push(setTimeout(() => {
+                if (!whStageEl || !isWarehouseWorking || whPhase === 'popcorn') return;
+                whStageEl.classList.remove('has-box-1', 'is-lifting');
+            }, 7200));
+
+            whTimers.push(setTimeout(() => {
+                if (isWarehouseWorking && whStageEl && !isReducedMotion() && whPhase !== 'popcorn') {
+                    startWarehouseWork('start');
+                }
+            }, 7850));
+        };
+
+        carrefourCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startWarehouseWork('start');
+        });
+
+        carrefourCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopWarehouseWork();
+        });
+
+        carrefourCard.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.doc-btn--video')) {
+                startWarehouseWork('popcorn');
+                if (isTouchOrMobile()) {
+                    whMobileTimer = setTimeout(stopWarehouseWork, 4500);
+                }
+                return;
+            }
+            if (!isTouchOrMobile()) return;
+            startWarehouseWork('start');
+            whMobileTimer = setTimeout(stopWarehouseWork, 5500);
+        }, { passive: true });
+
+        if (carrefourVideoBtn) {
+            carrefourVideoBtn.addEventListener('click', () => {
+                startWarehouseWork('popcorn');
+                if (isTouchOrMobile()) {
+                    whMobileTimer = setTimeout(stopWarehouseWork, 4500);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('scroll', positionWhStage, { passive: true });
+        window.addEventListener('resize', positionWhStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isWarehouseWorking || !whStageEl) return;
+            setWhBubble(whPhase);
+            const beep = whStageEl.querySelector('.rag-wh-beep');
+            if (beep) beep.textContent = getLang() === 'en' ? 'beep beep!' : 'bip bip !';
+        });
     }
 }
 

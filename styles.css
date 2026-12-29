@@ -1632,10 +1632,10 @@ section {
   text-align: center;
   background: none;
   -webkit-background-clip: unset;
-  -webkit-text-fill-color: #000000;
+  -webkit-text-fill-color: #ffffff;
   background-clip: unset;
-  color: #000000;
-  text-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   letter-spacing: 0.5px;
 }
 
@@ -13437,25 +13437,28 @@ body.a11y-reduced-motion .gh-stacked-bar {
 }
 
 .extra-lang-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
-    gap: 8px;
+    gap: 2px 8px;
     margin-bottom: 5px;
     font-size: 0.88rem;
 }
 
 .extra-lang-name {
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
     font-weight: 700;
     color: #ffffff !important;
 }
 
 .extra-lang-level {
     white-space: nowrap;
+    flex-shrink: 0;
     font-size: 0.78rem;
     font-weight: 700;
     color: #fdba74 !important;
@@ -13465,8 +13468,7 @@ body.a11y-reduced-motion .gh-stacked-bar {
 
 @media (max-width: 400px) {
     .extra-lang-header {
-        grid-template-columns: 1fr;
-        gap: 2px;
+        gap: 2px 6px;
     }
 }
 
@@ -20121,7 +20123,7 @@ body.dark-theme #experience .timeline--stages > .timeline-item:first-child .doc-
     flex-shrink: 0;
 }
 
-#experience .doc-btn__label::after {
+#experience .doc-btn:not(.doc-btn--video) .doc-btn__label::after {
     content: " (PDF)";
 }
 
@@ -24673,4 +24675,532 @@ body.dark-theme .rag-social-reduced-bubble {
     0% { transform: translate(0, 0) scale(0.75); opacity: 0; }
     20% { opacity: 1; }
     100% { transform: translate(var(--fx, 6px), -28px) scale(1.05); opacity: 0; }
+}
+
+/* ============================================================
+   ROBOT GUIDE INTERACTIF — SECTION À PROPOS (#about)
+   ============================================================ */
+.rag-agent-fab.is-about-visiting {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-about-visitor,
+.rag-about-visitor *,
+.rag-about-dirt,
+.rag-about-reduced-bubble {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+}
+
+.rag-about-visitor {
+    --rag-prop-accent: #ff4d4d;
+    position: fixed;
+    width: 64px;
+    height: 64px;
+    z-index: 100001;
+    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease, height 0.2s ease;
+    will-change: left, top, transform;
+}
+
+.rag-about-visitor.is-compact {
+    width: 40px;
+    height: 40px;
+}
+
+body.dark-theme .rag-about-visitor {
+    --rag-prop-accent: #38bdf8;
+}
+
+.rag-about-visitor-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+    animation: footerRobotLevitate 2.8s ease-in-out infinite;
+}
+
+body.dark-theme .rag-about-visitor-svg .rag-av-eye,
+body.dark-theme .rag-about-visitor-svg .rag-av-antenna-dot {
+    fill: #7dd3fc;
+}
+
+.rag-about-visitor .rag-av-prop {
+    display: none;
+}
+
+.rag-about-visitor[data-prop="map"] .rag-av-map,
+.rag-about-visitor[data-prop="envelope"] .rag-av-envelope,
+.rag-about-visitor[data-prop="phone"] .rag-av-phone,
+.rag-about-visitor[data-prop="gradcap"] .rag-av-gradcap,
+.rag-about-visitor[data-prop="glasses"] .rag-av-glasses,
+.rag-about-visitor[data-prop="tie"] .rag-av-tie,
+.rag-about-visitor[data-prop="camera"] .rag-av-camera,
+.rag-about-visitor[data-prop="watch"] .rag-av-watch,
+.rag-about-visitor[data-prop="team"] .rag-av-team,
+.rag-about-visitor[data-prop="rocket"] .rag-av-rocket,
+.rag-about-visitor[data-prop="star"] .rag-av-star,
+.rag-about-visitor[data-prop="flag"] .rag-av-flag,
+.rag-about-visitor[data-prop="gamepad"] .rag-av-gamepad,
+.rag-about-visitor[data-prop="racket"] .rag-av-racket,
+.rag-about-visitor[data-prop="heart"] .rag-av-heart,
+.rag-about-visitor[data-prop="spark"] .rag-av-spark,
+.rag-about-visitor[data-prop="medal"] .rag-av-medal,
+.rag-about-visitor[data-prop="miner"] .rag-av-miner,
+.rag-about-visitor[data-prop="diamond"] .rag-av-diamond {
+    display: block;
+}
+
+/* Animations des accessoires */
+.rag-about-visitor[data-prop="map"] .rag-av-pin {
+    transform-origin: 49px 44px;
+    animation: ragAboutPinBounce 0.9s ease-in-out infinite alternate;
+}
+
+.rag-about-visitor[data-prop="envelope"] .rag-av-wing-l {
+    transform-origin: 38px 46px;
+    animation: ragAboutWingL 0.45s ease-in-out infinite alternate;
+}
+.rag-about-visitor[data-prop="envelope"] .rag-av-wing-r {
+    transform-origin: 58px 46px;
+    animation: ragAboutWingR 0.45s ease-in-out infinite alternate;
+}
+
+.rag-about-visitor[data-prop="phone"] .rag-av-phone-body {
+    transform-origin: 50px 48px;
+    animation: ragAboutPhoneRing 0.28s ease-in-out infinite alternate;
+}
+.rag-about-visitor[data-prop="phone"] .rag-av-ring-wave {
+    animation: ragAboutWavePulse 0.8s ease-out infinite;
+}
+
+.rag-about-visitor[data-prop="camera"] .rag-av-flash {
+    transform-origin: 56px 43px;
+    animation: ragAboutFlash 1.2s ease-in-out infinite;
+}
+
+.rag-about-visitor[data-prop="watch"] .rag-av-watch-hand {
+    transform-origin: 49px 46px;
+    animation: ragAboutWatchTick 2.4s linear infinite;
+}
+
+.rag-about-visitor[data-prop="rocket"] .rag-av-rocket-flame {
+    transform-origin: 50px 50px;
+    animation: ragAboutFlame 0.25s ease-in-out infinite alternate;
+}
+
+.rag-about-visitor[data-prop="flag"] .rag-av-flag-cloth {
+    transform-origin: 43px 39px;
+    animation: ragAboutFlagWave 0.75s ease-in-out infinite alternate;
+}
+
+.rag-about-visitor .rag-av-flag-variant {
+    display: none;
+}
+
+.rag-about-visitor[data-flag="fr"] .rag-av-flag-fr,
+.rag-about-visitor[data-flag="en"] .rag-av-flag-en,
+.rag-about-visitor[data-flag="es"] .rag-av-flag-es,
+.rag-about-visitor[data-flag="ta"] .rag-av-flag-ta {
+    display: block;
+}
+
+.rag-about-visitor.is-mining .rag-about-visitor-svg {
+    animation: ragAboutDigBounce 0.34s ease-in-out infinite alternate;
+}
+.rag-about-visitor.is-mining .rag-av-pickaxe {
+    transform-origin: 50px 48px;
+    animation: ragAboutPickaxeSwing 0.34s ease-in-out infinite alternate;
+}
+
+.rag-about-visitor.is-diamond .rag-av-diamond {
+    transform-origin: 50px 45px;
+    animation: ragAboutDiamondPop 0.9s ease-in-out infinite alternate;
+}
+
+/* Bulle de dialogue #about */
+.rag-about-visitor .rag-about-bubble,
+.rag-about-reduced-bubble {
+    position: fixed;
+    width: max-content;
+    max-width: 230px;
+    padding: 8px 12px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c) !important;
+    border: 1.5px solid #ff4d4d !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+    color: #ffffff !important;
+    font-size: 0.77rem;
+    font-weight: 600;
+    line-height: 1.38;
+    text-align: center;
+    z-index: 100002;
+    transition: opacity 0.2s ease;
+}
+
+.rag-about-visitor .rag-about-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    top: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+}
+
+.rag-about-visitor .rag-about-bubble[data-dir="below"] {
+    bottom: auto;
+    top: calc(100% + 8px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+}
+
+.rag-about-visitor .rag-about-bubble[data-dir="left"] {
+    bottom: auto;
+    top: 50%;
+    right: calc(100% + 8px);
+    left: auto;
+    transform: translateY(-50%);
+}
+
+.rag-about-visitor .rag-about-bubble[data-dir="right"] {
+    bottom: auto;
+    top: 50%;
+    left: calc(100% + 8px);
+    right: auto;
+    transform: translateY(-50%);
+}
+
+.rag-about-visitor .rag-about-bubble.is-interactive,
+.rag-about-visitor .rag-about-bubble.is-interactive *,
+.rag-about-reduced-bubble.is-interactive,
+.rag-about-reduced-bubble.is-interactive * {
+    pointer-events: auto !important;
+}
+
+body.dark-theme .rag-about-visitor .rag-about-bubble,
+body.dark-theme .rag-about-reduced-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8) !important;
+    border-color: #38bdf8 !important;
+}
+
+.rag-about-bubble-text {
+    margin: 0 !important;
+    color: #ffffff !important;
+}
+
+.rag-about-visitor .rag-about-bubble .rag-about-project-btn,
+.rag-about-reduced-bubble .rag-about-project-btn,
+.rag-about-project-btn {
+    display: inline-block;
+    margin-top: 7px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #991b1b !important;
+    font-size: 0.73rem !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    cursor: pointer !important;
+    transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.rag-about-project-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.96);
+}
+
+.rag-about-project-btn.hidden {
+    display: none !important;
+}
+
+body.dark-theme .rag-about-project-btn {
+    color: #00415f !important;
+}
+
+/* Particules de terre et cailloux */
+.rag-about-dirt {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    z-index: 100002;
+    animation: ragAboutDirtFly 0.65s ease-out forwards;
+}
+
+@keyframes ragAboutPinBounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-3px); }
+}
+
+@keyframes ragAboutWingL {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-22deg); }
+}
+
+@keyframes ragAboutWingR {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(22deg); }
+}
+
+@keyframes ragAboutPhoneRing {
+    0% { transform: rotate(-8deg); }
+    100% { transform: rotate(8deg); }
+}
+
+@keyframes ragAboutWavePulse {
+    0% { opacity: 0.2; }
+    50% { opacity: 1; }
+    100% { opacity: 0.2; }
+}
+
+@keyframes ragAboutFlash {
+    0%, 75%, 100% { opacity: 0.25; transform: scale(0.8); }
+    85% { opacity: 1; transform: scale(1.45); }
+}
+
+@keyframes ragAboutWatchTick {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ragAboutFlame {
+    0% { transform: scaleY(0.85); }
+    100% { transform: scaleY(1.25); }
+}
+
+@keyframes ragAboutFlagWave {
+    0% { transform: skewY(-5deg) scaleX(0.95); }
+    100% { transform: skewY(5deg) scaleX(1.03); }
+}
+
+@keyframes ragAboutDigBounce {
+    0% { transform: translateY(0px) rotate(-3deg); }
+    100% { transform: translateY(4px) rotate(3deg); }
+}
+
+@keyframes ragAboutPickaxeSwing {
+    0% { transform: rotate(-18deg); }
+    100% { transform: rotate(22deg); }
+}
+
+@keyframes ragAboutDiamondPop {
+    0% { transform: translateY(2px) scale(0.94); }
+    100% { transform: translateY(-3px) scale(1.06); }
+}
+
+@keyframes ragAboutDirtFly {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx, 14px), var(--dy, -24px)) scale(0.45) rotate(140deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-about-visitor,
+    .rag-about-visitor *,
+    .rag-about-dirt {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-about-visitor,
+body.a11y-reduced-motion .rag-about-visitor *,
+body.a11y-reduced-motion .rag-about-dirt {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE ENTREPÔT — CARTE PRÉPARATEUR DE COMMANDES
+   ============================================================ */
+.rag-agent-fab.is-warehouse-working {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-wh-stage,
+.rag-wh-stage * {
+    pointer-events: none !important;
+}
+
+.rag-wh-stage {
+    position: fixed;
+    width: 196px;
+    height: 82px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-wh-stage.is-mobile-compact {
+    width: 148px;
+    height: 64px;
+}
+
+.rag-wh-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 225px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-wh-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-wh-beep {
+    position: absolute;
+    left: 4px;
+    top: 18px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #0f172a;
+    font-size: 0.66rem;
+    font-weight: 800;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.rag-wh-stage.is-reversing .rag-wh-beep {
+    opacity: 1;
+    transform: scale(1);
+    animation: ragWhBeepPulse 0.42s ease-in-out infinite alternate;
+}
+
+.rag-wh-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.rag-wh-forklift {
+    position: absolute;
+    left: 16px;
+    bottom: 2px;
+    width: 106px;
+    height: 76px;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-wh-stage.is-mobile-compact .rag-wh-forklift {
+    width: 82px;
+    height: 58px;
+    left: 8px;
+}
+
+.rag-wh-stage.is-entering .rag-wh-forklift {
+    transform: translateX(-24px);
+}
+
+.rag-wh-stage.is-reversing .rag-wh-forklift {
+    transform: translateX(-14px);
+}
+
+.rag-wh-stage.is-admiring .rag-wh-forklift {
+    transform: translateX(-8px);
+}
+
+.rag-wh-fork-group {
+    transition: transform 0.4s ease;
+}
+
+.rag-wh-stage.is-lifting .rag-wh-fork-group {
+    transform: translateY(-9px);
+}
+
+.rag-wh-stack {
+    position: absolute;
+    right: 8px;
+    bottom: 2px;
+    width: 56px;
+    height: 62px;
+}
+
+.rag-wh-stage.is-mobile-compact .rag-wh-stack {
+    width: 44px;
+    height: 48px;
+    right: 4px;
+}
+
+.rag-wh-box {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+    transform-origin: center bottom;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.rag-wh-stage.has-box-1 .rag-wh-box-1,
+.rag-wh-stage.has-box-2 .rag-wh-box-2,
+.rag-wh-stage.has-box-3 .rag-wh-box-3 {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: ragWhBoxBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-wh-popcorn {
+    display: none;
+}
+
+.rag-wh-stage.is-popcorn .rag-wh-popcorn {
+    display: block;
+    animation: ragWhPopcornBob 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes ragWhBeepPulse {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1.08); }
+}
+
+@keyframes ragWhBoxBounce {
+    0% { opacity: 0; transform: translateY(-16px) scale(0.85); }
+    70% { opacity: 1; transform: translateY(2px) scale(1.04); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ragWhPopcornBob {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-wh-stage,
+    .rag-wh-stage *,
+    .rag-wh-forklift,
+    .rag-wh-fork-group,
+    .rag-wh-box {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-wh-stage,
+body.a11y-reduced-motion .rag-wh-stage *,
+body.a11y-reduced-motion .rag-wh-forklift,
+body.a11y-reduced-motion .rag-wh-fork-group,
+body.a11y-reduced-motion .rag-wh-box {
+    animation: none !important;
+    transition: none !important;
 }
