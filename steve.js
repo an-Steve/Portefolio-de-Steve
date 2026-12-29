@@ -435,11 +435,11 @@ setTimeout(addHoverEffect, 1000);
 
 class ThemeToggle {
   constructor() {
-    let savedTheme = 'dark';
+    let savedTheme = 'light';
     try {
-      savedTheme = localStorage.getItem('theme') || 'dark';
+      savedTheme = localStorage.getItem('theme') || 'light';
     } catch (e) {
-      savedTheme = 'dark';
+      savedTheme = 'light';
     }
     this.currentTheme = savedTheme;
     this.init();
@@ -521,13 +521,13 @@ body.dark-theme #home .subtitle-badge {
       
 /* Boutons génériques (hors filtres, toggle thème et agent IA) */
 body.dark-theme .btn:not(#heroRagBtn),
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn) {  background-color: #333 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger) {  background-color: #333 !important;
   border: 1px solid #555 !important;
   color: #ffffff !important;
 }
 
 body.dark-theme .btn:not(#heroRagBtn):hover,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):hover {  background-color: #444 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger):hover {  background-color: #444 !important;
 }
 
       
@@ -569,11 +569,11 @@ body.dark-theme .github-btn-container .github-btn {
   margin: 0 auto !important;
 }
 
-body.dark-theme .section-title,
-body.dark-theme section .section-title,
-body.dark-theme #about .section-title,
-body.dark-theme #about .section-title::before,
-body.dark-theme .projects-main-title {
+body.dark-theme .section-title:not(.neural-section-title),
+body.dark-theme section .section-title:not(.neural-section-title),
+body.dark-theme #about .section-title:not(.neural-section-title),
+body.dark-theme #about .section-title:not(.neural-section-title)::before,
+body.dark-theme .projects-main-title:not(.neural-section-title) {
   background: none !important;
   -webkit-background-clip: initial !important;
   background-clip: initial !important;
@@ -1463,7 +1463,16 @@ function renderWelcomeScreen() {
     const iconWrap = document.createElement('div');
     iconWrap.className = 'chat-welcome-icon';
     iconWrap.setAttribute('aria-hidden', 'true');
-    iconWrap.textContent = '🤖';
+    iconWrap.innerHTML = `
+        <svg class="rag-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+            <circle class="rag-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" />
+            <rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+            <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+            <rect class="rag-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+            <rect class="rag-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+            <path d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7" />
+        </svg>`;
 
     const titleEl = document.createElement('h4');
     titleEl.className = 'chat-welcome-title';
@@ -1992,7 +2001,11 @@ function addMessage(text, isUser = false, stream = false) {
 
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
-    avatar.textContent = isUser ? '👤' : '🤖';
+    if (isUser) {
+        avatar.textContent = '👤';
+    } else {
+        avatar.innerHTML = '<svg class="rag-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" /><circle class="rag-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" /><rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" /><rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" /><rect class="rag-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><rect class="rag-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><path d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7" /></svg>';
+    }
 
     const content = document.createElement('div');
     content.className = 'message-content';
@@ -2044,7 +2057,7 @@ function showTypingIndicator() {
     typingDiv.className = 'message bot-message';
     typingDiv.id = 'typingIndicator';
     typingDiv.innerHTML = `
-        <div class="message-avatar">🤖</div>
+        <div class="message-avatar"><svg class="rag-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" /><circle class="rag-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" /><rect x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" /><rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" /><rect class="rag-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><rect class="rag-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" /><path d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7" /></svg></div>
         <div class="message-content">
             <div class="typing-indicator"><span></span><span></span><span></span></div>
         </div>
@@ -2173,6 +2186,9 @@ const translations = {
         'btn-cv': 'Télécharger mon CV',
         'btn-rag': 'Agent IA RAG',
         'rag-fab-label': 'Agent RAG',
+        'rag-preview-title': 'Bienvenue dans l\'agent RAG de Steve',
+        'rag-preview-sub': 'Posez vos questions sur son parcours',
+        'rag-preview-cta': 'Discuter',
         
         // Sections
         'section-about': 'À propos',
@@ -2227,6 +2243,7 @@ const translations = {
         'exp-subtitle-stages': 'Expériences académiques',
         'exp-subtitle-pro': 'Parcours professionnel',
         'exp-subtitle-benevole': 'Bénévolat',
+        'exp-missions-hint': '<i class="fas fa-hand-pointer" aria-hidden="true"></i> Cliquez sur une mission pour en savoir plus',
         'exp-thales-badge': 'Alternance Master 2',
         'exp-thales-title': 'Apprenti ingénieur Data et Intelligence artificielle',
         'exp-thales-date': '05 octobre 2026 au 30 septembre 2027',
@@ -2636,6 +2653,9 @@ const translations = {
         'btn-cv': 'Download my CV',
         'btn-rag': 'RAG AI Agent',
         'rag-fab-label': 'RAG Agent',
+        'rag-preview-title': 'Welcome to Steve\'s RAG Agent',
+        'rag-preview-sub': 'Ask questions about his background',
+        'rag-preview-cta': 'Chat',
         
         // Sections
         'section-about': 'About',
@@ -2690,6 +2710,7 @@ const translations = {
         'exp-subtitle-stages': 'Academic Experiences',
         'exp-subtitle-pro': 'Professional Experience',
         'exp-subtitle-benevole': 'Volunteering',
+        'exp-missions-hint': '<i class="fas fa-hand-pointer" aria-hidden="true"></i> Click on a mission to learn more',
         'exp-thales-badge': 'Master 2 Apprenticeship',
         'exp-thales-title': 'Apprentice Data and Artificial Intelligence Engineer',
         'exp-thales-date': 'October 5, 2026 to September 30, 2027',
@@ -6200,8 +6221,14 @@ function initExperienceMissionAccordions() {
         titleSpan.setAttribute('data-translate', mission.id);
         titleSpan.textContent = originalText;
 
+        const plusBadge = document.createElement('span');
+        plusBadge.className = 'mission-acc-plus';
+        plusBadge.setAttribute('aria-hidden', 'true');
+        plusBadge.textContent = '+';
+
         triggerBtn.appendChild(chevron);
         triggerBtn.appendChild(titleSpan);
+        triggerBtn.appendChild(plusBadge);
 
         const panel = document.createElement('div');
         panel.id = panelId;
@@ -6226,13 +6253,27 @@ function initExperienceMissionAccordions() {
                         otherLi.classList.remove('is-open');
                         const otherBtn = otherLi.querySelector('.mission-acc-trigger');
                         if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+                        const otherPlus = otherLi.querySelector('.mission-acc-plus');
+                        if (otherPlus) otherPlus.textContent = '+';
                     }
                 });
             }
             const nextState = !isCurrentlyOpen;
             li.classList.toggle('is-open', nextState);
             triggerBtn.setAttribute('aria-expanded', String(nextState));
+            plusBadge.textContent = nextState ? '−' : '+';
         });
+    });
+
+    // Ajouter le texte d'aide au-dessus des listes ayant des missions cliquables
+    document.querySelectorAll('#experience .timeline-content > ul').forEach((ul) => {
+        if (!ul.querySelector('li.has-mission-acc')) return;
+        if (ul.previousElementSibling && ul.previousElementSibling.classList.contains('exp-missions-hint')) return;
+        const hint = document.createElement('p');
+        hint.className = 'exp-missions-hint';
+        hint.setAttribute('data-translate', 'exp-missions-hint');
+        hint.innerHTML = '<i class="fas fa-hand-pointer" aria-hidden="true"></i> Cliquez sur une mission pour en savoir plus';
+        ul.parentNode.insertBefore(hint, ul);
     });
 }
 
@@ -6240,6 +6281,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initExperienceMissionAccordions();
     initCVPreviewAndModal();
     initSocialProfilePreviews();
+    initRagFabPreview();
+    initRagRobotGuide();
     if (typeof changeLanguage === 'function') {
         changeLanguage(currentLang);
     }
@@ -6770,8 +6813,8 @@ function initSocialProfilePreviews() {
     let hasRevealed = false;
     const revealAllImmediately = () => {
         hasRevealed = true;
-        section.classList.add('is-animated');
-        items.forEach(item => item.classList.add('is-revealed'));
+        section.classList.add('is-animated', 'is-current-glow-active');
+        items.forEach(item => item.classList.add('is-revealed', 'is-neural-pulsed'));
         if (railFill) railFill.style.willChange = 'auto';
     };
 
@@ -6799,15 +6842,120 @@ function initSocialProfilePreviews() {
             if (content) content.style.willChange = 'transform, opacity';
             if (dot) dot.style.willChange = 'transform, opacity';
 
+            const revealDelay = 180 + index * 130;
             window.setTimeout(() => {
                 item.classList.add('is-revealed');
+                // Étape 3 : signal neuronal une fois juste après l'apparition de la carte
                 window.setTimeout(() => {
+                    item.classList.add('is-neural-pulsed');
                     if (content) content.style.willChange = 'auto';
                     if (dot) dot.style.willChange = 'auto';
-                }, 650);
-            }, 220 + index * 150);
+                }, 480);
+            }, revealDelay);
         });
+
+        // Étape 4 : halo lent sur le Master 2 ("En cours") après la séquence (< 2,5 s)
+        window.setTimeout(() => {
+            section.classList.add('is-current-glow-active');
+        }, 1950);
+
+        startRailNeuronsLoop();
     };
+
+    // Animation en boucle : 2 neurones blancs reliés qui parcourent la frise (2018 -> 2026)
+    let railNeuronsRaf = null;
+    function startRailNeuronsLoop() {
+        if (railNeuronsRaf || isReducedMotion()) return;
+        const rail = section.querySelector('.formations-rail');
+        if (!rail) return;
+
+        let neuronsEl = rail.querySelector('.formations-rail-neurons');
+        if (!neuronsEl) {
+            neuronsEl = document.createElement('div');
+            neuronsEl.className = 'formations-rail-neurons';
+            neuronsEl.setAttribute('aria-hidden', 'true');
+            neuronsEl.innerHTML = `
+                <span class="rail-neuron rail-neuron--lead"></span>
+                <span class="rail-neuron-link"></span>
+                <span class="rail-neuron rail-neuron--trail"></span>
+            `;
+            rail.appendChild(neuronsEl);
+        }
+
+        let metrics = null;
+        const computeMetrics = () => {
+            const railRect = rail.getBoundingClientRect();
+            const isVertical = window.innerWidth < 768;
+            const visibleDots = items
+                .filter(item => !item.classList.contains('is-filtered-out'))
+                .map(item => item.querySelector('.timeline-dot'))
+                .filter(Boolean);
+
+            if (visibleDots.length < 2 || railRect.width === 0 && railRect.height === 0) {
+                metrics = null;
+                return;
+            }
+
+            const dotPositions = visibleDots.map(dot => {
+                const r = dot.getBoundingClientRect();
+                const pos = isVertical
+                    ? (r.top + r.height / 2) - railRect.top
+                    : (r.left + r.width / 2) - railRect.left;
+                return { dot, pos };
+            });
+
+            metrics = {
+                isVertical,
+                start: dotPositions[0].pos,
+                end: dotPositions[dotPositions.length - 1].pos,
+                dots: dotPositions
+            };
+        };
+
+        computeMetrics();
+        window.addEventListener('resize', computeMetrics, { passive: true });
+        filterBtns.forEach(btn => btn.addEventListener('click', () => {
+            window.requestAnimationFrame(computeMetrics);
+        }));
+
+        const DURATION_MS = 6000;
+        let startTime = null;
+
+        const tick = (now) => {
+            if (isReducedMotion()) {
+                neuronsEl.style.opacity = '0';
+                railNeuronsRaf = null;
+                return;
+            }
+            if (!startTime) startTime = now;
+            if (!metrics) computeMetrics();
+
+            if (metrics && metrics.end > metrics.start) {
+                const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+                const pos = metrics.start + (metrics.end - metrics.start) * progress;
+
+                let opacity = 1;
+                if (progress < 0.08) opacity = progress / 0.08;
+                else if (progress > 0.86) opacity = Math.max(0, (1 - progress) / 0.14);
+
+                neuronsEl.style.opacity = opacity.toFixed(3);
+                neuronsEl.style.transform = metrics.isVertical
+                    ? `translate3d(-50%, ${pos.toFixed(1)}px, 0)`
+                    : `translate3d(${pos.toFixed(1)}px, -50%, 0)`;
+
+                metrics.dots.forEach(({ dot, pos: dotPos }) => {
+                    const isNear = opacity > 0.25 && Math.abs(pos - dotPos) < 16;
+                    dot.classList.toggle('is-neuron-lit', isNear);
+                });
+            } else {
+                neuronsEl.style.opacity = '0';
+            }
+
+            railNeuronsRaf = window.requestAnimationFrame(tick);
+        };
+
+        railNeuronsRaf = window.requestAnimationFrame(tick);
+    }
 
     if (isReducedMotion()) {
         revealAllImmediately();
@@ -7549,8 +7697,14 @@ function initSocialProfilePreviews() {
             title.setAttribute('data-translate', cat.translateKey);
         }
 
+        const countEl = document.createElement('span');
+        countEl.className = 'skill-card-count';
+        const count = (cat.outils || []).length;
+        countEl.innerHTML = `<strong class="skill-count-num">${count}</strong><span class="skill-count-label">${count > 1 ? 'outils' : 'outil'}</span>`;
+
         header.appendChild(iconWrap);
         header.appendChild(title);
+        header.appendChild(countEl);
         card.appendChild(header);
 
         const divider = document.createElement('div');
@@ -7567,12 +7721,6 @@ function initSocialProfilePreviews() {
             list.appendChild(buildBadgeElement(outil));
         });
         card.appendChild(list);
-
-        const countEl = document.createElement('p');
-        countEl.className = 'skill-card-count';
-        const count = (cat.outils || []).length;
-        countEl.textContent = `${count} ${count > 1 ? 'outils' : 'outil'}`;
-        card.appendChild(countEl);
 
         if (radarCard && radarCard.parentElement === grid) {
             grid.insertBefore(card, radarCard);
@@ -7780,4 +7928,2338 @@ function initSocialProfilePreviews() {
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(update);
     }
+})();
+
+
+// ============================================================================
+// COMPOSANT RÉUTILISABLE : TITRES DE SECTION DATA / IA SOBRES
+// ============================================================================
+(function initNeuralSectionTitlesModule() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const NEURAL_GLYPHS = {
+        'A': { w: 62, sw: 10.5, paths: ['M12 86 L31 28 L50 86', 'M19 66 L43 66'], anchors: [[31, 28], [43, 66]] },
+        'À': { w: 62, sw: 10.5, paths: ['M12 86 L31 28 L50 86', 'M19 66 L43 66', 'M24 10 L33 18'], anchors: [[31, 28], [43, 66]] },
+        'B': { w: 58, sw: 10.5, paths: ['M14 28 L14 86', 'M14 28 L34 28 C48 28, 48 56, 34 56 L14 56', 'M14 56 L36 56 C50 56, 50 86, 36 86 L14 86'], anchors: [[14, 28], [42, 70]] },
+        'C': { w: 58, sw: 10.5, paths: ['M48 35 C39 25, 14 25, 14 57 C14 88, 39 89, 48 79'], anchors: [[14, 57], [48, 79]] },
+        'D': { w: 60, sw: 10.5, paths: ['M14 28 L14 86', 'M14 28 L32 28 C52 28, 52 86, 32 86 L14 86'], anchors: [[14, 28], [46, 57]] },
+        'E': { w: 54, sw: 10.5, paths: ['M44 28 L14 28 L14 86 L44 86', 'M14 56 L38 56'], anchors: [[14, 56], [44, 86]] },
+        'F': { w: 50, sw: 10.5, paths: ['M42 28 L14 28 L14 86', 'M14 56 L36 56'], anchors: [[14, 28], [36, 56]] },
+        'G': { w: 62, sw: 10.5, paths: ['M48 35 C39 25, 14 25, 14 57 C14 88, 42 88, 48 76 L48 58 L33 58'], anchors: [[14, 57], [48, 58]] },
+        'I': { w: 32, sw: 10.5, paths: ['M16 28 L16 86'], anchors: [[16, 28], [16, 86]] },
+        'L': { w: 48, sw: 10.5, paths: ['M14 28 L14 86 L40 86'], anchors: [[14, 28], [40, 86]] },
+        'M': { w: 68, sw: 10.5, paths: ['M12 86 L12 28 L34 62 L56 28 L56 86'], anchors: [[12, 28], [34, 62], [56, 86]] },
+        'N': { w: 60, sw: 10.5, paths: ['M14 86 L14 28 L46 86 L46 28'], anchors: [[14, 28], [46, 86]] },
+        'O': { w: 64, sw: 10.5, paths: ['M32 27 C13 27, 13 87, 32 87 C51 87, 51 27, 32 27 Z'], anchors: [[17, 57], [47, 57]] },
+        'P': { w: 54, sw: 10.5, paths: ['M14 86 L14 28 L34 28 C48 28, 48 58, 34 58 L14 58'], anchors: [[14, 28], [43, 43]] },
+        'R': { w: 56, sw: 10.5, paths: ['M14 86 L14 28 L34 28 C47 28, 47 56, 34 56 L14 56', 'M32 56 L46 86'], anchors: [[14, 28], [46, 86]] },
+        'S': { w: 54, sw: 10.5, paths: ['M44 34 C37 26, 15 26, 14 40 C13 53, 44 54, 44 70 C44 86, 20 87, 13 78'], anchors: [[14, 40], [44, 70]] },
+        'T': { w: 56, sw: 10.5, paths: ['M10 28 L46 28', 'M28 28 L28 86'], anchors: [[28, 28], [28, 86]] },
+        'a': { w: 50, sw: 9.5, paths: ['M38 56 C35 45, 13 45, 13 65 C13 85, 35 85, 38 74', 'M38 47 L38 84'], anchors: [[13, 65], [38, 84]] },
+        'b': { w: 50, sw: 9.5, paths: ['M13 26 L13 84', 'M13 58 C16 45, 40 45, 40 65 C40 85, 16 85, 13 73'], anchors: [[13, 26], [40, 65]] },
+        'c': { w: 46, sw: 9.5, paths: ['M38 53 C32 45, 13 45, 13 65 C13 85, 32 85, 38 77'], anchors: [[13, 65], [38, 77]] },
+        'd': { w: 50, sw: 9.5, paths: ['M38 26 L38 84', 'M38 58 C35 45, 13 45, 13 65 C13 85, 35 85, 38 73'], anchors: [[38, 26], [13, 65]] },
+        'e': { w: 48, sw: 9.5, paths: ['M12 64 L40 64 C40 46, 12 46, 12 65 C12 84, 29 86, 39 80'], anchors: [[26, 48], [39, 80]] },
+        'é': { w: 48, sw: 9.5, paths: ['M12 64 L40 64 C40 46, 12 46, 12 65 C12 84, 29 86, 39 80', 'M31 28 L22 36'], anchors: [[26, 48], [39, 80]] },
+        'ê': { w: 48, sw: 9.5, paths: ['M12 64 L40 64 C40 46, 12 46, 12 65 C12 84, 29 86, 39 80', 'M17 36 L26 28 L35 36'], anchors: [[26, 48], [39, 80]] },
+        'f': { w: 36, sw: 9.5, paths: ['M29 28 C21 26, 17 31, 17 40 L17 84', 'M9 50 L28 50'], anchors: [[17, 50], [17, 84]] },
+        'g': { w: 50, sw: 9.5, paths: ['M38 56 C35 45, 13 45, 13 64 C13 83, 35 83, 38 72', 'M38 47 L38 86 C38 96, 20 97, 14 91'], anchors: [[13, 64], [38, 86]] },
+        'h': { w: 48, sw: 9.5, paths: ['M13 26 L13 84', 'M13 60 C16 46, 37 46, 37 60 L37 84'], anchors: [[13, 26], [37, 84]] },
+        'i': { w: 26, sw: 9.5, paths: ['M13 48 L13 84', 'M13 33 L13 34'], anchors: [[13, 48], [13, 84]] },
+        'î': { w: 32, sw: 9.5, paths: ['M16 48 L16 84', 'M8 36 L16 28 L24 36'], anchors: [[16, 48], [16, 84]] },
+        'j': { w: 28, sw: 9.5, paths: ['M16 48 L16 86 C16 95, 9 96, 5 92', 'M16 33 L16 34'], anchors: [[16, 48], [16, 86]] },
+        'k': { w: 46, sw: 9.5, paths: ['M13 26 L13 84', 'M36 48 L14 66 L37 84'], anchors: [[13, 66], [37, 84]] },
+        'l': { w: 26, sw: 9.5, paths: ['M13 26 L13 84'], anchors: [[13, 26], [13, 84]] },
+        'm': { w: 66, sw: 9.5, paths: ['M11 84 L11 48', 'M11 58 C14 46, 33 46, 33 58 L33 84', 'M33 58 C36 46, 55 46, 55 58 L55 84'], anchors: [[11, 48], [55, 84]] },
+        'n': { w: 48, sw: 9.5, paths: ['M13 84 L13 48', 'M13 58 C16 46, 37 46, 37 58 L37 84'], anchors: [[13, 48], [37, 84]] },
+        'o': { w: 50, sw: 9.5, paths: ['M25 47 C10 47, 10 84, 25 84 C40 84, 40 47, 25 47 Z'], anchors: [[25, 47], [25, 84]] },
+        'p': { w: 50, sw: 9.5, paths: ['M13 47 L13 95', 'M13 57 C16 46, 39 46, 39 65 C39 84, 16 84, 13 73'], anchors: [[13, 47], [39, 65]] },
+        'q': { w: 50, sw: 9.5, paths: ['M38 56 C35 45, 13 45, 13 64 C13 83, 35 83, 38 72', 'M38 47 L38 96'], anchors: [[13, 64], [38, 96]] },
+        'r': { w: 38, sw: 9.5, paths: ['M13 48 L13 84', 'M13 59 C17 48, 27 47, 32 51'], anchors: [[13, 48], [30, 50]] },
+        's': { w: 44, sw: 9.5, paths: ['M35 52 C29 46, 13 46, 13 55 C13 64, 36 63, 36 74 C36 84, 17 85, 11 78'], anchors: [[13, 55], [36, 74]] },
+        't': { w: 36, sw: 9.5, paths: ['M17 30 L17 75 Q17 84 28 83', 'M8 47 L28 47'], anchors: [[17, 47], [28, 83]] },
+        'u': { w: 48, sw: 9.5, paths: ['M13 48 L13 72 C13 84, 37 84, 37 72 L37 48', 'M37 72 L37 84'], anchors: [[13, 48], [37, 84]] },
+        'x': { w: 46, sw: 9.5, paths: ['M12 48 L35 84', 'M35 48 L12 84'], anchors: [[23.5, 66], [35, 84]] },
+        'y': { w: 48, sw: 9.5, paths: ['M12 48 L24 82', 'M37 48 L19 95'], anchors: [[12, 48], [24, 82]] },
+        '\'': { w: 18, sw: 8.5, paths: ['M9 28 L8 40'], anchors: [[9, 28]] },
+        '-': { w: 30, sw: 9.5, paths: ['M7 64 L23 64'], anchors: [[15, 64]] }
+    };
+
+    const NEURAL_ICONS = {
+        profile: (gradId) => `
+            <circle cx="16" cy="10.5" r="4.5" stroke="url(#${gradId})" stroke-width="2.4" fill="none" />
+            <path d="M6.5 26 C6.5 19.5, 25.5 19.5, 25.5 26" stroke="url(#${gradId})" stroke-width="2.4" stroke-linecap="round" fill="none" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="10.5" r="1.7" fill="var(--nt-node)" />`,
+        gradcap: (gradId) => `
+            <path d="M3 13 L16 7 L29 13 L16 19 Z" stroke="url(#${gradId})" stroke-width="2.2" stroke-linejoin="round" fill="none" />
+            <path d="M9 16.5 L9 23 C9 25, 23 25, 23 23 L23 16.5" stroke="url(#${gradId})" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <path class="neural-title-icon-pulse" d="M27 14 L27 22" stroke="var(--nt-node)" stroke-width="1.8" stroke-linecap="round" />`,
+        briefcase: (gradId) => `
+            <rect x="5" y="10" width="22" height="15" rx="3" stroke="url(#${gradId})" stroke-width="2.2" fill="none" />
+            <path d="M12 10 L12 7 C12 6, 20 6, 20 7 L20 10" stroke="url(#${gradId})" stroke-width="2.2" fill="none" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="17.5" r="2" fill="var(--nt-node)" />`,
+        code: (gradId) => `
+            <path d="M11 10 L4.5 16 L11 22" stroke="url(#${gradId})" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <path d="M21 10 L27.5 16 L21 22" stroke="url(#${gradId})" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <line class="neural-title-icon-pulse" x1="18" y1="9" x2="14" y2="23" stroke="var(--nt-node)" stroke-width="2" stroke-linecap="round" />`,
+        barchart: (gradId) => `
+            <line x1="8" y1="25" x2="8" y2="16" stroke="url(#${gradId})" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="16" y1="25" x2="16" y2="8" stroke="url(#${gradId})" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="24" y1="25" x2="24" y2="12" stroke="url(#${gradId})" stroke-width="3.2" stroke-linecap="round" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="8" r="1.8" fill="var(--nt-node)" />`,
+        medal: (gradId) => `
+            <circle cx="16" cy="18" r="7" stroke="url(#${gradId})" stroke-width="2.2" fill="none" />
+            <path d="M11 6 L14 11.5 M21 6 L18 11.5" stroke="url(#${gradId})" stroke-width="2.2" stroke-linecap="round" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="18" r="2.2" fill="var(--nt-node)" />`,
+        envelope: (gradId) => `
+            <rect x="4.5" y="8" width="23" height="16" rx="2.8" stroke="url(#${gradId})" stroke-width="2.2" fill="none" />
+            <path d="M5.5 9.5 L16 17.5 L26.5 9.5" stroke="url(#${gradId})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="17.5" r="1.7" fill="var(--nt-node)" />`,
+        star: (gradId) => `
+            <path d="M16 5 L19.2 12 L27 12.8 L21.2 18 L22.8 25.5 L16 21.6 L9.2 25.5 L10.8 18 L5 12.8 L12.8 12 Z" stroke="url(#${gradId})" stroke-width="2.1" stroke-linejoin="round" fill="none" />
+            <circle class="neural-title-icon-pulse" cx="16" cy="15.5" r="1.8" fill="var(--nt-node)" />`
+    };
+
+    let uidCounter = 0;
+
+    function pickWordNetworkPoints(wordGlyphs) {
+        if (!wordGlyphs.length) return [];
+        if (wordGlyphs.length === 1) {
+            const g = wordGlyphs[0];
+            return g.anchors.slice(0, 2).map(([ax, ay]) => ({ x: g.offsetX + ax, y: ay }));
+        }
+        const n = wordGlyphs.length;
+        const targetCount = n <= 3 ? 2 : (n <= 5 ? 3 : 4);
+        const indices = [];
+        for (let i = 0; i < targetCount; i++) {
+            const idx = Math.round((i * (n - 1)) / (targetCount - 1));
+            if (!indices.includes(idx)) indices.push(idx);
+        }
+        return indices.map((idx, pos) => {
+            const g = wordGlyphs[idx];
+            const anchor = g.anchors[pos % g.anchors.length] || g.anchors[0];
+            return { x: g.offsetX + anchor[0], y: anchor[1] };
+        });
+    }
+
+    function buildTitleWordSvg(text, gradId) {
+        const cleanText = (text || '').trim().replace(/\s+/g, ' ');
+        const words = cleanText.split(' ').filter(Boolean);
+        let cursorX = 4;
+        const wordGap = 24;
+        const letterPaths = [];
+        const networkLines = [];
+        const networkNodes = [];
+
+        words.forEach((word, wIdx) => {
+            const wordGlyphs = [];
+            for (const ch of word) {
+                const glyph = NEURAL_GLYPHS[ch] || NEURAL_GLYPHS[ch.toUpperCase()];
+                if (!glyph) continue;
+                const offsetX = cursorX;
+                const strokeWidth = glyph.sw >= 10 ? 14.5 : 13;
+                glyph.paths.forEach((d) => {
+                    letterPaths.push({ d, offsetX, sw: strokeWidth, idx: letterPaths.length });
+                });
+                wordGlyphs.push({ offsetX, anchors: glyph.anchors });
+                cursorX += glyph.w;
+            }
+            const pts = pickWordNetworkPoints(wordGlyphs);
+            for (let i = 0; i < pts.length - 1; i++) {
+                networkLines.push({ x1: pts[i].x, y1: pts[i].y, x2: pts[i + 1].x, y2: pts[i + 1].y });
+            }
+            pts.forEach((p) => networkNodes.push(p));
+            if (wIdx < words.length - 1) cursorX += wordGap;
+        });
+
+        const totalWidth = Math.max(cursorX + 4, 60);
+        const pathsMarkup = letterPaths
+            .map((p) => `<path d="${p.d}" transform="translate(${p.offsetX}, 0)" stroke="url(#${gradId})" stroke-width="${p.sw}" stroke-linecap="round" stroke-linejoin="round" fill="none" />`)
+            .join('');
+        const pulseMarkup = letterPaths
+            .map((p) => `<path class="neural-letter-pulse" style="--pulse-delay: ${(p.idx * 0.22).toFixed(2)}s;" d="${p.d}" transform="translate(${p.offsetX}, 0)" stroke="var(--nt-node)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />`)
+            .join('');
+        const linesMarkup = networkLines
+            .map((l) => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="var(--nt-line)" stroke-width="1.45" stroke-opacity="0.72" stroke-linecap="round" />`)
+            .join('');
+        const nodesMarkup = networkNodes
+            .map((n) => `<circle class="neural-title-node" cx="${n.x}" cy="${n.y}" r="2.7" fill="var(--nt-node)" />`)
+            .join('');
+
+        return `
+            <svg class="neural-title-word-svg" viewBox="0 0 ${totalWidth} 100" fill="none" xmlns="${SVG_NS}" aria-hidden="true">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0" y1="22" x2="${totalWidth}" y2="88" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="var(--nt-primary)" />
+                        <stop offset="100%" stop-color="var(--nt-secondary)" />
+                    </linearGradient>
+                </defs>
+                <g class="neural-title-letters">${pathsMarkup}${pulseMarkup}</g>
+                <g class="neural-title-network">${linesMarkup}${nodesMarkup}</g>
+            </svg>`;
+    }
+
+    function renderNeuralTitle(h2) {
+        const textEl = h2.querySelector('.neural-title-text');
+        const rawText = (textEl ? textEl.textContent : h2.textContent || '').trim();
+        if (!rawText) return;
+
+        const iconKey = h2.getAttribute('data-neural-icon') || 'profile';
+        const uid = ++uidCounter;
+        const wordGradId = `neuralTitleGrad-${uid}`;
+        const iconGradId = `neuralIconGrad-${uid}`;
+        const lineGradId = `neuralLineGrad-${uid}`;
+        const iconBuilder = NEURAL_ICONS[iconKey] || NEURAL_ICONS.profile;
+
+        let visual = h2.querySelector('.neural-title-visual');
+        if (!visual) {
+            visual = document.createElement('span');
+            visual.className = 'neural-title-visual';
+            visual.setAttribute('aria-hidden', 'true');
+            h2.appendChild(visual);
+        }
+
+        visual.innerHTML = `
+            <span class="neural-title-row">
+                <svg class="neural-title-icon" viewBox="0 0 32 32" fill="none" xmlns="${SVG_NS}" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="${iconGradId}" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="var(--nt-primary)" />
+                            <stop offset="100%" stop-color="var(--nt-secondary)" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="neural-title-icon-ring" cx="16" cy="16" r="14.2" stroke="var(--nt-ring)" stroke-width="1.7" stroke-linecap="round" fill="none" />
+                    <g transform="translate(16 16) scale(0.76) translate(-16 -16)">
+                        ${iconBuilder(iconGradId)}
+                    </g>
+                </svg>
+                ${buildTitleWordSvg(rawText, wordGradId)}
+            </span>
+            <span class="neural-title-underline" aria-hidden="true">
+                <span class="neural-underline-dot"></span>
+                <span class="neural-underline-line"></span>
+                <span class="neural-underline-dot neural-underline-dot--end"></span>
+            </span>`;
+
+        h2.classList.add('neural-title-ready');
+    }
+
+    function initNeuralSectionTitles() {
+        const titles = document.querySelectorAll('h2.neural-section-title');
+        if (!titles.length) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        const observer = (!reducedMotion && 'IntersectionObserver' in window)
+            ? new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.2 })
+            : null;
+
+        titles.forEach((h2) => {
+            renderNeuralTitle(h2);
+            if (observer) {
+                observer.observe(h2);
+            } else {
+                h2.classList.add('is-visible');
+            }
+
+            const textEl = h2.querySelector('.neural-title-text');
+            if (textEl && 'MutationObserver' in window) {
+                const mo = new MutationObserver(() => renderNeuralTitle(h2));
+                mo.observe(textEl, { childList: true, characterData: true, subtree: true });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNeuralSectionTitles);
+    } else {
+        initNeuralSectionTitles();
+    }
+})();
+
+
+// ============================================================================
+// CARTES FORMATIONS SCOLAIRES : ANNEAU CADRE + LIGNE NEURONALE DISCRÈTE
+// ============================================================================
+(function initNeuralFormationCards() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function enhanceFormationCards() {
+        const cards = document.querySelectorAll('#formations .formation-item .timeline-content');
+        if (!cards.length) return;
+
+        cards.forEach((card, idx) => {
+            if (card.dataset.neuralCardEnhanced === 'true') return;
+            card.dataset.neuralCardEnhanced = 'true';
+
+            // 1. Anneau animé autour du cadre logo / photo sans déformer l'image
+            const frame = card.querySelector('.formation-image-frame');
+            if (frame && !frame.parentElement.classList.contains('formation-image-ring-wrap')) {
+                const wrap = document.createElement('div');
+                wrap.className = 'formation-image-ring-wrap';
+                frame.parentNode.insertBefore(wrap, frame);
+                wrap.appendChild(frame);
+
+                const ringSvg = document.createElementNS(SVG_NS, 'svg');
+                ringSvg.setAttribute('class', 'formation-frame-ring-svg');
+                ringSvg.setAttribute('viewBox', '0 0 124 124');
+                ringSvg.setAttribute('fill', 'none');
+                ringSvg.setAttribute('aria-hidden', 'true');
+                ringSvg.innerHTML = `
+                    <rect class="formation-frame-ring-rect" x="3" y="3" width="118" height="118" rx="19" stroke="var(--nt-ring)" stroke-width="1.8" stroke-linecap="round" />
+                `;
+                wrap.appendChild(ringSvg);
+            }
+
+            // 2. 3 points lumineux reliés par de fines lignes sous le titre du diplôme
+            const title = card.querySelector('.formation-title');
+            if (title && !card.querySelector('.formation-title-neural')) {
+                const neuralSvg = document.createElementNS(SVG_NS, 'svg');
+                neuralSvg.setAttribute('class', 'formation-title-neural');
+                neuralSvg.setAttribute('viewBox', '0 0 116 14');
+                neuralSvg.setAttribute('fill', 'none');
+                neuralSvg.setAttribute('aria-hidden', 'true');
+                const midY = idx % 2 === 0 ? 4 : 10;
+                neuralSvg.innerHTML = `
+                    <path class="formation-title-neural-line" d="M8 7 L58 ${midY} L108 7" stroke="var(--nt-line)" stroke-width="1.4" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round" />
+                    <path class="formation-title-neural-pulse" d="M8 7 L58 ${midY} L108 7" stroke="var(--nt-node)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle class="formation-title-neural-dot" cx="8" cy="7" r="2.3" fill="var(--nt-node)" />
+                    <circle class="formation-title-neural-dot" cx="58" cy="${midY}" r="2.5" fill="var(--nt-node)" />
+                    <circle class="formation-title-neural-dot" cx="108" cy="7" r="2.3" fill="var(--nt-node)" />
+                `;
+                title.insertAdjacentElement('afterend', neuralSvg);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceFormationCards);
+    } else {
+        enhanceFormationCards();
+    }
+})();
+
+
+// ============================================================================
+// EXPÉRIENCES PROFESSIONNELLES : ANNEAU LOGO, SIGNAL NEURONAL & NEURONES FRISE
+// ============================================================================
+(function initNeuralExperienceCards() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function enhanceExperienceSection() {
+        const section = document.getElementById('experience');
+        if (!section) return;
+
+        const items = Array.from(section.querySelectorAll('.exp-item'));
+        const rails = Array.from(section.querySelectorAll('.exp-rail'));
+        const filterBtns = Array.from(section.querySelectorAll('.exp-filter-btn'));
+
+        const isReducedMotion = () =>
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        // 1. Anneau droit et centré autour des logos (sans ligne sous le titre du poste)
+        items.forEach((item) => {
+            const tile = item.querySelector('.exp-logo-tile');
+            if (tile && !tile.parentElement.classList.contains('exp-logo-ring-wrap')) {
+                const wrap = document.createElement('div');
+                wrap.className = 'exp-logo-ring-wrap';
+                tile.parentNode.insertBefore(wrap, tile);
+                wrap.appendChild(tile);
+
+                const ringSvg = document.createElementNS(SVG_NS, 'svg');
+                ringSvg.setAttribute('class', 'exp-logo-ring-svg');
+                ringSvg.setAttribute('viewBox', '0 0 76 76');
+                ringSvg.setAttribute('fill', 'none');
+                ringSvg.setAttribute('aria-hidden', 'true');
+                ringSvg.innerHTML = `
+                    <rect class="exp-logo-ring-base" x="1.5" y="1.5" width="73" height="73" rx="20" stroke="var(--nt-ring)" stroke-opacity="0.45" stroke-width="1.8" />
+                    <rect class="exp-logo-ring-trace" x="1.5" y="1.5" width="73" height="73" rx="20" stroke="var(--nt-ring)" stroke-width="2.2" stroke-linecap="round" />
+                `;
+                wrap.appendChild(ringSvg);
+            }
+
+            // Injecter une icône FontAwesome blanche unique dans date, entreprise et lieu
+            const injectPillIcons = () => {
+                const pillIcons = [
+                    { selector: '.date-container > .date', iconClass: 'fas fa-calendar-alt' },
+                    { selector: '.date-container > .entreprise', iconClass: 'fas fa-building' },
+                    { selector: '.date-container > .lieu', iconClass: 'fas fa-map-marker-alt' }
+                ];
+                pillIcons.forEach(({ selector, iconClass }) => {
+                    const pill = item.querySelector(selector);
+                    if (pill && !pill.querySelector('.exp-pill-icon')) {
+                        const i = document.createElement('i');
+                        i.className = `${iconClass} exp-pill-icon`;
+                        i.setAttribute('aria-hidden', 'true');
+                        pill.insertBefore(i, pill.firstChild);
+                    }
+                });
+            };
+            injectPillIcons();
+            const dateContainer = item.querySelector('.date-container');
+            if (dateContainer && 'MutationObserver' in window) {
+                const mo = new MutationObserver(() => injectPillIcons());
+                mo.observe(dateContainer, { childList: true, subtree: true });
+            }
+
+            // Ajouter l'icône de fichier blanche dans les boutons rapport PDF
+            item.querySelectorAll('.doc-btn').forEach((btn) => {
+                if (!btn.querySelector('.doc-btn__icon')) {
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-file-pdf doc-btn__icon';
+                    icon.setAttribute('aria-hidden', 'true');
+                    btn.insertBefore(icon, btn.firstChild);
+                }
+            });
+        });
+
+        // 2. Déclenchement séquentiel : halo "En cours" + neurones de frise
+        let sequenceStarted = false;
+        const startExpSequence = () => {
+            if (sequenceStarted) return;
+            sequenceStarted = true;
+
+            if (isReducedMotion()) {
+                section.classList.add('is-current-glow-active');
+                return;
+            }
+
+            window.setTimeout(() => {
+                section.classList.add('is-current-glow-active');
+            }, 1900);
+
+            startExpRailNeurons();
+        };
+
+        // 3. 2 neurones blancs reliés montant le long de chaque frise verticale (passé -> présent)
+        let expRaf = null;
+        function startExpRailNeurons() {
+            if (expRaf || isReducedMotion() || !rails.length) return;
+
+            const railData = rails.map(rail => {
+                let neuronsEl = rail.querySelector('.exp-rail-neurons');
+                if (!neuronsEl) {
+                    neuronsEl = document.createElement('div');
+                    neuronsEl.className = 'exp-rail-neurons';
+                    neuronsEl.setAttribute('aria-hidden', 'true');
+                    neuronsEl.innerHTML = `
+                        <span class="exp-rail-neuron"></span>
+                        <span class="exp-rail-neuron-link"></span>
+                        <span class="exp-rail-neuron"></span>
+                    `;
+                    rail.appendChild(neuronsEl);
+                }
+                return { rail, neuronsEl, metrics: null };
+            });
+
+            const computeAllMetrics = () => {
+                railData.forEach(entry => {
+                    const timeline = entry.rail.closest('.exp-timeline');
+                    const group = entry.rail.closest('.exp-group');
+                    if (!timeline || (group && group.classList.contains('is-filtered-out'))) {
+                        entry.metrics = null;
+                        return;
+                    }
+                    const railRect = entry.rail.getBoundingClientRect();
+                    if (railRect.height <= 0) {
+                        entry.metrics = null;
+                        return;
+                    }
+                    const visibleDots = Array.from(timeline.querySelectorAll('.exp-item:not(.is-filtered-out) .timeline-dot'));
+                    const dots = visibleDots.map(dot => {
+                        const r = dot.getBoundingClientRect();
+                        return { dot, pos: (r.top + r.height / 2) - railRect.top };
+                    });
+                    if (!dots.length) {
+                        entry.metrics = null;
+                        return;
+                    }
+                    const bottomStart = dots.length > 1 ? dots[dots.length - 1].pos : railRect.height;
+                    const topEnd = dots.length > 1 ? dots[0].pos : 0;
+                    entry.metrics = { start: bottomStart, end: topEnd, dots };
+                });
+            };
+
+            computeAllMetrics();
+            window.addEventListener('resize', computeAllMetrics, { passive: true });
+            filterBtns.forEach(btn => btn.addEventListener('click', () => {
+                window.requestAnimationFrame(computeAllMetrics);
+            }));
+
+            const DURATION_MS = 6000;
+            let startTime = null;
+
+            const tick = (now) => {
+                if (isReducedMotion()) {
+                    railData.forEach(e => { e.neuronsEl.style.opacity = '0'; });
+                    expRaf = null;
+                    return;
+                }
+                if (!startTime) startTime = now;
+
+                const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+                let opacity = 1;
+                if (progress < 0.08) opacity = progress / 0.08;
+                else if (progress > 0.86) opacity = Math.max(0, (1 - progress) / 0.14);
+
+                railData.forEach(entry => {
+                    if (!entry.metrics) computeAllMetrics();
+                    if (!entry.metrics || entry.metrics.start <= entry.metrics.end) {
+                        entry.neuronsEl.style.opacity = '0';
+                        return;
+                    }
+                    const pos = entry.metrics.start - (entry.metrics.start - entry.metrics.end) * progress;
+                    entry.neuronsEl.style.opacity = opacity.toFixed(3);
+                    entry.neuronsEl.style.transform = `translate3d(0, ${pos.toFixed(1)}px, 0)`;
+
+                    entry.metrics.dots.forEach(({ dot, pos: dotPos }) => {
+                        const isNear = opacity > 0.25 && Math.abs(pos - dotPos) < 16;
+                        dot.classList.toggle('is-neuron-lit', isNear);
+                    });
+                });
+
+                expRaf = window.requestAnimationFrame(tick);
+            };
+
+            expRaf = window.requestAnimationFrame(tick);
+        }
+
+        if (isReducedMotion()) {
+            startExpSequence();
+        } else if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    startExpSequence();
+                    io.disconnect();
+                }
+            }, { threshold: 0.12 });
+            io.observe(section);
+        } else {
+            startExpSequence();
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceExperienceSection);
+    } else {
+        enhanceExperienceSection();
+    }
+})();
+
+
+// ============================================================================
+// PROJETS ACADÉMIQUES, PERSONNELS & DASHBOARDS : ANNEAU IMAGE + CASCADE + NEURONES
+// ============================================================================
+(function initNeuralProjectsSection() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function setupProjectsNeuralUI() {
+        const outerSection = document.querySelector('.projects-outer-section');
+        if (!outerSection) return;
+
+        const isReducedMotion = () =>
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        // 1. Cadre lumineux droit autour de chaque capture de projet & dashboard
+        const previews = outerSection.querySelectorAll('.project-mini-preview, .dashboard-card-preview');
+        previews.forEach((preview) => {
+            if (preview.querySelector('.project-preview-ring-svg')) return;
+            const ringSvg = document.createElementNS(SVG_NS, 'svg');
+            ringSvg.setAttribute('class', 'project-preview-ring-svg');
+            ringSvg.setAttribute('viewBox', '0 0 100 100');
+            ringSvg.setAttribute('preserveAspectRatio', 'none');
+            ringSvg.setAttribute('fill', 'none');
+            ringSvg.setAttribute('aria-hidden', 'true');
+            ringSvg.innerHTML = `
+                <rect x="1.5" y="1.5" width="97" height="97" rx="6" stroke="var(--nt-ring)" stroke-opacity="0.38" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+                <rect class="project-preview-ring-trace" x="1.5" y="1.5" width="97" height="97" rx="6" pathLength="100" stroke="var(--nt-ring)" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+            `;
+            preview.appendChild(ringSvg);
+        });
+
+        // 2. Cascade d'apparition des cartes
+        const cards = Array.from(outerSection.querySelectorAll('.project-mini-card, .dashboard-card'));
+        if (isReducedMotion() || !('IntersectionObserver' in window)) {
+            cards.forEach((c) => c.classList.add('is-revealed'));
+        } else {
+            outerSection.classList.add('js-cards-anim');
+            const revealCards = () => {
+                cards.forEach((card, index) => {
+                    window.setTimeout(() => card.classList.add('is-revealed'), Math.min(index, 8) * 75);
+                });
+            };
+            const io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    revealCards();
+                    io.disconnect();
+                }
+            }, { threshold: 0.08 });
+            io.observe(outerSection);
+        }
+
+        // 3. 2 neurones blancs reliés sur la ligne sous le titre "Projets Académiques"
+        let neuronsRaf = null;
+        const startTitleNeurons = () => {
+            if (neuronsRaf || isReducedMotion()) return;
+            const underline = document.querySelector('#projects-main-heading .neural-title-underline');
+            if (!underline) return;
+
+            let neuronsEl = underline.querySelector('.projects-title-neurons');
+            if (!neuronsEl) {
+                neuronsEl = document.createElement('span');
+                neuronsEl.className = 'projects-title-neurons';
+                neuronsEl.setAttribute('aria-hidden', 'true');
+                neuronsEl.innerHTML = `
+                    <span class="projects-title-neuron"></span>
+                    <span class="projects-title-neuron-link"></span>
+                    <span class="projects-title-neuron"></span>
+                `;
+                underline.appendChild(neuronsEl);
+            }
+
+            const DURATION_MS = 5500;
+            let startTime = null;
+            const tick = (now) => {
+                if (isReducedMotion()) {
+                    neuronsEl.style.opacity = '0';
+                    neuronsRaf = null;
+                    return;
+                }
+                const currentUnderline = document.querySelector('#projects-main-heading .neural-title-underline');
+                if (currentUnderline && neuronsEl.parentElement !== currentUnderline) {
+                    currentUnderline.appendChild(neuronsEl);
+                }
+                if (!startTime) startTime = now;
+                const width = currentUnderline ? currentUnderline.getBoundingClientRect().width : 0;
+                if (width > 20) {
+                    const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+                    const x = progress * width;
+                    let opacity = 1;
+                    if (progress < 0.1) opacity = progress / 0.1;
+                    else if (progress > 0.85) opacity = Math.max(0, (1 - progress) / 0.15);
+                    neuronsEl.style.opacity = opacity.toFixed(3);
+                    neuronsEl.style.transform = `translate3d(${x.toFixed(1)}px, -50%, 0)`;
+                }
+                neuronsRaf = window.requestAnimationFrame(tick);
+            };
+            neuronsRaf = window.requestAnimationFrame(tick);
+        };
+
+        startTitleNeurons();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupProjectsNeuralUI);
+    } else {
+        setupProjectsNeuralUI();
+    }
+})();
+
+
+// ============================================================================
+// COMPÉTENCES : CONTOUR ICÔNE + 2 NEURONES SOUS LE TITRE
+// ============================================================================
+(function initNeuralSkillsSection() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function setupSkillsNeuralUI() {
+        const section = document.getElementById('skills');
+        if (!section) return;
+
+        const isReducedMotion = () =>
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        // 1. Anneau lumineux autour de chaque icône de catégorie (y compris celles injectées en JS)
+        const attachIconRings = () => {
+            section.querySelectorAll('.skill-category-icon').forEach((iconBox) => {
+                if (iconBox.querySelector('.skill-icon-ring-svg')) return;
+                const ringSvg = document.createElementNS(SVG_NS, 'svg');
+                ringSvg.setAttribute('class', 'skill-icon-ring-svg');
+                ringSvg.setAttribute('viewBox', '0 0 54 54');
+                ringSvg.setAttribute('fill', 'none');
+                ringSvg.setAttribute('aria-hidden', 'true');
+                ringSvg.innerHTML = `
+                    <rect x="1.5" y="1.5" width="51" height="51" rx="15" stroke="var(--nt-ring)" stroke-opacity="0.4" stroke-width="1.5" />
+                    <rect class="skill-icon-ring-trace" x="1.5" y="1.5" width="51" height="51" rx="15" stroke="var(--nt-ring)" stroke-width="2" stroke-linecap="round" />
+                `;
+                iconBox.appendChild(ringSvg);
+            });
+        };
+
+        attachIconRings();
+        const grid = document.getElementById('skillsGrid');
+        if (grid && 'MutationObserver' in window) {
+            const mo = new MutationObserver(() => attachIconRings());
+            mo.observe(grid, { childList: true });
+        }
+
+        // 2. 2 neurones blancs reliés sur la ligne sous le titre "Compétences"
+        let neuronsRaf = null;
+        const startSkillsNeurons = () => {
+            if (neuronsRaf || isReducedMotion()) return;
+            const underline = section.querySelector('.neural-title-underline');
+            if (!underline) return;
+
+            const neuronsEl = document.createElement('span');
+            neuronsEl.className = 'skills-title-neurons';
+            neuronsEl.setAttribute('aria-hidden', 'true');
+            neuronsEl.innerHTML = `
+                <span class="skills-title-neuron"></span>
+                <span class="skills-title-neuron-link"></span>
+                <span class="skills-title-neuron"></span>
+            `;
+            underline.appendChild(neuronsEl);
+
+            const DURATION_MS = 5500;
+            let startTime = null;
+            const tick = (now) => {
+                if (isReducedMotion()) {
+                    neuronsEl.style.opacity = '0';
+                    neuronsRaf = null;
+                    return;
+                }
+                const currentUnderline = section.querySelector('.neural-title-underline');
+                if (currentUnderline && neuronsEl.parentElement !== currentUnderline) {
+                    currentUnderline.appendChild(neuronsEl);
+                }
+                if (!startTime) startTime = now;
+                const width = currentUnderline ? currentUnderline.getBoundingClientRect().width : 0;
+                if (width > 20) {
+                    const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+                    const x = progress * width;
+                    let opacity = 1;
+                    if (progress < 0.1) opacity = progress / 0.1;
+                    else if (progress > 0.85) opacity = Math.max(0, (1 - progress) / 0.15);
+                    neuronsEl.style.opacity = opacity.toFixed(3);
+                    neuronsEl.style.transform = `translate3d(${x.toFixed(1)}px, -50%, 0)`;
+                }
+                neuronsRaf = window.requestAnimationFrame(tick);
+            };
+            neuronsRaf = window.requestAnimationFrame(tick);
+        };
+
+        startSkillsNeurons();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupSkillsNeuralUI);
+    } else {
+        setupSkillsNeuralUI();
+    }
+})();
+
+
+// ============================================================================
+// CONTACT : ANNEAU ICÔNES + CASCADE + 2 NEURONES SOUS LE TITRE
+// ============================================================================
+(function initNeuralContactSection() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function setupContactNeuralUI() {
+        const section = document.getElementById('contact');
+        if (!section) return;
+
+        const isReducedMotion = () =>
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        // 1. Contour lumineux autour de chaque icône de contact
+        section.querySelectorAll('.contact-item .icon-circle').forEach((iconBox) => {
+            if (iconBox.querySelector('.contact-icon-ring-svg')) return;
+            const ringSvg = document.createElementNS(SVG_NS, 'svg');
+            ringSvg.setAttribute('class', 'contact-icon-ring-svg');
+            ringSvg.setAttribute('viewBox', '0 0 52 52');
+            ringSvg.setAttribute('fill', 'none');
+            ringSvg.setAttribute('aria-hidden', 'true');
+            ringSvg.innerHTML = `
+                <rect x="1.5" y="1.5" width="49" height="49" rx="15" stroke="var(--nt-ring)" stroke-opacity="0.4" stroke-width="1.5" />
+                <rect class="contact-icon-ring-trace" x="1.5" y="1.5" width="49" height="49" rx="15" stroke="var(--nt-ring)" stroke-width="2" stroke-linecap="round" />
+            `;
+            iconBox.appendChild(ringSvg);
+        });
+
+        // 2. Cascade d'apparition
+        const cards = Array.from(section.querySelectorAll('.contact-item, .contact-form'));
+        if (isReducedMotion() || !('IntersectionObserver' in window)) {
+            cards.forEach((c) => c.classList.add('is-revealed'));
+        } else {
+            section.classList.add('js-contact-anim');
+            const revealCards = () => {
+                cards.forEach((card, index) => {
+                    window.setTimeout(() => card.classList.add('is-revealed'), index * 90);
+                });
+            };
+            const io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    revealCards();
+                    io.disconnect();
+                }
+            }, { threshold: 0.12 });
+            io.observe(section);
+        }
+
+        // 3. 2 neurones blancs reliés sur la ligne sous le titre "Contact"
+        let neuronsRaf = null;
+        const startContactNeurons = () => {
+            if (neuronsRaf || isReducedMotion()) return;
+            const underline = section.querySelector('.neural-title-underline');
+            if (!underline) return;
+
+            const neuronsEl = document.createElement('span');
+            neuronsEl.className = 'contact-title-neurons';
+            neuronsEl.setAttribute('aria-hidden', 'true');
+            neuronsEl.innerHTML = `
+                <span class="contact-title-neuron"></span>
+                <span class="contact-title-neuron-link"></span>
+                <span class="contact-title-neuron"></span>
+            `;
+            underline.appendChild(neuronsEl);
+
+            const DURATION_MS = 5500;
+            let startTime = null;
+            const tick = (now) => {
+                if (isReducedMotion()) {
+                    neuronsEl.style.opacity = '0';
+                    neuronsRaf = null;
+                    return;
+                }
+                const currentUnderline = section.querySelector('.neural-title-underline');
+                if (currentUnderline && neuronsEl.parentElement !== currentUnderline) {
+                    currentUnderline.appendChild(neuronsEl);
+                }
+                if (!startTime) startTime = now;
+                const width = currentUnderline ? currentUnderline.getBoundingClientRect().width : 0;
+                if (width > 20) {
+                    const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+                    const x = progress * width;
+                    let opacity = 1;
+                    if (progress < 0.1) opacity = progress / 0.1;
+                    else if (progress > 0.85) opacity = Math.max(0, (1 - progress) / 0.15);
+                    neuronsEl.style.opacity = opacity.toFixed(3);
+                    neuronsEl.style.transform = `translate3d(${x.toFixed(1)}px, -50%, 0)`;
+                }
+                neuronsRaf = window.requestAnimationFrame(tick);
+            };
+            neuronsRaf = window.requestAnimationFrame(tick);
+        };
+
+        startContactNeurons();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupContactNeuralUI);
+    } else {
+        setupContactNeuralUI();
+    }
+})();
+
+
+// ============================================================================
+// BARRES HERO (#home) : RÉSEAU DE NEURONES SUIVANT LES SOMMETS + PAUSE HORS ÉCRAN
+// ============================================================================
+(function initHeroNeuralBars() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function setupHeroBars() {
+        const home = document.getElementById('home');
+        if (!home) return;
+
+        const groups = Array.from(home.querySelectorAll('.bar-group'));
+        if (!groups.length) return;
+
+        const isReducedMotion = () =>
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            document.body.classList.contains('a11y-reduced-motion');
+
+        const groupState = groups.map((group) => {
+            const bars = Array.from(group.querySelectorAll('.bar'));
+            let svg = group.querySelector('.bar-neural-overlay');
+            if (!svg) {
+                svg = document.createElementNS(SVG_NS, 'svg');
+                svg.setAttribute('class', 'bar-neural-overlay');
+                svg.setAttribute('aria-hidden', 'true');
+                group.appendChild(svg);
+            }
+
+            const polyline = document.createElementNS(SVG_NS, 'polyline');
+            polyline.setAttribute('class', 'bar-neural-line');
+            svg.appendChild(polyline);
+
+            const nodes = bars.map(() => {
+                const c = document.createElementNS(SVG_NS, 'circle');
+                c.setAttribute('class', 'bar-neural-node');
+                c.setAttribute('r', '3.5');
+                svg.appendChild(c);
+                return c;
+            });
+
+            return { group, bars, polyline, nodes };
+        });
+
+        const updatePositions = () => {
+            groupState.forEach(({ group, bars, polyline, nodes }) => {
+                const groupRect = group.getBoundingClientRect();
+                if (groupRect.width === 0 || groupRect.height === 0) return;
+
+                const pts = [];
+                bars.forEach((bar, i) => {
+                    const r = bar.getBoundingClientRect();
+                    const cx = (r.left + r.width / 2) - groupRect.left;
+                    const cy = r.top - groupRect.top;
+                    const opacity = parseFloat(getComputedStyle(bar).opacity || '1');
+                    nodes[i].setAttribute('cx', cx.toFixed(1));
+                    nodes[i].setAttribute('cy', cy.toFixed(1));
+                    nodes[i].setAttribute('opacity', opacity.toFixed(2));
+                    pts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
+                });
+                polyline.setAttribute('points', pts.join(' '));
+            });
+        };
+
+        let rafId = null;
+        let isVisible = true;
+
+        const tick = () => {
+            if (!isVisible || document.hidden || isReducedMotion()) {
+                rafId = null;
+                return;
+            }
+            updatePositions();
+            rafId = window.requestAnimationFrame(tick);
+        };
+
+        const startLoop = () => {
+            if (isReducedMotion()) {
+                updatePositions();
+                return;
+            }
+            if (!rafId && isVisible && !document.hidden) {
+                rafId = window.requestAnimationFrame(tick);
+            }
+        };
+
+        const stopLoop = () => {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        };
+
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+                isVisible = entries.some((e) => e.isIntersecting);
+                home.classList.toggle('is-hero-in-view', isVisible);
+                if (isVisible) startLoop();
+                else stopLoop();
+            }, { threshold: 0.05 });
+            io.observe(home);
+        } else {
+            home.classList.add('is-hero-in-view');
+            startLoop();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopLoop();
+            else if (isVisible) startLoop();
+        });
+
+        window.addEventListener('resize', updatePositions, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupHeroBars);
+    } else {
+        setupHeroBars();
+    }
+})();
+
+
+// ============================================================================
+// MINI APERÇU AU SURVOL DU BOUTON FLOTTANT AGENT IA RAG
+// ============================================================================
+function initRagFabPreview() {
+    const ragFab = document.getElementById('ragAgentFab');
+    const ragPreviewCard = document.getElementById('ragPreviewCard');
+    const ragChatBtn = document.getElementById('ragPreviewChatBtn');
+    if (!ragFab || !ragPreviewCard) return;
+
+    const previewCtrl = attachFloatingPreview({
+        btn: ragFab,
+        card: ragPreviewCard
+    });
+
+    ragFab.addEventListener('click', () => {
+        if (previewCtrl) previewCtrl.hide(true);
+    });
+
+    if (ragChatBtn) {
+        ragChatBtn.addEventListener('click', () => {
+            if (previewCtrl) previewCtrl.hide(true);
+            ragFab.click();
+        });
+    }
+}
+
+
+// ============================================================================
+// ROBOT GUIDE : BULLE DE DIALOGUE SELON LA SECTION AFFICHÉE
+// ============================================================================
+function initRagRobotGuide() {
+    const ragFab = document.getElementById('ragAgentFab');
+    const bubble = document.getElementById('ragGuideBubble');
+    const textEl = document.getElementById('ragGuideText');
+    const closeBtn = document.getElementById('ragGuideClose');
+    const moreBtn = document.getElementById('ragGuideMoreBtn');
+    const actionLink = document.getElementById('ragGuideActionLink');
+    const chatbox = document.getElementById('chatbox');
+    const chatInput = document.getElementById('chatInput');
+    const ragPreview = document.getElementById('ragPreviewCard');
+
+    if (!ragFab || !bubble || !textEl) return;
+
+    const GUIDE_MESSAGES = {
+        fr: {
+            home: "Bienvenue ! Je vous fais visiter le portfolio de Steve.",
+            about: "Steve prépare un Master 2 en IA à l'Université Paris 8.",
+            formations: "Du collège au Master 2, voici son parcours.",
+            experience: "Steve est apprenti ingénieur Data & IA chez Thales. Avant, il a fait un stage chez Capgemini.",
+            projects: "RAG, NLP, Deep Learning : découvrez ses projets !",
+            skills: "Voici les technologies que Steve utilise.",
+            certifications: "Agent IA, Power BI, cybersécurité il continue d'apprendre.",
+            interests: "Bénévolat, jeux vidéo et sport : voici Steve hors du code.",
+            contact: "Un poste à proposer ? Écrivez-lui !"
+        },
+        en: {
+            home: "Welcome! Let me show you around Steve's portfolio.",
+            about: "Steve is pursuing a Master's in AI at Université Paris 8.",
+            formations: "From middle school to Master's year 2, here is his academic path.",
+            experience: "Steve is a Data & AI Engineering apprentice at Thales. Previously, he interned at Capgemini.",
+            projects: "RAG, NLP, Deep Learning: explore his projects!",
+            skills: "Here are the technologies Steve uses.",
+            certifications: "AI Agents, Power BI, cybersecurity — he keeps learning.",
+            interests: "Volunteering, video games and sports: here is Steve beyond code.",
+            contact: "Have an opportunity to offer? Send him a message!"
+        }
+    };
+
+    const SECTIONS = [
+        { key: 'home', el: document.getElementById('home') },
+        { key: 'about', el: document.getElementById('about') },
+        { key: 'formations', el: document.getElementById('formations') },
+        { key: 'experience', el: document.getElementById('experience') },
+        { key: 'projects', el: document.querySelector('.projects-outer-section') },
+        { key: 'skills', el: document.getElementById('skills') },
+        { key: 'certifications', el: document.getElementById('certifications') },
+        { key: 'interests', el: document.getElementById('interests') },
+        { key: 'contact', el: document.getElementById('contact') }
+    ].filter(s => s.el);
+
+    if (!SECTIONS.length) return;
+
+    let guideMuted = false;
+    let activeKey = null;
+    let currentVisibleKey = null;
+    let currentCardKey = null;
+    let currentCardQuestion = '';
+    let dwellTimer = null;
+    let hideTimer = null;
+    let typeTimer = null;
+    let cardHoverTimer = null;
+    let cardLeaveTimer = null;
+    let isMouseOnBubble = false;
+    let isMouseOnCard = false;
+    const shownSections = new Set();
+    const typedCards = new Set();
+
+    const getLang = () => {
+        if (typeof currentLang === 'string' && currentLang === 'en') return 'en';
+        return document.documentElement.lang === 'en' ? 'en' : 'fr';
+    };
+
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    const isTouchOrMobile = () =>
+        window.matchMedia('(max-width: 768px), (hover: none)').matches;
+
+    const isBlockedByOverlay = () => {
+        const sp = document.getElementById('simple-splash');
+        const splashOpen = sp && !sp.classList.contains('hide') && sp.style.display !== 'none';
+        const chatOpen = chatbox && !chatbox.classList.contains('hidden');
+        const previewOpen = ragPreview && !ragPreview.classList.contains('hidden');
+        return Boolean(splashOpen || chatOpen || previewOpen);
+    };
+
+    const stopTyping = () => {
+        if (typeTimer) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+        }
+        ragFab.classList.remove('is-speaking');
+    };
+
+    const hideBubble = () => {
+        clearTimeout(hideTimer);
+        clearTimeout(cardLeaveTimer);
+        stopTyping();
+        bubble.classList.add('hidden');
+        bubble.classList.remove('is-avoiding-card');
+        if (moreBtn) moreBtn.classList.add('hidden');
+        if (actionLink) actionLink.classList.add('hidden');
+        currentVisibleKey = null;
+        currentCardKey = null;
+        currentCardQuestion = '';
+    };
+
+    const typeOrSetText = (msg, animate) => {
+        stopTyping();
+        if (!animate || isReducedMotion()) {
+            textEl.textContent = msg;
+            return;
+        }
+        textEl.textContent = '';
+        ragFab.classList.add('is-speaking');
+        let idx = 0;
+        typeTimer = setInterval(() => {
+            idx += 1;
+            textEl.textContent = msg.slice(0, idx);
+            if (idx >= msg.length) {
+                stopTyping();
+            }
+        }, 26);
+    };
+
+    const showSectionBubble = (key, durationMs = 6000, forceRepeat = false) => {
+        if (guideMuted || isSleeping || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
+        const msg = (GUIDE_MESSAGES[getLang()] || GUIDE_MESSAGES.fr)[key];
+        if (!msg) return;
+
+        shownSections.add(key);
+        currentVisibleKey = key;
+        currentCardKey = null;
+        currentCardQuestion = '';
+        contactBubbleActive = false;
+        clearTimeout(hideTimer);
+        clearTimeout(contactNextTimer);
+        bubble.classList.remove('is-avoiding-card');
+        if (moreBtn) moreBtn.classList.add('hidden');
+        if (actionLink) actionLink.classList.add('hidden');
+        bubble.classList.remove('hidden');
+
+        typeOrSetText(msg, true);
+
+        hideTimer = setTimeout(() => {
+            if (!isMouseOnBubble && !currentCardKey) {
+                hideBubble();
+                scheduleNextContact(10000);
+            }
+        }, durationMs);
+    };
+
+    const getCardKey = (card) => {
+        if (card.dataset.formationId) return card.dataset.formationId;
+        if (card.dataset.expId) return card.dataset.expId;
+        if (card.dataset.projectId) return card.dataset.projectId;
+        if (card.dataset.dashboardId) return card.dataset.dashboardId;
+        const certH3 = card.querySelector('h3[data-translate]');
+        if (certH3) return certH3.getAttribute('data-translate');
+        return null;
+    };
+
+    const positionBubbleAwayFromCard = () => {
+        bubble.classList.remove('is-avoiding-card');
+    };
+
+    const showCardBubble = (card, key) => {
+        if (guideMuted || isBlockedByOverlay()) return;
+        const dict = window.RAG_GUIDE_CARDS && (window.RAG_GUIDE_CARDS[getLang()] || window.RAG_GUIDE_CARDS.fr);
+        const entry = dict && dict[key];
+        if (!entry || !entry.text) return;
+
+        clearTimeout(dwellTimer);
+        clearTimeout(hideTimer);
+        clearTimeout(cardLeaveTimer);
+
+        const firstTime = !typedCards.has(key);
+        typedCards.add(key);
+
+        currentVisibleKey = null;
+        currentCardKey = key;
+        currentCardQuestion = entry.question || '';
+
+        positionBubbleAwayFromCard(card);
+        if (actionLink) actionLink.classList.add('hidden');
+        if (moreBtn) {
+            moreBtn.textContent = getLang() === 'en' ? 'Learn more' : 'En savoir plus';
+            moreBtn.classList.toggle('hidden', !currentCardQuestion);
+        }
+        bubble.classList.remove('hidden');
+        typeOrSetText(entry.text, firstTime);
+    };
+
+    if (moreBtn) {
+        moreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const q = currentCardQuestion;
+            hideBubble();
+            if (chatbox && chatbox.classList.contains('hidden')) {
+                ragFab.click();
+            }
+            if (chatInput && q) {
+                chatInput.value = q;
+                setTimeout(() => chatInput.focus(), 40);
+            }
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            guideMuted = true;
+            clearTimeout(dwellTimer);
+            clearTimeout(cardHoverTimer);
+            hideBubble();
+        });
+    }
+
+    bubble.addEventListener('mouseenter', () => {
+        isMouseOnBubble = true;
+        clearTimeout(cardLeaveTimer);
+        clearTimeout(hideTimer);
+    });
+
+    bubble.addEventListener('mouseleave', () => {
+        isMouseOnBubble = false;
+        if (!isTouchOrMobile() && !bubble.classList.contains('hidden')) {
+            cardLeaveTimer = setTimeout(() => hideBubble(), 180);
+        }
+    });
+
+    // Cartes : survol desktop (0,5 s) et centre écran mobile (5 s)
+    const CARD_SELECTOR = '#formations .formation-item, #experience .exp-item, .projects-outer-section .project-mini-card, .projects-outer-section .dashboard-card, #skills .skill-category-v2, #certifications .certification-card, #interests .interest-card';
+
+    const mobileTimers = new Map();
+    const mobileCardObserver = ('IntersectionObserver' in window)
+        ? new IntersectionObserver((entries) => {
+            if (!isTouchOrMobile() || guideMuted) return;
+            entries.forEach((entry) => {
+                const card = entry.target;
+                const key = getCardKey(card);
+                if (!key) return;
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                    if (!mobileTimers.has(card)) {
+                        const t = setTimeout(() => {
+                            mobileTimers.delete(card);
+                            if (isTouchOrMobile() && !guideMuted && !isBlockedByOverlay()) {
+                                showCardBubble(card, key);
+                            }
+                        }, 5000);
+                        mobileTimers.set(card, t);
+                    }
+                } else {
+                    if (mobileTimers.has(card)) {
+                        clearTimeout(mobileTimers.get(card));
+                        mobileTimers.delete(card);
+                    }
+                    if (currentCardKey === key) hideBubble();
+                }
+            });
+        }, { rootMargin: '-22% 0px -22% 0px', threshold: [0.5] })
+        : null;
+
+    const bindGuideCards = () => {
+        document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+            if (card.dataset.ragGuideBound === 'true') return;
+            const key = getCardKey(card);
+            if (!key) return;
+            card.dataset.ragGuideBound = 'true';
+
+            card.addEventListener('mouseenter', () => {
+                isMouseOnCard = true;
+                clearTimeout(idleSleepTimer);
+                clearTimeout(contactNextTimer);
+                if (isSleeping) {
+                    isSleeping = false;
+                    ragFab.classList.remove('is-sleeping');
+                }
+                if (guideMuted || isTouchOrMobile() || isBlockedByOverlay()) return;
+                clearTimeout(cardLeaveTimer);
+                clearTimeout(cardHoverTimer);
+                if (currentCardKey && currentCardKey !== key) {
+                    showCardBubble(card, key);
+                    return;
+                }
+                cardHoverTimer = setTimeout(() => {
+                    showCardBubble(card, key);
+                }, 500);
+            });
+
+            card.addEventListener('mouseleave', () => {
+                isMouseOnCard = false;
+                if (isTouchOrMobile()) return;
+                clearTimeout(cardHoverTimer);
+                cardLeaveTimer = setTimeout(() => {
+                    if (!isMouseOnBubble) hideBubble();
+                }, 180);
+            });
+
+            if (mobileCardObserver) mobileCardObserver.observe(card);
+        });
+    };
+
+    bindGuideCards();
+    const skillsGridEl = document.getElementById('skillsGrid');
+    if (skillsGridEl && 'MutationObserver' in window) {
+        new MutationObserver(() => bindGuideCards()).observe(skillsGridEl, { childList: true });
+    }
+
+    // Masquer dès que le chat ou l'aperçu du bouton s'ouvre
+    if ('MutationObserver' in window) {
+        const overlayObserver = new MutationObserver(() => {
+            if (isBlockedByOverlay()) {
+                clearTimeout(dwellTimer);
+                clearTimeout(cardHoverTimer);
+                hideBubble();
+            }
+        });
+        if (chatbox) overlayObserver.observe(chatbox, { attributes: true, attributeFilter: ['class'] });
+        if (ragPreview) overlayObserver.observe(ragPreview, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Mettre à jour la bulle visible si la langue change
+    const langBtn = document.getElementById('languageToggle');
+    if (langBtn) {
+        langBtn.addEventListener('click', () => {
+            if (bubble.classList.contains('hidden')) return;
+            setTimeout(() => {
+                if (currentCardKey) {
+                    const dict = window.RAG_GUIDE_CARDS && (window.RAG_GUIDE_CARDS[getLang()] || window.RAG_GUIDE_CARDS.fr);
+                    const entry = dict && dict[currentCardKey];
+                    if (entry) {
+                        currentCardQuestion = entry.question || '';
+                        typeOrSetText(entry.text, false);
+                        if (moreBtn) moreBtn.textContent = getLang() === 'en' ? 'Learn more' : 'En savoir plus';
+                    }
+                } else if (currentVisibleKey) {
+                    const msg = (GUIDE_MESSAGES[getLang()] || GUIDE_MESSAGES.fr)[currentVisibleKey];
+                    if (msg) typeOrSetText(msg, false);
+                }
+            }, 30);
+        });
+    }
+
+    if ('IntersectionObserver' in window) {
+        const ratios = new Map();
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const found = SECTIONS.find(s => s.el === entry.target);
+                if (!found) return;
+                ratios.set(found.key, entry.isIntersecting ? entry.intersectionRatio : 0);
+            });
+
+            let bestKey = null;
+            let bestRatio = 0;
+            ratios.forEach((ratio, key) => {
+                if (ratio > bestRatio) {
+                    bestRatio = ratio;
+                    bestKey = key;
+                }
+            });
+
+            if (bestKey && bestKey !== activeKey) {
+                activeKey = bestKey;
+                clearTimeout(dwellTimer);
+                if (!guideMuted && !shownSections.has(bestKey) && !isBlockedByOverlay() && !currentCardKey) {
+                    dwellTimer = setTimeout(() => {
+                        if (activeKey === bestKey && !currentCardKey) {
+                            showSectionBubble(bestKey);
+                        }
+                    }, 1000);
+                }
+            }
+        }, { threshold: [0.15, 0.35, 0.55] });
+
+        SECTIONS.forEach(s => io.observe(s.el));
+    }
+
+    // ========================================================================
+    // MODE INACTIF (8 s -> section affichée, puis toutes les 20 s -> 4 contacts)
+    // ========================================================================
+    const IDLE_PROMPTS = [
+        {
+            fr: "Envie d'échanger avec Steve ? Écrivez-lui : antonsteve05@gmail.com",
+            en: "Want to connect with Steve? Email him: antonsteve05@gmail.com",
+            btnFr: "Envoyer un mail",
+            btnEn: "Send an email",
+            href: "mailto:antonsteve05@gmail.com",
+            external: false,
+            download: null
+        },
+        {
+            fr: "Découvrez son code sur GitHub : github.com/an-Steve",
+            en: "Explore his code on GitHub: github.com/an-Steve",
+            btnFr: "Voir GitHub",
+            btnEn: "View GitHub",
+            href: "https://github.com/an-Steve",
+            external: true,
+            download: null
+        },
+        {
+            fr: "Retrouvez Steve sur LinkedIn : linkedin.com/in/ansteve",
+            en: "Find Steve on LinkedIn: linkedin.com/in/ansteve",
+            btnFr: "Voir LinkedIn",
+            btnEn: "View LinkedIn",
+            href: "https://www.linkedin.com/in/ansteve",
+            external: true,
+            download: null
+        },
+        {
+            fr: "Vous recrutez ? Téléchargez son CV !",
+            en: "Hiring? Download his CV!",
+            btnFr: "Télécharger le CV",
+            btnEn: "Download CV",
+            href: "CV_Steve_ANTON_NELCON.pdf",
+            external: false,
+            download: "CV_ANTONNELCON_Steve.pdf"
+        }
+    ];
+
+    let idleTimer = null;
+    let idleCycleTimer = null;
+    let idlePromptIdx = 0;
+    let idleCycleDone = false;
+
+    const isFormFocused = () => {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    };
+
+    const canRunIdle = () =>
+        !guideMuted && !isSleeping && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
+
+    // ========================================================================
+    // ROUTINE HORAIRE (?heure=N) + SOMMEIL (22h–7h)
+    // ========================================================================
+    const ROUTINES = {
+        morning: {
+            fr: "Bonjour ! Le café charge mes neurones.",
+            en: "Good morning! Coffee is charging my neurons."
+        },
+        'work-am': {
+            fr: "En pleine forme pour vous guider !",
+            en: "In top shape to guide you!"
+        },
+        lunch: {
+            fr: "Miam je mange, mais je vous écoute.",
+            en: "Yum, having lunch, but I'm listening."
+        },
+        'work-pm': {
+            fr: "J'entraîne un modèle, posez vos questions !",
+            en: "Training a model, ask away!"
+        },
+        evening: {
+            fr: "Petite partie de Mario, comme Steve !",
+            en: "Playing a quick round of Mario, just like Steve!"
+        },
+        sleep: {
+            fr: "Hein ? Je dormais Comment puis-je vous aider ?",
+            en: "Huh? I was asleep How can I help you?"
+        }
+    };
+
+    const getEffectiveHour = () => {
+        try {
+            const param = new URLSearchParams(window.location.search).get('heure');
+            if (param !== null && param !== '') {
+                const parsed = parseInt(param, 10);
+                if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 23) return parsed;
+            }
+        } catch (e) { /* ignore */ }
+        return new Date().getHours();
+    };
+
+    const getRoutineSlot = (h) => {
+        if (h >= 7 && h < 9) return 'morning';
+        if (h >= 9 && h < 12) return 'work-am';
+        if (h >= 12 && h < 14) return 'lunch';
+        if (h >= 14 && h < 18) return 'work-pm';
+        if (h >= 18 && h < 22) return 'evening';
+        return 'sleep';
+    };
+
+    let currentRoutineSlot = null;
+    let isSleeping = false;
+    let idleSleepTimer = null;
+    let contactNextTimer = null;
+    let contactBubbleActive = false;
+    const shownRoutines = new Set();
+
+    const showRoutineBubble = (slot) => {
+        if (guideMuted || isBlockedByOverlay() || currentCardKey) return;
+        const entry = ROUTINES[slot];
+        if (!entry) return;
+        const msg = getLang() === 'en' ? entry.en : entry.fr;
+
+        clearTimeout(hideTimer);
+        currentVisibleKey = null;
+        currentCardKey = null;
+        currentCardQuestion = '';
+        contactBubbleActive = false;
+        bubble.classList.remove('is-avoiding-card');
+        if (moreBtn) moreBtn.classList.add('hidden');
+        if (actionLink) actionLink.classList.add('hidden');
+        bubble.classList.remove('hidden');
+        typeOrSetText(msg, true);
+
+        hideTimer = setTimeout(() => {
+            if (!isMouseOnBubble && !currentCardKey) hideBubble();
+        }, 6000);
+    };
+
+    const enterSleepState = () => {
+        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused()) return;
+        isSleeping = true;
+        ragFab.classList.add('is-sleeping');
+        ragFab.classList.remove('is-yawning');
+        clearTimeout(dwellTimer);
+        clearTimeout(idleSleepTimer);
+        clearTimeout(contactNextTimer);
+        contactBubbleActive = false;
+        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+    };
+
+    const scheduleNextContact = (delayMs = 10000) => {
+        clearTimeout(contactNextTimer);
+        if (guideMuted || isSleeping || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
+            return;
+        }
+        contactNextTimer = setTimeout(() => {
+            showIdleContactPrompt();
+        }, delayMs);
+    };
+
+    const showIdleContactPrompt = () => {
+        if (guideMuted || isSleeping || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
+            return;
+        }
+        const item = IDLE_PROMPTS[idlePromptIdx % IDLE_PROMPTS.length];
+        idlePromptIdx = (idlePromptIdx + 1) % IDLE_PROMPTS.length;
+        const lang = getLang();
+
+        currentVisibleKey = null;
+        currentCardKey = null;
+        currentCardQuestion = '';
+        contactBubbleActive = true;
+        clearTimeout(hideTimer);
+        bubble.classList.remove('is-avoiding-card');
+        if (moreBtn) moreBtn.classList.add('hidden');
+
+        if (actionLink) {
+            actionLink.textContent = lang === 'en' ? item.btnEn : item.btnFr;
+            actionLink.href = item.href;
+            if (item.external) {
+                actionLink.target = '_blank';
+                actionLink.rel = 'noopener noreferrer';
+            } else {
+                actionLink.removeAttribute('target');
+                actionLink.removeAttribute('rel');
+            }
+            if (item.download) actionLink.setAttribute('download', item.download);
+            else actionLink.removeAttribute('download');
+            actionLink.classList.remove('hidden');
+        }
+
+        bubble.classList.remove('hidden');
+        typeOrSetText(lang === 'en' ? item.en : item.fr, true);
+
+        hideTimer = setTimeout(() => {
+            contactBubbleActive = false;
+            if (!isMouseOnBubble && !currentCardKey) {
+                hideBubble();
+                scheduleNextContact(10000);
+            }
+        }, 6000);
+    };
+
+    const wakeUpFromSleep = () => {
+        if (!isSleeping) return;
+        isSleeping = false;
+        ragFab.classList.remove('is-sleeping');
+        ragFab.classList.add('is-yawning');
+        setTimeout(() => ragFab.classList.remove('is-yawning'), 1100);
+
+        if (!isMouseOnCard && !currentCardKey && !currentVisibleKey) {
+            showIdleContactPrompt();
+        }
+    };
+
+    const applyRoutine = () => {
+        const nextSlot = getRoutineSlot(getEffectiveHour());
+        if (nextSlot === currentRoutineSlot) return;
+
+        currentRoutineSlot = nextSlot;
+        ragFab.setAttribute('data-rag-routine', nextSlot);
+
+        if (nextSlot === 'sleep') {
+            enterSleepState();
+        } else {
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            if (!shownRoutines.has(nextSlot)) {
+                shownRoutines.add(nextSlot);
+                setTimeout(() => {
+                    if (currentRoutineSlot === nextSlot && !isSleeping && !currentCardKey) {
+                        showRoutineBubble(nextSlot);
+                    }
+                }, 900);
+            }
+        }
+    };
+
+    applyRoutine();
+    setInterval(applyRoutine, 60000);
+
+    const resetIdle = (e) => {
+        if (e && e.target && bubble.contains(e.target)) return;
+        const onCard = e && e.target && e.target.closest && Boolean(e.target.closest(CARD_SELECTOR));
+        if (onCard) isMouseOnCard = true;
+
+        if (isSleeping) {
+            wakeUpFromSleep();
+        }
+
+        clearTimeout(idleSleepTimer);
+        if (guideMuted || document.hidden) return;
+
+        // 1. Souris immobile 10 s -> sommeil (sauf si souris sur une carte)
+        if (!isMouseOnCard) {
+            idleSleepTimer = setTimeout(() => {
+                enterSleepState();
+            }, 10000);
+        }
+    };
+
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel', 'pointerdown'].forEach((evt) => {
+        window.addEventListener(evt, resetIdle, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            contactBubbleActive = false;
+            hideBubble();
+        } else {
+            resetIdle();
+        }
+    });
+
+    // Quand l'utilisateur clique sur Entrer, le robot souhaite la bienvenue sur #home
+    const simpleEnterBtn = document.getElementById('simpleEnter');
+    if (simpleEnterBtn) {
+        simpleEnterBtn.addEventListener('click', () => {
+            isSleeping = false;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            clearTimeout(dwellTimer);
+            clearTimeout(idleSleepTimer);
+            setTimeout(() => {
+                activeKey = 'home';
+                showSectionBubble('home', 6000, true);
+                resetIdle();
+            }, 550);
+        });
+    }
+
+    resetIdle();
+}
+
+
+// ============================================================================
+// COMPAGNON ROBOT SUR LA PAGE D'OUVERTURE (#simple-splash)
+// ============================================================================
+(function initSplashCompanion() {
+    const splash = document.getElementById('simple-splash');
+    const companion = document.getElementById('splashCompanion');
+    const enterBtn = document.getElementById('simpleEnter');
+    const bubble = document.getElementById('splashCompanionBubble');
+    if (!splash || !companion || !enterBtn) return;
+
+    const eyesGroup = companion.querySelector('.splash-robot-eyes');
+    const isReduced = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    // Suivi de la souris par les yeux
+    const onMouseMove = (e) => {
+        if (isReduced() || companion.classList.contains('is-sleeping') || !eyesGroup) return;
+        const rect = companion.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.32;
+        const dx = Math.max(-2.6, Math.min(2.6, (e.clientX - cx) / 70));
+        const dy = Math.max(-1.8, Math.min(1.8, (e.clientY - cy) / 70));
+        eyesGroup.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    };
+    splash.addEventListener('mousemove', onMouseMove, { passive: true });
+
+    // Sommeil avec Zzz après 10 s d'inactivité sur le splash
+    let splashIdleTimer = null;
+    const resetSplashIdle = () => {
+        companion.classList.remove('is-sleeping');
+        clearTimeout(splashIdleTimer);
+        splashIdleTimer = setTimeout(() => {
+            if (!splash.classList.contains('hide')) {
+                companion.classList.add('is-sleeping');
+            }
+        }, 10000);
+    };
+    ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach((evt) => {
+        splash.addEventListener(evt, resetSplashIdle, { passive: true });
+    });
+    resetSplashIdle();
+
+    // Traduction éventuelle de la bulle d'ouverture
+    const isEn = () => (typeof currentLang === 'string' && currentLang === 'en') || document.documentElement.lang === 'en';
+    const WELCOME_MSG = () => isEn() ? "Welcome! Click Enter, let me show you around." : "Bienvenue ! Cliquez sur Entrer, je vous fais visiter.";
+    const TICKLE_MSGS_FR = [
+        "Hihi, ça chatouille !",
+        "Arrête, mes circuits rigolent !",
+        "Encore ? Je vais bugger de rire !"
+    ];
+    const TICKLE_MSGS_EN = [
+        "Hehe, that tickles!",
+        "Stop, my circuits are laughing!",
+        "Again? I'm going to glitch from laughing!"
+    ];
+    const MEGA_TICKLE_MSG = () => isEn() ? "Oh, that tickles, hahahaha!" : "Oh, ça chatouille, hahahaha !";
+
+    if (bubble) {
+        bubble.textContent = WELCOME_MSG();
+    }
+
+    // Chatouilles au survol (desktop) ou appui/glissement (mobile)
+    let tickleCount = 0;
+    let tickleMsgIdx = 0;
+    let megaTimer = null;
+    let calmTimer = null;
+
+    const triggerTickle = () => {
+        clearTimeout(calmTimer);
+        clearAllReactions();
+        resetSplashIdle();
+
+        const wasSleeping = companion.classList.contains('is-sleeping');
+        companion.classList.remove('is-sleeping');
+        if (wasSleeping) {
+            companion.classList.add('is-startled');
+            setTimeout(() => companion.classList.remove('is-startled'), 320);
+        }
+
+        companion.classList.add('is-tickled');
+        tickleCount += 1;
+
+        if (tickleCount >= 5) {
+            companion.classList.add('is-mega-tickled');
+            if (bubble) bubble.textContent = MEGA_TICKLE_MSG();
+        } else {
+            const list = isEn() ? TICKLE_MSGS_EN : TICKLE_MSGS_FR;
+            if (bubble) bubble.textContent = list[tickleMsgIdx % list.length];
+            tickleMsgIdx += 1;
+
+            clearTimeout(megaTimer);
+            megaTimer = setTimeout(() => {
+                if (companion.classList.contains('is-tickled')) {
+                    companion.classList.add('is-mega-tickled');
+                    if (bubble) bubble.textContent = MEGA_TICKLE_MSG();
+                }
+            }, 3000);
+        }
+    };
+
+    const calmDownTickle = () => {
+        clearTimeout(megaTimer);
+        clearTimeout(calmTimer);
+        calmTimer = setTimeout(() => {
+            companion.classList.remove('is-tickled', 'is-mega-tickled', 'is-startled');
+            if (bubble) bubble.textContent = WELCOME_MSG();
+        }, 1000);
+    };
+
+    companion.addEventListener('mouseenter', triggerTickle);
+    companion.addEventListener('mouseleave', calmDownTickle);
+    companion.addEventListener('touchstart', () => {
+        triggerTickle();
+        calmDownTickle();
+    }, { passive: true });
+    companion.addEventListener('touchmove', triggerTickle, { passive: true });
+
+    // Réaction au survol / appui sur MA PHOTO
+    const photo = splash.querySelector('.simple-splash-photo');
+    const stage = splash.querySelector('.splash-photo-stage');
+    const PHOTO_MSGS_FR = [
+        "Voici Steve, mon créateur !",
+        "C'est grâce à lui que je suis là !",
+        "Beau sourire, n'est-ce pas ?"
+    ];
+    const PHOTO_MSGS_EN = [
+        "Here is Steve, my creator!",
+        "I'm here thanks to him!",
+        "Great smile, isn't it?"
+    ];
+    let photoMsgIdx = 0;
+    let photoCalmTimer = null;
+
+    const spawnFlyingHeart = () => {
+        if (!stage) return;
+        const existingStatic = isReduced() ? stage.querySelector('.splash-flying-heart') : null;
+        if (existingStatic) return;
+
+        const heart = document.createElement('span');
+        heart.className = 'splash-flying-heart';
+        heart.setAttribute('aria-hidden', 'true');
+        heart.textContent = '❤';
+        stage.appendChild(heart);
+
+        if (!isReduced()) {
+            setTimeout(() => heart.remove(), 1400);
+        }
+    };
+
+    const triggerPhotoAdmire = () => {
+        clearTimeout(photoCalmTimer);
+        clearAllReactions();
+        resetSplashIdle();
+        companion.classList.remove('is-sleeping');
+        companion.classList.add('is-admiring');
+        if (photo) photo.classList.add('is-photo-hovered');
+
+        const list = isEn() ? PHOTO_MSGS_EN : PHOTO_MSGS_FR;
+        if (bubble) bubble.textContent = list[photoMsgIdx % list.length];
+        photoMsgIdx += 1;
+
+        spawnFlyingHeart();
+    };
+
+    const stopPhotoAdmire = () => {
+        clearTimeout(photoCalmTimer);
+        if (photo) photo.classList.remove('is-photo-hovered');
+        if (stage && isReduced()) {
+            stage.querySelectorAll('.splash-flying-heart').forEach(h => h.remove());
+        }
+        photoCalmTimer = setTimeout(() => {
+            companion.classList.remove('is-admiring');
+            if (bubble && !companion.classList.contains('is-tickled')) {
+                bubble.textContent = WELCOME_MSG();
+            }
+        }, 1000);
+    };
+
+    if (photo) {
+        photo.addEventListener('mouseenter', triggerPhotoAdmire);
+        photo.addEventListener('mouseleave', stopPhotoAdmire);
+        photo.addEventListener('touchstart', () => {
+            triggerPhotoAdmire();
+            stopPhotoAdmire();
+        }, { passive: true });
+    }
+
+    // 7 réactions supplémentaires sur la page d'ouverture (1 seule à la fois)
+    const ALL_REACTION_CLASSES = [
+        'is-tickled', 'is-mega-tickled', 'is-startled', 'is-admiring',
+        'is-react-enter', 'is-react-linkedin', 'is-react-github',
+        'is-react-data', 'is-react-ia', 'is-react-name',
+        'is-react-dizzy', 'is-react-leaving', 'is-react-back'
+    ];
+    let reactionTimer = null;
+    const clearAllReactions = () => {
+        clearTimeout(reactionTimer);
+        companion.classList.remove(...ALL_REACTION_CLASSES);
+    };
+    const setSplashReaction = (cls, msgFr, msgEn, autoClearMs = 0) => {
+        resetSplashIdle();
+        companion.classList.remove('is-sleeping');
+        clearAllReactions();
+        companion.classList.add(cls);
+        if (bubble) bubble.textContent = isEn() ? msgEn : msgFr;
+        if (autoClearMs > 0) {
+            reactionTimer = setTimeout(() => {
+                companion.classList.remove(cls);
+                if (bubble) bubble.textContent = WELCOME_MSG();
+            }, autoClearMs);
+        }
+    };
+    const endSplashReaction = (cls) => {
+        clearTimeout(reactionTimer);
+        companion.classList.remove(cls);
+        if (bubble && !companion.classList.contains('is-tickled') && !companion.classList.contains('is-admiring')) {
+            bubble.textContent = WELCOME_MSG();
+        }
+    };
+
+    const bindHoverReaction = (selector, cls, msgFr, msgEn) => {
+        const el = splash.querySelector(selector);
+        if (!el) return;
+        el.addEventListener('mouseenter', () => setSplashReaction(cls, msgFr, msgEn));
+        el.addEventListener('mouseleave', () => endSplashReaction(cls));
+        el.addEventListener('touchstart', () => setSplashReaction(cls, msgFr, msgEn, 1800), { passive: true });
+    };
+
+    bindHoverReaction('#simpleEnter', 'is-react-enter', 'Oui, cliquez ! La visite commence !', 'Yes, click! The tour is starting!');
+    bindHoverReaction('.simple-splash-socials a[href*="linkedin"]', 'is-react-linkedin', 'Connectez-vous avec Steve !', 'Connect with Steve!');
+    bindHoverReaction('.simple-splash-socials a[href*="github"]', 'is-react-github', 'Allez voir son code !', 'Go check out his code!');
+    bindHoverReaction('.splash-highlight--data', 'is-react-data', 'Des données, miam !', 'Data, yum!');
+    bindHoverReaction('.splash-highlight--ia', 'is-react-ia', 'Ça, c\'est mon domaine !', 'That\'s my specialty!');
+    bindHoverReaction('.splash-name', 'is-react-name', 'Enchanté, voici Steve !', 'Nice to meet you, meet Steve!');
+
+    // 6. Souris secouée très vite -> tournis (desktop uniquement)
+    const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let lastX = null;
+    let lastDir = 0;
+    let shakeChanges = 0;
+    let shakeResetTimer = null;
+
+    splash.addEventListener('mousemove', (e) => {
+        if (!isDesktopPointer() || splash.classList.contains('hide')) return;
+        if (lastX !== null) {
+            const dx = e.clientX - lastX;
+            if (Math.abs(dx) > 26) {
+                const dir = dx > 0 ? 1 : -1;
+                if (lastDir !== 0 && dir !== lastDir) {
+                    shakeChanges += 1;
+                    clearTimeout(shakeResetTimer);
+                    shakeResetTimer = setTimeout(() => { shakeChanges = 0; }, 650);
+                    if (shakeChanges >= 4) {
+                        shakeChanges = 0;
+                        setSplashReaction('is-react-dizzy', 'Oh là là, tout tourne !', 'Whoa, everything is spinning!', 2200);
+                    }
+                }
+                lastDir = dir;
+            }
+        }
+        lastX = e.clientX;
+    }, { passive: true });
+
+    // 7. Souris quitte / revient dans la fenêtre (desktop uniquement)
+    let leftWindow = false;
+    document.documentElement.addEventListener('mouseleave', () => {
+        if (!isDesktopPointer() || splash.classList.contains('hide')) return;
+        leftWindow = true;
+        setSplashReaction('is-react-leaving', 'Vous partez déjà ?', 'Leaving already?');
+    });
+    document.documentElement.addEventListener('mouseenter', () => {
+        if (!isDesktopPointer() || splash.classList.contains('hide') || !leftWindow) return;
+        leftWindow = false;
+        setSplashReaction('is-react-back', 'Vous revoilà !', 'You\'re back!', 2200);
+    });
+
+    // Animation secrète : survol / appui sur le "p" de "portfolio" -> hamburger
+    const secretP = splash.querySelector('.splash-secret-p');
+    const BURGER_MSGS_FR = [
+        "Miam, un burger ! Merci !",
+        "Délicieux, mes circuits adorent !",
+        "Encore un ? Je suis gourmand !"
+    ];
+    const BURGER_MSGS_EN = [
+        "Yum, a burger! Thanks!",
+        "Delicious, my circuits love it!",
+        "Another one? I'm greedy!"
+    ];
+    const WATER_MSGS_FR = [
+        "Ahh, ça rafraîchit !",
+        "Merci, mes circuits avaient chaud !",
+        "De l'eau ? Attention aux courts-circuits !"
+    ];
+    const WATER_MSGS_EN = [
+        "Ahh, so refreshing!",
+        "Thanks, my circuits were overheating!",
+        "Water? Watch out for short circuits!"
+    ];
+    let burgerCount = 0;
+    let waterCount = 0;
+    let isBurgerBusy = false;
+
+    const isForcedWater = () => {
+        try {
+            return new URLSearchParams(window.location.search).get('objet') === 'eau';
+        } catch (e) { return false; }
+    };
+
+    const spawnGlouAndBubbles = (mx, my) => {
+        const glou = document.createElement('span');
+        glou.className = 'splash-glou-text';
+        glou.textContent = 'Glou glou !';
+        glou.style.left = `${mx - 22}px`;
+        glou.style.top = `${my - 18}px`;
+        splash.appendChild(glou);
+        setTimeout(() => glou.remove(), 460);
+
+        [-6, 0, 6].forEach((bx, i) => {
+            const b = document.createElement('span');
+            b.className = 'splash-water-bubble';
+            b.style.left = `${mx + (i - 1) * 4}px`;
+            b.style.top = `${my - 4}px`;
+            b.style.setProperty('--bx', `${bx}px`);
+            splash.appendChild(b);
+            setTimeout(() => b.remove(), 660);
+        });
+    };
+
+    const spawnCrumbsAndCrunch = (mx, my) => {
+        const crunch = document.createElement('span');
+        crunch.className = 'splash-crunch-text';
+        crunch.textContent = 'Crunch !';
+        crunch.style.left = `${mx - 18}px`;
+        crunch.style.top = `${my - 18}px`;
+        splash.appendChild(crunch);
+        setTimeout(() => crunch.remove(), 460);
+
+        ['#f59e0b', '#ef4444', '#fde68a'].forEach((col, i) => {
+            const crumb = document.createElement('span');
+            crumb.className = 'splash-burger-crumb';
+            crumb.style.left = `${mx + (i - 1) * 5}px`;
+            crumb.style.top = `${my + 4}px`;
+            crumb.style.setProperty('--cx', `${(i - 1) * 10}px`);
+            crumb.style.backgroundColor = col;
+            splash.appendChild(crumb);
+            setTimeout(() => crumb.remove(), 660);
+        });
+    };
+
+    const launchSecretBurger = () => {
+        if (isBurgerBusy || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+        companion.classList.remove('is-sleeping');
+        clearAllReactions();
+
+        const isWater = isForcedWater() || Math.random() < (1 / 3);
+        let msg;
+        if (isWater) {
+            waterCount += 1;
+            msg = (isEn() ? WATER_MSGS_EN : WATER_MSGS_FR)[(waterCount - 1) % 3];
+        } else {
+            burgerCount += 1;
+            msg = burgerCount === 5
+                ? (isEn() ? "Burp sorry, I'm full!" : "Burp pardon, je n'ai plus faim !")
+                : (isEn() ? BURGER_MSGS_EN : BURGER_MSGS_FR)[(burgerCount - 1) % 3];
+        }
+
+        if (isReduced()) {
+            if (bubble) bubble.textContent = msg;
+            setTimeout(() => {
+                isBurgerBusy = false;
+                if (bubble) bubble.textContent = WELCOME_MSG();
+            }, 2500);
+            return;
+        }
+
+        const pRect = secretP.getBoundingClientRect();
+        const startX = pRect.left + pRect.width / 2 - 15;
+        const startY = pRect.top - 32;
+
+        const itemEl = document.createElement('div');
+        itemEl.className = isWater ? 'splash-water-fly' : 'splash-burger-fly';
+        itemEl.setAttribute('aria-hidden', 'true');
+        itemEl.style.left = `${startX}px`;
+        itemEl.style.top = `${startY}px`;
+        itemEl.innerHTML = isWater
+            ? `<svg viewBox="0 0 36 36" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs><clipPath id="splashGlassClip"><path d="M9 11 L27 11 L25 31 L11 31 Z"/></clipPath></defs>
+                <path d="M21 11 L25 3 L29 3" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect class="splash-water-level" x="9" y="15" width="18" height="16" fill="#38bdf8" clip-path="url(#splashGlassClip)"/>
+                <path d="M9 11 L27 11 L25 31 L11 31 Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+               </svg>`
+            : `<svg viewBox="0 0 36 36" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 16 C6 9, 30 9, 30 16 Z" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="13" cy="13" r="1" fill="#fef3c7"/><circle cx="19" cy="12" r="1" fill="#fef3c7"/><circle cx="24" cy="14" r="1" fill="#fef3c7"/>
+                <path d="M5 17 Q9 15 13 17 T21 17 T31 17" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="6" y="19" width="24" height="4.5" rx="2" fill="#7c2d12"/>
+                <path d="M11 19 L15 22 L19 19" fill="#facc15"/>
+                <path d="M7 24 L29 24 C29 28, 7 28, 7 24 Z" fill="#d97706" stroke="#ffffff" stroke-width="1.1"/>
+               </svg>`;
+        splash.appendChild(itemEl);
+
+        // Rebond d'apparition au-dessus du "p"
+        itemEl.animate([
+            { transform: 'scale(0) translateY(10px)', opacity: 0 },
+            { transform: 'scale(1.18) translateY(-6px)', opacity: 1, offset: 0.65 },
+            { transform: 'scale(1) translateY(0)', opacity: 1 }
+        ], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+
+        // Vol en courbe vers la bouche du robot (le verre ne se renverse pas)
+        setTimeout(() => {
+            const cRect = companion.getBoundingClientRect();
+            const targetX = cRect.left + cRect.width * 0.5 - 15;
+            const targetY = cRect.top + cRect.height * 0.62 - 15;
+            const ctrlX = (startX + targetX) / 2;
+            const ctrlY = Math.min(startY, targetY) - 70;
+            const flyStart = performance.now();
+            const flyDur = 830;
+
+            const step = (now) => {
+                const t = Math.min(1, (now - flyStart) / flyDur);
+                const inv = 1 - t;
+                const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * targetX;
+                const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * targetY;
+                itemEl.style.left = `${x.toFixed(1)}px`;
+                itemEl.style.top = `${y.toFixed(1)}px`;
+                itemEl.style.transform = isWater ? 'rotate(0deg)' : `rotate(${(t * 420).toFixed(0)}deg)`;
+                if (t < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    companion.classList.add('is-eating');
+                    if (bubble) bubble.textContent = msg;
+                    const mx = targetX + 15;
+                    const my = targetY + 15;
+
+                    if (isWater) {
+                        const waterRect = itemEl.querySelector('.splash-water-level');
+                        if (waterRect) waterRect.style.transform = 'scaleY(0.66)';
+                        spawnGlouAndBubbles(mx, my);
+                        setTimeout(() => {
+                            if (waterRect) waterRect.style.transform = 'scaleY(0.32)';
+                            spawnGlouAndBubbles(mx, my);
+                        }, 350);
+                        setTimeout(() => {
+                            if (waterRect) waterRect.style.transform = 'scaleY(0.05)';
+                            spawnGlouAndBubbles(mx, my);
+                        }, 700);
+                    } else {
+                        itemEl.style.transform = 'scale(0.75)';
+                        spawnCrumbsAndCrunch(mx, my);
+                        setTimeout(() => {
+                            itemEl.style.transform = 'scale(0.45)';
+                            spawnCrumbsAndCrunch(mx, my);
+                        }, 350);
+                        setTimeout(() => {
+                            itemEl.style.transform = 'scale(0.2)';
+                            spawnCrumbsAndCrunch(mx, my);
+                        }, 700);
+                    }
+
+                    setTimeout(() => {
+                        itemEl.remove();
+                        companion.classList.remove('is-eating');
+                        isBurgerBusy = false;
+                        setTimeout(() => {
+                            if (!isBurgerBusy && bubble && !companion.classList.contains('is-tickled')) {
+                                bubble.textContent = WELCOME_MSG();
+                            }
+                        }, 900);
+                    }, 1250);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }, 320);
+    };
+
+    if (secretP) {
+        secretP.addEventListener('mouseenter', launchSecretBurger);
+        secretP.addEventListener('touchstart', launchSecretBurger, { passive: true });
+    }
+
+    // Animation secrète : "o" de portfolio -> coup de tête du robot -> "O" de NELCON
+    const secretO = splash.querySelector('.splash-secret-o');
+    const goalO = splash.querySelector('.splash-goal-o');
+    const GOAL_MSGS_FR = ["BUUUT !", "En pleine lucarne !", "Quel tir !"];
+    const GOAL_MSGS_EN = ["GOOOAL!", "Top corner!", "What a shot!"];
+    let goalCount = 0;
+
+    const spawnGoalEffects = (oRect) => {
+        if (goalO) {
+            goalO.classList.add('is-goal-lit');
+            if (!goalO.querySelector('.splash-goal-net')) {
+                const net = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                net.setAttribute('class', 'splash-goal-net');
+                net.setAttribute('viewBox', '0 0 40 40');
+                net.innerHTML = '<path d="M5 10 H35 M5 20 H35 M5 30 H35 M12 5 V35 M20 5 V35 M28 5 V35" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>';
+                goalO.appendChild(net);
+            }
+        }
+        const cx = oRect.left + oRect.width / 2;
+        const cy = oRect.top + oRect.height / 2;
+        const colors = ['#fde047', '#ffffff', '#38bdf8', '#4ade80', '#ff4d4d'];
+        for (let i = 0; i < 10; i++) {
+            const conf = document.createElement('span');
+            conf.className = 'splash-goal-confetti';
+            const angle = (Math.PI * 2 * i) / 10;
+            const dist = 24 + (i % 3) * 14;
+            conf.style.left = `${cx}px`;
+            conf.style.top = `${cy}px`;
+            conf.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+            conf.style.setProperty('--ty', `${(Math.sin(angle) * dist - 10).toFixed(1)}px`);
+            conf.style.backgroundColor = colors[i % colors.length];
+            splash.appendChild(conf);
+            setTimeout(() => conf.remove(), 860);
+        }
+    };
+
+    const launchSecretGoal = () => {
+        if (isBurgerBusy || !secretO || !goalO || splash.classList.contains('hide')) return;
+        isBurgerBusy = true;
+        resetSplashIdle();
+        companion.classList.remove('is-sleeping');
+        clearAllReactions();
+
+        if (isReduced()) {
+            if (bubble) bubble.textContent = isEn() ? "Goal!" : "But !";
+            setTimeout(() => {
+                isBurgerBusy = false;
+                if (bubble) bubble.textContent = WELCOME_MSG();
+            }, 2200);
+            return;
+        }
+
+        const oRect = secretO.getBoundingClientRect();
+        const startX = oRect.left + oRect.width / 2 - 14;
+        const startY = oRect.top - 28;
+
+        const ball = document.createElement('div');
+        ball.className = 'splash-ball-fly';
+        ball.setAttribute('aria-hidden', 'true');
+        ball.style.left = `${startX}px`;
+        ball.style.top = `${startY}px`;
+        ball.innerHTML = `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+            <polygon points="18,11 23,15 21,21 15,21 13,15" fill="#0f172a"/>
+            <path d="M18 11 V4 M23 15 L30 12 M21 21 L26 28 M15 21 L10 28 M13 15 L6 12" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>`;
+        splash.appendChild(ball);
+
+        ball.animate([
+            { transform: 'scale(0) translateY(10px)', opacity: 0 },
+            { transform: 'scale(1.15) translateY(-5px)', opacity: 1, offset: 0.65 },
+            { transform: 'scale(1) translateY(0)', opacity: 1 }
+        ], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+
+        // 1. Passe vers la tête du robot
+        setTimeout(() => {
+            const cRect = companion.getBoundingClientRect();
+            const headX = cRect.left + cRect.width * 0.45 - 14;
+            const headY = cRect.top + cRect.height * 0.28 - 14;
+            const midX = (startX + headX) / 2;
+            const midY = Math.min(startY, headY) - 45;
+            const t0 = performance.now();
+            const dur1 = 620;
+
+            const stepPass = (now) => {
+                const t = Math.min(1, (now - t0) / dur1);
+                const inv = 1 - t;
+                const x = inv * inv * startX + 2 * inv * t * midX + t * t * headX;
+                const y = inv * inv * startY + 2 * inv * t * midY + t * t * headY;
+                ball.style.left = `${x.toFixed(1)}px`;
+                ball.style.top = `${y.toFixed(1)}px`;
+                ball.style.transform = `rotate(${(t * 360).toFixed(0)}deg)`;
+                if (t < 1) {
+                    window.requestAnimationFrame(stepPass);
+                } else {
+                    // 2. Coup de tête vers le O de NELCON
+                    companion.classList.add('is-heading');
+                    const gRect = goalO.getBoundingClientRect();
+                    const isPost = Math.random() < 0.25;
+                    const goalX = (isPost ? gRect.left - 8 : gRect.left + gRect.width / 2) - 14;
+                    const goalY = (isPost ? gRect.top + 2 : gRect.top + gRect.height / 2) - 14;
+                    const ctrlX = (headX + goalX) / 2;
+                    const ctrlY = Math.min(headY, goalY) - 55;
+                    const t1 = performance.now();
+                    const dur2 = 720;
+
+                    const stepShot = (now2) => {
+                        const t2 = Math.min(1, (now2 - t1) / dur2);
+                        const inv2 = 1 - t2;
+                        const x2 = inv2 * inv2 * headX + 2 * inv2 * t2 * ctrlX + t2 * t2 * goalX;
+                        const y2 = inv2 * inv2 * headY + 2 * inv2 * t2 * ctrlY + t2 * t2 * goalY;
+                        ball.style.left = `${x2.toFixed(1)}px`;
+                        ball.style.top = `${y2.toFixed(1)}px`;
+                        ball.style.transform = `rotate(${(360 + t2 * 720).toFixed(0)}deg) scale(${(1 - t2 * 0.25).toFixed(2)})`;
+                        if (t2 < 1) {
+                            window.requestAnimationFrame(stepShot);
+                        } else {
+                            companion.classList.remove('is-heading');
+                            if (isPost) {
+                                if (bubble) bubble.textContent = isEn() ? "Oh, off the post!" : "Oh, le poteau !";
+                                ball.animate([
+                                    { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                                    { transform: 'translate(-28px, 34px) rotate(-180deg)', opacity: 0 }
+                                ], { duration: 480, easing: 'ease-out', fill: 'forwards' });
+                            } else {
+                                goalCount += 1;
+                                spawnGoalEffects(gRect);
+                                companion.classList.add('is-goal-joy');
+                                const gMsg = goalCount === 3
+                                    ? (isEn() ? "Hat-trick! Sign me for your team!" : "Triplé ! Recrutez-moi dans votre équipe !")
+                                    : (isEn() ? GOAL_MSGS_EN : GOAL_MSGS_FR)[(goalCount - 1) % 3];
+                                if (bubble) bubble.textContent = gMsg;
+                                ball.animate([
+                                    { transform: 'scale(0.75)', opacity: 1 },
+                                    { transform: 'scale(0.3)', opacity: 0 }
+                                ], { duration: 350, fill: 'forwards' });
+                            }
+
+                            setTimeout(() => {
+                                ball.remove();
+                                companion.classList.remove('is-goal-joy');
+                                if (goalO) {
+                                    goalO.classList.remove('is-goal-lit');
+                                    const net = goalO.querySelector('.splash-goal-net');
+                                    if (net) net.remove();
+                                }
+                                isBurgerBusy = false;
+                                setTimeout(() => {
+                                    if (!isBurgerBusy && bubble && !companion.classList.contains('is-tickled')) {
+                                        bubble.textContent = WELCOME_MSG();
+                                    }
+                                }, 800);
+                            }, 850);
+                        }
+                    };
+                    window.requestAnimationFrame(stepShot);
+                }
+            };
+            window.requestAnimationFrame(stepPass);
+        }, 240);
+    };
+
+    if (secretO) {
+        secretO.addEventListener('mouseenter', launchSecretGoal);
+        secretO.addEventListener('touchstart', launchSecretGoal, { passive: true });
+    }
+
+    // Au clic sur Entrer, il s'envole vers le bouton flottant #ragAgentFab
+    enterBtn.addEventListener('click', () => {
+        clearTimeout(splashIdleTimer);
+        if (isReduced()) return;
+
+        const fab = document.getElementById('ragAgentFab');
+        const compRect = companion.getBoundingClientRect();
+        const fabRect = fab ? fab.getBoundingClientRect() : { left: window.innerWidth - 76, top: 84, width: 64, height: 64 };
+
+        const dx = (fabRect.left + fabRect.width / 2) - (compRect.left + compRect.width / 2);
+        const dy = (fabRect.top + fabRect.height / 2) - (compRect.top + compRect.height / 2);
+
+        companion.style.position = 'fixed';
+        companion.style.left = `${compRect.left}px`;
+        companion.style.top = `${compRect.top}px`;
+        companion.style.margin = '0';
+        companion.classList.add('is-flying-out');
+        if (bubble) bubble.style.opacity = '0';
+
+        window.requestAnimationFrame(() => {
+            companion.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.55)`;
+            companion.style.opacity = '0';
+        });
+    });
 })();
