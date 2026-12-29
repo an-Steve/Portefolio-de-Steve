@@ -9017,7 +9017,11 @@ function initRagRobotGuide() {
         const previewOpen = ragPreview && !ragPreview.classList.contains('hidden');
         const helpEl = document.getElementById('aiHelpPalette');
         const helpOpen = helpEl && !helpEl.classList.contains('hidden');
-        return Boolean(splashOpen || chatOpen || previewOpen || helpOpen);
+        const cmdEl = document.getElementById('aiCommandPalette');
+        const cmdOpen = cmdEl && !cmdEl.classList.contains('hidden');
+        const cvFull = document.getElementById('cvFullModal');
+        const cvOpen = cvFull && !cvFull.classList.contains('hidden');
+        return Boolean(splashOpen || chatOpen || previewOpen || helpOpen || cmdOpen || cvOpen);
     };
 
     const stopTyping = () => {
@@ -9060,7 +9064,7 @@ function initRagRobotGuide() {
     };
 
     const showSectionBubble = (key, durationMs = 6000, forceRepeat = false) => {
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating || (!forceRepeat && shownSections.has(key)) || isBlockedByOverlay() || currentCardKey || isMouseOnCard) return;
         const msg = (GUIDE_MESSAGES[getLang()] || GUIDE_MESSAGES.fr)[key];
         if (!msg) return;
 
@@ -9174,8 +9178,9 @@ function initRagRobotGuide() {
             if (!isTouchOrMobile() || guideMuted) return;
             entries.forEach((entry) => {
                 const card = entry.target;
+                if (card.closest('#skills')) return;
                 const key = getCardKey(card);
-                if (!key) return;
+                if (!key || key === 'carrefour' || key === 'thales' || key === 'capgemini' || key === 'tiqtec' || key === 'streamvision' || key === 'stage3eme' || key === 'diocese' || key === 'brevet' || key === 'bac' || key === 'bts' || key === 'licence' || key === 'master1' || key === 'master2') return;
                 if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
                     if (!mobileTimers.has(card)) {
                         const t = setTimeout(() => {
@@ -9200,8 +9205,9 @@ function initRagRobotGuide() {
     const bindGuideCards = () => {
         document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
             if (card.dataset.ragGuideBound === 'true') return;
+            if (card.closest('#skills')) return;
             const key = getCardKey(card);
-            if (!key || key === 'carrefour') return;
+            if (!key || key === 'carrefour' || key === 'thales' || key === 'capgemini' || key === 'tiqtec' || key === 'streamvision' || key === 'stage3eme' || key === 'diocese' || key === 'brevet' || key === 'bac' || key === 'bts' || key === 'licence' || key === 'master1' || key === 'master2') return;
             card.dataset.ragGuideBound = 'true';
 
             card.addEventListener('mouseenter', () => {
@@ -9278,45 +9284,211 @@ function initRagRobotGuide() {
         });
     }
 
-    if ('IntersectionObserver' in window) {
-        const ratios = new Map();
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                const found = SECTIONS.find(s => s.el === entry.target);
-                if (!found) return;
-                ratios.set(found.key, entry.isIntersecting ? entry.intersectionRatio : 0);
-            });
+    let isExpPacking = false;
+    let hasPackedExpSuitcase = false;
+    let expPackTimers = [];
 
-            let bestKey = null;
-            let bestRatio = 0;
-            ratios.forEach((ratio, key) => {
-                if (ratio > bestRatio) {
-                    bestRatio = ratio;
-                    bestKey = key;
-                }
-            });
+    const clearExpPackTimers = () => {
+        expPackTimers.forEach((t) => clearTimeout(t));
+        expPackTimers = [];
+    };
 
-            if (bestKey && bestKey !== activeKey) {
-                activeKey = bestKey;
-                ragFab.classList.toggle('is-skills-workshop', bestKey === 'skills');
-                ragFab.classList.toggle('is-exp-business', bestKey === 'experience');
-                ragFab.classList.toggle('is-formations-study', bestKey === 'formations');
-                ragFab.classList.toggle('is-interests-fun', bestKey === 'interests');
-                ragFab.classList.toggle('is-contact-mail', bestKey === 'contact');
-                ragFab.classList.toggle('is-projects-idea', bestKey === 'projects');
-                clearTimeout(dwellTimer);
-                if (!guideMuted && !shownSections.has(bestKey) && !isBlockedByOverlay() && !currentCardKey) {
-                    dwellTimer = setTimeout(() => {
-                        if (activeKey === bestKey && !currentCardKey) {
-                            showSectionBubble(bestKey);
-                        }
-                    }, 1000);
-                }
+    const settleExpPacking = () => {
+        clearExpPackTimers();
+        isExpPacking = false;
+        ragFab.classList.remove('is-packing-open', 'is-drop-1', 'is-drop-2', 'is-drop-3', 'is-drop-4', 'is-packing-clac');
+    };
+
+    const stopExpPacking = () => {
+        settleExpPacking();
+        hasPackedExpSuitcase = false;
+        ragFab.classList.remove('is-exp-business', 'is-exp-thales', 'is-exp-capgemini');
+    };
+
+    const startExpPacking = () => {
+        if (isBlockedByOverlay() || isSleeping || isReadingCv || isInFooter) return;
+        clearExpPackTimers();
+        ragFab.classList.remove('is-exp-thales', 'is-exp-capgemini', 'is-formations-study', 'is-skills-workshop', 'is-interests-fun', 'is-contact-mail', 'is-projects-idea');
+        ragFab.classList.add('is-exp-business');
+
+        const clacEl = ragFab.querySelector('.rag-exp-clac');
+        if (clacEl) clacEl.textContent = getLang() === 'en' ? 'click!' : 'clac !';
+
+        const packMsg = getLang() === 'en'
+            ? "Packing my suitcase, ready to explore Steve's experience!"
+            : "Je prépare ma valise prêt à découvrir les expériences de Steve !";
+
+        if (!guideMuted && !isWarehouseWorking && !isThalesSailing && !isCapgeminiWorking && !isTiqtecCoding && !isStreamvisionLive && !isStage3emeVisiting && !isDioceseTeaching) {
+            clearTimeout(hideTimer);
+            clearTimeout(dwellTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            bubble.classList.remove('hidden', 'is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            typeOrSetText(packMsg, !isReducedMotion());
+            hideTimer = setTimeout(() => {
+                if (!isMouseOnBubble && !currentCardKey) hideBubble();
+            }, 4600);
+        }
+
+        if (isReducedMotion()) {
+            settleExpPacking();
+            return;
+        }
+
+        isExpPacking = true;
+        ragFab.classList.add('is-packing-open');
+        ragFab.classList.remove('is-drop-1', 'is-drop-2', 'is-drop-3', 'is-drop-4', 'is-packing-clac');
+
+        expPackTimers.push(setTimeout(() => { if (isExpPacking) ragFab.classList.add('is-drop-1'); }, 280));
+        expPackTimers.push(setTimeout(() => { if (isExpPacking) ragFab.classList.add('is-drop-2'); }, 680));
+        expPackTimers.push(setTimeout(() => { if (isExpPacking) ragFab.classList.add('is-drop-3'); }, 1080));
+        expPackTimers.push(setTimeout(() => { if (isExpPacking) ragFab.classList.add('is-drop-4'); }, 1480));
+        expPackTimers.push(setTimeout(() => {
+            if (!isExpPacking) return;
+            ragFab.classList.remove('is-packing-open', 'is-drop-1', 'is-drop-2', 'is-drop-3', 'is-drop-4');
+            ragFab.classList.add('is-packing-clac');
+            isExpPacking = false;
+        }, 2050));
+        expPackTimers.push(setTimeout(() => {
+            ragFab.classList.remove('is-packing-clac');
+        }, 2750));
+    };
+
+    let isFormIntroRunning = false;
+    let hasShownFormIntro = false;
+    let formIntroTimers = [];
+
+    const clearFormIntroTimers = () => {
+        formIntroTimers.forEach((t) => clearTimeout(t));
+        formIntroTimers = [];
+    };
+
+    const settleFormIntro = () => {
+        clearFormIntroTimers();
+        isFormIntroRunning = false;
+        ragFab.classList.remove('is-form-satchel-open', 'is-form-sparkle');
+    };
+
+    const stopFormIntro = () => {
+        settleFormIntro();
+        hasShownFormIntro = false;
+        ragFab.classList.remove('is-formations-study');
+    };
+
+    const startFormIntro = () => {
+        if (isBlockedByOverlay() || isSleeping || isReadingCv || isInFooter) return;
+        clearFormIntroTimers();
+        ragFab.classList.remove('is-exp-business', 'is-exp-thales', 'is-exp-capgemini', 'is-skills-workshop', 'is-interests-fun', 'is-contact-mail', 'is-projects-idea');
+        ragFab.classList.add('is-formations-study');
+
+        const formMsg = getLang() === 'en'
+            ? "Let's explore his studies!"
+            : "Allons découvrir ses études !";
+
+        if (!guideMuted && !isFormationVisiting) {
+            clearTimeout(hideTimer);
+            clearTimeout(dwellTimer);
+            currentVisibleKey = null;
+            currentCardKey = null;
+            bubble.classList.remove('hidden', 'is-avoiding-card');
+            if (moreBtn) moreBtn.classList.add('hidden');
+            if (actionLink) actionLink.classList.add('hidden');
+            typeOrSetText(formMsg, !isReducedMotion());
+            hideTimer = setTimeout(() => {
+                if (!isMouseOnBubble && !currentCardKey) hideBubble();
+            }, 4200);
+        }
+
+        if (isReducedMotion()) {
+            settleFormIntro();
+            return;
+        }
+
+        isFormIntroRunning = true;
+        ragFab.classList.add('is-form-satchel-open', 'is-form-sparkle');
+        formIntroTimers.push(setTimeout(() => {
+            if (!isFormIntroRunning) return;
+            settleFormIntro();
+        }, 2100));
+    };
+
+    let hasShownSkillsIntro = false;
+
+    const updateActiveSection = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        let bestKey = null;
+        let bestVisible = 0;
+
+        SECTIONS.forEach(({ key, el }) => {
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+            if (visible > bestVisible) {
+                bestVisible = visible;
+                bestKey = key;
             }
-        }, { threshold: [0.15, 0.35, 0.55] });
+        });
 
-        SECTIONS.forEach(s => io.observe(s.el));
-    }
+        if (bestKey && bestKey !== activeKey) {
+            const prevKey = activeKey;
+            activeKey = bestKey;
+            ragFab.classList.toggle('is-skills-workshop', bestKey === 'skills');
+            ragFab.classList.toggle('is-exp-business', bestKey === 'experience');
+            ragFab.classList.toggle('is-formations-study', bestKey === 'formations');
+            ragFab.classList.toggle('is-interests-fun', bestKey === 'interests');
+            ragFab.classList.toggle('is-contact-mail', bestKey === 'contact');
+            ragFab.classList.toggle('is-projects-idea', bestKey === 'projects');
+
+            if (prevKey === 'experience' && bestKey !== 'experience') {
+                stopExpPacking();
+            }
+            if (prevKey === 'formations' && bestKey !== 'formations') {
+                stopFormIntro();
+            }
+            if (prevKey === 'skills' && bestKey !== 'skills') {
+                hasShownSkillsIntro = false;
+            }
+
+            clearTimeout(dwellTimer);
+            if (bestKey === 'experience' && !hasPackedExpSuitcase) {
+                hasPackedExpSuitcase = true;
+                shownSections.add('experience');
+                startExpPacking();
+            } else if (bestKey === 'formations' && !hasShownFormIntro) {
+                hasShownFormIntro = true;
+                shownSections.add('formations');
+                startFormIntro();
+            } else if (bestKey === 'skills' && !hasShownSkillsIntro) {
+                hasShownSkillsIntro = true;
+                shownSections.add('skills');
+                if (!guideMuted && !isSkillVisiting && !isBlockedByOverlay() && !currentCardKey) {
+                    const skillsMsg = getLang() === 'en' ? "Let's explore Steve's skills!" : 'Explorons les compétences de Steve !';
+                    clearTimeout(hideTimer);
+                    currentVisibleKey = null;
+                    currentCardKey = null;
+                    bubble.classList.remove('hidden', 'is-avoiding-card');
+                    if (moreBtn) moreBtn.classList.add('hidden');
+                    if (actionLink) actionLink.classList.add('hidden');
+                    typeOrSetText(skillsMsg, !isReducedMotion());
+                    hideTimer = setTimeout(() => {
+                        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                    }, 4200);
+                }
+            } else if (!guideMuted && !shownSections.has(bestKey) && !isBlockedByOverlay() && !currentCardKey) {
+                dwellTimer = setTimeout(() => {
+                    if (activeKey === bestKey && !currentCardKey) {
+                        showSectionBubble(bestKey);
+                    }
+                }, 1000);
+            }
+        }
+    };
+
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection, { passive: true });
+    updateActiveSection();
 
     // ========================================================================
     // MODE INACTIF (8 s -> section affichée, puis toutes les 20 s -> 4 contacts)
@@ -9373,7 +9545,7 @@ function initRagRobotGuide() {
     };
 
     const canRunIdle = () =>
-        !guideMuted && !isSleeping && !isInFooter && !isReadingCv && !isSocialVisiting && !isAboutVisiting && !isWarehouseWorking && !isSkating && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
+        !guideMuted && !isSleeping && !isInFooter && !isReadingCv && !isSocialVisiting && !isAboutVisiting && !isWarehouseWorking && !isThalesSailing && !isCapgeminiWorking && !isTiqtecCoding && !isStreamvisionLive && !isStage3emeVisiting && !isDioceseTeaching && !isFormationVisiting && !isSkillVisiting && !isSkating && !document.hidden && !isBlockedByOverlay() && !isFormFocused() && !currentCardKey;
 
     // ========================================================================
     // ROUTINE HORAIRE (?heure=N) + SOMMEIL (22h–7h)
@@ -9433,6 +9605,14 @@ function initRagRobotGuide() {
     let isSocialVisiting = false;
     let isAboutVisiting = false;
     let isWarehouseWorking = false;
+    let isThalesSailing = false;
+    let isCapgeminiWorking = false;
+    let isTiqtecCoding = false;
+    let isStreamvisionLive = false;
+    let isStage3emeVisiting = false;
+    let isDioceseTeaching = false;
+    let isFormationVisiting = false;
+    let isSkillVisiting = false;
     let isSkating = false;
     let idleSleepTimer = null;
     let contactNextTimer = null;
@@ -9462,20 +9642,32 @@ function initRagRobotGuide() {
     };
 
     const enterSleepState = () => {
-        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused() || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating) return;
+        const sp = document.getElementById('simple-splash');
+        const splashOpen = sp && !sp.classList.contains('hide') && sp.style.display !== 'none';
+        if (splashOpen) {
+            const comp = document.getElementById('splashCompanion');
+            if (comp && !isFormFocused()) {
+                isSleeping = true;
+                comp.classList.add('is-sleeping');
+            }
+            return;
+        }
+        if (isMouseOnCard || isBlockedByOverlay() || isFormFocused() || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating) return;
         isSleeping = true;
+        settleExpPacking();
+        settleFormIntro();
         ragFab.classList.add('is-sleeping');
         ragFab.classList.remove('is-yawning');
         clearTimeout(dwellTimer);
         clearTimeout(idleSleepTimer);
         clearTimeout(contactNextTimer);
         contactBubbleActive = false;
-        if (!isMouseOnBubble && !currentCardKey) hideBubble();
+        hideBubble();
     };
 
     const scheduleNextContact = (delayMs = 10000) => {
         clearTimeout(contactNextTimer);
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
             return;
         }
         contactNextTimer = setTimeout(() => {
@@ -9484,7 +9676,7 @@ function initRagRobotGuide() {
     };
 
     const showIdleContactPrompt = () => {
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
+        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey || currentVisibleKey) {
             return;
         }
         const item = IDLE_PROMPTS[idlePromptIdx % IDLE_PROMPTS.length];
@@ -9529,13 +9721,11 @@ function initRagRobotGuide() {
     const wakeUpFromSleep = () => {
         if (!isSleeping) return;
         isSleeping = false;
+        const comp = document.getElementById('splashCompanion');
+        if (comp) comp.classList.remove('is-sleeping');
         ragFab.classList.remove('is-sleeping');
         ragFab.classList.add('is-yawning');
         setTimeout(() => ragFab.classList.remove('is-yawning'), 1100);
-
-        if (!isMouseOnCard && !currentCardKey && !currentVisibleKey) {
-            showIdleContactPrompt();
-        }
     };
 
     const applyRoutine = () => {
@@ -9545,19 +9735,13 @@ function initRagRobotGuide() {
         currentRoutineSlot = nextSlot;
         ragFab.setAttribute('data-rag-routine', nextSlot);
 
-        if (nextSlot === 'sleep') {
-            enterSleepState();
-        } else {
-            isSleeping = false;
-            ragFab.classList.remove('is-sleeping', 'is-yawning');
-            if (!shownRoutines.has(nextSlot)) {
-                shownRoutines.add(nextSlot);
-                setTimeout(() => {
-                    if (currentRoutineSlot === nextSlot && !isSleeping && !currentCardKey) {
-                        showRoutineBubble(nextSlot);
-                    }
-                }, 900);
-            }
+        if (nextSlot !== 'sleep' && !shownRoutines.has(nextSlot)) {
+            shownRoutines.add(nextSlot);
+            setTimeout(() => {
+                if (currentRoutineSlot === nextSlot && !isSleeping && !currentCardKey) {
+                    showRoutineBubble(nextSlot);
+                }
+            }, 900);
         }
     };
 
@@ -9566,23 +9750,26 @@ function initRagRobotGuide() {
 
     const resetIdle = (e) => {
         if (e && e.target && bubble.contains(e.target)) return;
-        const onCard = e && e.target && e.target.closest && Boolean(e.target.closest(CARD_SELECTOR));
-        if (onCard) isMouseOnCard = true;
+        if (e && (e.type === 'mousemove' || e.type === 'pointerdown' || e.type === 'touchstart') && e.target && e.target.closest) {
+            isMouseOnCard = Boolean(e.target.closest(CARD_SELECTOR));
+        }
 
         if (isSleeping) {
             wakeUpFromSleep();
         }
 
         clearTimeout(idleSleepTimer);
-        if (guideMuted || document.hidden) return;
+        if (document.hidden) return;
 
-        // 1. Souris immobile 10 s -> sommeil (sauf si souris sur une carte)
+        // 10 secondes d'inactivité -> sommeil avec Zzz partout sur le site
         if (!isMouseOnCard) {
             idleSleepTimer = setTimeout(() => {
                 enterSleepState();
             }, 10000);
         }
     };
+
+    window.__resetPortfolioIdle = resetIdle;
 
     ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel', 'pointerdown'].forEach((evt) => {
         window.addEventListener(evt, resetIdle, { passive: true });
@@ -11721,31 +11908,7 @@ function initRagRobotGuide() {
         });
     }
 
-    // ========================================================================
-    // 4. EXPÉRIENCES : THALES (AVION) & CAPGEMINI (ÉCLAIR)
-    // ========================================================================
-    const thalesCard = document.querySelector('[data-exp-id="thales"]');
-    if (thalesCard) {
-        thalesCard.addEventListener('mouseenter', () => {
-            if (!isTouchOrMobile() && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
-                ragFab.classList.add('is-exp-thales');
-            }
-        });
-        thalesCard.addEventListener('mouseleave', () => {
-            ragFab.classList.remove('is-exp-thales');
-        });
-    }
-    const capgeminiCard = document.querySelector('[data-exp-id="capgemini"]');
-    if (capgeminiCard) {
-        capgeminiCard.addEventListener('mouseenter', () => {
-            if (!isTouchOrMobile() && !isBlockedByOverlay() && !isReadingCv && !isInFooter) {
-                ragFab.classList.add('is-exp-capgemini');
-            }
-        });
-        capgeminiCard.addEventListener('mouseleave', () => {
-            ragFab.classList.remove('is-exp-capgemini');
-        });
-    }
+    // (Thales & Capgemini utilisent leurs scènes dédiées en bas d'initRagGuide)
 
     // ========================================================================
     // CENTRE D'AIDE : GROS ROBOT BLANC À GAUCHE + RÉACTION À CHAQUE BOUTON
@@ -11940,6 +12103,10 @@ function initRagRobotGuide() {
         let skateRaf = null;
         let skateEl = null;
         let skateEndTimer = null;
+        let skateSafetyTimer = null;
+        let skateTrailTimers = [];
+        let skateCurX = 0;
+        let skateCurY = 0;
 
         const getNavSectionLabel = (link) => {
             const textEl = link.querySelector('.text');
@@ -11947,47 +12114,68 @@ function initRagRobotGuide() {
             return getLang() === 'en' ? 'Home' : 'Accueil';
         };
 
+        const clearSkateTrails = () => {
+            skateTrailTimers.forEach((t) => clearTimeout(t));
+            skateTrailTimers = [];
+            document.querySelectorAll('.rag-skate-trail').forEach((tr) => tr.remove());
+        };
+
         const createSkaterEl = () => {
             const el = document.createElement('div');
             el.className = 'rag-skate-rider';
             el.setAttribute('aria-hidden', 'true');
-            el.innerHTML = `<div class="rag-skate-bubble"></div>
-            <svg class="rag-skate-svg" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-                <circle class="rag-skate-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff"/>
-                <rect x="14" y="16" width="36" height="27" rx="10" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
-                <path class="rag-skate-cap" d="M14 21 C14 11, 50 11, 50 21 Z" stroke="#ffffff" stroke-width="1.4"/>
-                <path class="rag-skate-cap" d="M44 19 L58 21 L44 23 Z" stroke="#ffffff" stroke-width="1.2"/>
-                <rect x="19" y="22" width="26" height="16" rx="5" fill="#090d16"/>
-                <rect class="rag-skate-eye" x="24" y="26" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
-                <rect class="rag-skate-eye" x="35" y="26" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
-                <rect class="rag-skate-deck" x="6" y="54" width="52" height="6" rx="3" stroke="#ffffff" stroke-width="1.4"/>
-                <circle cx="17" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
-                <circle cx="47" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+            el.innerHTML = `<svg class="rag-skate-svg" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rag-skate-unit">
+                    <!-- Tête + casquette posées directement sur la planche -->
+                    <g class="rag-skate-head-group">
+                        <line x1="32" y1="26" x2="32" y2="18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle class="rag-skate-antenna-dot" cx="32" cy="17" r="3" fill="#ffffff"/>
+                        <rect x="14" y="27" width="36" height="27" rx="10" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+                        <path class="rag-skate-cap" d="M14 32 C14 22, 50 22, 50 32 Z" stroke="#ffffff" stroke-width="1.4"/>
+                        <path class="rag-skate-cap" d="M44 30 L58 32 L44 34 Z" stroke="#ffffff" stroke-width="1.2"/>
+                        <rect x="19" y="33" width="26" height="16" rx="5" fill="#090d16"/>
+                        <rect class="rag-skate-eye" x="24" y="37" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
+                        <rect class="rag-skate-eye" x="35" y="37" width="5" height="6.5" rx="2.5" fill="#ffffff"/>
+                    </g>
+                    <!-- Planche de skate -->
+                    <rect class="rag-skate-deck" x="6" y="54" width="52" height="6" rx="3" stroke="#ffffff" stroke-width="1.4"/>
+                    <circle cx="17" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+                    <circle cx="47" cy="63" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+                </g>
             </svg>`;
             return el;
         };
 
-        const stopSkateRide = () => {
-            if (!isSkating && !skateEl) return;
+        const terminerSkate = () => {
             if (skateRaf) {
                 cancelAnimationFrame(skateRaf);
                 skateRaf = null;
             }
             clearTimeout(skateEndTimer);
-            if (skateEl) {
-                skateEl.remove();
-                skateEl = null;
-            }
+            skateEndTimer = null;
+            clearTimeout(skateSafetyTimer);
+            skateSafetyTimer = null;
+            clearSkateTrails();
+            document.querySelectorAll('.rag-skate-rider, .rag-skate-trail, .rag-skate-bubble').forEach((node) => {
+                node.remove();
+            });
+            skateEl = null;
             ragFab.classList.remove('is-skating');
-            isSkating = false;
-            resetIdle();
+            if (isSkating) {
+                isSkating = false;
+                resetIdle();
+            } else {
+                isSkating = false;
+            }
         };
 
         const startSkateRide = (sectionLabel, targetHref) => {
             if (isBlockedByOverlay() || isReadingCv) return;
             const en = getLang() === 'en';
-            const hereMsg = en ? `We've arrived at ${sectionLabel}!` : `Nous sommes arrivés à ${sectionLabel} !`;
+            const hereMsg = en ? `We're here at ${sectionLabel}!` : `Nous y voilà ! (${sectionLabel})`;
+
+            // Toujours nettoyer tout ancien skate / délai / traînée avant un nouveau trajet
+            terminerSkate();
 
             if (isReducedMotion()) {
                 if (guideMuted) return;
@@ -12007,8 +12195,15 @@ function initRagRobotGuide() {
             const targetEl = targetHref ? document.querySelector(targetHref) : null;
             const goingUp = targetEl ? targetEl.getBoundingClientRect().top < -20 : false;
 
+            // Annuler l'ancien trajet, les délais et les traînées
+            if (skateRaf) {
+                cancelAnimationFrame(skateRaf);
+                skateRaf = null;
+            }
             clearTimeout(skateEndTimer);
-            if (skateRaf) cancelAnimationFrame(skateRaf);
+            skateEndTimer = null;
+            clearSkateTrails();
+
             isSkating = true;
             isSleeping = false;
             ragFab.classList.remove('is-sleeping', 'is-yawning');
@@ -12017,9 +12212,14 @@ function initRagRobotGuide() {
             clearTimeout(dwellTimer);
             hideBubble();
 
+            // Délai de sécurité de 4 secondes dans tous les cas
+            skateSafetyTimer = setTimeout(() => {
+                terminerSkate();
+            }, 4000);
+
             const mobile = isTouchOrMobile();
             const riderW = mobile ? 45 : 70;
-            const riderH = mobile ? 50 : 76;
+            const riderH = mobile ? 50 : 70;
             const padX = mobile ? 14 : 28;
             const minX = padX;
             const maxX = Math.max(minX + 40, window.innerWidth - riderW - padX);
@@ -12037,18 +12237,18 @@ function initRagRobotGuide() {
             if (!skateEl) {
                 ragFab.classList.add('is-skating');
                 skateEl = createSkaterEl();
-                skateEl.style.left = `${centerX.toFixed(1)}px`;
-                skateEl.style.top = `${startY.toFixed(1)}px`;
+                skateCurX = centerX;
+                skateCurY = startY;
+                skateEl.style.transform = `translate3d(${centerX.toFixed(1)}px, ${startY.toFixed(1)}px, 0)`;
                 document.body.appendChild(skateEl);
             } else {
-                blendStartX = parseFloat(skateEl.style.left) || centerX;
-                blendStartY = parseFloat(skateEl.style.top) || startY;
+                blendStartX = skateCurX;
+                blendStartY = skateCurY;
             }
 
-            const sb = skateEl.querySelector('.rag-skate-bubble');
-            if (sb) {
-                sb.style.display = 'none';
-            }
+            const headGroup = skateEl.querySelector('.rag-skate-head-group');
+            if (headGroup) headGroup.setAttribute('transform', 'translate(0, 0)');
+
             if (!guideMuted) {
                 clearTimeout(hideTimer);
                 currentVisibleKey = null;
@@ -12059,100 +12259,95 @@ function initRagRobotGuide() {
                 textEl.textContent = en ? `Off to ${sectionLabel}!` : `C'est parti pour ${sectionLabel} !`;
             }
 
-            const t0 = performance.now();
+            let t0 = null;
             const rideDur = 2300;
+            const ollieDur = 420;
+            const retDur = 420;
             let lastTrail = 0;
+            let announcedArrival = false;
 
-            const stepSkate = (now) => {
+            const stepAll = (now) => {
                 if (!isSkating || !skateEl) return;
-                const t = Math.min(1, (now - t0) / rideDur);
-                const zigX = -Math.sin(t * Math.PI * 2) * halfSpan;
-                const curLeft = Math.max(minX, Math.min(maxX, centerX + zigX));
-                const curTop = startY + (endY - startY) * t;
-                const tilt = -Math.cos(t * Math.PI * 2) * 18;
+                if (t0 === null) t0 = now;
+                const elapsed = Math.max(0, now - t0);
 
-                const blend = t < 0.1 ? (t / 0.1) : 1;
-                const drawX = blendStartX + (curLeft - blendStartX) * blend;
-                const drawY = blendStartY + (curTop - blendStartY) * blend;
+                if (elapsed < rideDur) {
+                    const t = elapsed / rideDur;
+                    const zigX = -Math.sin(t * Math.PI * 2) * halfSpan;
+                    const targetX = Math.max(minX, Math.min(maxX, centerX + zigX));
+                    const targetY = startY + (endY - startY) * t;
+                    const tilt = Math.max(-15, Math.min(15, -Math.cos(t * Math.PI * 2) * 15));
 
-                skateEl.style.left = `${drawX.toFixed(1)}px`;
-                skateEl.style.top = `${drawY.toFixed(1)}px`;
-                skateEl.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+                    const blend = t < 0.1 ? (t / 0.1) : 1;
+                    skateCurX = blendStartX + (targetX - blendStartX) * blend;
+                    skateCurY = blendStartY + (targetY - blendStartY) * blend;
 
-                if (sb) {
-                    if (drawX < 85) {
-                        sb.style.left = '0';
-                        sb.style.right = 'auto';
-                        sb.style.transform = 'none';
-                    } else if (drawX + riderW > window.innerWidth - 85) {
-                        sb.style.left = 'auto';
-                        sb.style.right = '0';
-                        sb.style.transform = 'none';
-                    } else {
-                        sb.style.left = '50%';
-                        sb.style.right = 'auto';
-                        sb.style.transform = 'translateX(-50%)';
+                    skateEl.style.transform = `translate3d(${skateCurX.toFixed(1)}px, ${skateCurY.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+
+                    if (now - lastTrail > 45 && t < 0.96) {
+                        lastTrail = now;
+                        const tr = document.createElement('span');
+                        tr.className = 'rag-skate-trail';
+                        tr.style.left = `${(skateCurX + riderW * 0.4).toFixed(1)}px`;
+                        tr.style.top = `${(skateCurY + riderH - 8).toFixed(1)}px`;
+                        tr.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+                        document.body.appendChild(tr);
+                        const tt = setTimeout(() => tr.remove(), 540);
+                        skateTrailTimers.push(tt);
                     }
+                    skateRaf = requestAnimationFrame(stepAll);
+                    return;
                 }
 
-                if (now - lastTrail > 45 && t < 0.96) {
-                    lastTrail = now;
-                    const tr = document.createElement('span');
-                    tr.className = 'rag-skate-trail';
-                    tr.style.left = `${(drawX + riderW * 0.4).toFixed(1)}px`;
-                    tr.style.top = `${(drawY + riderH - 8).toFixed(1)}px`;
-                    tr.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
-                    document.body.appendChild(tr);
-                    setTimeout(() => tr.remove(), 540);
-                }
-
-                if (t < 1) {
-                    skateRaf = requestAnimationFrame(stepSkate);
-                } else {
+                if (!announcedArrival) {
+                    announcedArrival = true;
                     if (!guideMuted && !isBlockedByOverlay()) {
                         textEl.textContent = hereMsg;
                     }
-                    const ollie = skateEl.animate([
-                        { transform: 'translateY(0) rotate(0deg)' },
-                        { transform: 'translateY(-26px) rotate(-14deg)', offset: 0.45 },
-                        { transform: 'translateY(0) rotate(0deg)' }
-                    ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                }
 
-                    ollie.onfinish = () => {
-                        if (!skateEl) return;
-                        const fabRect = ragFab.getBoundingClientRect();
-                        const fromX = parseFloat(skateEl.style.left) || centerX;
-                        const fromY = parseFloat(skateEl.style.top) || endY;
-                        const retT0 = performance.now();
-                        const retDur = 420;
-                        const stepFlyBack = (now2) => {
-                            if (!isSkating || !skateEl) return;
-                            const rt = Math.min(1, (now2 - retT0) / retDur);
-                            const ease = 1 - Math.pow(1 - rt, 2);
-                            skateEl.style.left = `${(fromX + (fabRect.left - fromX) * ease).toFixed(1)}px`;
-                            skateEl.style.top = `${(fromY + (fabRect.top - fromY) * ease).toFixed(1)}px`;
-                            skateEl.style.transform = `scale(${(1 - 0.15 * ease).toFixed(2)})`;
-                            if (rt < 1) {
-                                skateRaf = requestAnimationFrame(stepFlyBack);
-                            } else {
-                                stopSkateRide();
-                                if (!guideMuted && !isBlockedByOverlay()) {
-                                    clearTimeout(hideTimer);
-                                    bubble.classList.remove('hidden', 'is-avoiding-card');
-                                    if (moreBtn) moreBtn.classList.add('hidden');
-                                    if (actionLink) actionLink.classList.add('hidden');
-                                    typeOrSetText(hereMsg, true);
-                                    hideTimer = setTimeout(() => {
-                                        if (!isMouseOnBubble && !currentCardKey) hideBubble();
-                                    }, 2600);
-                                }
-                            }
-                        };
-                        skateRaf = requestAnimationFrame(stepFlyBack);
-                    };
+                if (elapsed < rideDur + ollieDur) {
+                    const ot = (elapsed - rideDur) / ollieDur;
+                    const arc = Math.sin(ot * Math.PI);
+                    const liftY = -24 * arc;
+                    const ollieTilt = Math.max(-15, Math.min(15, -14 * arc));
+                    // Tête et planche restent presque collées pendant le ollie (-2.5 px max)
+                    if (headGroup) {
+                        headGroup.setAttribute('transform', `translate(0, ${(-2.5 * arc).toFixed(1)})`);
+                    }
+                    skateEl.style.transform = `translate3d(${skateCurX.toFixed(1)}px, ${(skateCurY + liftY).toFixed(1)}px, 0) rotate(${ollieTilt.toFixed(1)}deg)`;
+                    skateRaf = requestAnimationFrame(stepAll);
+                    return;
+                }
+
+                if (headGroup) headGroup.setAttribute('transform', 'translate(0, 0)');
+                const rt = Math.min(1, (elapsed - rideDur - ollieDur) / retDur);
+                const ease = 1 - Math.pow(1 - rt, 2);
+                const fabRect = ragFab.getBoundingClientRect();
+                const flyX = skateCurX + (fabRect.left - skateCurX) * ease;
+                const flyY = skateCurY + (fabRect.top - skateCurY) * ease;
+                const scale = 1 - 0.15 * ease;
+
+                skateEl.style.transform = `translate3d(${flyX.toFixed(1)}px, ${flyY.toFixed(1)}px, 0) scale(${scale.toFixed(2)})`;
+
+                if (rt < 1) {
+                    skateRaf = requestAnimationFrame(stepAll);
+                } else {
+                    terminerSkate();
+                    if (!guideMuted && !isBlockedByOverlay()) {
+                        clearTimeout(hideTimer);
+                        bubble.classList.remove('hidden', 'is-avoiding-card');
+                        if (moreBtn) moreBtn.classList.add('hidden');
+                        if (actionLink) actionLink.classList.add('hidden');
+                        typeOrSetText(hereMsg, true);
+                        hideTimer = setTimeout(() => {
+                            if (!isMouseOnBubble && !currentCardKey) hideBubble();
+                        }, 2600);
+                    }
                 }
             };
-            skateRaf = requestAnimationFrame(stepSkate);
+
+            skateRaf = requestAnimationFrame(stepAll);
         };
 
         navLinks.forEach((link) => {
@@ -12164,12 +12359,12 @@ function initRagRobotGuide() {
         // Arrêt propre si l'utilisateur fait défiler manuellement
         ['wheel', 'touchmove'].forEach((evt) => {
             window.addEventListener(evt, () => {
-                if (isSkating) stopSkateRide();
+                if (isSkating) terminerSkate();
             }, { passive: true });
         });
         window.addEventListener('keydown', (e) => {
             if (isSkating && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp' || e.key === ' ')) {
-                stopSkateRide();
+                terminerSkate();
             }
         });
     }
@@ -13653,6 +13848,51 @@ function initRagRobotGuide() {
     }
 
     // ========================================================================
+    // PLACEMENT COMMUN DES SCÈNES EXPÉRIENCES (TOUJOURS EN HAUT, POSÉ SUR LA CARTE OU SOUS LE MENU)
+    // ========================================================================
+    const positionExpStage = (stageEl, contentEl) => {
+        if (!stageEl || !contentEl) return;
+        settleExpPacking();
+        const mobile = isTouchOrMobile();
+        const cardRect = contentEl.getBoundingClientRect();
+        const nav = document.getElementById('navbar');
+        const minTop = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 6;
+
+        const expItem = contentEl.closest('.exp-item');
+        const timeline = expItem ? expItem.closest('.exp-timeline') : null;
+        const firstItem = timeline ? timeline.querySelector('.exp-item:not(.is-filtered-out)') : null;
+        const isFirstInGroup = Boolean(expItem && firstItem && expItem === firstItem);
+
+        const normalH = isFirstInGroup ? 78 : (mobile ? 92 : 126);
+        const aboveTop = cardRect.top - normalH - (isFirstInGroup ? 4 : 0);
+        const isStickyTop = aboveTop < minTop;
+
+        stageEl.classList.toggle('is-first-in-group', isFirstInGroup);
+        stageEl.classList.toggle('is-mobile-compact', mobile || isStickyTop || isFirstInGroup);
+        stageEl.classList.toggle('is-sticky-compact', isStickyTop);
+
+        let left = cardRect.left;
+        let width = cardRect.width;
+        if (isFirstInGroup && !mobile && !isStickyTop) {
+            const group = expItem.closest('.exp-group');
+            const subtitleEl = group ? group.querySelector('.experience-subtitle') : null;
+            if (subtitleEl) {
+                const subRect = subtitleEl.getBoundingClientRect();
+                const freeLeft = Math.max(cardRect.left, subRect.right + 12);
+                if (cardRect.right - freeLeft >= 220) {
+                    left = freeLeft;
+                    width = cardRect.right - freeLeft;
+                }
+            }
+        }
+
+        const top = isStickyTop ? minTop : aboveTop;
+        stageEl.style.left = `${left.toFixed(1)}px`;
+        stageEl.style.width = `${width.toFixed(1)}px`;
+        stageEl.style.top = `${top.toFixed(1)}px`;
+    };
+
+    // ========================================================================
     // ROBOT GUIDE ENTREPÔT — PRÉPARATEUR DE COMMANDES (#experience [data-exp-id="carrefour"])
     // ========================================================================
     const carrefourCard = document.querySelector('#experience .exp-item[data-exp-id="carrefour"]');
@@ -13680,8 +13920,8 @@ function initRagRobotGuide() {
 
         const buildWhStageHtml = () => `
             <div class="rag-wh-bubble" role="status" aria-live="polite"></div>
-            <div class="rag-wh-beep" aria-hidden="true">${getLang() === 'en' ? 'beep beep!' : 'bip bip !'}</div>
             <div class="rag-wh-scene" aria-hidden="true">
+                <div class="rag-wh-beep">${getLang() === 'en' ? 'beep beep!' : 'bip bip !'}</div>
                 <svg class="rag-wh-forklift" viewBox="0 0 112 78" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <!-- Chariot élévateur jaune -->
                     <rect x="14" y="42" width="46" height="20" rx="5" fill="#facc15" stroke="#ffffff" stroke-width="1.6" />
@@ -13752,41 +13992,8 @@ function initRagRobotGuide() {
             </div>
         `;
 
-        const computeWhStagePos = (compact = false) => {
-            const cardRect = carrefourContent.getBoundingClientRect();
-            const nav = document.getElementById('navbar');
-            const minTop = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 46;
-            const stageW = compact ? 148 : 196;
-            const stageH = compact ? 64 : 82;
-
-            // 1. Espace libre à droite de la carte
-            const rightLeft = cardRect.right + 14;
-            if (!compact && rightLeft + stageW <= window.innerWidth - 10) {
-                const top = Math.max(minTop, Math.min(window.innerHeight - stageH - 12, cardRect.top + 16));
-                return { left: rightLeft, top };
-            }
-
-            // 2. Le long du bord supérieur de la carte (au-dessus)
-            const aboveTop = cardRect.top - stageH - 8;
-            const alignedLeft = Math.max(10, Math.min(window.innerWidth - stageW - 10, cardRect.right - stageW - 8));
-            if (aboveTop >= minTop) {
-                return { left: alignedLeft, top: aboveTop };
-            }
-
-            // 3. Repli au-dessus du bord supérieur visible
-            return {
-                left: alignedLeft,
-                top: Math.max(minTop, Math.min(window.innerHeight - stageH - 12, cardRect.bottom + 8))
-            };
-        };
-
         const positionWhStage = () => {
-            if (!whStageEl) return;
-            const compact = isTouchOrMobile();
-            whStageEl.classList.toggle('is-mobile-compact', compact);
-            const pos = computeWhStagePos(compact);
-            whStageEl.style.left = `${pos.left.toFixed(1)}px`;
-            whStageEl.style.top = `${pos.top.toFixed(1)}px`;
+            positionExpStage(whStageEl, carrefourContent);
         };
 
         const stopWarehouseWork = () => {
@@ -13962,6 +14169,2110 @@ function initRagRobotGuide() {
             if (beep) beep.textContent = getLang() === 'en' ? 'beep beep!' : 'bip bip !';
         });
     }
+
+    // ========================================================================
+    // ROBOT GUIDE NAVAL & IA — THALES (#experience [data-exp-id="thales"])
+    // ========================================================================
+    const thalesExpCard = document.querySelector('#experience .exp-item[data-exp-id="thales"]');
+    if (thalesExpCard) {
+        const thalesContent = thalesExpCard.querySelector('.timeline-content') || thalesExpCard;
+        const thalesReportBtn = thalesExpCard.querySelector('.doc-btn');
+        let thalesStageEl = null;
+        let thalesTimers = [];
+        let thalesMobileTimer = null;
+        let thalesPhase = 'aboard'; // 'aboard' | 'role' | 'dates' | 'radar' | 'stack' | 'ai' | 'radio' | 'salute'
+
+        const clearThalesTimers = () => {
+            thalesTimers.forEach((t) => clearTimeout(t));
+            thalesTimers = [];
+            clearTimeout(thalesMobileTimer);
+            thalesMobileTimer = null;
+        };
+
+        const getThalesMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'role') return en ? 'At Thales, Steve is an Apprentice Data & AI Engineer.' : 'Chez Thales, Steve est apprenti ingénieur Data et IA.';
+            if (phase === 'dates') return en ? 'He is in Gennevilliers, from October 2026 to September 2027.' : "Il est à Gennevilliers, d'octobre 2026 à septembre 2027.";
+            if (phase === 'radar') return en ? 'Signal detected' : 'Signal détecté';
+            if (phase === 'stack') return en ? 'He develops AI applications in Python and C++.' : "Il développe des applications d'IA en Python et C++.";
+            if (phase === 'ai') return en ? 'LLM, RAG, MCP: AI mission in progress!' : 'LLM, RAG, MCP : mission IA en cours !';
+            if (phase === 'radio') return en ? 'Message transmitted!' : 'Message transmis !';
+            if (phase === 'salute') return en ? 'At your orders!' : 'À vos ordres !';
+            return en ? 'All aboard with Steve at Thales!' : 'À bord avec Steve chez Thales !';
+        };
+
+        const buildThalesStageHtml = () => `
+            <div class="rag-thales-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-thales-scene" aria-hidden="true">
+                <svg class="rag-thales-svg" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Réseau de neurones au-dessus du robot -->
+                    <g class="rag-thales-neural">
+                        <line x1="58" y1="22" x2="78" y2="12" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" />
+                        <line x1="78" y1="12" x2="102" y2="18" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" />
+                        <line x1="58" y1="22" x2="82" y2="27" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" />
+                        <line x1="82" y1="27" x2="102" y2="18" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" />
+                        <line x1="78" y1="12" x2="82" y2="27" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" />
+                        <circle cx="58" cy="22" r="2.7" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />
+                        <circle cx="78" cy="12" r="3" fill="#fde047" stroke="#ffffff" stroke-width="0.9" />
+                        <circle cx="102" cy="18" r="2.7" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />
+                        <circle cx="82" cy="27" r="2.4" fill="#ffffff" stroke="#38bdf8" stroke-width="0.9" />
+                    </g>
+
+                    <!-- Symboles </> qui s'envolent -->
+                    <g class="rag-thales-code-fx">
+                        <text class="rag-thales-code-1" x="62" y="44" fill="#fde047" font-size="8.5" font-weight="900">&lt;/&gt;</text>
+                        <text class="rag-thales-code-2" x="86" y="39" fill="#38bdf8" font-size="7.5" font-weight="900">&lt;/&gt;</text>
+                    </g>
+
+                    <!-- Navire + Robot (tangue ensemble sur les vagues) -->
+                    <g class="rag-thales-vessel">
+                        <!-- Ondes radio depuis l'antenne -->
+                        <g class="rag-thales-radio-waves">
+                            <path class="rag-thales-wave-arc rag-thales-wave-1" d="M73 18 Q80 12 87 18" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                            <path class="rag-thales-wave-arc rag-thales-wave-2" d="M69 14 Q80 5 91 14" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                            <path class="rag-thales-wave-arc rag-thales-wave-3" d="M65 10 Q80 -1 95 10" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" fill="none" />
+                        </g>
+
+                        <!-- Robot capitaine -->
+                        <g class="rag-thales-robot">
+                            <!-- Antenne -->
+                            <line x1="80" y1="31" x2="80" y2="23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                            <circle class="rag-thales-antenna-dot" cx="80" cy="22" r="2.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                            <!-- Corps -->
+                            <rect x="69" y="54" width="22" height="14" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                            <line x1="74" y1="59" x2="86" y2="59" stroke="#facc15" stroke-width="1.5" stroke-linecap="round" />
+                            <!-- Tête -->
+                            <rect x="66" y="34" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                            <rect x="70" y="38" width="20" height="12" rx="4" fill="#090d16" />
+                            <!-- Yeux -->
+                            <rect x="73.5" y="42" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                            <rect x="82.7" y="42" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                            <!-- Casquette de capitaine (originale, sans logo) -->
+                            <g class="rag-thales-cap">
+                                <path d="M65 35 C67 27, 93 27, 95 35 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round" />
+                                <rect x="67" y="33.5" width="26" height="3.2" rx="1.2" fill="#0f172a" />
+                                <line x1="68" y1="34.2" x2="92" y2="34.2" stroke="#facc15" stroke-width="1.2" />
+                                <path d="M65 36.2 Q80 39 95 36.2 L91 38.5 Q80 40.5 69 38.5 Z" fill="#1e293b" stroke="#ffffff" stroke-width="0.9" />
+                            </g>
+                            <!-- Bras du salut militaire -->
+                            <g class="rag-thales-salute-arm">
+                                <path d="M90 57 L99 48 L92 38" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                <circle cx="92" cy="38" r="2.4" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+                            </g>
+                        </g>
+
+                        <!-- Petit ordinateur portable -->
+                        <g class="rag-thales-laptop">
+                            <rect x="93" y="49" width="22" height="14" rx="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                            <line x1="97" y1="53" x2="109" y2="53" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                            <line x1="97" y1="57" x2="106" y2="57" stroke="#fde047" stroke-width="1.4" stroke-linecap="round" />
+                            <path d="M90 63 L117 63 L114 67 L93 67 Z" fill="#475569" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+                            <circle class="rag-thales-hand-l" cx="98" cy="63" r="2.2" fill="#1e293b" stroke="#ffffff" stroke-width="1" />
+                            <circle class="rag-thales-hand-r" cx="109" cy="63" r="2.2" fill="#1e293b" stroke="#ffffff" stroke-width="1" />
+                        </g>
+
+                        <!-- Radar naval -->
+                        <g class="rag-thales-radar">
+                            <line x1="138" y1="67" x2="138" y2="56" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+                            <circle cx="138" cy="46" r="11.5" fill="#090d16" stroke="#38bdf8" stroke-width="1.5" />
+                            <circle cx="138" cy="46" r="7" stroke="#0284c7" stroke-width="0.9" stroke-dasharray="2 2" />
+                            <circle cx="138" cy="46" r="3" stroke="#0284c7" stroke-width="0.8" />
+                            <g class="rag-thales-radar-sweep">
+                                <path d="M138 46 L138 35.5 A10.5 10.5 0 0 1 146 39 Z" fill="rgba(56, 189, 248, 0.35)" />
+                                <line x1="138" y1="46" x2="138" y2="35.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                            </g>
+                            <circle class="rag-thales-blip rag-thales-blip-1" cx="134" cy="42" r="1.7" fill="#fde047" />
+                            <circle class="rag-thales-blip rag-thales-blip-2" cx="143" cy="45" r="1.7" fill="#4ade80" />
+                            <circle class="rag-thales-blip rag-thales-blip-3" cx="139" cy="52" r="1.6" fill="#ff4d4d" />
+                        </g>
+
+                        <!-- Coque du petit navire -->
+                        <g class="rag-thales-ship">
+                            <rect x="44" y="65" width="96" height="5" rx="2" fill="#475569" stroke="#ffffff" stroke-width="1.2" />
+                            <path d="M26 67 L154 67 L142 82 L38 82 Z" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                            <line x1="34" y1="74" x2="146" y2="74" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                            <circle cx="54" cy="71" r="1.8" fill="#fde047" />
+                            <circle cx="66" cy="71" r="1.8" fill="#fde047" />
+                            <circle cx="78" cy="71" r="1.8" fill="#fde047" />
+                        </g>
+                    </g>
+
+                    <!-- Vagues -->
+                    <g class="rag-thales-waves">
+                        <path class="rag-thales-wave-back" d="M8 82 Q24 76 40 82 T72 82 T104 82 T136 82 T168 82" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                        <path class="rag-thales-wave-front" d="M12 88 Q28 82 44 88 T76 88 T108 88 T140 88 T172 88" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none" />
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionThalesStage = () => {
+            positionExpStage(thalesStageEl, thalesContent);
+        };
+
+        const stopThalesSail = () => {
+            clearThalesTimers();
+            isThalesSailing = false;
+            thalesPhase = 'aboard';
+            if (thalesStageEl) {
+                thalesStageEl.remove();
+                thalesStageEl = null;
+            }
+            ragFab.classList.remove('is-thales-sailing');
+            resetIdle();
+        };
+
+        const setThalesBubble = (phase) => {
+            thalesPhase = phase;
+            if (!thalesStageEl) return;
+            const b = thalesStageEl.querySelector('.rag-thales-bubble');
+            if (b) b.textContent = getThalesMsg(phase);
+        };
+
+        const startThalesSail = (initialPhase = 'aboard') => {
+            if (isBlockedByOverlay()) return;
+            clearThalesTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isThalesSailing = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-thales-sailing');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!thalesStageEl) {
+                thalesStageEl = document.createElement('div');
+                thalesStageEl.className = 'rag-thales-stage';
+                thalesStageEl.setAttribute('aria-hidden', 'true');
+                thalesStageEl.innerHTML = buildThalesStageHtml();
+                document.body.appendChild(thalesStageEl);
+            }
+            positionThalesStage();
+
+            if (isReducedMotion()) {
+                thalesStageEl.className = 'rag-thales-stage is-sailing is-radar-scanning is-ai-coding'
+                    + (initialPhase === 'salute' ? ' is-saluting' : '')
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setThalesBubble(initialPhase === 'salute' ? 'salute' : 'aboard');
+                return;
+            }
+
+            if (initialPhase === 'salute') {
+                thalesStageEl.className = 'rag-thales-stage is-sailing is-saluting' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setThalesBubble('salute');
+                return;
+            }
+
+            // Chorégraphie complète (7 bulles, ~2,5 s chacune) :
+            // 1. Arrivée sur le navire + casquette de capitaine
+            thalesStageEl.className = 'rag-thales-stage is-entering is-sailing' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setThalesBubble('aboard');
+            void thalesStageEl.offsetWidth;
+
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl) return;
+                thalesStageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Poste chez Thales
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                setThalesBubble('role');
+            }, 2500));
+
+            // 3. Lieu et dates
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                setThalesBubble('dates');
+            }, 5000));
+
+            // 4. Radar tourne + points s'allument
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                thalesStageEl.classList.add('is-radar-scanning');
+                setThalesBubble('radar');
+            }, 7500));
+
+            // 5. Ouvre le PC, tape, </> s'envolent
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                thalesStageEl.classList.add('is-ai-coding');
+                setThalesBubble('stack');
+            }, 10000));
+
+            // 6. Réseau de neurones + mission IA
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                setThalesBubble('ai');
+            }, 12500));
+
+            // 7. Onde radio depuis l'antenne — la dernière bulle reste tant que la souris est sur la carte
+            thalesTimers.push(setTimeout(() => {
+                if (!thalesStageEl || !isThalesSailing) return;
+                thalesStageEl.classList.add('is-transmitting', 'is-cruising');
+                setThalesBubble('radio');
+            }, 15000));
+        };
+
+        thalesExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startThalesSail('aboard');
+        });
+
+        thalesExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopThalesSail();
+        });
+
+        thalesExpCard.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.doc-btn')) {
+                startThalesSail('salute');
+                if (isTouchOrMobile()) {
+                    thalesMobileTimer = setTimeout(stopThalesSail, 4200);
+                }
+                return;
+            }
+            if (!isTouchOrMobile()) return;
+            startThalesSail('aboard');
+            thalesMobileTimer = setTimeout(stopThalesSail, 18000);
+        }, { passive: true });
+
+        if (thalesReportBtn) {
+            thalesReportBtn.addEventListener('click', () => {
+                startThalesSail('salute');
+                if (isTouchOrMobile()) {
+                    thalesMobileTimer = setTimeout(stopThalesSail, 4200);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('scroll', positionThalesStage, { passive: true });
+        window.addEventListener('resize', positionThalesStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isThalesSailing || !thalesStageEl) return;
+            setThalesBubble(thalesPhase);
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE USINE D'AUTOMATISATION — CAPGEMINI (#experience [data-exp-id="capgemini"])
+    // ========================================================================
+    const capgeminiExpCard = document.querySelector('#experience .exp-item[data-exp-id="capgemini"]');
+    if (capgeminiExpCard) {
+        const capContent = capgeminiExpCard.querySelector('.timeline-content') || capgeminiExpCard;
+        const capDocBtns = capgeminiExpCard.querySelectorAll('.doc-btn');
+        let capStageEl = null;
+        let capTimers = [];
+        let capMobileTimer = null;
+        let capPhase = 'intro'; // 'intro' | 'role' | 'dates' | 'power' | 'db' | 'charts' | 'doc'
+
+        const clearCapTimers = () => {
+            capTimers.forEach((t) => clearTimeout(t));
+            capTimers = [];
+            clearTimeout(capMobileTimer);
+            capMobileTimer = null;
+        };
+
+        const getCapMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'role') return en ? 'He was a Data & AI Automation Engineering intern.' : 'Il était stagiaire ingénieur Data et Automatisation IA.';
+            if (phase === 'dates') return en ? 'It was in Issy-les-Moulineaux, from June to September 2026.' : "C'était à Issy-les-Moulineaux, de juin à septembre 2026.";
+            if (phase === 'power') return en ? 'He automated processes with Power Automate and Power Apps.' : 'Il a automatisé des processus avec Power Automate et Power Apps.';
+            if (phase === 'db') return en ? 'Goodbye old Excel files, hello database!' : 'Adieu vieux fichiers Excel, bonjour base de données !';
+            if (phase === 'charts') return en ? 'AI-optimized workflows!' : "Workflows optimisés avec l'IA !";
+            if (phase === 'doc') return en ? 'Enjoy your reading!' : 'Bonne lecture !';
+            return en ? 'At Capgemini, Steve automated all of this!' : 'Chez Capgemini, Steve a automatisé tout ça !';
+        };
+
+        const buildCapStageHtml = () => `
+            <div class="rag-cap-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-cap-scene" aria-hidden="true">
+                <svg class="rag-cap-svg" viewBox="0 0 186 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Tapis roulant + feuilles de tableur en désordre -->
+                    <g class="rag-cap-conveyor">
+                        <rect x="44" y="75" width="60" height="8" rx="4" fill="#334155" stroke="#ffffff" stroke-width="1.2" />
+                        <line class="rag-cap-belt-dash" x1="49" y1="79" x2="99" y2="79" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4" />
+                        <circle cx="49" cy="79" r="2.2" fill="#94a3b8" />
+                        <circle cx="74" cy="79" r="2.2" fill="#94a3b8" />
+                        <circle cx="99" cy="79" r="2.2" fill="#94a3b8" />
+                        <!-- Feuilles de tableur en désordre -->
+                        <g class="rag-cap-sheets">
+                            <g class="rag-cap-sheet rag-cap-sheet-1" transform="rotate(-14 55 66)">
+                                <rect x="49" y="59" width="13" height="15" rx="1.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+                                <line x1="51.5" y1="63" x2="59.5" y2="63" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="51.5" y1="66.5" x2="59.5" y2="66.5" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="51.5" y1="70" x2="57" y2="70" stroke="#cbd5e1" stroke-width="1" />
+                            </g>
+                            <g class="rag-cap-sheet rag-cap-sheet-2" transform="rotate(11 71 65)">
+                                <rect x="65" y="58" width="13" height="15" rx="1.5" fill="#fefce8" stroke="#fde047" stroke-width="1" />
+                                <line x1="67.5" y1="62" x2="75.5" y2="62" stroke="#ca8a04" stroke-width="1" />
+                                <line x1="67.5" y1="65.5" x2="75.5" y2="65.5" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="67.5" y1="69" x2="73" y2="69" stroke="#94a3b8" stroke-width="1" />
+                            </g>
+                            <g class="rag-cap-sheet rag-cap-sheet-3" transform="rotate(-7 87 66)">
+                                <rect x="81" y="59" width="13" height="15" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="83.5" y1="63" x2="91.5" y2="63" stroke="#64748b" stroke-width="1" />
+                                <line x1="83.5" y1="66.5" x2="91.5" y2="66.5" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="83.5" y1="70" x2="89" y2="70" stroke="#cbd5e1" stroke-width="1" />
+                            </g>
+                        </g>
+                    </g>
+
+                    <!-- Machine d'automatisation + engrenages + flux par points -->
+                    <g class="rag-cap-machine">
+                        <!-- Flux relié par des points -->
+                        <path class="rag-cap-flow-line" d="M96 66 L106 66 M136 66 L147 66" stroke="#38bdf8" stroke-width="2" stroke-dasharray="2.5 3.5" stroke-linecap="round" />
+                        <circle class="rag-cap-flow-dot rag-cap-flow-dot-1" cx="101" cy="66" r="2" fill="#fde047" />
+                        <circle class="rag-cap-flow-dot rag-cap-flow-dot-2" cx="141" cy="66" r="2" fill="#fde047" />
+                        <!-- Boîtier machine -->
+                        <rect x="103" y="45" width="35" height="36" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" />
+                        <rect x="107" y="49" width="27" height="10" rx="2.5" fill="#090d16" />
+                        <circle cx="112" cy="54" r="1.8" fill="#4ade80" />
+                        <circle cx="118" cy="54" r="1.8" fill="#38bdf8" />
+                        <circle cx="124" cy="54" r="1.8" fill="#fde047" />
+                        <!-- Engrenage 1 -->
+                        <g class="rag-cap-gear rag-cap-gear-1">
+                            <circle cx="114" cy="69" r="6.2" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="3 2" />
+                            <circle cx="114" cy="69" r="2.3" fill="#ffffff" />
+                        </g>
+                        <!-- Engrenage 2 -->
+                        <g class="rag-cap-gear rag-cap-gear-2">
+                            <circle cx="126.5" cy="70" r="5" stroke="#fde047" stroke-width="2.2" stroke-dasharray="2.6 1.8" />
+                            <circle cx="126.5" cy="70" r="1.8" fill="#ffffff" />
+                        </g>
+                    </g>
+
+                    <!-- Base de données lumineuse + coche verte -->
+                    <g class="rag-cap-db">
+                        <ellipse cx="163" cy="53" rx="14" ry="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.3" />
+                        <path d="M149 53 L149 77 Q163 83 177 77 L177 53" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                        <path d="M149 61 Q163 66 177 61" stroke="#38bdf8" stroke-width="1.2" fill="none" />
+                        <path d="M149 69 Q163 74 177 69" stroke="#38bdf8" stroke-width="1.2" fill="none" />
+                        <!-- Coche verte -->
+                        <g class="rag-cap-check">
+                            <circle cx="174" cy="49" r="6.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.3" />
+                            <path d="M170.8 49.2 L173.2 51.6 L177.5 46.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        </g>
+                    </g>
+
+                    <!-- Barres de graphique qui montent -->
+                    <g class="rag-cap-chart">
+                        <rect class="rag-cap-bar rag-cap-bar-1" x="148" y="29" width="5" height="14" rx="1.2" fill="#38bdf8" />
+                        <rect class="rag-cap-bar rag-cap-bar-2" x="156" y="23" width="5" height="20" rx="1.2" fill="#fde047" />
+                        <rect class="rag-cap-bar rag-cap-bar-3" x="164" y="17" width="5" height="26" rx="1.2" fill="#4ade80" />
+                        <rect class="rag-cap-bar rag-cap-bar-4" x="172" y="11" width="5" height="32" rx="1.2" fill="#ff4d4d" />
+                    </g>
+
+                    <!-- Robot avec casque audio et télécommande -->
+                    <g class="rag-cap-robot">
+                        <!-- Casque audio -->
+                        <path d="M10 47 C10 31, 40 31, 40 47" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                        <rect x="6" y="43" width="5" height="10" rx="2.5" fill="#ff4d4d" stroke="#ffffff" stroke-width="1.2" />
+                        <rect x="39" y="43" width="5" height="10" rx="2.5" fill="#ff4d4d" stroke="#ffffff" stroke-width="1.2" />
+                        <!-- Antenne -->
+                        <line x1="25" y1="35" x2="25" y2="28" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="25" cy="27" r="2.3" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <!-- Corps -->
+                        <rect x="14" y="57" width="22" height="16" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <!-- Tête -->
+                        <rect x="11" y="36" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="15" y="40" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="18.5" y="44" width="3.8" height="5" rx="1.8" fill="#ffffff" />
+                        <rect x="27.7" y="44" width="3.8" height="5" rx="1.8" fill="#ffffff" />
+                        <!-- Télécommande + gros bouton rouge -->
+                        <g class="rag-cap-remote">
+                            <rect x="31" y="61" width="13" height="15" rx="3" fill="#334155" stroke="#ffffff" stroke-width="1.2" />
+                            <circle class="rag-cap-big-btn" cx="37.5" cy="67.5" r="3.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                        </g>
+                        <!-- Document tendu au clic sur rapport / attestation -->
+                        <g class="rag-cap-doc">
+                            <rect x="35" y="49" width="16" height="20" rx="2.5" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.5" />
+                            <line x1="38.5" y1="54.5" x2="47.5" y2="54.5" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round" />
+                            <line x1="38.5" y1="59" x2="47.5" y2="59" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                            <line x1="38.5" y1="63.5" x2="44.5" y2="63.5" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionCapStage = () => {
+            positionExpStage(capStageEl, capContent);
+        };
+
+        const stopCapgeminiWork = () => {
+            clearCapTimers();
+            isCapgeminiWorking = false;
+            capPhase = 'intro';
+            if (capStageEl) {
+                capStageEl.remove();
+                capStageEl = null;
+            }
+            ragFab.classList.remove('is-capgemini-working');
+            resetIdle();
+        };
+
+        const setCapBubble = (phase) => {
+            capPhase = phase;
+            if (!capStageEl) return;
+            const b = capStageEl.querySelector('.rag-cap-bubble');
+            if (b) b.textContent = getCapMsg(phase);
+        };
+
+        const startCapgeminiWork = (initialPhase = 'intro') => {
+            if (isBlockedByOverlay()) return;
+            clearCapTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isCapgeminiWorking = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-capgemini-working');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!capStageEl) {
+                capStageEl = document.createElement('div');
+                capStageEl.className = 'rag-cap-stage';
+                capStageEl.setAttribute('aria-hidden', 'true');
+                capStageEl.innerHTML = buildCapStageHtml();
+                document.body.appendChild(capStageEl);
+            }
+            positionCapStage();
+
+            if (isReducedMotion()) {
+                capStageEl.className = 'rag-cap-stage is-conveyor-in is-machine-running is-db-ready is-chart-up'
+                    + (initialPhase === 'doc' ? ' is-handing-doc' : '')
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setCapBubble(initialPhase === 'doc' ? 'doc' : 'intro');
+                return;
+            }
+
+            if (initialPhase === 'doc') {
+                capStageEl.className = 'rag-cap-stage is-conveyor-in is-machine-running is-db-ready is-chart-up is-handing-doc'
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setCapBubble('doc');
+                return;
+            }
+
+            // Chorégraphie complète (6 bulles, ~2,5 s chacune) :
+            // 1. Arrivée avec casque audio + télécommande
+            capStageEl.className = 'rag-cap-stage is-entering' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setCapBubble('intro');
+            void capStageEl.offsetWidth;
+
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl) return;
+                capStageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Tapis roulant + feuilles en désordre + poste
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl || !isCapgeminiWorking) return;
+                capStageEl.classList.add('is-conveyor-in');
+                setCapBubble('role');
+            }, 2500));
+
+            // 3. Lieu et dates
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl || !isCapgeminiWorking) return;
+                setCapBubble('dates');
+            }, 5000));
+
+            // 4. Appuie sur le gros bouton -> engrenages tournent, feuilles passent dans la machine
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl || !isCapgeminiWorking) return;
+                capStageEl.classList.add('is-pressing', 'is-machine-running');
+                setCapBubble('power');
+            }, 7500));
+
+            // 5. Base de données lumineuse + coche verte
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl || !isCapgeminiWorking) return;
+                capStageEl.classList.remove('is-pressing');
+                capStageEl.classList.add('is-db-ready');
+                setCapBubble('db');
+            }, 10000));
+
+            // 6. Barres de graphique montent — la dernière bulle et la machine restent actives tant que la souris est sur la carte
+            capTimers.push(setTimeout(() => {
+                if (!capStageEl || !isCapgeminiWorking) return;
+                capStageEl.classList.add('is-chart-up', 'is-idle-running');
+                setCapBubble('charts');
+            }, 12500));
+        };
+
+        capgeminiExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startCapgeminiWork('intro');
+        });
+
+        capgeminiExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopCapgeminiWork();
+        });
+
+        capgeminiExpCard.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.doc-btn')) {
+                startCapgeminiWork('doc');
+                if (isTouchOrMobile()) {
+                    capMobileTimer = setTimeout(stopCapgeminiWork, 4200);
+                }
+                return;
+            }
+            if (!isTouchOrMobile()) return;
+            startCapgeminiWork('intro');
+            capMobileTimer = setTimeout(stopCapgeminiWork, 15500);
+        }, { passive: true });
+
+        capDocBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                startCapgeminiWork('doc');
+                if (isTouchOrMobile()) {
+                    capMobileTimer = setTimeout(stopCapgeminiWork, 4200);
+                }
+            }, { passive: true });
+        });
+
+        window.addEventListener('scroll', positionCapStage, { passive: true });
+        window.addEventListener('resize', positionCapStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isCapgeminiWorking || !capStageEl) return;
+            setCapBubble(capPhase);
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE DÉVELOPPEUR WEB & MOBILE — TIQTEC (#experience [data-exp-id="tiqtec"])
+    // ========================================================================
+    const tiqtecExpCard = document.querySelector('#experience .exp-item[data-exp-id="tiqtec"]');
+    if (tiqtecExpCard) {
+        const tiqContent = tiqtecExpCard.querySelector('.timeline-content') || tiqtecExpCard;
+        const tiqReportBtn = tiqtecExpCard.querySelector('.doc-btn');
+        let tiqStageEl = null;
+        let tiqTimers = [];
+        let tiqMobileTimer = null;
+        let tiqPhase = 'role'; // 'role' | 'dates' | 'web' | 'android' | 'db' | 'done' | 'doc'
+
+        const clearTiqTimers = () => {
+            tiqTimers.forEach((t) => clearTimeout(t));
+            tiqTimers = [];
+            clearTimeout(tiqMobileTimer);
+            tiqMobileTimer = null;
+        };
+
+        const getTiqMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'dates') return en ? 'It was in La Courneuve, from May 12 to July 4, 2025.' : "C'était à La Courneuve, du 12 mai au 4 juillet 2025.";
+            if (phase === 'web') return en ? 'He developed a WordPress site with Laragon.' : 'Il a développé un site WordPress avec Laragon.';
+            if (phase === 'android') return en ? 'He created an Android application in Kotlin.' : 'Il a créé une application Android en Kotlin.';
+            if (phase === 'db') return en ? 'He ran tests and managed the MySQL database.' : 'Il a fait les tests et géré la base MySQL.';
+            if (phase === 'done') return en ? 'From web to mobile, mission accomplished!' : 'Du web au mobile, mission accomplie !';
+            if (phase === 'doc') return en ? 'Enjoy your reading!' : 'Bonne lecture !';
+            return en ? 'At TiqTec, Steve was a Web & Application Developer intern.' : 'Chez TiqTec, Steve était stagiaire développeur Web et Application.';
+        };
+
+        const buildTiqStageHtml = () => `
+            <div class="rag-tiq-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-tiq-scene" aria-hidden="true">
+                <svg class="rag-tiq-svg" viewBox="0 0 186 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Page web qui se construit bloc par bloc -->
+                    <g class="rag-tiq-webpage">
+                        <rect x="64" y="10" width="48" height="42" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                        <circle cx="70" cy="15" r="1.4" fill="#ff4d4d" />
+                        <circle cx="75" cy="15" r="1.4" fill="#fde047" />
+                        <circle cx="80" cy="15" r="1.4" fill="#4ade80" />
+                        <!-- Bloc 1 : En-tête -->
+                        <rect class="rag-tiq-web-block rag-tiq-web-header" x="68" y="20" width="40" height="6" rx="1.5" fill="#38bdf8" />
+                        <!-- Bloc 2 : Image -->
+                        <g class="rag-tiq-web-block rag-tiq-web-img">
+                            <rect x="68" y="28" width="40" height="12" rx="1.8" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+                            <path d="M72 38 L80 32 L87 36 L94 31 L104 38 Z" fill="#38bdf8" opacity="0.8" />
+                        </g>
+                        <!-- Bloc 3 : Boutons -->
+                        <g class="rag-tiq-web-block rag-tiq-web-btns">
+                            <rect x="68" y="42.5" width="18" height="5.5" rx="2" fill="#ff4d4d" />
+                            <rect x="90" y="42.5" width="18" height="5.5" rx="2" fill="#4ade80" />
+                        </g>
+                    </g>
+
+                    <!-- Téléphone Android + application -->
+                    <g class="rag-tiq-phone">
+                        <rect x="120" y="20" width="24" height="44" rx="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                        <rect x="123" y="25" width="18" height="33" rx="2" fill="#090d16" />
+                        <line x1="129" y1="22.5" x2="135" y2="22.5" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" />
+                        <!-- App qui se lance -->
+                        <g class="rag-tiq-app">
+                            <rect x="125" y="28" width="14" height="10" rx="2" fill="#4ade80" />
+                            <circle cx="132" cy="33" r="2.2" fill="#0f172a" />
+                            <line x1="125" y1="42" x2="139" y2="42" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+                            <line x1="125" y1="46.5" x2="135" y2="46.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" />
+                            <rect x="126" y="51" width="12" height="4.5" rx="1.5" fill="#fde047" />
+                        </g>
+                    </g>
+
+                    <!-- Flux de données vers la base de données -->
+                    <g class="rag-tiq-data-flow">
+                        <path d="M56 71 L152 71" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round" />
+                        <circle class="rag-tiq-data-dot rag-tiq-data-dot-1" cx="84" cy="71" r="2.2" fill="#fde047" />
+                        <circle class="rag-tiq-data-dot rag-tiq-data-dot-2" cx="118" cy="71" r="2.2" fill="#4ade80" />
+                    </g>
+
+                    <!-- Base de données lumineuse + coches vertes Tests OK -->
+                    <g class="rag-tiq-db">
+                        <ellipse cx="164" cy="48" rx="13" ry="4.6" fill="#0284c7" stroke="#ffffff" stroke-width="1.3" />
+                        <path d="M151 48 L151 73 Q164 78.5 177 73 L177 48" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                        <path d="M151 56 Q164 61 177 56" stroke="#38bdf8" stroke-width="1.1" fill="none" />
+                        <path d="M151 64.5 Q164 69.5 177 64.5" stroke="#38bdf8" stroke-width="1.1" fill="none" />
+                    </g>
+
+                    <!-- Coches vertes + Tests OK -->
+                    <g class="rag-tiq-tests">
+                        <circle cx="158" cy="24" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+                        <path d="M155.5 24.2 L157.4 26.1 L160.8 22.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <circle cx="171" cy="24" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+                        <path d="M168.5 24.2 L170.4 26.1 L173.8 22.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <rect x="148" y="31" width="33" height="11" rx="3.5" fill="#166534" stroke="#4ade80" stroke-width="1" />
+                        <text x="164.5" y="38.8" text-anchor="middle" fill="#ffffff" font-size="6.4" font-weight="800">Tests OK</text>
+                    </g>
+
+                    <!-- Robot développeur en sweat à capuche devant son PC portable -->
+                    <g class="rag-tiq-robot">
+                        <!-- Sweat à capuche (corps + capuche) -->
+                        <path d="M10 42 C10 27, 40 27, 40 42 L42 62 L8 62 Z" fill="#334155" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                        <path d="M11 60 L39 60 L40 77 L10 77 Z" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                        <line x1="20" y1="61" x2="19" y2="70" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                        <line x1="30" y1="61" x2="31" y2="70" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                        <!-- Tête du robot dans la capuche -->
+                        <rect x="13" y="35" width="24" height="20" rx="6.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" />
+                        <rect x="16.5" y="39" width="17" height="11" rx="3.5" fill="#090d16" />
+                        <rect x="19.5" y="42.5" width="3.4" height="4.5" rx="1.6" fill="#38bdf8" />
+                        <rect x="27.1" y="42.5" width="3.4" height="4.5" rx="1.6" fill="#38bdf8" />
+                        <!-- Petit ordinateur portable -->
+                        <g class="rag-tiq-laptop">
+                            <rect x="33" y="55" width="23" height="15" rx="2.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                            <line x1="37" y1="59.5" x2="49" y2="59.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                            <line x1="37" y1="63.5" x2="52" y2="63.5" stroke="#4ade80" stroke-width="1.4" stroke-linecap="round" />
+                            <path d="M29 70 L59 70 L56 75 L32 75 Z" fill="#475569" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+                            <circle class="rag-tiq-hand-l" cx="38" cy="70" r="2.2" fill="#1e293b" stroke="#ffffff" stroke-width="1" />
+                            <circle class="rag-tiq-hand-r" cx="50" cy="70" r="2.2" fill="#1e293b" stroke="#ffffff" stroke-width="1" />
+                        </g>
+                        <!-- Document tendu au clic sur Voir le rapport de stage -->
+                        <g class="rag-tiq-doc">
+                            <rect x="36" y="48" width="16" height="20" rx="2.5" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.5" />
+                            <line x1="39.5" y1="53.5" x2="48.5" y2="53.5" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round" />
+                            <line x1="39.5" y1="58" x2="48.5" y2="58" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                            <line x1="39.5" y1="62.5" x2="45.5" y2="62.5" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionTiqStage = () => {
+            positionExpStage(tiqStageEl, tiqContent);
+        };
+
+        const stopTiqtecCode = () => {
+            clearTiqTimers();
+            isTiqtecCoding = false;
+            tiqPhase = 'role';
+            if (tiqStageEl) {
+                tiqStageEl.remove();
+                tiqStageEl = null;
+            }
+            ragFab.classList.remove('is-tiqtec-coding');
+            resetIdle();
+        };
+
+        const setTiqBubble = (phase) => {
+            tiqPhase = phase;
+            if (!tiqStageEl) return;
+            const b = tiqStageEl.querySelector('.rag-tiq-bubble');
+            if (b) b.textContent = getTiqMsg(phase);
+        };
+
+        const startTiqtecCode = (initialPhase = 'role') => {
+            if (isBlockedByOverlay()) return;
+            clearTiqTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isTiqtecCoding = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-tiqtec-coding');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!tiqStageEl) {
+                tiqStageEl = document.createElement('div');
+                tiqStageEl.className = 'rag-tiq-stage';
+                tiqStageEl.setAttribute('aria-hidden', 'true');
+                tiqStageEl.innerHTML = buildTiqStageHtml();
+                document.body.appendChild(tiqStageEl);
+            }
+            positionTiqStage();
+
+            if (isReducedMotion()) {
+                tiqStageEl.className = 'rag-tiq-stage is-web-building is-phone-on is-db-on is-tests-ok'
+                    + (initialPhase === 'doc' ? ' is-handing-doc' : '')
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setTiqBubble(initialPhase === 'doc' ? 'doc' : 'role');
+                return;
+            }
+
+            if (initialPhase === 'doc') {
+                tiqStageEl.className = 'rag-tiq-stage is-web-building is-phone-on is-db-on is-tests-ok is-handing-doc'
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setTiqBubble('doc');
+                return;
+            }
+
+            // Chorégraphie complète (6 bulles, ~2,5 s chacune) :
+            // 1. Sweat à capuche devant le PC portable
+            tiqStageEl.className = 'rag-tiq-stage is-entering is-typing' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setTiqBubble('role');
+            void tiqStageEl.offsetWidth;
+
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl) return;
+                tiqStageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Lieu et dates
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl || !isTiqtecCoding) return;
+                setTiqBubble('dates');
+            }, 2500));
+
+            // 3. Page web qui se construit bloc par bloc (WordPress + Laragon)
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl || !isTiqtecCoding) return;
+                tiqStageEl.classList.add('is-web-building');
+                setTiqBubble('web');
+            }, 5000));
+
+            // 4. Téléphone Android + lancement d'application (Kotlin)
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl || !isTiqtecCoding) return;
+                tiqStageEl.classList.add('is-phone-on');
+                setTiqBubble('android');
+            }, 7500));
+
+            // 5. Base de données s'allume, données circulent, coches vertes Tests OK
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl || !isTiqtecCoding) return;
+                tiqStageEl.classList.add('is-db-on', 'is-tests-ok');
+                setTiqBubble('db');
+            }, 10000));
+
+            // 6. Du web au mobile, mission accomplie ! (reste affiché tant que la souris est sur la carte)
+            tiqTimers.push(setTimeout(() => {
+                if (!tiqStageEl || !isTiqtecCoding) return;
+                tiqStageEl.classList.add('is-mission-done');
+                setTiqBubble('done');
+            }, 12500));
+        };
+
+        tiqtecExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startTiqtecCode('role');
+        });
+
+        tiqtecExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopTiqtecCode();
+        });
+
+        tiqtecExpCard.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.doc-btn')) {
+                startTiqtecCode('doc');
+                if (isTouchOrMobile()) {
+                    tiqMobileTimer = setTimeout(stopTiqtecCode, 4200);
+                }
+                return;
+            }
+            if (!isTouchOrMobile()) return;
+            startTiqtecCode('role');
+            tiqMobileTimer = setTimeout(stopTiqtecCode, 15500);
+        }, { passive: true });
+
+        if (tiqReportBtn) {
+            tiqReportBtn.addEventListener('click', () => {
+                startTiqtecCode('doc');
+                if (isTouchOrMobile()) {
+                    tiqMobileTimer = setTimeout(stopTiqtecCode, 4200);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('scroll', positionTiqStage, { passive: true });
+        window.addEventListener('resize', positionTiqStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isTiqtecCoding || !tiqStageEl) return;
+            setTiqBubble(tiqPhase);
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE AFFICHAGE DYNAMIQUE JO 2024 — STREAMVISION (#experience [data-exp-id="streamvision"])
+    // ========================================================================
+    const svExpCard = document.querySelector('#experience .exp-item[data-exp-id="streamvision"]');
+    if (svExpCard) {
+        const svContent = svExpCard.querySelector('.timeline-content') || svExpCard;
+        const svReportBtn = svExpCard.querySelector('.doc-btn');
+        let svStageEl = null;
+        let svTimers = [];
+        let svMobileTimer = null;
+        let svPhase = 'role'; // 'role' | 'dates' | 'signage' | 'code' | 'countdown' | 'games' | 'doc'
+
+        const clearSvTimers = () => {
+            svTimers.forEach((t) => clearTimeout(t));
+            svTimers = [];
+            clearTimeout(svMobileTimer);
+            svMobileTimer = null;
+        };
+
+        const getSvMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'dates') return en ? 'It was in Paris, from May 29 to July 4, 2023, during his BTS.' : "C'était à Paris, du 29 mai au 4 juillet 2023, pendant son BTS.";
+            if (phase === 'signage') return en ? 'He worked on digital signage for a hotel for the 2024 Games.' : "Il a travaillé sur l'affichage dynamique d'un hôtel pour les JO 2024.";
+            if (phase === 'code') return en ? 'He built an interactive interface in HTML, CSS and JavaScript.' : 'Il a créé une interface interactive en HTML, CSS et JavaScript.';
+            if (phase === 'countdown') return en ? 'He coded an animated countdown.' : 'Il a codé un compte à rebours animé.';
+            if (phase === 'games') return en ? '3, 2, 1 let the Games begin!' : "3, 2, 1 c'est parti pour les Jeux !";
+            if (phase === 'doc') return en ? 'Enjoy your reading!' : 'Bonne lecture !';
+            return en ? 'At StreamVision, Steve was an IT Developer intern.' : 'Chez StreamVision, Steve était stagiaire développeur informatique.';
+        };
+
+        const setCountdownDigit = (digit) => {
+            if (!svStageEl) return;
+            const el = svStageEl.querySelector('.rag-sv-count-text');
+            if (el) el.textContent = digit;
+        };
+
+        const buildSvStageHtml = () => `
+            <div class="rag-sv-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-sv-scene" aria-hidden="true">
+                <svg class="rag-sv-svg" viewBox="0 0 186 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Petit hall d'hôtel dessiné (sans logo) -->
+                    <g class="rag-sv-lobby">
+                        <!-- Mur / fond du hall -->
+                        <rect x="64" y="14" width="90" height="66" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.3" />
+                        <!-- Piliers dorés -->
+                        <rect x="66" y="16" width="5" height="62" rx="1.5" fill="#475569" />
+                        <rect x="147" y="16" width="5" height="62" rx="1.5" fill="#475569" />
+                        <!-- Comptoir d'accueil -->
+                        <rect x="74" y="65" width="70" height="14" rx="2" fill="#0f172a" stroke="#fde047" stroke-width="1.2" />
+                        <line x1="78" y1="70" x2="140" y2="70" stroke="#fde047" stroke-width="1.1" opacity="0.65" />
+                        <!-- Petite cloche d'hôtel -->
+                        <path d="M84 65 C84 60, 92 60, 92 65 Z" fill="#fde047" />
+                        <circle cx="88" cy="60.5" r="1.1" fill="#ffffff" />
+                    </g>
+
+                    <!-- Grand écran accroché au mur du hall -->
+                    <g class="rag-sv-wall-screen">
+                        <rect x="81" y="21" width="56" height="34" rx="3.5" fill="#090d16" stroke="#ffffff" stroke-width="1.6" />
+                        <rect class="rag-sv-screen-glow" x="84.5" y="24.5" width="49" height="27" rx="2" fill="#0284c7" opacity="0.2" />
+                        <!-- Interface / compte à rebours à l'écran -->
+                        <g class="rag-sv-screen-ui">
+                            <line x1="88" y1="29" x2="112" y2="29" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                            <line x1="88" y1="33.5" x2="104" y2="33.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" />
+                            <text class="rag-sv-count-text" x="109" y="47" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">3</text>
+                        </g>
+                    </g>
+
+                    <!-- Confettis autour de l'écran -->
+                    <g class="rag-sv-confetti">
+                        <circle class="rag-sv-conf rag-sv-conf-1" cx="76" cy="18" r="2.2" fill="#ff4d4d" />
+                        <rect class="rag-sv-conf rag-sv-conf-2" x="140" y="15" width="4" height="4" rx="1" fill="#fde047" transform="rotate(20 142 17)" />
+                        <circle class="rag-sv-conf rag-sv-conf-3" cx="109" cy="11" r="2" fill="#4ade80" />
+                        <rect class="rag-sv-conf rag-sv-conf-4" x="90" y="12" width="4" height="3.5" rx="1" fill="#38bdf8" transform="rotate(-18 92 14)" />
+                        <circle class="rag-sv-conf rag-sv-conf-5" cx="128" cy="12" r="2.2" fill="#ff4d4d" />
+                        <circle class="rag-sv-conf rag-sv-conf-6" cx="144" cy="34" r="2" fill="#4ade80" />
+                    </g>
+
+                    <!-- Torche sportive originale (sans anneaux olympiques) -->
+                    <g class="rag-sv-torch">
+                        <!-- Flamme -->
+                        <path class="rag-sv-flame" d="M167 16 C162 24, 162 32, 168 34 C174 32, 174 24, 167 16 Z" fill="#f97316" stroke="#fde047" stroke-width="1.2" />
+                        <path d="M167.5 22 C165 26, 165 31, 168 32 C171 31, 171 26, 167.5 22 Z" fill="#fde047" />
+                        <!-- Manche de la torche -->
+                        <polygon points="161,35 175,35 171,44 165,44" fill="#e2e8f0" stroke="#ffffff" stroke-width="1" />
+                        <polygon points="165,44 171,44 169.5,69 166.5,69" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" />
+                    </g>
+
+                    <!-- Code HTML, CSS, JS qui s'envole des mains du robot -->
+                    <g class="rag-sv-code-fx">
+                        <text class="rag-sv-code-1" x="45" y="45" fill="#ff4d4d" font-size="6.8" font-weight="900">HTML</text>
+                        <text class="rag-sv-code-2" x="55" y="34" fill="#38bdf8" font-size="6.8" font-weight="900">CSS</text>
+                        <text class="rag-sv-code-3" x="48" y="24" fill="#fde047" font-size="7" font-weight="900">JS</text>
+                    </g>
+
+                    <!-- Robot avec casquette de sport -->
+                    <g class="rag-sv-robot">
+                        <!-- Antenne -->
+                        <line x1="25" y1="31" x2="25" y2="24" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="25" cy="23" r="2.3" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                        <!-- Corps -->
+                        <rect x="14" y="57" width="22" height="19" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <!-- Tête -->
+                        <rect x="11" y="36" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="15" y="40" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="18.5" y="44" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <rect x="27.7" y="44" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <!-- Casquette de sport (originale, sans logo) -->
+                        <g class="rag-sv-cap">
+                            <path d="M12 37 C14 27, 36 27, 38 37 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                            <path d="M32 36 L44 37.5 Q42 40 33 38.5 Z" fill="#b91c1c" stroke="#ffffff" stroke-width="1" />
+                        </g>
+                        <!-- Grand écran porté à l'arrivée -->
+                        <g class="rag-sv-carried-screen">
+                            <rect x="31" y="39" width="30" height="21" rx="2.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" />
+                            <line x1="36" y1="46" x2="55" y2="46" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+                            <line x1="36" y1="51" x2="49" y2="51" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" />
+                        </g>
+                        <!-- Document tendu au clic sur Voir le rapport de stage -->
+                        <g class="rag-sv-doc">
+                            <rect x="36" y="48" width="16" height="20" rx="2.5" fill="#ffffff" stroke="#ff4d4d" stroke-width="1.5" />
+                            <line x1="39.5" y1="53.5" x2="48.5" y2="53.5" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round" />
+                            <line x1="39.5" y1="58" x2="48.5" y2="58" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                            <line x1="39.5" y1="62.5" x2="45.5" y2="62.5" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionSvStage = () => {
+            positionExpStage(svStageEl, svContent);
+        };
+
+        const stopStreamvisionLive = () => {
+            clearSvTimers();
+            isStreamvisionLive = false;
+            svPhase = 'role';
+            if (svStageEl) {
+                svStageEl.remove();
+                svStageEl = null;
+            }
+            ragFab.classList.remove('is-streamvision-live');
+            resetIdle();
+        };
+
+        const setSvBubble = (phase) => {
+            svPhase = phase;
+            if (!svStageEl) return;
+            const b = svStageEl.querySelector('.rag-sv-bubble');
+            if (b) b.textContent = getSvMsg(phase);
+        };
+
+        const startStreamvisionLive = (initialPhase = 'role') => {
+            if (isBlockedByOverlay()) return;
+            clearSvTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isStreamvisionLive = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-streamvision-live');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!svStageEl) {
+                svStageEl = document.createElement('div');
+                svStageEl.className = 'rag-sv-stage';
+                svStageEl.setAttribute('aria-hidden', 'true');
+                svStageEl.innerHTML = buildSvStageHtml();
+                document.body.appendChild(svStageEl);
+            }
+            positionSvStage();
+
+            if (isReducedMotion()) {
+                svStageEl.className = 'rag-sv-stage is-screen-hung is-screen-on is-celebrating'
+                    + (initialPhase === 'doc' ? ' is-handing-doc' : '')
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setCountdownDigit('3, 2, 1');
+                setSvBubble(initialPhase === 'doc' ? 'doc' : 'role');
+                return;
+            }
+
+            if (initialPhase === 'doc') {
+                svStageEl.className = 'rag-sv-stage is-screen-hung is-screen-on is-celebrating is-handing-doc'
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setCountdownDigit('1');
+                setSvBubble('doc');
+                return;
+            }
+
+            // Chorégraphie complète (6 bulles, ~2,5 s chacune) :
+            // 1. Arrive avec casquette de sport en portant un grand écran
+            svStageEl.className = 'rag-sv-stage is-entering is-carrying-screen' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setCountdownDigit('3');
+            setSvBubble('role');
+            void svStageEl.offsetWidth;
+
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl) return;
+                svStageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Accroche l'écran dans le hall d'hôtel
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                svStageEl.classList.remove('is-carrying-screen');
+                svStageEl.classList.add('is-screen-hung');
+                setSvBubble('dates');
+            }, 2500));
+
+            // 3. Affichage dynamique hôtel JO 2024
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                setSvBubble('signage');
+            }, 5000));
+
+            // 4. HTML, CSS, JS s'envolent et l'écran s'allume
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                svStageEl.classList.add('is-coding', 'is-screen-on');
+                setSvBubble('code');
+            }, 7500));
+
+            // 5. Compte à rebours animé 3, 2, 1
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                svStageEl.classList.remove('is-coding');
+                svStageEl.classList.add('is-counting');
+                setCountdownDigit('3');
+                setSvBubble('countdown');
+            }, 10000));
+
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                setCountdownDigit('2');
+            }, 10800));
+
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                setCountdownDigit('1');
+            }, 11600));
+
+            // 6. Confettis + torche sportive — la dernière bulle reste tant que la souris est sur la carte
+            svTimers.push(setTimeout(() => {
+                if (!svStageEl || !isStreamvisionLive) return;
+                svStageEl.classList.remove('is-counting');
+                svStageEl.classList.add('is-celebrating');
+                setCountdownDigit('GO!');
+                setSvBubble('games');
+            }, 12500));
+        };
+
+        svExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startStreamvisionLive('role');
+        });
+
+        svExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopStreamvisionLive();
+        });
+
+        svExpCard.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.doc-btn')) {
+                startStreamvisionLive('doc');
+                if (isTouchOrMobile()) {
+                    svMobileTimer = setTimeout(stopStreamvisionLive, 4200);
+                }
+                return;
+            }
+            if (!isTouchOrMobile()) return;
+            startStreamvisionLive('role');
+            svMobileTimer = setTimeout(stopStreamvisionLive, 15500);
+        }, { passive: true });
+
+        if (svReportBtn) {
+            svReportBtn.addEventListener('click', () => {
+                startStreamvisionLive('doc');
+                if (isTouchOrMobile()) {
+                    svMobileTimer = setTimeout(stopStreamvisionLive, 4200);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('scroll', positionSvStage, { passive: true });
+        window.addEventListener('resize', positionSvStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isStreamvisionLive || !svStageEl) return;
+            setSvBubble(svPhase);
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE ÉCOLE MATERNELLE — STAGE 3ÈME (#experience [data-exp-id="stage3eme"])
+    // ========================================================================
+    const s3ExpCard = document.querySelector('#experience .exp-item[data-exp-id="stage3eme"]');
+    if (s3ExpCard) {
+        const s3Content = s3ExpCard.querySelector('.timeline-content') || s3ExpCard;
+        let s3StageEl = null;
+        let s3Timers = [];
+        let s3MobileTimer = null;
+        let s3Phase = 'dring'; // 'dring' | 'school' | 'dates' | 'notes' | 'first'
+
+        const clearS3Timers = () => {
+            s3Timers.forEach((t) => clearTimeout(t));
+            s3Timers = [];
+            clearTimeout(s3MobileTimer);
+            s3MobileTimer = null;
+        };
+
+        const getS3Msg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'school') return en ? 'Steve did his observation internship at Paul Langevin preschool.' : "Steve a fait son stage d'observation à l'école maternelle Paul Langevin.";
+            if (phase === 'dates') return en ? 'It was in Drancy, in December 2017.' : "C'était à Drancy, en décembre 2017.";
+            if (phase === 'notes') return en ? "I'm observing and taking notes!" : "J'observe et je prends des notes !";
+            if (phase === 'first') return en ? 'His very first internship!' : 'Son tout premier stage !';
+            return en ? 'Ring! Back to 9th grade!' : 'Dring ! Retour en classe de 3ème !';
+        };
+
+        const buildS3StageHtml = () => `
+            <div class="rag-3eme-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-3eme-scene" aria-hidden="true">
+                <div class="rag-3eme-dring">${getLang() === 'en' ? 'ring!' : 'dring !'}</div>
+                <svg class="rag-3eme-svg" viewBox="0 0 186 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- École maternelle dessinée -->
+                    <g class="rag-3eme-school">
+                        <polygon points="94,30 132,12 170,30" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                        <rect x="99" y="30" width="66" height="47" rx="2" fill="#fef3c7" stroke="#ffffff" stroke-width="1.3" />
+                        <!-- Porte -->
+                        <rect x="125" y="54" width="14" height="23" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.1" />
+                        <circle cx="136" cy="66" r="1.3" fill="#fde047" />
+                        <!-- Fenêtres -->
+                        <rect x="106" y="38" width="12" height="12" rx="1.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.1" />
+                        <rect x="146" y="38" width="12" height="12" rx="1.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.1" />
+                        <!-- Cloche d'école -->
+                        <g class="rag-3eme-bell">
+                            <path d="M127 16 C127 10, 137 10, 137 16 L139 20 L125 20 Z" fill="#facc15" stroke="#ffffff" stroke-width="1" />
+                            <circle cx="132" cy="21" r="1.6" fill="#ca8a04" />
+                        </g>
+                    </g>
+
+                    <!-- Cubes de construction, crayons de couleur et dessin -->
+                    <g class="rag-3eme-toys">
+                        <!-- Cubes de construction -->
+                        <rect x="52" y="65" width="11" height="11" rx="1.8" fill="#ef4444" stroke="#ffffff" stroke-width="1" />
+                        <rect x="64" y="65" width="11" height="11" rx="1.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <rect x="58" y="54" width="11" height="11" rx="1.8" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                        <!-- Crayons de couleur -->
+                        <g transform="rotate(-18 79 66)">
+                            <rect x="77" y="56" width="4" height="16" rx="1" fill="#ec4899" stroke="#ffffff" stroke-width="0.9" />
+                            <polygon points="77,56 81,56 79,52" fill="#fde68a" />
+                        </g>
+                        <g transform="rotate(14 87 67)">
+                            <rect x="85" y="57" width="4" height="15" rx="1" fill="#22c55e" stroke="#ffffff" stroke-width="0.9" />
+                            <polygon points="85,57 89,57 87,53" fill="#fde68a" />
+                        </g>
+                        <!-- Dessin d'enfant -->
+                        <g class="rag-3eme-drawing" transform="rotate(-6 168 62)">
+                            <rect x="157" y="49" width="22" height="25" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+                            <circle cx="163" cy="55" r="2.6" fill="#facc15" />
+                            <path d="M161 68 L166 61 L171 68 Z" fill="#38bdf8" />
+                            <line x1="160" y1="70" x2="175" y2="70" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" />
+                        </g>
+                    </g>
+
+                    <!-- Robot avec petit cartable sur la tête -->
+                    <g class="rag-3eme-robot">
+                        <!-- Corps -->
+                        <rect x="14" y="57" width="22" height="19" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <!-- Tête -->
+                        <rect x="11" y="36" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="15" y="40" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="18.5" y="44" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <rect x="27.7" y="44" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <!-- Petit cartable sur la tête -->
+                        <g class="rag-3eme-backpack">
+                            <rect x="15" y="21" width="20" height="14" rx="3.5" fill="#f97316" stroke="#ffffff" stroke-width="1.3" />
+                            <path d="M15 26 L35 26 L33 30 L17 30 Z" fill="#ea580c" />
+                            <rect x="19" y="27" width="2.5" height="4" rx="0.8" fill="#fde047" />
+                            <rect x="28.5" y="27" width="2.5" height="4" rx="0.8" fill="#fde047" />
+                            <path d="M21 21 C21 17, 29 17, 29 21" stroke="#ffffff" stroke-width="1.4" fill="none" />
+                        </g>
+                        <!-- Petit carnet + loupe (prise de notes) -->
+                        <g class="rag-3eme-notes">
+                            <rect x="33" y="53" width="15" height="18" rx="2.2" fill="#fefce8" stroke="#ca8a04" stroke-width="1.3" />
+                            <line x1="36.5" y1="58" x2="44.5" y2="58" stroke="#64748b" stroke-width="1.3" stroke-linecap="round" />
+                            <line x1="36.5" y1="62.5" x2="44.5" y2="62.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round" />
+                            <line x1="36.5" y1="67" x2="42" y2="67" stroke="#64748b" stroke-width="1.3" stroke-linecap="round" />
+                            <!-- Loupe -->
+                            <circle cx="49" cy="49" r="5.5" fill="rgba(186, 230, 253, 0.3)" stroke="#ffffff" stroke-width="1.6" />
+                            <line x1="53" y1="53" x2="57.5" y2="57.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionS3Stage = () => {
+            positionExpStage(s3StageEl, s3Content);
+        };
+
+        const stopStage3emeVisit = () => {
+            clearS3Timers();
+            isStage3emeVisiting = false;
+            s3Phase = 'dring';
+            if (s3StageEl) {
+                s3StageEl.remove();
+                s3StageEl = null;
+            }
+            ragFab.classList.remove('is-stage3eme-visiting');
+            resetIdle();
+        };
+
+        const setS3Bubble = (phase) => {
+            s3Phase = phase;
+            if (!s3StageEl) return;
+            const b = s3StageEl.querySelector('.rag-3eme-bubble');
+            if (b) b.textContent = getS3Msg(phase);
+        };
+
+        const startStage3emeVisit = () => {
+            if (isBlockedByOverlay()) return;
+            clearS3Timers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isStage3emeVisiting = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-stage3eme-visiting');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!s3StageEl) {
+                s3StageEl = document.createElement('div');
+                s3StageEl.className = 'rag-3eme-stage';
+                s3StageEl.setAttribute('aria-hidden', 'true');
+                s3StageEl.innerHTML = buildS3StageHtml();
+                document.body.appendChild(s3StageEl);
+            }
+            positionS3Stage();
+
+            if (isReducedMotion()) {
+                s3StageEl.className = 'rag-3eme-stage is-toys-in is-taking-notes'
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setS3Bubble('dring');
+                return;
+            }
+
+            // Chorégraphie complète (5 bulles, ~2,5 s chacune) :
+            // 1. Cartable sur la tête + cloche sonne dring !
+            s3StageEl.className = 'rag-3eme-stage is-entering is-bell-ringing' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setS3Bubble('dring');
+            void s3StageEl.offsetWidth;
+
+            s3Timers.push(setTimeout(() => {
+                if (!s3StageEl) return;
+                s3StageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Cubes, crayons de couleur et dessin apparaissent
+            s3Timers.push(setTimeout(() => {
+                if (!s3StageEl || !isStage3emeVisiting) return;
+                s3StageEl.classList.remove('is-bell-ringing');
+                s3StageEl.classList.add('is-toys-in');
+                setS3Bubble('school');
+            }, 2500));
+
+            // 3. Drancy, décembre 2017
+            s3Timers.push(setTimeout(() => {
+                if (!s3StageEl || !isStage3emeVisiting) return;
+                setS3Bubble('dates');
+            }, 5000));
+
+            // 4. Sort petit carnet et loupe et prend des notes
+            s3Timers.push(setTimeout(() => {
+                if (!s3StageEl || !isStage3emeVisiting) return;
+                s3StageEl.classList.add('is-taking-notes');
+                setS3Bubble('notes');
+            }, 7500));
+
+            // 5. Son tout premier stage ! (reste affiché tant que la souris est sur la carte)
+            s3Timers.push(setTimeout(() => {
+                if (!s3StageEl || !isStage3emeVisiting) return;
+                s3StageEl.classList.add('is-done');
+                setS3Bubble('first');
+            }, 10000));
+        };
+
+        s3ExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startStage3emeVisit();
+        });
+
+        s3ExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopStage3emeVisit();
+        });
+
+        s3ExpCard.addEventListener('click', () => {
+            if (!isTouchOrMobile()) return;
+            startStage3emeVisit();
+            s3MobileTimer = setTimeout(stopStage3emeVisit, 13000);
+        }, { passive: true });
+
+        window.addEventListener('scroll', positionS3Stage, { passive: true });
+        window.addEventListener('resize', positionS3Stage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isStage3emeVisiting || !s3StageEl) return;
+            setS3Bubble(s3Phase);
+            const dringEl = s3StageEl.querySelector('.rag-3eme-dring');
+            if (dringEl) dringEl.textContent = getLang() === 'en' ? 'ring!' : 'dring !';
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE PROFESSEUR — CATÉCHISTE BÉNÉVOLE (#experience [data-exp-id="diocese"])
+    // ========================================================================
+    const dioExpCard = document.querySelector('#experience .exp-item[data-exp-id="diocese"]');
+    if (dioExpCard) {
+        const dioContent = dioExpCard.querySelector('.timeline-content') || dioExpCard;
+        let dioStageEl = null;
+        let dioTimers = [];
+        let dioMobileTimer = null;
+        let dioPhase = 'intro'; // 'intro' | 'since' | 'children' | 'coord' | 'events' | 'frat' | 'team'
+
+        const clearDioTimers = () => {
+            dioTimers.forEach((t) => clearTimeout(t));
+            dioTimers = [];
+            clearTimeout(dioMobileTimer);
+            dioMobileTimer = null;
+        };
+
+        const getDioMsg = (phase) => {
+            const en = getLang() === 'en';
+            if (phase === 'since') return en ? 'He has been committed to the Diocese of Saint-Denis since September 2024.' : 'Il est engagé au Diocèse de Saint-Denis depuis septembre 2024.';
+            if (phase === 'children') return en ? 'He leads and supervises activities for children.' : 'Il anime et encadre des activités pour les enfants.';
+            if (phase === 'coord') return en ? 'Since September 2025, he has been youth pastoral coordinator.' : 'Depuis septembre 2025, il est coordinateur pastoral des jeunes.';
+            if (phase === 'events') return en ? 'He organizes events with the diocese.' : 'Il organise des événements avec le diocèse.';
+            if (phase === 'frat') return en ? 'FRAT trips: Mont-Saint-Michel in 2025, Jambville in 2026!' : 'Sorties FRAT : Mont-Saint-Michel en 2025, Jambville en 2026 !';
+            if (phase === 'team') return en ? 'Pedagogy, leadership and team spirit!' : "Pédagogie, animation et esprit d'équipe !";
+            return en ? 'Class is in! Meet Steve, volunteer catechist for middle school chaplaincy.' : "En classe ! Voici Steve, catéchiste bénévole à l'aumônerie des collèges.";
+        };
+
+        const buildDioStageHtml = () => `
+            <div class="rag-dio-bubble" role="status" aria-live="polite"></div>
+            <div class="rag-dio-scene" aria-hidden="true">
+                <svg class="rag-dio-svg" viewBox="0 0 192 98" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Tableau vert avec craie "Bienvenue !" -->
+                    <g class="rag-dio-board">
+                        <rect x="64" y="10" width="84" height="44" rx="3" fill="#14532d" stroke="#92400e" stroke-width="2.6" />
+                        <text class="rag-dio-chalk" x="106" y="34" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">${getLang() === 'en' ? 'Welcome!' : 'Bienvenue !'}</text>
+                        <line x1="76" y1="42" x2="136" y2="42" stroke="#fde047" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+                    </g>
+
+                    <!-- Carte FRAT (Mont-Saint-Michel & Jambville) -->
+                    <g class="rag-dio-map">
+                        <rect x="122" y="12" width="62" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5" />
+                        <path d="M128 38 Q144 26 168 24" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="3 2" fill="none" />
+                        <circle cx="131" cy="37" r="2.6" fill="#ef4444" stroke="#ffffff" stroke-width="0.8" />
+                        <text x="132" y="47" fill="#78350f" font-size="5.6" font-weight="800">Mt-St-Michel</text>
+                        <circle cx="168" cy="24" r="2.6" fill="#0284c7" stroke="#ffffff" stroke-width="0.8" />
+                        <text x="155" y="20" fill="#0c4a6e" font-size="5.8" font-weight="800">Jambville</text>
+                    </g>
+
+                    <!-- Trois petits bureaux d'élèves + mains levées -->
+                    <g class="rag-dio-desks">
+                        <!-- Élève 1 -->
+                        <g class="rag-dio-student rag-dio-student-1">
+                            <circle cx="76" cy="63" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                            <line class="rag-dio-hand" x1="81" y1="64" x2="83" y2="54" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                            <rect x="67" y="69" width="18" height="10" rx="2" fill="#b45309" stroke="#fde68a" stroke-width="1" />
+                        </g>
+                        <!-- Élève 2 -->
+                        <g class="rag-dio-student rag-dio-student-2">
+                            <circle cx="106" cy="63" r="4" fill="#f472b6" stroke="#ffffff" stroke-width="1" />
+                            <line class="rag-dio-hand" x1="111" y1="64" x2="113" y2="54" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                            <rect x="97" y="69" width="18" height="10" rx="2" fill="#b45309" stroke="#fde68a" stroke-width="1" />
+                        </g>
+                        <!-- Élève 3 -->
+                        <g class="rag-dio-student rag-dio-student-3">
+                            <circle cx="136" cy="63" r="4" fill="#4ade80" stroke="#ffffff" stroke-width="1" />
+                            <line class="rag-dio-hand" x1="141" y1="64" x2="143" y2="54" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                            <rect x="127" y="69" width="18" height="10" rx="2" fill="#b45309" stroke="#fde68a" stroke-width="1" />
+                        </g>
+                    </g>
+
+                    <!-- Cloche + étoiles de récompense -->
+                    <g class="rag-dio-stars">
+                        <g class="rag-dio-bell">
+                            <path d="M167 60 C167 54, 177 54, 177 60 L179 65 L165 65 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.1" />
+                            <circle cx="172" cy="66.5" r="1.8" fill="#ca8a04" />
+                        </g>
+                        <text class="rag-dio-star rag-dio-star-1" x="72" y="16" fill="#fde047" font-size="11">★</text>
+                        <text class="rag-dio-star rag-dio-star-2" x="103" y="12" fill="#fde047" font-size="12">★</text>
+                        <text class="rag-dio-star rag-dio-star-3" x="150" y="16" fill="#fde047" font-size="11">★</text>
+                    </g>
+
+                    <!-- Robot professeur (lunettes rondes, cravate, grand livre sous la tête) -->
+                    <g class="rag-dio-robot">
+                        <!-- Antenne -->
+                        <line x1="27" y1="26" x2="27" y2="19" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="27" cy="18" r="2.3" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                        <!-- Grand livre sous la tête -->
+                        <g class="rag-dio-book">
+                            <path d="M10 53 L27 57 L44 53 L44 65 L27 69 L10 65 Z" fill="#16a34a" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                            <line x1="27" y1="57" x2="27" y2="69" stroke="#dcfce7" stroke-width="1.4" />
+                        </g>
+                        <!-- Corps + cravate -->
+                        <rect x="16" y="67" width="22" height="14" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                        <polygon points="27,67 24.5,71 27,79 29.5,71" fill="#ef4444" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round" />
+                        <!-- Tête -->
+                        <rect x="13" y="29" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="17" y="33" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="20.5" y="37" width="3.5" height="4.5" rx="1.6" fill="#38bdf8" />
+                        <rect x="30" y="37" width="3.5" height="4.5" rx="1.6" fill="#38bdf8" />
+                        <!-- Lunettes rondes -->
+                        <circle cx="22.2" cy="39.2" r="4.5" stroke="#fde047" stroke-width="1.5" fill="rgba(255,255,255,0.1)" />
+                        <circle cx="31.8" cy="39.2" r="4.5" stroke="#fde047" stroke-width="1.5" fill="rgba(255,255,255,0.1)" />
+                        <line x1="26.7" y1="39.2" x2="27.3" y2="39.2" stroke="#fde047" stroke-width="1.5" />
+                        <!-- Baguette de professeur -->
+                        <line class="rag-dio-pointer" x1="41" y1="62" x2="128" y2="37" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        const positionDioStage = () => {
+            positionExpStage(dioStageEl, dioContent);
+        };
+
+        const stopDioceseTeach = () => {
+            clearDioTimers();
+            isDioceseTeaching = false;
+            dioPhase = 'intro';
+            if (dioStageEl) {
+                dioStageEl.remove();
+                dioStageEl = null;
+            }
+            ragFab.classList.remove('is-diocese-teaching');
+            resetIdle();
+        };
+
+        const setDioBubble = (phase) => {
+            dioPhase = phase;
+            if (!dioStageEl) return;
+            const b = dioStageEl.querySelector('.rag-dio-bubble');
+            if (b) b.textContent = getDioMsg(phase);
+        };
+
+        const startDioceseTeach = () => {
+            if (isBlockedByOverlay()) return;
+            clearDioTimers();
+            isSleeping = false;
+            isSocialVisiting = false;
+            isAboutVisiting = false;
+            isSkating = false;
+            isDioceseTeaching = true;
+            ragFab.classList.remove('is-sleeping', 'is-yawning', 'is-social-visiting', 'is-about-visiting', 'is-skating');
+            ragFab.classList.add('is-diocese-teaching');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!dioStageEl) {
+                dioStageEl = document.createElement('div');
+                dioStageEl.className = 'rag-dio-stage';
+                dioStageEl.setAttribute('aria-hidden', 'true');
+                dioStageEl.innerHTML = buildDioStageHtml();
+                document.body.appendChild(dioStageEl);
+            }
+            positionDioStage();
+
+            if (isReducedMotion()) {
+                dioStageEl.className = 'rag-dio-stage is-board-on is-desks-on is-map-on is-stars-on'
+                    + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+                setDioBubble('intro');
+                return;
+            }
+
+            // Chorégraphie complète (7 bulles, ~2,5 s chacune) :
+            // 1. Arrivée avec lunettes rondes, cravate et grand livre sous la tête
+            dioStageEl.className = 'rag-dio-stage is-entering' + (isTouchOrMobile() ? ' is-mobile-compact' : '');
+            setDioBubble('intro');
+            void dioStageEl.offsetWidth;
+
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl) return;
+                dioStageEl.classList.remove('is-entering');
+            }, 60));
+
+            // 2. Tableau apparaît + écrit "Bienvenue !" à la craie
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                dioStageEl.classList.add('is-board-on');
+                setDioBubble('since');
+            }, 2500));
+
+            // 3. Trois petits bureaux d'élèves + mains levées
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                dioStageEl.classList.add('is-desks-on');
+                setDioBubble('children');
+            }, 5000));
+
+            // 4. Coordinateur pastoral depuis septembre 2025
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                setDioBubble('coord');
+            }, 7500));
+
+            // 5. Organise des événements avec le diocèse
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                setDioBubble('events');
+            }, 10000));
+
+            // 6. Baguette + carte Mont-Saint-Michel & Jambville
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                dioStageEl.classList.add('is-map-on');
+                setDioBubble('frat');
+            }, 12500));
+
+            // 7. Cloche sonne + étoiles récompensent la classe (reste tant que la souris est sur la carte)
+            dioTimers.push(setTimeout(() => {
+                if (!dioStageEl || !isDioceseTeaching) return;
+                dioStageEl.classList.add('is-stars-on');
+                setDioBubble('team');
+            }, 15000));
+        };
+
+        dioExpCard.addEventListener('mouseenter', () => {
+            if (isTouchOrMobile()) return;
+            startDioceseTeach();
+        });
+
+        dioExpCard.addEventListener('mouseleave', () => {
+            if (isTouchOrMobile()) return;
+            stopDioceseTeach();
+        });
+
+        dioExpCard.addEventListener('click', () => {
+            if (!isTouchOrMobile()) return;
+            startDioceseTeach();
+            dioMobileTimer = setTimeout(stopDioceseTeach, 18000);
+        }, { passive: true });
+
+        window.addEventListener('scroll', positionDioStage, { passive: true });
+        window.addEventListener('resize', positionDioStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isDioceseTeaching || !dioStageEl) return;
+            setDioBubble(dioPhase);
+            const chalk = dioStageEl.querySelector('.rag-dio-chalk');
+            if (chalk) chalk.textContent = getLang() === 'en' ? 'Welcome!' : 'Bienvenue !';
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE FORMATIONS SCOLAIRES (#formations .formation-item)
+    // ========================================================================
+    const formationCards = document.querySelectorAll('#formations .formation-item[data-formation-id]');
+    if (formationCards.length) {
+        const formViewport = document.querySelector('#formations .formations-viewport');
+        const formTrack = document.querySelector('#formations .formations-track');
+        let formStageEl = null;
+        let activeFormCard = null;
+        let activeFormKey = null;
+        let formLeaveTimer = null;
+        let formMobileTimer = null;
+        let formPosRaf = null;
+
+        const clearFormTimers = () => {
+            clearTimeout(formLeaveTimer);
+            formLeaveTimer = null;
+            clearTimeout(formMobileTimer);
+            formMobileTimer = null;
+            if (formPosRaf) {
+                cancelAnimationFrame(formPosRaf);
+                formPosRaf = null;
+            }
+        };
+
+        const getFormationPhrase = (key) => {
+            const cardsObj = window.RAG_GUIDE_CARDS;
+            if (!cardsObj) return '';
+            const lang = getLang() === 'en' ? 'en' : 'fr';
+            const dict = cardsObj[lang] || cardsObj.fr;
+            if (dict && dict[key] && dict[key].text) return dict[key].text;
+            if (cardsObj.fr && cardsObj.fr[key] && cardsObj.fr[key].text) return cardsObj.fr[key].text;
+            return '';
+        };
+
+        const buildFormStageHtml = () => `
+            <div class="rag-form-scene" aria-hidden="true">
+                <svg class="rag-form-svg" viewBox="0 0 104 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Robot de base -->
+                    <g class="rag-form-robot">
+                        <line x1="30" y1="28" x2="30" y2="21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="30" cy="20" r="2.3" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <rect x="19" y="54" width="22" height="17" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <rect x="16" y="32" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="20" y="36" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="23.5" y="40" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <rect x="32.7" y="40" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                    </g>
+
+                    <!-- Brevet : cartable et crayon -->
+                    <g class="rag-form-fx rag-form-fx-brevet">
+                        <rect x="50" y="48" width="20" height="16" rx="3" fill="#f97316" stroke="#ffffff" stroke-width="1.3" />
+                        <path d="M50 53 L70 53 L68 57 L52 57 Z" fill="#ea580c" />
+                        <rect x="55" y="54" width="2.2" height="3.5" fill="#fde047" />
+                        <rect x="62.8" y="54" width="2.2" height="3.5" fill="#fde047" />
+                        <g class="rag-form-pencil">
+                            <rect x="74" y="36" width="5" height="22" rx="1" fill="#facc15" stroke="#ffffff" stroke-width="1" />
+                            <polygon points="74,36 79,36 76.5,30" fill="#fde68a" />
+                        </g>
+                    </g>
+
+                    <!-- Baccalauréat STI2D : petit engrenage et ampoule -->
+                    <g class="rag-form-fx rag-form-fx-bac">
+                        <g class="rag-form-gear">
+                            <circle cx="74" cy="48" r="8" stroke="#38bdf8" stroke-width="3" stroke-dasharray="3.4 2.2" />
+                            <circle cx="74" cy="48" r="3" fill="#ffffff" />
+                        </g>
+                        <g class="rag-form-bulb">
+                            <path d="M56 32 C51 32, 48 36, 48 40 C48 43, 50 45, 52 47 L52.5 50 L59.5 50 L60 47 C62 45, 64 43, 64 40 C64 36, 61 32, 56 32 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.2" />
+                            <rect x="53" y="51" width="6" height="3" rx="1" fill="#94a3b8" />
+                        </g>
+                    </g>
+
+                    <!-- BTS Systèmes Numériques : circuit électronique et fer à souder -->
+                    <g class="rag-form-fx rag-form-fx-bts">
+                        <rect x="52" y="38" width="28" height="24" rx="3" fill="#14532d" stroke="#4ade80" stroke-width="1.3" />
+                        <path d="M56 44 L64 44 L64 50 L74 50 M56 56 L66 56 L70 52" stroke="#4ade80" stroke-width="1.4" stroke-linecap="round" fill="none" />
+                        <circle cx="64" cy="44" r="1.8" fill="#fde047" />
+                        <circle cx="74" cy="50" r="1.8" fill="#38bdf8" />
+                        <line x1="72" y1="30" x2="88" y2="18" stroke="#ff4d4d" stroke-width="3.6" stroke-linecap="round" />
+                        <line x1="65" y1="36" x2="73" y2="29" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+                        <circle class="rag-form-spark" cx="63" cy="38" r="2.6" fill="#fde047" />
+                    </g>
+
+                    <!-- Licence : microcontrôleur qui clignote -->
+                    <g class="rag-form-fx rag-form-fx-licence">
+                        <rect x="54" y="36" width="26" height="26" rx="3.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                        <line x1="50" y1="42" x2="54" y2="42" stroke="#94a3b8" stroke-width="1.6" />
+                        <line x1="50" y1="49" x2="54" y2="49" stroke="#94a3b8" stroke-width="1.6" />
+                        <line x1="50" y1="56" x2="54" y2="56" stroke="#94a3b8" stroke-width="1.6" />
+                        <line x1="80" y1="42" x2="84" y2="42" stroke="#94a3b8" stroke-width="1.6" />
+                        <line x1="80" y1="49" x2="84" y2="49" stroke="#94a3b8" stroke-width="1.6" />
+                        <line x1="80" y1="56" x2="84" y2="56" stroke="#94a3b8" stroke-width="1.6" />
+                        <circle class="rag-form-led-1" cx="62" cy="45" r="2.6" fill="#4ade80" />
+                        <circle class="rag-form-led-2" cx="72" cy="53" r="2.6" fill="#ff4d4d" />
+                    </g>
+
+                    <!-- Master 1 : serveur et flux de données -->
+                    <g class="rag-form-fx rag-form-fx-master1">
+                        <rect x="54" y="32" width="26" height="34" rx="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.3" />
+                        <rect x="58" y="37" width="18" height="5" rx="1.2" fill="#090d16" />
+                        <rect x="58" y="46" width="18" height="5" rx="1.2" fill="#090d16" />
+                        <rect x="58" y="55" width="18" height="5" rx="1.2" fill="#090d16" />
+                        <circle cx="61" cy="39.5" r="1.4" fill="#4ade80" />
+                        <circle cx="61" cy="48.5" r="1.4" fill="#38bdf8" />
+                        <circle cx="61" cy="57.5" r="1.4" fill="#fde047" />
+                        <circle class="rag-form-data-1" cx="86" cy="56" r="2.3" fill="#38bdf8" />
+                        <circle class="rag-form-data-2" cx="86" cy="44" r="2.3" fill="#fde047" />
+                    </g>
+
+                    <!-- Master 2 : réseau de neurones et toque de diplômé -->
+                    <g class="rag-form-fx rag-form-fx-master2">
+                        <polygon points="30,17 48,24 30,31 12,24" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                        <line x1="44" y1="25" x2="44" y2="34" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" />
+                        <circle cx="44" cy="35" r="1.8" fill="#fde047" />
+                        <g class="rag-form-neural">
+                            <line x1="54" y1="36" x2="72" y2="28" stroke="#38bdf8" stroke-width="1.3" />
+                            <line x1="72" y1="28" x2="86" y2="40" stroke="#38bdf8" stroke-width="1.3" />
+                            <line x1="54" y1="36" x2="68" y2="52" stroke="#fde047" stroke-width="1.3" />
+                            <line x1="68" y1="52" x2="86" y2="40" stroke="#fde047" stroke-width="1.3" />
+                            <circle cx="54" cy="36" r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />
+                            <circle cx="72" cy="28" r="3" fill="#fde047" stroke="#ffffff" stroke-width="0.9" />
+                            <circle cx="86" cy="40" r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />
+                            <circle cx="68" cy="52" r="2.8" fill="#ffffff" stroke="#38bdf8" stroke-width="0.9" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+            <div class="rag-form-bubble" role="status" aria-live="polite"></div>
+        `;
+
+        const positionFormStage = () => {
+            if (!formStageEl || !activeFormCard) return;
+            const compact = isTouchOrMobile();
+            formStageEl.classList.toggle('is-mobile-compact', compact);
+
+            const rowEl = formViewport || formTrack || activeFormCard.parentElement;
+            const rowRect = rowEl ? rowEl.getBoundingClientRect() : activeFormCard.getBoundingClientRect();
+            const nav = document.getElementById('navbar');
+            const minTop = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
+
+            const stageW = formStageEl.offsetWidth || (compact ? 290 : 360);
+            const stageH = formStageEl.offsetHeight || (compact ? 120 : 142);
+
+            const centerX = compact
+                ? activeFormCard.getBoundingClientRect().left + activeFormCard.getBoundingClientRect().width / 2
+                : rowRect.left + rowRect.width / 2;
+            const left = Math.max(10, Math.min(window.innerWidth - stageW - 10, centerX - stageW / 2));
+
+            const bottomRef = compact
+                ? activeFormCard.getBoundingClientRect().bottom
+                : rowRect.bottom;
+            const top = Math.max(minTop, Math.min(window.innerHeight - stageH - 10, bottomRef + 8));
+
+            formStageEl.style.left = `${left.toFixed(1)}px`;
+            formStageEl.style.top = `${top.toFixed(1)}px`;
+        };
+
+        const stopFormationVisit = () => {
+            clearFormTimers();
+            isFormationVisiting = false;
+            activeFormCard = null;
+            activeFormKey = null;
+            if (formStageEl) {
+                formStageEl.remove();
+                formStageEl = null;
+            }
+            ragFab.classList.remove('is-formation-visiting');
+            resetIdle();
+        };
+
+        const updateFormationStage = (card) => {
+            if (!card || isBlockedByOverlay()) return;
+            const key = card.dataset.formationId;
+            if (!key) return;
+            clearFormTimers();
+            settleFormIntro();
+
+            isSleeping = false;
+            isFormationVisiting = true;
+            activeFormCard = card;
+            activeFormKey = key;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            ragFab.classList.add('is-formation-visiting');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!formStageEl) {
+                formStageEl = document.createElement('div');
+                formStageEl.className = 'rag-form-stage';
+                formStageEl.setAttribute('aria-hidden', 'true');
+                formStageEl.innerHTML = buildFormStageHtml();
+                document.body.appendChild(formStageEl);
+            }
+            formStageEl.setAttribute('data-diploma', key);
+            const b = formStageEl.querySelector('.rag-form-bubble');
+            if (b) b.textContent = getFormationPhrase(key);
+
+            positionFormStage();
+            formPosRaf = requestAnimationFrame(() => {
+                formPosRaf = null;
+                positionFormStage();
+            });
+        };
+
+        formationCards.forEach((card) => {
+            card.addEventListener('mouseenter', () => {
+                if (isTouchOrMobile()) return;
+                updateFormationStage(card);
+            });
+
+            card.addEventListener('mouseleave', () => {
+                if (isTouchOrMobile()) return;
+                clearTimeout(formLeaveTimer);
+                formLeaveTimer = setTimeout(() => {
+                    stopFormationVisit();
+                }, 90);
+            });
+
+            card.addEventListener('click', () => {
+                if (!isTouchOrMobile()) return;
+                updateFormationStage(card);
+                formMobileTimer = setTimeout(stopFormationVisit, 4500);
+            }, { passive: true });
+        });
+
+        window.addEventListener('scroll', positionFormStage, { passive: true });
+        window.addEventListener('resize', positionFormStage, { passive: true });
+        if (formViewport) {
+            formViewport.addEventListener('scroll', positionFormStage, { passive: true });
+        }
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isFormationVisiting || !formStageEl || !activeFormKey) return;
+            const b = formStageEl.querySelector('.rag-form-bubble');
+            if (b) b.textContent = getFormationPhrase(activeFormKey);
+            positionFormStage();
+        });
+    }
+
+    // ========================================================================
+    // ROBOT GUIDE COMPÉTENCES (#skills .skill-category-v2)
+    // ========================================================================
+    const skillsSectionEl = document.getElementById('skills');
+    if (skillsSectionEl) {
+        let skillStageEl = null;
+        let activeSkillCard = null;
+        let skillLeaveTimer = null;
+        let skillMobileTimer = null;
+        let skillPosRaf = null;
+
+        const clearSkillTimers = () => {
+            clearTimeout(skillLeaveTimer);
+            skillLeaveTimer = null;
+            clearTimeout(skillMobileTimer);
+            skillMobileTimer = null;
+            if (skillPosRaf) {
+                cancelAnimationFrame(skillPosRaf);
+                skillPosRaf = null;
+            }
+        };
+
+        const getSkillInfo = (card) => {
+            const en = getLang() === 'en';
+            const h3 = card.querySelector('h3');
+            const tKey = h3 ? (h3.getAttribute('data-translate') || '') : '';
+            const rawTitle = h3 ? h3.textContent.trim() : '';
+            const norm = rawTitle.toLowerCase();
+
+            if (tKey === 'skills-cat-dataviz' || norm.includes('visualisation') || norm.includes('data viz')) {
+                return { fx: 'dataviz', msg: en ? 'Steve makes data speak!' : 'Steve fait parler les données !' };
+            }
+            if (tKey === 'skills-cat-web' || norm.includes('développement web') || norm.includes('web dev')) {
+                return { fx: 'web', msg: en ? 'From HTML to React and FastAPI!' : 'Du HTML à React et FastAPI !' };
+            }
+            if (tKey === 'skills-cat-app' || norm.includes("développement d'application") || norm.includes('app dev')) {
+                return { fx: 'app', msg: en ? 'Applications with Kotlin, Swift or QML.' : 'Des applications avec Kotlin, Swift ou QML.' };
+            }
+            if (tKey === 'skills-cat-ai' || norm.includes('intelligence artificielle') || norm.includes('artificial intelligence')) {
+                return { fx: 'ai', msg: en ? 'Machine Learning and Deep Learning, my playground!' : 'Machine Learning et Deep Learning, mon terrain !' };
+            }
+            if (tKey === 'skills-cat-project' || norm.includes('gestion de projet') || norm.includes('project management')) {
+                return { fx: 'project', msg: en ? 'Organized with GANTT and JIRA.' : 'Organisé avec GANTT et JIRA.' };
+            }
+            if (tKey === 'skills-cat-db' || norm.includes('bases de données') || norm.includes('databases')) {
+                return { fx: 'db', msg: en ? 'SQL, MySQL, SQLite: everything is neatly organized!' : 'SQL, MySQL, SQLite : tout est bien rangé !' };
+            }
+
+            const items = Array.from(card.querySelectorAll('.skill-item-name, .skill-tag, .skill-pill, li'))
+                .map((el) => el.textContent.trim())
+                .filter(Boolean)
+                .slice(0, 3);
+            const summary = items.length ? `${rawTitle} : ${items.join(', ')}.` : rawTitle;
+            return { fx: 'other', msg: summary };
+        };
+
+        const buildSkillStageHtml = () => `
+            <div class="rag-skill-scene" aria-hidden="true">
+                <svg class="rag-skill-svg" viewBox="0 0 104 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Robot -->
+                    <g class="rag-skill-robot">
+                        <line x1="28" y1="27" x2="28" y2="20" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="28" cy="19" r="2.3" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <rect x="17" y="53" width="22" height="17" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <rect x="14" y="31" width="28" height="21" rx="7" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                        <rect x="18" y="35" width="20" height="12" rx="4" fill="#090d16" />
+                        <rect x="21.5" y="39" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                        <rect x="30.7" y="39" width="3.8" height="5" rx="1.8" fill="#38bdf8" />
+                    </g>
+
+                    <!-- Visualisation de données : graphiques qui montent -->
+                    <g class="rag-skill-fx rag-skill-fx-dataviz">
+                        <line x1="48" y1="62" x2="88" y2="62" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+                        <rect class="rag-skill-bar-1" x="52" y="44" width="7" height="18" rx="1.5" fill="#38bdf8" />
+                        <rect class="rag-skill-bar-2" x="63" y="34" width="7" height="28" rx="1.5" fill="#fde047" />
+                        <rect class="rag-skill-bar-3" x="74" y="24" width="7" height="38" rx="1.5" fill="#4ade80" />
+                    </g>
+
+                    <!-- Développement Web : fenêtre de navigateur -->
+                    <g class="rag-skill-fx rag-skill-fx-web">
+                        <rect x="48" y="28" width="42" height="34" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <circle cx="54" cy="33" r="1.5" fill="#ff4d4d" />
+                        <circle cx="59" cy="33" r="1.5" fill="#fde047" />
+                        <circle cx="64" cy="33" r="1.5" fill="#4ade80" />
+                        <text class="rag-skill-pulse" x="69" y="51" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="900">&lt;/&gt;</text>
+                    </g>
+
+                    <!-- Développement d'application : téléphone -->
+                    <g class="rag-skill-fx rag-skill-fx-app">
+                        <rect x="56" y="22" width="24" height="42" rx="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                        <rect x="59" y="27" width="18" height="31" rx="2" fill="#090d16" />
+                        <rect class="rag-skill-pulse" x="62" y="31" width="12" height="9" rx="2" fill="#4ade80" />
+                        <line x1="62" y1="45" x2="74" y2="45" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+                        <line x1="62" y1="50" x2="71" y2="50" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Intelligence Artificielle : réseau de neurones -->
+                    <g class="rag-skill-fx rag-skill-fx-ai rag-skill-glow">
+                        <line x1="52" y1="34" x2="70" y2="24" stroke="#38bdf8" stroke-width="1.4" />
+                        <line x1="70" y1="24" x2="88" y2="38" stroke="#38bdf8" stroke-width="1.4" />
+                        <line x1="52" y1="34" x2="66" y2="54" stroke="#fde047" stroke-width="1.4" />
+                        <line x1="66" y1="54" x2="88" y2="38" stroke="#fde047" stroke-width="1.4" />
+                        <circle cx="52" cy="34" r="3.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <circle cx="70" cy="24" r="3.4" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                        <circle cx="88" cy="38" r="3.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <circle cx="66" cy="54" r="3.2" fill="#ffffff" stroke="#38bdf8" stroke-width="1" />
+                    </g>
+
+                    <!-- Gestion de projet : tableau de tâches -->
+                    <g class="rag-skill-fx rag-skill-fx-project">
+                        <rect x="48" y="26" width="42" height="36" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                        <path d="M54 36 L57 39 L62 33" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <line x1="66" y1="36" x2="83" y2="36" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                        <path d="M54 46 L57 49 L62 43" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <line x1="66" y1="46" x2="80" y2="46" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                        <line x1="54" y1="55" x2="76" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Bases de données : cylindres lumineux -->
+                    <g class="rag-skill-fx rag-skill-fx-db rag-skill-glow">
+                        <ellipse cx="69" cy="31" rx="14" ry="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.3" />
+                        <path d="M55 31 L55 57 Q69 63 83 57 L83 31" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                        <path d="M55 40 Q69 45 83 40" stroke="#38bdf8" stroke-width="1.2" fill="none" />
+                        <path d="M55 49 Q69 54 83 49" stroke="#38bdf8" stroke-width="1.2" fill="none" />
+                    </g>
+
+                    <!-- Autres cartes : puce/outil tech -->
+                    <g class="rag-skill-fx rag-skill-fx-other rag-skill-pulse">
+                        <rect x="54" y="30" width="28" height="28" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+                        <circle cx="68" cy="44" r="5" fill="#fde047" />
+                        <line x1="68" y1="25" x2="68" y2="30" stroke="#ffffff" stroke-width="1.6" />
+                        <line x1="68" y1="58" x2="68" y2="63" stroke="#ffffff" stroke-width="1.6" />
+                        <line x1="49" y1="44" x2="54" y2="44" stroke="#ffffff" stroke-width="1.6" />
+                        <line x1="82" y1="44" x2="87" y2="44" stroke="#ffffff" stroke-width="1.6" />
+                    </g>
+                </svg>
+            </div>
+            <div class="rag-skill-bubble" role="status" aria-live="polite"></div>
+        `;
+
+        const positionSkillStage = () => {
+            if (!skillStageEl || !activeSkillCard) return;
+            const compact = isTouchOrMobile();
+            skillStageEl.classList.toggle('is-mobile-compact', compact);
+            const cardRect = activeSkillCard.getBoundingClientRect();
+            const nav = document.getElementById('navbar');
+            const minTop = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
+            const stageW = Math.min(window.innerWidth - 20, compact ? 290 : 370);
+            const stageH = skillStageEl.offsetHeight || (compact ? 68 : 88);
+            const left = Math.max(10, Math.min(window.innerWidth - stageW - 10, cardRect.left + cardRect.width / 2 - stageW / 2));
+            const top = Math.max(minTop, Math.min(window.innerHeight - stageH - 10, cardRect.bottom + 8));
+
+            skillStageEl.style.width = `${stageW.toFixed(1)}px`;
+            skillStageEl.style.left = `${left.toFixed(1)}px`;
+            skillStageEl.style.top = `${top.toFixed(1)}px`;
+        };
+
+        const stopSkillVisit = () => {
+            clearSkillTimers();
+            isSkillVisiting = false;
+            activeSkillCard = null;
+            if (skillStageEl) {
+                skillStageEl.remove();
+                skillStageEl = null;
+            }
+            ragFab.classList.remove('is-skill-visiting');
+            resetIdle();
+        };
+
+        const visitSkillCard = (card) => {
+            if (!card || isBlockedByOverlay()) return;
+            clearSkillTimers();
+            isSleeping = false;
+            isSkillVisiting = true;
+            activeSkillCard = card;
+            ragFab.classList.remove('is-sleeping', 'is-yawning');
+            ragFab.classList.add('is-skill-visiting');
+            clearTimeout(idleSleepTimer);
+            clearTimeout(contactNextTimer);
+            clearTimeout(dwellTimer);
+            hideBubble();
+
+            if (!skillStageEl) {
+                skillStageEl = document.createElement('div');
+                skillStageEl.className = 'rag-skill-stage';
+                skillStageEl.setAttribute('aria-hidden', 'true');
+                skillStageEl.innerHTML = buildSkillStageHtml();
+                document.body.appendChild(skillStageEl);
+            }
+
+            const info = getSkillInfo(card);
+            skillStageEl.setAttribute('data-skill-fx', info.fx);
+            const b = skillStageEl.querySelector('.rag-skill-bubble');
+            if (b) b.textContent = info.msg;
+
+            positionSkillStage();
+            skillPosRaf = requestAnimationFrame(() => {
+                skillPosRaf = null;
+                positionSkillStage();
+            });
+        };
+
+        skillsSectionEl.addEventListener('mouseover', (e) => {
+            if (isTouchOrMobile()) return;
+            const card = e.target && e.target.closest ? e.target.closest('.skill-category-v2') : null;
+            if (!card) return;
+            if (card === activeSkillCard) {
+                clearTimeout(skillLeaveTimer);
+                return;
+            }
+            visitSkillCard(card);
+        });
+
+        skillsSectionEl.addEventListener('mouseout', (e) => {
+            if (isTouchOrMobile()) return;
+            const card = e.target && e.target.closest ? e.target.closest('.skill-category-v2') : null;
+            if (!card) return;
+            const nextCard = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.skill-category-v2') : null;
+            if (nextCard === card) return;
+            clearTimeout(skillLeaveTimer);
+            skillLeaveTimer = setTimeout(() => {
+                stopSkillVisit();
+            }, 90);
+        });
+
+        skillsSectionEl.addEventListener('click', (e) => {
+            if (!isTouchOrMobile()) return;
+            const card = e.target && e.target.closest ? e.target.closest('.skill-category-v2') : null;
+            if (!card) return;
+            visitSkillCard(card);
+            skillMobileTimer = setTimeout(stopSkillVisit, 4500);
+        }, { passive: true });
+
+        window.addEventListener('scroll', positionSkillStage, { passive: true });
+        window.addEventListener('resize', positionSkillStage, { passive: true });
+        window.addEventListener('portfolio-lang-changed', () => {
+            if (!isSkillVisiting || !skillStageEl || !activeSkillCard) return;
+            const info = getSkillInfo(activeSkillCard);
+            skillStageEl.setAttribute('data-skill-fx', info.fx);
+            const b = skillStageEl.querySelector('.rag-skill-bubble');
+            if (b) b.textContent = info.msg;
+            positionSkillStage();
+        });
+    }
 }
 
 
@@ -13992,16 +16303,12 @@ function initRagRobotGuide() {
     };
     splash.addEventListener('mousemove', onMouseMove, { passive: true });
 
-    // Sommeil avec Zzz après 10 s d'inactivité sur le splash
-    let splashIdleTimer = null;
+    // Sommeil unifié via le minuteur global (10 s d'inactivité)
     const resetSplashIdle = () => {
         companion.classList.remove('is-sleeping');
-        clearTimeout(splashIdleTimer);
-        splashIdleTimer = setTimeout(() => {
-            if (!splash.classList.contains('hide')) {
-                companion.classList.add('is-sleeping');
-            }
-        }, 10000);
+        if (typeof window.__resetPortfolioIdle === 'function') {
+            window.__resetPortfolioIdle();
+        }
     };
     ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach((evt) => {
         splash.addEventListener(evt, resetSplashIdle, { passive: true });
@@ -15196,7 +17503,6 @@ function initRagRobotGuide() {
     // Au clic sur Entrer, il s'approche vers le visiteur en fusée avec "Youuuhouuu, c'est parti !"
     enterBtn.addEventListener('click', () => {
         stopEnterPrepSmoke();
-        clearTimeout(splashIdleTimer);
         clearInterval(splashHintTimer);
         const goMsg = isEn() ? "Woohoo, let's go!" : "Youuuhouuu, c'est parti !";
         if (bubble) {

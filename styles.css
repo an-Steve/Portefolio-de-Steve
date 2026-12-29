@@ -4356,7 +4356,7 @@ li[data-translate^="exp-thales-task"]::before {
 ******************************/
 
 #formations {
-    padding: 4.5rem 1.5rem 5.5rem;
+    padding: 4.5rem 1.5rem 160px;
     position: relative;
     z-index: 1;
     background: transparent;
@@ -5095,7 +5095,7 @@ li[data-translate^="exp-thales-task"]::before {
    ============================================ */
 @media (max-width: 767px) {
     #formations {
-        padding: 3rem 1rem 4rem;
+        padding: 3rem 1rem 150px;
     }
 
     .formations-nav-btn {
@@ -8219,7 +8219,9 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
 .skills-grid-v2 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    column-gap: 24px;
+    row-gap: 130px;
+    padding-bottom: 130px;
     align-items: stretch;
 }
 
@@ -8474,6 +8476,8 @@ body.dark-theme #projectsMiniGrid .personal-local-run p {
 
     .skills-grid-v2 {
         grid-template-columns: minmax(0, 1fr);
+        row-gap: 105px;
+        padding-bottom: 105px;
     }
 
     .skill-category-v2 {
@@ -14162,7 +14166,7 @@ body.a11y-reduced-motion .radar-skill-bar-fill {
     grid-template-columns: 144px minmax(0, 1fr);
     align-items: start;
     gap: 0;
-    margin-bottom: 28px;
+    margin-bottom: 180px;
     padding-left: 0;
 }
 
@@ -14401,7 +14405,11 @@ body.a11y-reduced-motion .radar-skill-bar-fill {
     #experience .exp-item {
         grid-template-columns: 1fr;
         padding-left: 38px;
-        margin-bottom: 22px;
+        margin-bottom: 120px;
+    }
+
+    #experience .exp-item:last-child {
+        margin-bottom: 0;
     }
 
     .exp-node-gutter {
@@ -20690,10 +20698,17 @@ body.dark-theme #ragAgentFab {
     display: block;
 }
 
-#ragAgentFab.is-sleeping .rag-prop--nightcap,
 #ragAgentFab.is-sleeping .rag-prop--zzz,
 #ragAgentFab.is-sleeping .rag-robot-closed-eyes {
     display: block;
+}
+
+#ragAgentFab.is-sleeping .rag-prop:not(.rag-prop--zzz) {
+    display: none !important;
+}
+
+#ragAgentFab.is-sleeping .rag-robot-svg {
+    animation: ragSleepHeadTilt 3.2s ease-in-out infinite;
 }
 
 #ragAgentFab.is-sleeping .rag-robot-eye,
@@ -20750,6 +20765,11 @@ body.dark-theme #ragAgentFab {
     25% { transform: translate(-2.5px, 0px) scale(0.92); opacity: 1; }
     55% { transform: translate(3px, -5px) scale(1.12); opacity: 0.95; }
     100% { transform: translate(-1.5px, -11px) scale(1.3); opacity: 0; }
+}
+
+@keyframes ragSleepHeadTilt {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(-6deg) translateY(1.5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -22442,18 +22462,28 @@ body.a11y-reduced-motion .rag-loupe-popcorn {
 .rag-skills-tools {
     display: none;
     position: absolute;
-    left: -6px;
-    top: -4px;
-    width: 72px;
-    height: 56px;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    width: 76px;
+    height: 62px;
     pointer-events: none !important;
     background: transparent !important;
-    z-index: 5;
+    z-index: 6;
 }
 
-#ragAgentFab.is-skills-workshop:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo) .rag-skills-tools {
+#ragAgentFab.is-skills-workshop:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo):not(.is-skill-visiting) .rag-skills-tools {
     display: block;
     animation: ragSkillsToolsPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+#ragAgentFab.is-skills-workshop .rag-exp-business,
+#ragAgentFab.is-skills-workshop .rag-form-student-cap,
+#ragAgentFab.is-skills-workshop .rag-form-student-kit,
+#ragAgentFab.is-skills-workshop .rag-interests-fx,
+#ragAgentFab.is-skills-workshop .rag-contact-mail,
+#ragAgentFab.is-skills-workshop .rag-projects-idea {
+    display: none !important;
 }
 
 .rag-skills-tools-svg,
@@ -22462,58 +22492,41 @@ body.a11y-reduced-motion .rag-loupe-popcorn {
     background: transparent !important;
 }
 
-body.dark-theme .rag-tool-accent,
-body.dark-theme .rag-tool-accent-stroke {
-    stroke: #38bdf8;
+.rag-toolbox-icon-1 {
+    animation: ragToolboxFloat 1.9s ease-in-out infinite;
 }
 
-.rag-tool-gear {
-    transform-origin: 15px 18px;
-    animation: ragToolGearSpin 3.4s linear infinite;
+.rag-toolbox-icon-2 {
+    transform-origin: 58px 18px;
+    animation: ragToolboxFloat 2.1s ease-in-out 0.35s infinite;
 }
 
-.rag-tool-wrench {
-    transform-origin: 54px 37px;
-    animation: ragToolWrenchTurn 1.6s ease-in-out infinite;
-}
-
-.rag-tool-screwdriver {
-    transform-origin: 14px 42px;
-    animation: ragToolDriverTwist 1.4s ease-in-out infinite;
+.rag-toolbox-icon-3 {
+    animation: ragToolboxFloat 1.7s ease-in-out 0.7s infinite;
 }
 
 @keyframes ragSkillsToolsPop {
-    0% { transform: scale(0.4); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+    0% { transform: translateX(-50%) scale(0.4); opacity: 0; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
 }
 
-@keyframes ragToolGearSpin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-@keyframes ragToolWrenchTurn {
-    0%, 100% { transform: rotate(-10deg); }
-    50% { transform: rotate(16deg); }
-}
-
-@keyframes ragToolDriverTwist {
-    0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-    50% { transform: translate(3px, -3px) rotate(10deg); }
+@keyframes ragToolboxFloat {
+    0%, 100% { transform: translateY(3px); opacity: 0.75; }
+    50% { transform: translateY(-4px); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rag-tool-gear,
-    .rag-tool-wrench,
-    .rag-tool-screwdriver,
+    .rag-toolbox-icon-1,
+    .rag-toolbox-icon-2,
+    .rag-toolbox-icon-3,
     #ragAgentFab.is-skills-workshop .rag-skills-tools {
         animation: none !important;
     }
 }
 
-body.a11y-reduced-motion .rag-tool-gear,
-body.a11y-reduced-motion .rag-tool-wrench,
-body.a11y-reduced-motion .rag-tool-screwdriver,
+body.a11y-reduced-motion .rag-toolbox-icon-1,
+body.a11y-reduced-motion .rag-toolbox-icon-2,
+body.a11y-reduced-motion .rag-toolbox-icon-3,
 body.a11y-reduced-motion #ragAgentFab.is-skills-workshop .rag-skills-tools {
     animation: none !important;
 }
@@ -22593,16 +22606,16 @@ body.a11y-reduced-motion #ragAgentFab.is-cert-startle {
 
 
 /* ============================================================
-   TENUE PRO DU ROBOT (CHEMISE, CRAVATE, GROSSE VALISE) (#experience)
+   TENUE PRO DU ROBOT (CHEMISE, CRAVATE, MALLETTE) (#experience)
    ============================================================ */
 .rag-exp-business {
     display: none;
     position: absolute;
     left: 50%;
-    bottom: -12px;
+    bottom: -16px;
     transform: translateX(-50%);
-    width: 56px;
-    height: 34px;
+    width: 64px;
+    height: 42px;
     pointer-events: none !important;
     background: transparent !important;
     z-index: 6;
@@ -22611,6 +22624,16 @@ body.a11y-reduced-motion #ragAgentFab.is-cert-startle {
 #ragAgentFab.is-exp-business:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo) .rag-exp-business {
     display: block;
     animation: ragExpPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+#ragAgentFab.is-exp-business .rag-formations-laptop,
+#ragAgentFab.is-exp-business .rag-skills-tools,
+#ragAgentFab.is-exp-business .rag-interests-fx,
+#ragAgentFab.is-exp-business .rag-contact-mail,
+#ragAgentFab.is-exp-business .rag-projects-idea,
+#ragAgentFab.is-exp-business .rag-exp-thales-fx,
+#ragAgentFab.is-exp-business .rag-exp-capgemini-fx {
+    display: none !important;
 }
 
 .rag-exp-business-svg,
@@ -22623,8 +22646,50 @@ body.dark-theme .rag-exp-tie {
     fill: #38bdf8;
 }
 
+.rag-exp-shirt-tie {
+    opacity: 1;
+    transition: opacity 0.25s ease;
+}
+
+#ragAgentFab.is-packing-open .rag-exp-shirt-tie {
+    opacity: 0;
+}
+
+.rag-exp-suitcase-lid {
+    transform-origin: 27px 30px;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#ragAgentFab.is-packing-open .rag-exp-suitcase-lid {
+    transform: rotate(-48deg);
+}
+
+.rag-exp-pack-item {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.75);
+}
+
+#ragAgentFab.is-packing-open.is-drop-1 .rag-exp-pack-1,
+#ragAgentFab.is-packing-open.is-drop-2 .rag-exp-pack-2,
+#ragAgentFab.is-packing-open.is-drop-3 .rag-exp-pack-3,
+#ragAgentFab.is-packing-open.is-drop-4 .rag-exp-pack-4 {
+    animation: ragExpItemDrop 0.42s ease-in forwards;
+}
+
+.rag-exp-clac {
+    opacity: 0;
+    transform-origin: 68px 26px;
+}
+
+#ragAgentFab.is-packing-clac .rag-exp-clac {
+    animation: ragExpClacPop 0.65s ease-out forwards;
+}
+
 .rag-exp-suitcase {
-    transform-origin: 10px 32px;
+    transform-origin: 43px 26px;
+}
+
+#ragAgentFab.is-exp-business:not(.is-packing-open) .rag-exp-suitcase {
     animation: ragExpSuitcaseBob 1.8s ease-in-out infinite;
 }
 
@@ -22633,28 +22698,47 @@ body.dark-theme .rag-exp-tie {
     100% { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
 }
 
+@keyframes ragExpItemDrop {
+    0% { opacity: 0; transform: translateY(-16px) scale(0.75); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(18px) scale(0.6); }
+}
+
+@keyframes ragExpClacPop {
+    0% { opacity: 0; transform: scale(0.6); }
+    30% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(1) translateY(-6px); }
+}
+
 @keyframes ragExpSuitcaseBob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-3px) rotate(-4deg); }
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-2px) rotate(3deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .rag-exp-suitcase,
+    .rag-exp-pack-item,
+    .rag-exp-clac,
     #ragAgentFab.is-exp-business .rag-exp-business {
         animation: none !important;
+        transition: none !important;
     }
 }
 
 body.a11y-reduced-motion .rag-exp-suitcase,
+body.a11y-reduced-motion .rag-exp-pack-item,
+body.a11y-reduced-motion .rag-exp-clac,
 body.a11y-reduced-motion #ragAgentFab.is-exp-business .rag-exp-business {
     animation: none !important;
+    transition: none !important;
 }
 
 
 /* ============================================================
    ACCESSOIRES PAR SECTION : FORMATIONS, INTÉRÊTS, CONTACT
    ============================================================ */
-.rag-formations-laptop,
+.rag-form-student-cap,
+.rag-form-student-kit,
 .rag-interests-fx,
 .rag-contact-mail {
     display: none;
@@ -22664,8 +22748,10 @@ body.a11y-reduced-motion #ragAgentFab.is-exp-business .rag-exp-business {
     z-index: 6;
 }
 
-.rag-formations-laptop svg,
-.rag-formations-laptop svg *,
+.rag-form-student-cap svg,
+.rag-form-student-cap svg *,
+.rag-form-student-kit svg,
+.rag-form-student-kit svg *,
 .rag-interests-fx svg,
 .rag-interests-fx svg *,
 .rag-contact-mail svg,
@@ -22674,35 +22760,134 @@ body.a11y-reduced-motion #ragAgentFab.is-exp-business .rag-exp-business {
     background: transparent !important;
 }
 
-/* 1. Formations : lunettes + petit ordinateur portable */
-.rag-formations-laptop {
+/* 1. Formations : toque qui rebondit, cartable qui s'ouvre, yeux pétillants & livre ouvert */
+.rag-form-student-cap {
     left: 50%;
-    bottom: -11px;
+    top: -15px;
     transform: translateX(-50%);
-    width: 44px;
-    height: 25px;
+    width: 42px;
+    height: 24px;
+    z-index: 8;
 }
 
-#ragAgentFab.is-formations-study:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo) .rag-prop--glasses {
-    display: block !important;
-    opacity: 1 !important;
+.rag-form-student-kit {
+    left: 50%;
+    bottom: -16px;
+    transform: translateX(-50%);
+    width: 64px;
+    height: 36px;
 }
 
-#ragAgentFab.is-formations-study:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo) .rag-formations-laptop {
+#ragAgentFab.is-formations-study:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo):not(.is-formation-visiting) .rag-form-student-cap {
     display: block;
-    animation: ragExpPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation: ragFormCapBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-body.dark-theme .rag-laptop-code:first-of-type {
-    stroke: #38bdf8;
+#ragAgentFab.is-formations-study:not(.is-sleeping):not(.is-reading-cv):not(.is-footer-docked):not(.is-social-visiting):not(.is-loupe-main):not(.is-loupe-github):not(.is-loupe-demo):not(.is-formation-visiting) .rag-form-student-kit {
+    display: block;
 }
 
-.rag-laptop-hand-l {
-    animation: ragLaptopType 0.36s ease-in-out infinite alternate;
+#ragAgentFab.is-formations-study .rag-exp-business,
+#ragAgentFab.is-formations-study .rag-skills-tools,
+#ragAgentFab.is-formations-study .rag-interests-fx,
+#ragAgentFab.is-formations-study .rag-contact-mail,
+#ragAgentFab.is-formations-study .rag-projects-idea,
+#ragAgentFab.is-formations-study .rag-prop--glasses {
+    display: none !important;
 }
 
-.rag-laptop-hand-r {
-    animation: ragLaptopType 0.36s ease-in-out 0.18s infinite alternate;
+#ragAgentFab.is-formations-study.is-form-sparkle .rag-robot-eye {
+    animation: ragFormEyeSparkle 0.45s ease-in-out infinite alternate;
+}
+
+.rag-form-student-satchel,
+.rag-form-pop-items,
+.rag-form-open-book {
+    display: none;
+}
+
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-student-satchel,
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-pop-items {
+    display: block;
+}
+
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-satchel-flap {
+    transform-origin: 38px 18px;
+    animation: ragFormSatchelOpen 0.45s ease-out forwards;
+}
+
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-pop-book {
+    animation: ragFormItemPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-pop-pencil {
+    animation: ragFormItemPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+}
+
+#ragAgentFab.is-formations-study.is-form-satchel-open .rag-form-pop-diploma {
+    animation: ragFormItemPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both;
+}
+
+#ragAgentFab.is-formations-study:not(.is-form-satchel-open) .rag-form-open-book {
+    display: block;
+}
+
+.rag-form-book-page {
+    transform-origin: 38px 25px;
+    animation: ragFormPageTurn 3.8s ease-in-out infinite;
+}
+
+@keyframes ragFormCapBounce {
+    0% { transform: translateX(-50%) translateY(-22px) scale(0.7); opacity: 0; }
+    65% { transform: translateX(-50%) translateY(3px) scale(1.06); opacity: 1; }
+    85% { transform: translateX(-50%) translateY(-3px) scale(0.98); }
+    100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes ragFormEyeSparkle {
+    0% { fill: #ffffff; transform: scale(1); }
+    100% { fill: #fde047; transform: scale(1.18); filter: drop-shadow(0 0 4px #fde047); }
+}
+
+@keyframes ragFormSatchelOpen {
+    0% { transform: scaleY(1); }
+    100% { transform: scaleY(-0.55); }
+}
+
+@keyframes ragFormItemPop {
+    0% { opacity: 0; transform: translateY(14px) scale(0.4); }
+    70% { opacity: 1; transform: translateY(-3px) scale(1.06); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ragFormPageTurn {
+    0%, 72%, 100% { transform: scaleX(1); opacity: 0.9; }
+    84% { transform: scaleX(-1); opacity: 1; }
+    92% { transform: scaleX(1); opacity: 0.95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-form-student-cap,
+    .rag-form-book-page,
+    .rag-form-satchel-flap,
+    .rag-form-pop-book,
+    .rag-form-pop-pencil,
+    .rag-form-pop-diploma,
+    #ragAgentFab.is-formations-study.is-form-sparkle .rag-robot-eye {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-form-student-cap,
+body.a11y-reduced-motion .rag-form-book-page,
+body.a11y-reduced-motion .rag-form-satchel-flap,
+body.a11y-reduced-motion .rag-form-pop-book,
+body.a11y-reduced-motion .rag-form-pop-pencil,
+body.a11y-reduced-motion .rag-form-pop-diploma,
+body.a11y-reduced-motion #ragAgentFab.is-formations-study.is-form-sparkle .rag-robot-eye {
+    animation: none !important;
+    transition: none !important;
 }
 
 /* 2. Centres d'intérêt : casque + manette + notes */
@@ -23790,11 +23975,15 @@ body.a11y-reduced-motion .ai-help-big-robot.is-help-fullscreen .ai-help-big-robo
 
 .rag-skate-rider {
     position: fixed;
+    left: 0;
+    top: 0;
     width: 70px;
-    height: 76px;
+    height: 70px;
     z-index: 100001;
     transform-origin: center bottom;
-    will-change: left, top, transform;
+    will-change: transform;
+    transition: none !important;
+    animation: none !important;
 }
 
 @media (max-width: 768px) {
@@ -25201,6 +25390,1751 @@ body.a11y-reduced-motion .rag-wh-stage *,
 body.a11y-reduced-motion .rag-wh-forklift,
 body.a11y-reduced-motion .rag-wh-fork-group,
 body.a11y-reduced-motion .rag-wh-box {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE NAVAL & IA — CARTE THALES
+   ============================================================ */
+.rag-agent-fab.is-thales-sailing {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-thales-stage,
+.rag-thales-stage * {
+    pointer-events: none !important;
+}
+
+.rag-thales-stage {
+    position: fixed;
+    width: 210px;
+    height: 108px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-thales-stage.is-mobile-compact {
+    width: 158px;
+    height: 84px;
+}
+
+.rag-thales-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 235px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-thales-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-thales-stage.is-mobile-compact .rag-thales-bubble {
+    max-width: 190px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-thales-scene,
+.rag-thales-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-thales-vessel {
+    transform-origin: 90px 72px;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-thales-stage.is-entering .rag-thales-vessel {
+    transform: translateX(-28px);
+}
+
+.rag-thales-stage.is-sailing .rag-thales-vessel {
+    animation: ragThalesShipPitch 2.4s ease-in-out infinite;
+}
+
+.rag-thales-wave-back {
+    animation: ragThalesWaveSlide 2.8s ease-in-out infinite alternate;
+}
+
+.rag-thales-wave-front {
+    animation: ragThalesWaveSlide 2.1s ease-in-out infinite alternate-reverse;
+}
+
+/* Radar */
+.rag-thales-radar-sweep {
+    transform-origin: 138px 46px;
+    opacity: 0.35;
+}
+
+.rag-thales-stage.is-radar-scanning .rag-thales-radar-sweep {
+    opacity: 1;
+    animation: ragThalesRadarSpin 1.3s linear infinite;
+}
+
+.rag-thales-blip {
+    opacity: 0;
+}
+
+.rag-thales-stage.is-radar-scanning .rag-thales-blip-1 {
+    animation: ragThalesBlipBlink 1.1s ease-in-out infinite;
+}
+
+.rag-thales-stage.is-radar-scanning .rag-thales-blip-2 {
+    animation: ragThalesBlipBlink 1.1s ease-in-out 0.35s infinite;
+}
+
+.rag-thales-stage.is-radar-scanning .rag-thales-blip-3 {
+    animation: ragThalesBlipBlink 1.1s ease-in-out 0.7s infinite;
+}
+
+/* Ordinateur portable, </> et réseau de neurones */
+.rag-thales-laptop {
+    opacity: 0;
+    transform-origin: 103px 66px;
+    transform: scaleY(0.25);
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-laptop {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-hand-l {
+    animation: ragThalesTypeHand 0.22s ease-in-out infinite alternate;
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-hand-r {
+    animation: ragThalesTypeHand 0.22s ease-in-out 0.11s infinite alternate;
+}
+
+.rag-thales-code-fx {
+    opacity: 0;
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-code-fx {
+    opacity: 1;
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-code-1 {
+    animation: ragThalesCodeFloat 1.4s ease-out infinite;
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-code-2 {
+    animation: ragThalesCodeFloat 1.4s ease-out 0.55s infinite;
+}
+
+.rag-thales-neural {
+    opacity: 0;
+    transform-origin: 80px 20px;
+    transform: scale(0.7);
+    transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-thales-stage.is-ai-coding .rag-thales-neural {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Ondes radio depuis l'antenne */
+.rag-thales-wave-arc {
+    opacity: 0;
+}
+
+.rag-thales-stage.is-transmitting .rag-thales-wave-1 {
+    animation: ragThalesRadioPulse 0.95s ease-out infinite;
+}
+
+.rag-thales-stage.is-transmitting .rag-thales-wave-2 {
+    animation: ragThalesRadioPulse 0.95s ease-out 0.22s infinite;
+}
+
+.rag-thales-stage.is-transmitting .rag-thales-wave-3 {
+    animation: ragThalesRadioPulse 0.95s ease-out 0.44s infinite;
+}
+
+/* Salut militaire au clic sur Voir le rapport de stage */
+.rag-thales-salute-arm {
+    opacity: 0;
+    transform-origin: 90px 57px;
+    transform: rotate(22deg);
+    transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-thales-stage.is-saluting .rag-thales-salute-arm {
+    opacity: 1;
+    transform: rotate(0deg);
+}
+
+@keyframes ragThalesShipPitch {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50% { transform: translateY(-2.5px) rotate(2.5deg); }
+}
+
+@keyframes ragThalesWaveSlide {
+    0% { transform: translateX(-4px); }
+    100% { transform: translateX(4px); }
+}
+
+@keyframes ragThalesRadarSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes ragThalesBlipBlink {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes ragThalesTypeHand {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-2px); }
+}
+
+@keyframes ragThalesCodeFloat {
+    0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-16px) scale(1.05); }
+}
+
+@keyframes ragThalesRadioPulse {
+    0% { opacity: 0.95; transform: translateY(2px) scale(0.85); }
+    100% { opacity: 0; transform: translateY(-7px) scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-thales-stage,
+    .rag-thales-stage *,
+    .rag-thales-vessel,
+    .rag-thales-laptop,
+    .rag-thales-neural,
+    .rag-thales-salute-arm {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .rag-thales-stage.is-radar-scanning .rag-thales-blip {
+        opacity: 1 !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-thales-stage,
+body.a11y-reduced-motion .rag-thales-stage *,
+body.a11y-reduced-motion .rag-thales-vessel,
+body.a11y-reduced-motion .rag-thales-laptop,
+body.a11y-reduced-motion .rag-thales-neural,
+body.a11y-reduced-motion .rag-thales-salute-arm {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.a11y-reduced-motion .rag-thales-stage.is-radar-scanning .rag-thales-blip {
+    opacity: 1 !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE USINE D'AUTOMATISATION — CARTE CAPGEMINI
+   ============================================================ */
+.rag-agent-fab.is-capgemini-working {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-cap-stage,
+.rag-cap-stage * {
+    pointer-events: none !important;
+}
+
+.rag-cap-stage {
+    position: fixed;
+    width: 214px;
+    height: 108px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-cap-stage.is-mobile-compact {
+    width: 160px;
+    height: 84px;
+}
+
+.rag-cap-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 240px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-cap-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-cap-stage.is-mobile-compact .rag-cap-bubble {
+    max-width: 192px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-cap-scene,
+.rag-cap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-cap-robot {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-cap-stage.is-entering .rag-cap-robot {
+    transform: translateX(-24px);
+}
+
+/* Tapis roulant & feuilles en désordre */
+.rag-cap-conveyor {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-cap-stage.is-conveyor-in .rag-cap-conveyor {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-belt-dash {
+    animation: ragCapBeltMove 0.65s linear infinite;
+}
+
+.rag-cap-stage.is-idle-running .rag-cap-belt-dash {
+    animation-duration: 1.35s;
+}
+
+.rag-cap-sheet {
+    transition: transform 0.75s ease-in, opacity 0.55s ease-in;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-sheet-1 {
+    transform: translateX(48px) rotate(0deg) scale(0.75);
+    opacity: 0;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-sheet-2 {
+    transform: translateX(34px) rotate(0deg) scale(0.75);
+    opacity: 0;
+    transition-delay: 0.14s;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-sheet-3 {
+    transform: translateX(22px) rotate(0deg) scale(0.75);
+    opacity: 0;
+    transition-delay: 0.28s;
+}
+
+/* Télécommande + gros bouton */
+.rag-cap-big-btn {
+    transform-origin: 37.5px 67.5px;
+    transition: transform 0.14s ease;
+}
+
+.rag-cap-stage.is-pressing .rag-cap-big-btn {
+    transform: scale(0.78);
+    fill: #fde047;
+}
+
+/* Machine, engrenages et flux */
+.rag-cap-gear-1 {
+    transform-origin: 114px 69px;
+}
+
+.rag-cap-gear-2 {
+    transform-origin: 126.5px 70px;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-gear-1 {
+    animation: ragCapGearSpin 1.1s linear infinite;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-gear-2 {
+    animation: ragCapGearSpinReverse 0.9s linear infinite;
+}
+
+.rag-cap-stage.is-idle-running .rag-cap-gear-1 {
+    animation-duration: 2.5s;
+}
+
+.rag-cap-stage.is-idle-running .rag-cap-gear-2 {
+    animation-duration: 2.1s;
+}
+
+.rag-cap-flow-dot {
+    opacity: 0;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-flow-dot-1 {
+    animation: ragCapFlowPulse 0.85s ease-in-out infinite;
+}
+
+.rag-cap-stage.is-machine-running .rag-cap-flow-dot-2 {
+    animation: ragCapFlowPulse 0.85s ease-in-out 0.42s infinite;
+}
+
+/* Base de données lumineuse + coche verte */
+.rag-cap-db {
+    opacity: 0.55;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.rag-cap-stage.is-db-ready .rag-cap-db {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+}
+
+.rag-cap-check {
+    opacity: 0;
+    transform-origin: 174px 49px;
+    transform: scale(0.4);
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-cap-stage.is-db-ready .rag-cap-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Barres de graphique */
+.rag-cap-bar {
+    transform-origin: center 43px;
+    transform: scaleY(0);
+    opacity: 0;
+    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+}
+
+.rag-cap-stage.is-chart-up .rag-cap-bar {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.rag-cap-stage.is-chart-up .rag-cap-bar-2 { transition-delay: 0.08s; }
+.rag-cap-stage.is-chart-up .rag-cap-bar-3 { transition-delay: 0.16s; }
+.rag-cap-stage.is-chart-up .rag-cap-bar-4 { transition-delay: 0.24s; }
+
+/* Document tendu au clic */
+.rag-cap-doc {
+    opacity: 0;
+    transform: translate(-6px, 4px) scale(0.8);
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-cap-stage.is-handing-doc .rag-cap-remote {
+    opacity: 0;
+}
+
+.rag-cap-stage.is-handing-doc .rag-cap-doc {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+@keyframes ragCapBeltMove {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -16; }
+}
+
+@keyframes ragCapGearSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes ragCapGearSpinReverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes ragCapFlowPulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-cap-stage,
+    .rag-cap-stage *,
+    .rag-cap-robot,
+    .rag-cap-conveyor,
+    .rag-cap-sheet,
+    .rag-cap-bar,
+    .rag-cap-check,
+    .rag-cap-doc {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .rag-cap-stage.is-machine-running .rag-cap-sheet {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.a11y-reduced-motion .rag-cap-stage,
+body.a11y-reduced-motion .rag-cap-stage *,
+body.a11y-reduced-motion .rag-cap-robot,
+body.a11y-reduced-motion .rag-cap-conveyor,
+body.a11y-reduced-motion .rag-cap-sheet,
+body.a11y-reduced-motion .rag-cap-bar,
+body.a11y-reduced-motion .rag-cap-check,
+body.a11y-reduced-motion .rag-cap-doc {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.a11y-reduced-motion .rag-cap-stage.is-machine-running .rag-cap-sheet {
+    opacity: 1;
+    transform: none;
+}
+
+/* ============================================================
+   ROBOT GUIDE DÉVELOPPEUR WEB & MOBILE — CARTE TIQTEC
+   ============================================================ */
+.rag-agent-fab.is-tiqtec-coding {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-tiq-stage,
+.rag-tiq-stage * {
+    pointer-events: none !important;
+}
+
+.rag-tiq-stage {
+    position: fixed;
+    width: 214px;
+    height: 108px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-tiq-stage.is-mobile-compact {
+    width: 160px;
+    height: 84px;
+}
+
+.rag-tiq-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 245px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-tiq-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-tiq-stage.is-mobile-compact .rag-tiq-bubble {
+    max-width: 192px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-tiq-scene,
+.rag-tiq-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-tiq-robot {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-tiq-stage.is-entering .rag-tiq-robot {
+    transform: translateX(-24px);
+}
+
+.rag-tiq-stage.is-typing .rag-tiq-hand-l {
+    animation: ragTiqTypeHand 0.22s ease-in-out infinite alternate;
+}
+
+.rag-tiq-stage.is-typing .rag-tiq-hand-r {
+    animation: ragTiqTypeHand 0.22s ease-in-out 0.11s infinite alternate;
+}
+
+/* Page web qui se construit bloc par bloc */
+.rag-tiq-webpage {
+    opacity: 0.35;
+    transition: opacity 0.3s ease;
+}
+
+.rag-tiq-stage.is-web-building .rag-tiq-webpage {
+    opacity: 1;
+}
+
+.rag-tiq-web-block {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-tiq-stage.is-web-building .rag-tiq-web-header {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.05s;
+}
+
+.rag-tiq-stage.is-web-building .rag-tiq-web-img {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.45s;
+}
+
+.rag-tiq-stage.is-web-building .rag-tiq-web-btns {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.85s;
+}
+
+/* Téléphone Android + application */
+.rag-tiq-phone {
+    opacity: 0;
+    transform: translateY(10px) scale(0.88);
+    transform-origin: 132px 42px;
+    transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-tiq-stage.is-phone-on .rag-tiq-phone {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.rag-tiq-app {
+    opacity: 0;
+    transform: scale(0.75);
+    transform-origin: 132px 42px;
+    transition: opacity 0.3s ease 0.25s, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+}
+
+.rag-tiq-stage.is-phone-on .rag-tiq-app {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Base de données + flux + coches vertes Tests OK */
+.rag-tiq-db {
+    opacity: 0.45;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.rag-tiq-stage.is-db-on .rag-tiq-db {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+}
+
+.rag-tiq-data-flow {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.rag-tiq-stage.is-db-on .rag-tiq-data-flow {
+    opacity: 1;
+}
+
+.rag-tiq-stage.is-db-on .rag-tiq-data-dot-1 {
+    animation: ragTiqDataPulse 1s ease-in-out infinite;
+}
+
+.rag-tiq-stage.is-db-on .rag-tiq-data-dot-2 {
+    animation: ragTiqDataPulse 1s ease-in-out 0.45s infinite;
+}
+
+.rag-tiq-tests {
+    opacity: 0;
+    transform-origin: 164px 31px;
+    transform: scale(0.6);
+    transition: opacity 0.28s ease 0.35s, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s;
+}
+
+.rag-tiq-stage.is-tests-ok .rag-tiq-tests {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Document tendu au clic */
+.rag-tiq-doc {
+    opacity: 0;
+    transform: translate(-6px, 4px) scale(0.8);
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-tiq-stage.is-handing-doc .rag-tiq-laptop {
+    opacity: 0.25;
+}
+
+.rag-tiq-stage.is-handing-doc .rag-tiq-doc {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+@keyframes ragTiqTypeHand {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-2px); }
+}
+
+@keyframes ragTiqDataPulse {
+    0%, 100% { opacity: 0.3; transform: translateX(-4px) scale(0.85); }
+    50% { opacity: 1; transform: translateX(8px) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-tiq-stage,
+    .rag-tiq-stage *,
+    .rag-tiq-robot,
+    .rag-tiq-web-block,
+    .rag-tiq-phone,
+    .rag-tiq-app,
+    .rag-tiq-tests,
+    .rag-tiq-doc {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-tiq-stage,
+body.a11y-reduced-motion .rag-tiq-stage *,
+body.a11y-reduced-motion .rag-tiq-robot,
+body.a11y-reduced-motion .rag-tiq-web-block,
+body.a11y-reduced-motion .rag-tiq-phone,
+body.a11y-reduced-motion .rag-tiq-app,
+body.a11y-reduced-motion .rag-tiq-tests,
+body.a11y-reduced-motion .rag-tiq-doc {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE AFFICHAGE DYNAMIQUE JO 2024 — CARTE STREAMVISION
+   ============================================================ */
+.rag-agent-fab.is-streamvision-live {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-sv-stage,
+.rag-sv-stage * {
+    pointer-events: none !important;
+}
+
+.rag-sv-stage {
+    position: fixed;
+    width: 214px;
+    height: 108px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-sv-stage.is-mobile-compact {
+    width: 160px;
+    height: 84px;
+}
+
+.rag-sv-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 245px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-sv-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-sv-stage.is-mobile-compact .rag-sv-bubble {
+    max-width: 192px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-sv-scene,
+.rag-sv-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-sv-robot {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-sv-stage.is-entering .rag-sv-robot {
+    transform: translateX(-24px);
+}
+
+/* Grand écran porté puis accroché au hall d'hôtel */
+.rag-sv-carried-screen {
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.rag-sv-stage.is-carrying-screen .rag-sv-carried-screen {
+    opacity: 1;
+}
+
+.rag-sv-wall-screen {
+    opacity: 0;
+    transform-origin: 109px 38px;
+    transform: scale(0.85);
+    transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-sv-stage.is-screen-hung .rag-sv-wall-screen {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.rag-sv-screen-ui {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.rag-sv-stage.is-screen-on .rag-sv-screen-glow {
+    opacity: 0.55;
+}
+
+.rag-sv-stage.is-screen-on .rag-sv-screen-ui {
+    opacity: 1;
+}
+
+.rag-sv-stage.is-counting .rag-sv-count-text {
+    animation: ragSvCountPulse 0.8s ease-in-out infinite;
+    transform-origin: 109px 42px;
+}
+
+/* Code HTML, CSS, JS qui s'envole */
+.rag-sv-code-fx {
+    opacity: 0;
+}
+
+.rag-sv-stage.is-coding .rag-sv-code-fx {
+    opacity: 1;
+}
+
+.rag-sv-stage.is-coding .rag-sv-code-1 {
+    animation: ragSvCodeFly 1.35s ease-out infinite;
+}
+
+.rag-sv-stage.is-coding .rag-sv-code-2 {
+    animation: ragSvCodeFly 1.35s ease-out 0.35s infinite;
+}
+
+.rag-sv-stage.is-coding .rag-sv-code-3 {
+    animation: ragSvCodeFly 1.35s ease-out 0.7s infinite;
+}
+
+/* Confettis & torche sportive */
+.rag-sv-confetti {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.rag-sv-stage.is-celebrating .rag-sv-confetti {
+    opacity: 1;
+}
+
+.rag-sv-stage.is-celebrating .rag-sv-conf-1 { animation: ragSvConfPop 1.2s ease-in-out infinite alternate; }
+.rag-sv-stage.is-celebrating .rag-sv-conf-2 { animation: ragSvConfPop 1.1s ease-in-out 0.2s infinite alternate; }
+.rag-sv-stage.is-celebrating .rag-sv-conf-3 { animation: ragSvConfPop 1.3s ease-in-out 0.35s infinite alternate; }
+.rag-sv-stage.is-celebrating .rag-sv-conf-4 { animation: ragSvConfPop 1.15s ease-in-out 0.15s infinite alternate; }
+.rag-sv-stage.is-celebrating .rag-sv-conf-5 { animation: ragSvConfPop 1.25s ease-in-out 0.4s infinite alternate; }
+.rag-sv-stage.is-celebrating .rag-sv-conf-6 { animation: ragSvConfPop 1.05s ease-in-out 0.25s infinite alternate; }
+
+.rag-sv-torch {
+    opacity: 0;
+    transform-origin: 168px 69px;
+    transform: translateY(8px) scale(0.75);
+    transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-sv-stage.is-celebrating .rag-sv-torch {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.rag-sv-stage.is-celebrating .rag-sv-flame {
+    transform-origin: 168px 34px;
+    animation: ragSvFlameFlicker 0.35s ease-in-out infinite alternate;
+}
+
+/* Document tendu au clic */
+.rag-sv-doc {
+    opacity: 0;
+    transform: translate(-6px, 4px) scale(0.8);
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-sv-stage.is-handing-doc .rag-sv-doc {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+@keyframes ragSvCodeFly {
+    0% { opacity: 0; transform: translate(0, 6px) scale(0.85); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(20px, -16px) scale(1.05); }
+}
+
+@keyframes ragSvCountPulse {
+    0%, 100% { transform: scale(0.92); }
+    50% { transform: scale(1.18); }
+}
+
+@keyframes ragSvConfPop {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-5px) rotate(18deg); }
+}
+
+@keyframes ragSvFlameFlicker {
+    0% { transform: scale(0.95) rotate(-3deg); }
+    100% { transform: scale(1.08) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-sv-stage,
+    .rag-sv-stage *,
+    .rag-sv-robot,
+    .rag-sv-wall-screen,
+    .rag-sv-torch,
+    .rag-sv-doc {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-sv-stage,
+body.a11y-reduced-motion .rag-sv-stage *,
+body.a11y-reduced-motion .rag-sv-robot,
+body.a11y-reduced-motion .rag-sv-wall-screen,
+body.a11y-reduced-motion .rag-sv-torch,
+body.a11y-reduced-motion .rag-sv-doc {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE ÉCOLE MATERNELLE — CARTE STAGE DE 3ÈME
+   ============================================================ */
+.rag-agent-fab.is-stage3eme-visiting {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-3eme-stage,
+.rag-3eme-stage * {
+    pointer-events: none !important;
+}
+
+.rag-3eme-stage {
+    position: fixed;
+    width: 214px;
+    height: 108px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-3eme-stage.is-mobile-compact {
+    width: 160px;
+    height: 84px;
+}
+
+.rag-3eme-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 245px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-3eme-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-3eme-stage.is-mobile-compact .rag-3eme-bubble {
+    max-width: 192px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-3eme-dring {
+    position: absolute;
+    right: 26px;
+    top: 2px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #0f172a;
+    font-size: 0.66rem;
+    font-weight: 800;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.rag-3eme-stage.is-bell-ringing .rag-3eme-dring {
+    opacity: 1;
+    transform: scale(1);
+    animation: rag3emeDringPulse 0.35s ease-in-out infinite alternate;
+}
+
+.rag-3eme-scene,
+.rag-3eme-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-3eme-robot {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-3eme-stage.is-entering .rag-3eme-robot {
+    transform: translateX(-24px);
+}
+
+/* Cloche qui sonne */
+.rag-3eme-bell {
+    transform-origin: 132px 12px;
+}
+
+.rag-3eme-stage.is-bell-ringing .rag-3eme-bell {
+    animation: rag3emeBellSwing 0.25s ease-in-out infinite alternate;
+}
+
+/* Cubes, crayons et dessin */
+.rag-3eme-toys {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    transform-origin: 105px 65px;
+    transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-3eme-stage.is-toys-in .rag-3eme-toys {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Carnet & loupe */
+.rag-3eme-notes {
+    opacity: 0;
+    transform: translate(-6px, 6px) scale(0.8);
+    transform-origin: 42px 60px;
+    transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-3eme-stage.is-taking-notes .rag-3eme-notes {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+@keyframes rag3emeBellSwing {
+    0% { transform: rotate(-14deg); }
+    100% { transform: rotate(14deg); }
+}
+
+@keyframes rag3emeDringPulse {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-3eme-stage,
+    .rag-3eme-stage *,
+    .rag-3eme-robot,
+    .rag-3eme-toys,
+    .rag-3eme-notes {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-3eme-stage,
+body.a11y-reduced-motion .rag-3eme-stage *,
+body.a11y-reduced-motion .rag-3eme-robot,
+body.a11y-reduced-motion .rag-3eme-toys,
+body.a11y-reduced-motion .rag-3eme-notes {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE PROFESSEUR — CARTE CATÉCHISTE BÉNÉVOLE (DIOCÈSE)
+   ============================================================ */
+.rag-agent-fab.is-diocese-teaching {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-dio-stage,
+.rag-dio-stage * {
+    pointer-events: none !important;
+}
+
+.rag-dio-stage {
+    position: fixed;
+    width: 222px;
+    height: 112px;
+    z-index: 100001;
+    transition: left 0.22s ease, top 0.22s ease, opacity 0.22s ease;
+}
+
+.rag-dio-stage.is-mobile-compact {
+    width: 164px;
+    height: 86px;
+}
+
+.rag-dio-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 250px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+body.dark-theme .rag-dio-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-dio-stage.is-mobile-compact .rag-dio-bubble {
+    max-width: 196px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-dio-scene,
+.rag-dio-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-dio-robot {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-dio-stage.is-entering .rag-dio-robot {
+    transform: translateX(-24px);
+}
+
+/* Tableau vert + craie */
+.rag-dio-board {
+    opacity: 0;
+    transform-origin: 106px 32px;
+    transform: scale(0.85);
+    transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-dio-stage.is-board-on .rag-dio-board {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.rag-dio-chalk {
+    opacity: 0;
+    transition: opacity 0.45s ease 0.25s;
+}
+
+.rag-dio-stage.is-board-on .rag-dio-chalk {
+    opacity: 1;
+}
+
+/* Trois bureaux d'élèves + mains levées */
+.rag-dio-desks {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.32s ease, transform 0.35s ease;
+}
+
+.rag-dio-stage.is-desks-on .rag-dio-desks {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.rag-dio-stage.is-desks-on .rag-dio-hand {
+    animation: ragDioHandWave 0.75s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+}
+
+.rag-dio-stage.is-desks-on .rag-dio-student-2 .rag-dio-hand {
+    animation-delay: 0.2s;
+}
+
+.rag-dio-stage.is-desks-on .rag-dio-student-3 .rag-dio-hand {
+    animation-delay: 0.4s;
+}
+
+/* Carte FRAT + baguette */
+.rag-dio-map {
+    opacity: 0;
+    transform-origin: 153px 34px;
+    transform: scale(0.82);
+    transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rag-dio-stage.is-map-on .rag-dio-map {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.rag-dio-pointer {
+    opacity: 0;
+    transform-origin: 41px 62px;
+    transform: rotate(18deg);
+    transition: opacity 0.25s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rag-dio-stage.is-map-on .rag-dio-pointer {
+    opacity: 1;
+    transform: rotate(0deg);
+}
+
+/* Cloche + étoiles de récompense */
+.rag-dio-stars {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.rag-dio-stage.is-stars-on .rag-dio-stars {
+    opacity: 1;
+}
+
+.rag-dio-bell {
+    transform-origin: 172px 55px;
+}
+
+.rag-dio-stage.is-stars-on .rag-dio-bell {
+    animation: ragDioBellSwing 0.3s ease-in-out 4 alternate;
+}
+
+.rag-dio-stage.is-stars-on .rag-dio-star-1 { animation: ragDioStarTwinkle 0.9s ease-in-out infinite alternate; }
+.rag-dio-stage.is-stars-on .rag-dio-star-2 { animation: ragDioStarTwinkle 0.9s ease-in-out 0.25s infinite alternate; }
+.rag-dio-stage.is-stars-on .rag-dio-star-3 { animation: ragDioStarTwinkle 0.9s ease-in-out 0.5s infinite alternate; }
+
+@keyframes ragDioHandWave {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-3px); }
+}
+
+@keyframes ragDioBellSwing {
+    0% { transform: rotate(-12deg); }
+    100% { transform: rotate(12deg); }
+}
+
+@keyframes ragDioStarTwinkle {
+    0% { opacity: 0.5; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-dio-stage,
+    .rag-dio-stage *,
+    .rag-dio-robot,
+    .rag-dio-board,
+    .rag-dio-chalk,
+    .rag-dio-desks,
+    .rag-dio-map,
+    .rag-dio-pointer {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-dio-stage,
+body.a11y-reduced-motion .rag-dio-stage *,
+body.a11y-reduced-motion .rag-dio-robot,
+body.a11y-reduced-motion .rag-dio-board,
+body.a11y-reduced-motion .rag-dio-chalk,
+body.a11y-reduced-motion .rag-dio-desks,
+body.a11y-reduced-motion .rag-dio-map,
+body.a11y-reduced-motion .rag-dio-pointer {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ESPACE RÉSERVÉ AU-DESSUS DES CARTES EXPÉRIENCES
+   (Toujours en haut, robot à droite posé sur la carte, bulle à gauche)
+   ============================================================ */
+.rag-wh-stage,
+.rag-thales-stage,
+.rag-cap-stage,
+.rag-tiq-stage,
+.rag-sv-stage,
+.rag-3eme-stage,
+.rag-dio-stage {
+    position: fixed;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 14px;
+    height: 126px;
+    box-sizing: border-box;
+    padding: 0 8px;
+    transition: left 0.12s ease-out, top 0.1s ease-out, width 0.18s ease, height 0.18s ease, opacity 0.22s ease;
+}
+
+.rag-wh-stage.is-mobile-compact,
+.rag-thales-stage.is-mobile-compact,
+.rag-cap-stage.is-mobile-compact,
+.rag-tiq-stage.is-mobile-compact,
+.rag-sv-stage.is-mobile-compact,
+.rag-3eme-stage.is-mobile-compact,
+.rag-dio-stage.is-mobile-compact {
+    gap: 8px;
+    height: 92px;
+    padding: 0 4px;
+}
+
+.rag-wh-stage.is-first-in-group,
+.rag-thales-stage.is-first-in-group,
+.rag-cap-stage.is-first-in-group,
+.rag-tiq-stage.is-first-in-group,
+.rag-sv-stage.is-first-in-group,
+.rag-3eme-stage.is-first-in-group,
+.rag-dio-stage.is-first-in-group {
+    height: 78px;
+}
+
+.rag-wh-stage .rag-wh-bubble,
+.rag-thales-stage .rag-thales-bubble,
+.rag-cap-stage .rag-cap-bubble,
+.rag-tiq-stage .rag-tiq-bubble,
+.rag-sv-stage .rag-sv-bubble,
+.rag-3eme-stage .rag-3eme-bubble,
+.rag-dio-stage .rag-dio-bubble {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: auto;
+    max-width: min(320px, calc(100% - 228px));
+    margin-bottom: 12px;
+    text-align: left;
+    flex: 0 1 auto;
+}
+
+.rag-wh-stage.is-mobile-compact .rag-wh-bubble,
+.rag-thales-stage.is-mobile-compact .rag-thales-bubble,
+.rag-cap-stage.is-mobile-compact .rag-cap-bubble,
+.rag-tiq-stage.is-mobile-compact .rag-tiq-bubble,
+.rag-sv-stage.is-mobile-compact .rag-sv-bubble,
+.rag-3eme-stage.is-mobile-compact .rag-3eme-bubble,
+.rag-dio-stage.is-mobile-compact .rag-dio-bubble {
+    max-width: calc(100% - 156px);
+    margin-bottom: 8px;
+    padding: 6px 9px;
+    font-size: 0.68rem;
+}
+
+.rag-wh-stage .rag-wh-scene,
+.rag-thales-stage .rag-thales-scene,
+.rag-cap-stage .rag-cap-scene,
+.rag-tiq-stage .rag-tiq-scene,
+.rag-sv-stage .rag-sv-scene,
+.rag-3eme-stage .rag-3eme-scene,
+.rag-dio-stage .rag-dio-scene {
+    position: relative;
+    flex: 0 0 210px;
+    width: 210px;
+    height: 110px;
+}
+
+.rag-wh-stage.is-mobile-compact .rag-wh-scene,
+.rag-thales-stage.is-mobile-compact .rag-thales-scene,
+.rag-cap-stage.is-mobile-compact .rag-cap-scene,
+.rag-tiq-stage.is-mobile-compact .rag-tiq-scene,
+.rag-sv-stage.is-mobile-compact .rag-sv-scene,
+.rag-3eme-stage.is-mobile-compact .rag-3eme-scene,
+.rag-dio-stage.is-mobile-compact .rag-dio-scene {
+    flex: 0 0 144px;
+    width: 144px;
+    height: 78px;
+}
+
+/* ============================================================
+   ROBOT GUIDE FORMATIONS SCOLAIRES (#formations)
+   ============================================================ */
+.rag-agent-fab.is-formation-visiting {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-form-stage,
+.rag-form-stage * {
+    pointer-events: none !important;
+}
+
+.rag-form-stage {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 100001;
+    transition: opacity 0.2s ease;
+}
+
+.rag-form-scene {
+    position: relative;
+    flex: 0 0 auto;
+    width: 104px;
+    height: 82px;
+}
+
+.rag-form-stage.is-mobile-compact .rag-form-scene {
+    width: 84px;
+    height: 66px;
+}
+
+.rag-form-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-form-bubble {
+    width: max-content;
+    max-width: min(360px, calc(100vw - 24px));
+    height: auto;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.38;
+    text-align: center;
+}
+
+body.dark-theme .rag-form-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-form-stage.is-mobile-compact .rag-form-bubble {
+    max-width: min(290px, calc(100vw - 24px));
+    padding: 6px 10px;
+    font-size: 0.7rem;
+}
+
+.rag-form-fx {
+    display: none;
+}
+
+.rag-form-stage[data-diploma="brevet"] .rag-form-fx-brevet,
+.rag-form-stage[data-diploma="bac"] .rag-form-fx-bac,
+.rag-form-stage[data-diploma="bts"] .rag-form-fx-bts,
+.rag-form-stage[data-diploma="licence"] .rag-form-fx-licence,
+.rag-form-stage[data-diploma="master1"] .rag-form-fx-master1,
+.rag-form-stage[data-diploma="master2"] .rag-form-fx-master2 {
+    display: block;
+}
+
+.rag-form-pencil {
+    transform-origin: 76px 56px;
+    animation: ragFormPencilBob 1.1s ease-in-out infinite alternate;
+}
+
+.rag-form-gear {
+    transform-origin: 74px 48px;
+    animation: ragFormGearSpin 2.4s linear infinite;
+}
+
+.rag-form-bulb {
+    animation: ragFormGlowPulse 1.2s ease-in-out infinite alternate;
+}
+
+.rag-form-spark {
+    animation: ragFormSparkBlink 0.65s ease-in-out infinite alternate;
+}
+
+.rag-form-led-1 {
+    animation: ragFormLedBlink 0.9s steps(2, end) infinite;
+}
+
+.rag-form-led-2 {
+    animation: ragFormLedBlink 0.9s steps(2, end) 0.45s infinite;
+}
+
+.rag-form-data-1 {
+    animation: ragFormDataFlow 1.1s ease-in-out infinite;
+}
+
+.rag-form-data-2 {
+    animation: ragFormDataFlow 1.1s ease-in-out 0.55s infinite;
+}
+
+.rag-form-neural {
+    animation: ragFormGlowPulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes ragFormPencilBob {
+    0% { transform: translateY(0) rotate(-6deg); }
+    100% { transform: translateY(-4px) rotate(6deg); }
+}
+
+@keyframes ragFormGearSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes ragFormGlowPulse {
+    0% { opacity: 0.72; }
+    100% { opacity: 1; }
+}
+
+@keyframes ragFormSparkBlink {
+    0% { opacity: 0.25; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes ragFormLedBlink {
+    0% { opacity: 0.2; }
+    100% { opacity: 1; }
+}
+
+@keyframes ragFormDataFlow {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-form-stage,
+    .rag-form-stage * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-form-stage,
+body.a11y-reduced-motion .rag-form-stage * {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* ============================================================
+   ROBOT GUIDE COMPÉTENCES (#skills)
+   ============================================================ */
+.rag-agent-fab.is-skill-visiting {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+}
+
+.rag-skill-stage,
+.rag-skill-stage * {
+    pointer-events: none !important;
+}
+
+.rag-skill-stage {
+    position: fixed;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    z-index: 100001;
+    transition: opacity 0.2s ease;
+}
+
+.rag-skill-scene {
+    position: relative;
+    flex: 0 0 104px;
+    width: 104px;
+    height: 84px;
+}
+
+.rag-skill-stage.is-mobile-compact .rag-skill-scene {
+    flex: 0 0 82px;
+    width: 82px;
+    height: 66px;
+}
+
+.rag-skill-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.rag-skill-bubble {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #7f1d1d, #b91c1c);
+    border: 1.5px solid #ff4d4d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+body.dark-theme .rag-skill-bubble {
+    background: linear-gradient(145deg, #00415f, #0083a8);
+    border-color: #38bdf8;
+}
+
+.rag-skill-stage.is-mobile-compact .rag-skill-bubble {
+    padding: 6px 9px;
+    font-size: 0.69rem;
+}
+
+.rag-skill-fx {
+    display: none;
+}
+
+.rag-skill-stage[data-skill-fx="dataviz"] .rag-skill-fx-dataviz,
+.rag-skill-stage[data-skill-fx="web"] .rag-skill-fx-web,
+.rag-skill-stage[data-skill-fx="app"] .rag-skill-fx-app,
+.rag-skill-stage[data-skill-fx="ai"] .rag-skill-fx-ai,
+.rag-skill-stage[data-skill-fx="project"] .rag-skill-fx-project,
+.rag-skill-stage[data-skill-fx="db"] .rag-skill-fx-db,
+.rag-skill-stage[data-skill-fx="other"] .rag-skill-fx-other {
+    display: block;
+}
+
+.rag-skill-bar-1 { transform-origin: center 62px; animation: ragSkillBarUp 1.2s ease-in-out infinite alternate; }
+.rag-skill-bar-2 { transform-origin: center 62px; animation: ragSkillBarUp 1.2s ease-in-out 0.25s infinite alternate; }
+.rag-skill-bar-3 { transform-origin: center 62px; animation: ragSkillBarUp 1.2s ease-in-out 0.5s infinite alternate; }
+
+.rag-skill-glow {
+    animation: ragSkillGlow 1.3s ease-in-out infinite alternate;
+}
+
+.rag-skill-pulse {
+    animation: ragSkillPulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes ragSkillBarUp {
+    0% { transform: scaleY(0.45); }
+    100% { transform: scaleY(1); }
+}
+
+@keyframes ragSkillGlow {
+    0% { opacity: 0.68; }
+    100% { opacity: 1; }
+}
+
+@keyframes ragSkillPulse {
+    0% { opacity: 0.45; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-skill-stage,
+    .rag-skill-stage * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .rag-skill-stage,
+body.a11y-reduced-motion .rag-skill-stage * {
     animation: none !important;
     transition: none !important;
 }
