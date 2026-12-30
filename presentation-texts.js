@@ -150,7 +150,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 6,
             robotPose: "left",
-            accessory: "binary headset",
+            accessory: "binary headset radar",
             transition: "slide",
             year: "Alternance",
             titleFr: "Thales",
@@ -177,7 +177,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 7,
             robotPose: "left",
-            accessory: "binary tie",
+            accessory: "binary tie gear",
             transition: "flip",
             year: "2026",
             titleFr: "Capgemini",
@@ -204,7 +204,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 8,
             robotPose: "left",
-            accessory: "coder",
+            accessory: "coder laptop",
             transition: "slide",
             year: "BTS & L3",
             titleFr: "StreamVision & TiqTec",
@@ -225,7 +225,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 9,
             robotPose: "left",
-            accessory: "hardhat",
+            accessory: "hardhat box",
             transition: "slide",
             year: "Depuis 2022",
             bubbleFr: "En parallèle !",
