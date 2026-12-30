@@ -301,8 +301,8 @@ window.STEVE_PRESENTATION_DATA = {
             transitionEn: "These skills are also certified...",
             chipsFr: ["Agent IA · Claude · Power BI", "TOEIC · Cambridge", "Protéger l'enfance"],
             chipsEn: ["AI Agent · Claude · Power BI", "TOEIC · Cambridge", "Child Protection"],
-            fr: "Il est certifié en [Agent IA], [Claude] et [Power BI], et a aussi passé le [TOEIC].",
-            en: "He is certified in [AI Agents], [Claude], and [Power BI], and also took the [TOEIC]."
+            fr: "Il est certifié en [Agent IA], [Claude], [Power BI], [prévention des mineurs] et a passé le [TOEIC].",
+            en: "He is certified in [AI Agents], [Claude], [Power BI], [minor protection], and took the [TOEIC]."
         },
         {
             id: 13,
