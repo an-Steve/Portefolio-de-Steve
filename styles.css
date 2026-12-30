@@ -27328,17 +27328,38 @@ body.dark-theme .pres-overlay {
     position: relative;
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    max-width: 1060px;
+    justify-content: space-evenly;
+    gap: 16px;
+    max-width: 1180px;
     width: 100%;
     margin: 0 auto;
-    min-height: 260px;
+    min-height: 0;
+}
+
+.pres-subtitle-center {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 4;
+    padding: 4px 16px;
+}
+
+.pres-stage-media {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    min-height: 240px;
 }
 
 .pres-robot-wrap {
     position: relative;
-    width: 170px;
+    width: 190px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -27362,8 +27383,8 @@ body.dark-theme .pres-overlay {
 }
 
 .pres-robot-bob {
-    width: 164px;
-    height: 164px;
+    width: 184px;
+    height: 184px;
     animation: presRobotFloat 3.4s ease-in-out infinite;
 }
 
@@ -27418,7 +27439,7 @@ body.dark-theme .pres-overlay {
     align-items: center;
     justify-content: center;
     min-width: 0;
-    max-width: 600px;
+    max-width: 660px;
 }
 
 .pres-stage[data-scene="1"] .pres-visual-stage {
@@ -27435,8 +27456,8 @@ body.dark-theme .pres-overlay {
 
 /* Scène 2 : Photo sortant de derrière le robot */
 .pres-photo-card {
-    width: 240px;
-    height: 240px;
+    width: 260px;
+    height: 260px;
     border-radius: 26px;
     padding: 6px;
     background: linear-gradient(135deg, var(--pres-accent), #ffffff);
@@ -27453,7 +27474,7 @@ body.dark-theme .pres-overlay {
 }
 
 .pres-svg {
-    width: min(360px, 78vw);
+    width: min(400px, 80vw);
     height: auto;
     overflow: visible;
 }
@@ -27644,17 +27665,41 @@ body.dark-theme .pres-overlay {
 
 .pres-subtitle {
     margin: 0;
-    padding: 14px 24px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    font-size: clamp(1.05rem, 2.2vw, 1.45rem);
-    font-weight: 600;
-    line-height: 1.45;
+    padding: 0 8px;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.28;
     text-align: center;
     color: #ffffff;
-    max-width: 780px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    max-width: 960px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
+    overflow: visible;
+    text-overflow: clip;
+}
+
+.pres-overlay .pres-subtitle .pres-hl {
+    color: #ff3b3b !important;
+    text-shadow: 0 0 18px rgba(255, 59, 59, 0.35);
+}
+
+body.dark-theme .pres-overlay .pres-subtitle .pres-hl {
+    color: #3b82f6 !important;
+    text-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
+}
+
+.pres-subtitle.pres-subtitle-enter {
+    animation: presSubtitleZoomIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes presSubtitleZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .pres-end-actions {
@@ -27820,8 +27865,13 @@ body.dark-theme .pres-overlay {
     }
 
     .pres-stage {
+        gap: 12px;
+    }
+
+    .pres-stage-media {
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
+        min-height: 0;
     }
 
     .pres-robot-wrap,
@@ -27829,12 +27879,12 @@ body.dark-theme .pres-overlay {
     .pres-robot-wrap.pose-left-reveal,
     .pres-robot-wrap.pose-left-happy {
         transform: none;
-        width: 120px;
+        width: 112px;
     }
 
     .pres-robot-bob {
-        width: 116px;
-        height: 116px;
+        width: 108px;
+        height: 108px;
     }
 
     .pres-photo-card {
@@ -27869,8 +27919,9 @@ body.dark-theme .pres-overlay {
     }
 
     .pres-subtitle {
-        padding: 11px 14px;
-        font-size: 1rem;
+        padding: 0 6px;
+        font-size: 22px;
+        line-height: 1.3;
     }
 }
 
@@ -28887,14 +28938,14 @@ body.a11y-reduced-motion .pres-france-map {
 }
 
 .pres-transition-stage.is-active {
-    animation: presTrFadeOverlap 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: presTrFadeOverlap 2.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes presTrFadeOverlap {
-    0% { opacity: 0; transform: scale(0.92); }
-    25% { opacity: 1; transform: scale(1); }
-    80% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.04); }
+    0% { opacity: 0; transform: scale(0.94); }
+    14% { opacity: 1; transform: scale(1); }
+    90% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.03); }
 }
 
 
@@ -28946,41 +28997,46 @@ body.a11y-reduced-motion .pres-france-map {
 }
 
 .pres-overlay[data-scene="9"] {
+    background: radial-gradient(circle at 58% 45%, rgba(59, 130, 246, 0.2), transparent 56%),
+                linear-gradient(160deg, #0b1936 0%, #0c1f2c 100%);
+}
+
+.pres-overlay[data-scene="10"] {
     background: radial-gradient(circle at 62% 38%, rgba(245, 158, 11, 0.2), transparent 55%),
                 linear-gradient(170deg, #241428 0%, #0e1630 100%);
 }
 
-.pres-overlay[data-scene="10"] {
+.pres-overlay[data-scene="11"] {
     background: radial-gradient(circle at 58% 42%, rgba(34, 197, 94, 0.2), transparent 56%),
                 linear-gradient(160deg, #0b271a 0%, #0e1d24 100%);
 }
 
-.pres-overlay[data-scene="11"] {
+.pres-overlay[data-scene="12"] {
     background: radial-gradient(circle at 58% 44%, rgba(139, 92, 246, 0.24), transparent 58%),
                 linear-gradient(160deg, #19123a 0%, #0e162e 100%);
 }
 
-.pres-overlay[data-scene="12"] {
+.pres-overlay[data-scene="13"] {
     background: radial-gradient(circle at 58% 42%, rgba(250, 204, 21, 0.2), transparent 56%),
                 linear-gradient(160deg, #261b0b 0%, #121524 100%);
 }
 
-.pres-overlay[data-scene="13"] {
+.pres-overlay[data-scene="14"] {
     background: radial-gradient(circle at 58% 44%, rgba(6, 182, 212, 0.22), transparent 56%),
                 linear-gradient(160deg, #071e32 0%, #0d162c 100%);
 }
 
-.pres-overlay[data-scene="14"] {
+.pres-overlay[data-scene="15"] {
     background: radial-gradient(circle at 58% 44%, rgba(56, 189, 248, 0.22), transparent 56%),
                 linear-gradient(160deg, #09213a 0%, #121c38 100%);
 }
 
-.pres-overlay[data-scene="15"] {
+.pres-overlay[data-scene="16"] {
     background: radial-gradient(circle at 58% 42%, rgba(236, 72, 153, 0.2), transparent 56%),
                 linear-gradient(160deg, #24102f 0%, #0d202e 100%);
 }
 
-.pres-overlay[data-scene="16"] {
+.pres-overlay[data-scene="17"] {
     background: radial-gradient(circle at 50% 42%, var(--pres-glow), transparent 60%),
                 linear-gradient(160deg, #180b18 0%, #0c1428 100%);
 }
@@ -29288,6 +29344,17 @@ body.a11y-reduced-motion .pres-flag-gauge span {
 
 .pres-robot-mini-bubble[hidden] {
     display: none !important;
+}
+
+.pres-robot-wrap.has-orbit .pres-robot-mini-bubble {
+    bottom: auto;
+    top: calc(50% + 64px);
+}
+
+@media (max-width: 768px) {
+    .pres-robot-wrap.has-orbit .pres-robot-mini-bubble {
+        top: calc(50% + 48px);
+    }
 }
 
 /* Fusée améliorée */
@@ -30161,4 +30228,442 @@ body.a11y-reduced-motion .pres-robot-wrap.acc-diamond .pres-robot-diamond {
 
 body.a11y-reduced-motion .pres-orbit-tag {
     animation: none !important;
+}
+
+
+/* ============================================================================
+   OUTILS EN ORBITE AUTOUR DU ROBOT (THALES, CAPGEMINI, TIQTEC, STREAMVISION)
+   ============================================================================ */
+.pres-robot-wrap.has-orbit {
+    width: 356px;
+    height: 356px;
+    justify-content: center;
+    transform: none !important;
+}
+
+.pres-robot-wrap.has-orbit .pres-robot-bob {
+    width: 104px;
+    height: 104px;
+    position: relative;
+    z-index: 2;
+}
+
+.pres-robot-wrap.has-orbit .pres-robot-shadow {
+    width: 68px;
+    margin-top: 2px;
+    position: relative;
+    z-index: 2;
+}
+
+.pres-orbit-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.pres-orbit-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--orbit-r) * 2);
+    height: calc(var(--orbit-r) * 2);
+    margin-left: calc(var(--orbit-r) * -1);
+    margin-top: calc(var(--orbit-r) * -1);
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    animation: presOrbitSpin var(--orbit-dur, 20s) linear infinite;
+}
+
+.pres-orbit-ring--single {
+    --orbit-r: 122px;
+    --orbit-dur: 20s;
+}
+
+.pres-orbit-ring--inner {
+    --orbit-r: 100px;
+    --orbit-dur: 18s;
+}
+
+.pres-orbit-ring--outer {
+    --orbit-r: 160px;
+    --orbit-dur: 26s;
+}
+
+.pres-orbit-slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--angle)) translateX(var(--orbit-r)) rotate(calc(-1 * var(--angle)));
+}
+
+.pres-orbit-counter {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    animation: presOrbitCounter var(--orbit-dur, 20s) linear infinite;
+}
+
+.pres-orbit-badge {
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    animation: presOrbitPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--tool-i, 0) * 0.14s) both;
+}
+
+.pres-orbit-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.pres-orbit-icon img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.pres-orbit-icon i {
+    font-size: 16px;
+    color: var(--pres-accent);
+}
+
+.pres-orbit-name {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgba(248, 250, 252, 0.95);
+    background: rgba(6, 9, 19, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+@keyframes presOrbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes presOrbitCounter {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+}
+
+@keyframes presOrbitPopIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .pres-robot-wrap.has-orbit {
+        width: 268px;
+        height: 268px;
+    }
+
+    .pres-robot-wrap.has-orbit .pres-robot-bob {
+        width: 78px;
+        height: 78px;
+    }
+
+    .pres-robot-wrap.has-orbit .pres-robot-shadow {
+        width: 52px;
+    }
+
+    .pres-orbit-ring--single {
+        --orbit-r: 92px;
+    }
+
+    .pres-orbit-ring--inner {
+        --orbit-r: 76px;
+    }
+
+    .pres-orbit-ring--outer {
+        --orbit-r: 120px;
+    }
+
+    .pres-orbit-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+    }
+
+    .pres-orbit-icon img {
+        width: 16px;
+        height: 16px;
+    }
+
+    .pres-orbit-icon i {
+        font-size: 13px;
+    }
+
+    .pres-orbit-name {
+        font-size: 9px;
+        padding: 1px 5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-subtitle,
+    .pres-subtitle.pres-subtitle-enter,
+    .pres-orbit-ring,
+    .pres-orbit-counter,
+    .pres-orbit-badge {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .pres-subtitle {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .pres-orbit-badge {
+        opacity: 1 !important;
+        transform: translate(-50%, -50%) !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-subtitle,
+body.a11y-reduced-motion .pres-subtitle.pres-subtitle-enter,
+body.a11y-reduced-motion .pres-orbit-ring,
+body.a11y-reduced-motion .pres-orbit-counter,
+body.a11y-reduced-motion .pres-orbit-badge {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.a11y-reduced-motion .pres-subtitle {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+body.a11y-reduced-motion .pres-orbit-badge {
+    opacity: 1 !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+.pres-stage-stack[hidden] {
+    display: none !important;
+}
+
+.pres-scene-8-pc.is-sliding-out {
+    animation: presSlideOutLeft 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.pres-scene-8-devices.is-sliding-in {
+    animation: presSlideInRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes presSlideOutLeft {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-60px); }
+}
+
+@keyframes presSlideInRight {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.pres-tr-subtitle {
+    margin: 4px auto 0;
+    max-width: 560px;
+    padding: 0 12px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    color: rgba(248, 250, 252, 0.92);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+    animation: presSubtitleZoomIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 768px) {
+    .pres-tr-subtitle {
+        font-size: 0.95rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-tr-subtitle,
+    .pres-scene-8-pc.is-sliding-out,
+    .pres-scene-8-devices.is-sliding-in {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-tr-subtitle,
+body.a11y-reduced-motion .pres-scene-8-pc.is-sliding-out,
+body.a11y-reduced-motion .pres-scene-8-devices.is-sliding-in {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   CARTONS DE TRANSITION CENTRÉS + 4 MINI ROBOTS À CHAPEAUX THÉMATIQUES
+   ============================================================================ */
+.pres-stage.is-transitioning .pres-robot-wrap,
+.pres-stage.is-transitioning .pres-visual-stage,
+.pres-stage.is-transitioning .pres-subtitle-center {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.pres-tr-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    max-width: min(940px, 92vw);
+    padding: 72px 104px;
+    animation: presCardZoomIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-tr-card-title {
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.68);
+}
+
+.pres-tr-card-sub {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgba(248, 250, 252, 0.9);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+}
+
+.pres-tr-mini-bot {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+    animation: presMiniBotIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--mb-i, 0) * 0.18s) both,
+               presFloatGentle 2.2s ease-in-out calc(var(--mb-i, 0) * 0.18s + 0.4s) infinite;
+}
+
+.pres-tr-mini-bot svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.pres-tr-mini-bot.mb-1 { top: 0; left: 4px; }
+.pres-tr-mini-bot.mb-2 { top: 0; right: 4px; }
+.pres-tr-mini-bot.mb-3 { bottom: 0; left: 4px; }
+.pres-tr-mini-bot.mb-4 { bottom: 0; right: 4px; }
+
+.pres-tr-qmark {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--pres-accent, #ef4444);
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    animation: presQmarkFloat 1.8s ease-in-out calc(var(--mb-i, 0) * 0.2s) infinite;
+}
+
+@keyframes presCardZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.84);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes presMiniBotIn {
+    from {
+        opacity: 0;
+        transform: scale(0.45) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes presQmarkFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@media (max-width: 768px) {
+    .pres-tr-card {
+        padding: 44px 20px;
+        gap: 10px;
+    }
+
+    .pres-tr-card-title {
+        font-size: 40px;
+    }
+
+    .pres-tr-card-sub {
+        font-size: 20px;
+    }
+
+    .pres-tr-mini-bot {
+        width: 52px;
+        height: 52px;
+    }
+
+    .pres-tr-mini-bot.mb-3,
+    .pres-tr-mini-bot.mb-4 {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-tr-card,
+    .pres-tr-mini-bot,
+    .pres-tr-qmark {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-tr-card,
+body.a11y-reduced-motion .pres-tr-mini-bot,
+body.a11y-reduced-motion .pres-tr-qmark {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
 }

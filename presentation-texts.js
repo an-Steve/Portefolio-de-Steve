@@ -76,8 +76,8 @@ window.STEVE_PRESENTATION_DATA = {
             titleEn: "Introduction",
             chipsFr: ["Portfolio", "Data & IA"],
             chipsEn: ["Portfolio", "Data & AI"],
-            fr: "Bonjour ! Laissez-moi vous présenter le parcours de Steve ANTON NELCON.",
-            en: "Hello! Let me introduce you to Steve ANTON NELCON's journey."
+            fr: "Bonjour ! Je vous emmène découvrir le parcours de [Steve ANTON NELCON].",
+            en: "Hello! Let me take you through [Steve ANTON NELCON]'s journey."
         },
         {
             id: 2,
@@ -89,10 +89,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Click! Smile!",
             titleFr: "Portrait",
             titleEn: "Portrait",
+            transitionFr: "Faisons d'abord connaissance...",
+            transitionEn: "Let's get to know him first...",
             chipsFr: ["Steve ANTON NELCON"],
             chipsEn: ["Steve ANTON NELCON"],
-            fr: "Le voici en image : passionné par la Data et l'Intelligence Artificielle.",
-            en: "Here he is: passionate about Data and Artificial Intelligence."
+            fr: "Faisons d'abord connaissance avec [Steve], passionné de [Data] et d'[Intelligence Artificielle].",
+            en: "First, meet [Steve], passionate about [Data] and [Artificial Intelligence]."
         },
         {
             id: 3,
@@ -104,10 +106,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Let's see...",
             titleFr: "Localisation",
             titleEn: "Location",
+            transitionFr: "Où est-il basé ? Regardons sa mobilité...",
+            transitionEn: "Where is he based? Let's check...",
             chipsFr: ["Région parisienne", "Île-de-France"],
             chipsEn: ["Paris region", "Île-de-France"],
-            fr: "Basé en région parisienne, il est mobile en Île-de-France.",
-            en: "Based in the Paris region, he is available across Île-de-France."
+            fr: "Basé en [région parisienne], il reste mobile partout en [Île-de-France].",
+            en: "Based in the [Paris region], he stays mobile across [Île-de-France]."
         },
         {
             id: 4,
@@ -119,10 +123,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Congrats!",
             titleFr: "Formation",
             titleEn: "Education",
-            chipsFr: ["Master 2 Intelligence Artificielle", "Université Paris 8"],
-            chipsEn: ["Master 2 Artificial Intelligence", "Paris 8 University"],
-            fr: "Il est actuellement étudiant en Master 2 Intelligence Artificielle à l'Université Paris 8.",
-            en: "He is currently a Master 2 Artificial Intelligence student at Paris 8 University."
+            transitionFr: "Côté études, cap sur l'université...",
+            transitionEn: "On the education side, off to university...",
+            chipsFr: ["Master Ingénierie IA", "Université Paris 8"],
+            chipsEn: ["Master's AI Engineering", "Paris 8 University"],
+            fr: "Côté études, il prépare un [Master Ingénierie en Intelligence Artificielle] à l'[Université Paris 8].",
+            en: "On the education side, he is pursuing a [Master's in AI Engineering] at [Paris 8 University]."
         },
         {
             id: 5,
@@ -134,10 +140,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Aiming for 2027!",
             titleFr: "Objectif CDI",
             titleEn: "Career Goal",
+            transitionFr: "Après son Master, voici son objectif...",
+            transitionEn: "After his Master's, here is his goal...",
             chipsFr: ["CDI", "Octobre 2027"],
             chipsEn: ["Permanent Role", "October 2027"],
-            fr: "Son objectif : décrocher un CDI à partir d'octobre 2027 pour mettre son expertise au service de projets ambitieux.",
-            en: "His goal: secure a permanent position starting October 2027 to contribute to ambitious AI and Data projects."
+            fr: "Après son Master, son objectif est clair : décrocher un [CDI] dès [octobre 2027].",
+            en: "After his Master's, his goal is clear: land a [permanent role] in [October 2027]."
         },
         {
             id: 6,
@@ -149,6 +157,8 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "All aboard!",
             titleFr: "Thales",
             titleEn: "Thales",
+            transitionFr: "Décollage immédiat vers son alternance chez Thales !",
+            transitionEn: "Taking off to his apprenticeship at Thales!",
             chipsFr: ["Thales", "Gennevilliers", "Python & C++"],
             chipsEn: ["Thales", "Gennevilliers", "Python & C++"],
             missionsFr: [
@@ -161,8 +171,8 @@ window.STEVE_PRESENTATION_DATA = {
                 "Naval communications",
                 "Data valorization"
             ],
-            fr: "En alternance chez Thales, il conçoit des applications d'IA générative avec LLM, RAG et MCP pour les communications navales, en Python et C++.",
-            en: "In a work-study program at Thales, he builds generative AI applications with LLM, RAG, and MCP for naval communications in Python and C++."
+            fr: "En attendant, il est alternant chez [Thales] comme [apprenti ingénieur Data et IA].",
+            en: "Meanwhile, he is an apprentice at [Thales] as a [Data and AI Engineer]."
         },
         {
             id: 7,
@@ -174,6 +184,8 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "100% automated!",
             titleFr: "Capgemini",
             titleEn: "Capgemini",
+            transitionFr: "Juste avant, retour sur son été 2026 chez Capgemini...",
+            transitionEn: "Just before that, his summer 2026 at Capgemini...",
             chipsFr: ["Capgemini", "Power Platform", "Workflows IA"],
             chipsEn: ["Capgemini", "Power Platform", "AI Workflows"],
             missionsFr: [
@@ -186,8 +198,8 @@ window.STEVE_PRESENTATION_DATA = {
                 "AI solutions integration",
                 "Migration to secure databases"
             ],
-            fr: "En 2026, lors de son stage chez Capgemini, il a automatisé des processus avec Power Platform, intégré des workflows IA et migré des données vers des bases sécurisées.",
-            en: "In 2026, during his internship at Capgemini, he automated workflows with Power Platform, integrated AI solutions, and migrated data to secure databases."
+            fr: "Juste avant, en 2026, il était chez [Capgemini] comme [stagiaire ingénieur Data et Automatisation IA].",
+            en: "Just before that, in 2026, he was at [Capgemini] as a [Data & AI Automation Engineering Intern]."
         },
         {
             id: 8,
@@ -199,10 +211,16 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Coded!",
             titleFr: "StreamVision & TiqTec",
             titleEn: "StreamVision & TiqTec",
-            chipsFr: ["BTS · StreamVision", "Licence 3 · TiqTec"],
-            chipsEn: ["BTS · StreamVision", "3rd Year · TiqTec"],
-            fr: "Avant cela, il a effectué un premier stage en BTS chez StreamVision, puis un autre en Licence 3 chez TiqTec en développement logiciel.",
-            en: "Before that, he completed an internship during his BTS at StreamVision, followed by another in his 3rd-year Bachelor's at TiqTec in software development."
+            transitionFr: "Côté développement, retour sur ses stages...",
+            transitionEn: "On the development side, his earlier internships...",
+            chipsFr: ["BTS · StreamVision"],
+            chipsEn: ["BTS · StreamVision"],
+            chipsFrPart2: ["Licence 3 · TiqTec"],
+            chipsEnPart2: ["3rd Year · TiqTec"],
+            fr: "Côté développement, il a été [stagiaire développeur] chez [StreamVision] en 2023, pendant son [BTS].",
+            frPart2: "Puis, en 2025, chez [TiqTec], il a travaillé sur le [web] et le [mobile].",
+            en: "On the dev side, he was a [developer intern] at [StreamVision] in 2023, during his [BTS].",
+            enPart2: "Then, in 2025, at [TiqTec], he worked on [web] and [mobile] development."
         },
         {
             id: 9,
@@ -210,14 +228,16 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "hardhat",
             transition: "slide",
             year: "Depuis 2022",
-            bubbleFr: "CACES validé !",
-            bubbleEn: "Forklift ready!",
-            titleFr: "Carrefour & CACES",
-            titleEn: "Carrefour & CACES",
-            chipsFr: ["Carrefour", "CACES 2022", "Rigueur & Autonomie"],
-            chipsEn: ["Carrefour", "CACES 2022", "Rigor & Autonomy"],
-            fr: "Depuis 2022, grâce à son CACES, il travaille en parallèle comme préparateur de commandes en intérim chez Carrefour les samedis soir : une vraie preuve d'endurance et de fiabilité.",
-            en: "Since 2022, with his CACES certification, he has worked alongside his studies as a temp order picker at Carrefour on Saturday evenings, demonstrating strong reliability."
+            bubbleFr: "En parallèle !",
+            bubbleEn: "Alongside studies!",
+            titleFr: "Carrefour",
+            titleEn: "Carrefour",
+            transitionFr: "En parallèle de ses études, son job chez Carrefour...",
+            transitionEn: "Alongside his studies, his job at Carrefour...",
+            chipsFr: ["Carrefour", "Intérim · Depuis 2022", "Rigueur & Autonomie"],
+            chipsEn: ["Carrefour", "Temp · Since 2022", "Rigor & Autonomy"],
+            fr: "En parallèle, depuis 2022, il est [préparateur de commandes en intérim] chez [Carrefour].",
+            en: "Alongside this, since 2022, he has been a [temp order picker] at [Carrefour]."
         },
         {
             id: 10,
@@ -229,10 +249,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Middle school chaplaincy!",
             titleFr: "Diocèse de Saint-Denis",
             titleEn: "Diocese of Saint-Denis",
+            transitionFr: "Au-delà du travail, un vrai engagement...",
+            transitionEn: "Beyond work, real community commitment...",
             chipsFr: ["Animateur", "Diocèse de Saint-Denis"],
             chipsEn: ["Youth Leader", "Diocese of Saint-Denis"],
-            fr: "Engagé sur le terrain depuis 2024, il est également animateur bénévole auprès des jeunes au diocèse de Saint-Denis.",
-            en: "Committed to his community since 2024, he also volunteers as a youth leader at the Diocese of Saint-Denis."
+            fr: "Au-delà du travail, il s'engage depuis 2024 comme animateur au [Diocèse de Saint-Denis].",
+            en: "Beyond work, he has volunteered since 2024 as a youth leader at the [Diocese of Saint-Denis]."
         },
         {
             id: 11,
@@ -240,10 +262,12 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "digging coder sparkles",
             transition: "flip",
             year: "",
-            titleFr: "6 Projets IA & Data",
-            titleEn: "6 AI & Data Projects",
-            chipsFr: ["IA & RAG", "Deep Learning", "DataViz"],
-            chipsEn: ["AI & RAG", "Deep Learning", "DataViz"],
+            titleFr: "12 Projets Académiques",
+            titleEn: "12 Academic Projects",
+            transitionFr: "Côté réalisations, place à ses projets...",
+            transitionEn: "On the project side, let's explore his builds...",
+            chipsFr: ["IA & Data", "Web & Dev"],
+            chipsEn: ["AI & Data", "Web & Dev"],
             projectsFr: [
                 { name: "JobMatch", tag: "Matching sémantique CV" },
                 { name: "Exoplanet Studio", tag: "NASA & assistant RAG" },
@@ -260,8 +284,8 @@ window.STEVE_PRESENTATION_DATA = {
                 { name: "Emotion Deep Learning", tag: "CNN & computer vision" },
                 { name: "Birth Rate ML", tag: "Machine Learning prediction" }
             ],
-            fr: "Côté réalisations, voici 6 projets concrets : JobMatch pour le matching sémantique de CV, Exoplanet Studio sur les données de la NASA, JurisConsult AI en droit, l'analyse mondiale de l'espérance de vie, la reconnaissance d'émotions en Deep Learning et la prédiction des taux de natalité.",
-            en: "On the project side, here are 6 concrete builds: JobMatch for semantic CV matching, Exoplanet Studio on NASA data, JurisConsult AI for legal analysis, global life expectancy analytics, Deep Learning emotion recognition, and birth-rate prediction."
+            fr: "Sur son [GitHub], retrouvez [plus de 8 projets] en [IA], [Data] et [Web].",
+            en: "On his [GitHub], find [over 8 projects] in [AI], [Data], and [Web]."
         },
         {
             id: 12,
@@ -273,10 +297,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Certified!",
             titleFr: "Certifications",
             titleEn: "Certifications",
+            transitionFr: "Ces compétences sont aussi certifiées...",
+            transitionEn: "These skills are also certified...",
             chipsFr: ["Agent IA · Claude · Power BI", "TOEIC · Cambridge", "Protéger l'enfance"],
             chipsEn: ["AI Agent · Claude · Power BI", "TOEIC · Cambridge", "Child Protection"],
-            fr: "Ses acquis sont validés par les certifications Agent IA, Claude et Power BI, ainsi que le TOEIC, Cambridge KET et Protéger l'enfance.",
-            en: "His expertise is backed by certifications in AI Agents, Claude, and Power BI, alongside TOEIC, Cambridge KET, and Child Protection."
+            fr: "Il est certifié en [Agent IA], [Claude] et [Power BI], et a aussi passé le [TOEIC].",
+            en: "He is certified in [AI Agents], [Claude], and [Power BI], and also took the [TOEIC]."
         },
         {
             id: 13,
@@ -288,10 +314,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Full stack ready!",
             titleFr: "Compétences",
             titleEn: "Skills",
+            transitionFr: "Regardons sa boîte à outils technique...",
+            transitionEn: "Let's look at his technical toolkit...",
             chipsFr: ["VS Code · Windows · Linux", "Python · C++ · SQL · Web", "Power BI · Tableau · Jira · Gantt"],
             chipsEn: ["VS Code · Windows · Linux", "Python · C++ · SQL · Web", "Power BI · Tableau · Jira · Gantt"],
-            fr: "Côté environnement et compétences : il travaille sous VS Code, Windows et Linux, maîtrise Python, C++, SQL, HTML, CSS, JavaScript, le Machine Learning, le Deep Learning, l'IA générative (RAG, LLM, MCP), la visualisation de données avec Power BI et Tableau Public, ainsi que Power Platform, Git, Jira et Gantt.",
-            en: "On the technical side: he works with VS Code, Windows, and Linux, masters Python, C++, SQL, HTML, CSS, JavaScript, Machine Learning, Deep Learning, Generative AI (RAG, LLM, MCP), data visualization with Power BI and Tableau Public, as well as Power Platform, Git, Jira, and Gantt."
+            fr: "De la [donnée] à l'[application], en passant par l'[IA], Steve sait mener un projet [de bout en bout].",
+            en: "From [data] to [application], through [AI], Steve knows how to lead a project [end to end]."
         },
         {
             id: 14,
@@ -303,10 +331,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Multilingual!",
             titleFr: "Langues",
             titleEn: "Languages",
+            transitionFr: "Et pour communiquer à l'international ?",
+            transitionEn: "And for international communication?",
             chipsFr: ["Français", "Tamoul", "Anglais B1", "Espagnol A1"],
             chipsEn: ["French", "Tamil", "English B1", "Spanish A1"],
-            fr: "À l'international, il parle français et tamoul en langues maternelles, maîtrise l'anglais technique au niveau B1 et possède des notions d'espagnol A1.",
-            en: "On the language side, he is a native French and Tamil speaker, speaks technical English at a B1 level, and has basic A1 Spanish."
+            fr: "À l'international, il parle couramment [français] et [tamoul], avec un [anglais B1].",
+            en: "Internationally, he speaks fluent [French] and [Tamil], with [B1 English]."
         },
         {
             id: 15,
@@ -318,10 +348,12 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Game on!",
             titleFr: "Centres d'intérêt",
             titleEn: "Interests",
+            transitionFr: "Et pour garder l'équilibre...",
+            transitionEn: "And to stay balanced...",
             chipsFr: ["Mario Kart", "Tennis", "Badminton"],
             chipsEn: ["Mario Kart", "Tennis", "Badminton"],
-            fr: "Pour garder l'équilibre, il apprécie Mario Kart et les jeux vidéo, et a pratiqué le tennis ainsi que le badminton.",
-            en: "To stay balanced, he enjoys Mario Kart and video games, and has played both tennis and badminton."
+            fr: "Et pour garder l'équilibre, il aime [Mario Kart], et a pratiqué le [tennis] et le [badminton].",
+            en: "And to stay balanced, he enjoys [Mario Kart], and has played [tennis] and [badminton]."
         },
         {
             id: 16,
@@ -333,12 +365,14 @@ window.STEVE_PRESENTATION_DATA = {
             bubbleEn: "Say hello!",
             titleFr: "Contact",
             titleEn: "Contact",
+            transitionFr: "Prêt à passer à l'action ?",
+            transitionEn: "Ready to connect?",
             chipsFr: ["Disponible Oct. 2027", "antonsteve05@gmail.com"],
             chipsEn: ["Available Oct. 2027", "antonsteve05@gmail.com"],
-            summaryFr: "Master 2 IA (Université Paris 8) · Alternant Thales · Ex-Capgemini · Disponible CDI Oct. 2027",
-            summaryEn: "Master 2 AI (Paris 8 University) · Thales Apprentice · Ex-Capgemini · Available Oct. 2027",
-            fr: "Vous recherchez un profil Data et IA motivé, ponctuel, rigoureux et opérationnel ? Contactez Steve dès maintenant !",
-            en: "Looking for a motivated, punctual, reliable, and hands-on Data and AI engineer? Get in touch with Steve today!"
+            summaryFr: "Master Ingénierie IA (Paris 8) · Alternant Thales · Ex-Capgemini · Disponible CDI Oct. 2027",
+            summaryEn: "Master's AI Engineering (Paris 8) · Thales Apprentice · Ex-Capgemini · Available Oct. 2027",
+            fr: "Alors, prêt à embaucher [Steve] pour son [CDI] ? Contactez-le dès maintenant !",
+            en: "So, ready to hire [Steve] for his [permanent role]? Reach out to him today!"
         }
     ]
 };

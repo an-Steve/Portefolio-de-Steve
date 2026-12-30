@@ -3020,8 +3020,13 @@ new Chart(skillsDonutCanvas, {
 
     <div id="presStage" class="pres-stage" data-scene="1">
         <div id="presTransitionStage" class="pres-transition-stage" aria-hidden="true" hidden></div>
-        <div id="presRobotWrap" class="pres-robot-wrap pose-surge" role="button" tabindex="0" aria-label="Interagir avec le robot">
-            <div id="presRibbonRain" class="pres-ribbon-rain" aria-hidden="true" hidden></div>
+        <div class="pres-subtitle-center">
+            <p id="presSubtitle" class="pres-subtitle" aria-live="polite"></p>
+        </div>
+        <div class="pres-stage-media">
+            <div id="presRobotWrap" class="pres-robot-wrap pose-surge" role="button" tabindex="0" aria-label="Interagir avec le robot">
+                <div id="presOrbitLayer" class="pres-orbit-layer" aria-hidden="true"></div>
+                <div id="presRibbonRain" class="pres-ribbon-rain" aria-hidden="true" hidden></div>
             <div id="presRobotMiniBubble" class="pres-robot-mini-bubble" hidden></div>
             <div class="pres-robot-bob">
                 <svg class="pres-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -3160,12 +3165,12 @@ new Chart(skillsDonutCanvas, {
             <div class="pres-robot-shadow"></div>
         </div>
 
-        <div id="presVisualStage" class="pres-visual-stage"></div>
+            <div id="presVisualStage" class="pres-visual-stage"></div>
+        </div>
     </div>
 
     <div class="pres-bottom">
         <div id="presChips" class="pres-chips" aria-hidden="true"></div>
-        <p id="presSubtitle" class="pres-subtitle" aria-live="polite"></p>
 
         <div id="presEndActions" class="pres-end-actions" hidden>
             <a id="presDownloadCvBtn" href="CV_Steve_ANTON_NELCON.pdf" download="CV_ANTONNELCON_Steve.pdf" class="pres-action-btn pres-action-primary">
