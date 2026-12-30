@@ -5,9 +5,22 @@ window.STEVE_PRESENTATION_SFX = (() => {
     let speaking = false;
     let activeNodes = [];
     let timers = [];
+    let bgmGain = null;
+    let bgmTimer = null;
+    let bgmRunning = false;
+    let bgmStep = 0;
 
     const NORMAL_VOL = 0.38;
     const DUCKED_VOL = 0.2;
+    const BGM_NORMAL_VOL = 0.045;
+    const BGM_DUCKED_VOL = 0.018;
+
+    const BGM_CHORDS = [
+        [261.63, 329.63, 392.0], // C major
+        [220.0, 261.63, 329.63], // A minor
+        [174.61, 220.0, 261.63], // F major
+        [196.0, 246.94, 293.66]  // G major
+    ];
 
     const ensureCtx = () => {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -17,6 +30,9 @@ window.STEVE_PRESENTATION_SFX = (() => {
             masterGain = ctx.createGain();
             masterGain.gain.value = speaking ? DUCKED_VOL : NORMAL_VOL;
             masterGain.connect(ctx.destination);
+            bgmGain = ctx.createGain();
+            bgmGain.gain.value = speaking ? BGM_DUCKED_VOL : BGM_NORMAL_VOL;
+            bgmGain.connect(ctx.destination);
         }
         if (ctx.state === 'suspended') {
             ctx.resume().catch(() => {});
@@ -39,7 +55,10 @@ window.STEVE_PRESENTATION_SFX = (() => {
 
     const setEnabled = (val) => {
         enabled = Boolean(val);
-        if (!enabled) stopAll();
+        if (!enabled) {
+            stopBgm();
+            stopAll();
+        }
     };
 
     const setSpeaking = (isSpeaking) => {
@@ -48,7 +67,55 @@ window.STEVE_PRESENTATION_SFX = (() => {
         try {
             masterGain.gain.cancelScheduledValues(ctx.currentTime);
             masterGain.gain.setTargetAtTime(speaking ? DUCKED_VOL : NORMAL_VOL, ctx.currentTime, 0.08);
+            if (bgmGain) {
+                bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+                bgmGain.gain.setTargetAtTime(speaking ? BGM_DUCKED_VOL : BGM_NORMAL_VOL, ctx.currentTime, 0.14);
+            }
         } catch (e) {}
+    };
+
+    const playBgmChord = () => {
+        if (!enabled || !bgmRunning) return;
+        const c = ensureCtx();
+        if (!c || !bgmGain) return;
+        const chord = BGM_CHORDS[bgmStep % BGM_CHORDS.length];
+        bgmStep += 1;
+        const t = c.currentTime;
+        const dur = 3.2;
+
+        chord.forEach((freq) => {
+            const osc = c.createOscillator();
+            const filter = c.createBiquadFilter();
+            const g = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq * 0.5, t);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(520, t);
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.28, t + 0.6);
+            g.gain.linearRampToValueAtTime(0.0001, t + dur);
+
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(bgmGain);
+            osc.start(t);
+            osc.stop(t + dur + 0.05);
+        });
+    };
+
+    const startBgm = () => {
+        if (!enabled || bgmRunning) return;
+        bgmRunning = true;
+        bgmStep = 0;
+        playBgmChord();
+        bgmTimer = setInterval(playBgmChord, 2800);
+    };
+
+    const stopBgm = () => {
+        bgmRunning = false;
+        clearInterval(bgmTimer);
+        bgmTimer = null;
     };
 
     const stopAll = () => {
@@ -232,10 +299,15 @@ window.STEVE_PRESENTATION_SFX = (() => {
                 tone(1567.98, 1567.98, 0.44, 'sine', 0.26, 0.3);
                 break;
             case 13:
+                // Compétences : petits bips tech
+                tone(520, 760, 0.1, 'sine', 0.24, 0.05);
+                tone(680, 920, 0.1, 'sine', 0.22, 0.16);
+                break;
+            case 14:
                 // Langues : petit pop léger
                 tone(440, 620, 0.12, 'sine', 0.25, 0.06);
                 break;
-            case 14:
+            case 15:
                 // Loisirs : sons de jeu rétro originaux + rebond de balle
                 tone(440, 440, 0.09, 'square', 0.12, 0.05);
                 tone(554.37, 554.37, 0.09, 'square', 0.12, 0.15);
@@ -243,7 +315,7 @@ window.STEVE_PRESENTATION_SFX = (() => {
                 tone(380, 170, 0.12, 'sine', 0.32, 0.46);
                 tone(340, 190, 0.1, 'sine', 0.24, 0.64);
                 break;
-            case 15:
+            case 16:
                 // Fin : petite fanfare
                 tone(523.25, 523.25, 0.16, 'triangle', 0.28, 0.05);
                 tone(659.25, 659.25, 0.16, 'triangle', 0.28, 0.2);
@@ -257,6 +329,8 @@ window.STEVE_PRESENTATION_SFX = (() => {
         unlock,
         setEnabled,
         setSpeaking,
+        startBgm,
+        stopBgm,
         playTransition,
         playScene,
         stopAll

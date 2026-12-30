@@ -19,7 +19,17 @@ window.STEVE_PRESENTATION_DATA = {
             sendEmail: "Envoyer un mail",
             enterPortfolio: "Entrer dans le portfolio",
             viewProjects: "Voir les projets",
-            sceneCounterPrefix: "Scène"
+            chaptersLabel: "Chapitres",
+            copyLink: "Copier le lien",
+            linkCopied: "Lien copié ✓",
+            sceneCounterPrefix: "Scène",
+            voyageQuote: "C'est parti !",
+            robotPokes: [
+                "Coucou ! Prêt pour la suite ?",
+                "Steve assure en Data & IA !",
+                "Cliquez sur Chapitres pour explorer !",
+                "Objectif : CDI en octobre 2027 !"
+            ]
         },
         en: {
             openButtonLabel: "Watch video presentation",
@@ -40,7 +50,17 @@ window.STEVE_PRESENTATION_DATA = {
             sendEmail: "Send an email",
             enterPortfolio: "Enter portfolio",
             viewProjects: "View projects",
-            sceneCounterPrefix: "Scene"
+            chaptersLabel: "Chapters",
+            copyLink: "Copy link",
+            linkCopied: "Link copied ✓",
+            sceneCounterPrefix: "Scene",
+            voyageQuote: "Let's go!",
+            robotPokes: [
+                "Hey there! Ready for what's next?",
+                "Steve rocks at Data & AI!",
+                "Use Chapters to jump anytime!",
+                "Goal: Permanent role in Oct. 2027!"
+            ]
         }
     },
     scenes: [
@@ -50,51 +70,59 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "sparkles",
             transition: "rise",
             year: "",
+            bubbleFr: "Bonjour !",
+            bubbleEn: "Hello!",
             titleFr: "Introduction",
             titleEn: "Introduction",
             chipsFr: ["Portfolio", "Data & IA"],
             chipsEn: ["Portfolio", "Data & AI"],
-            fr: "Je vais vous parler de Steve ANTON NELCON !",
-            en: "Let me tell you about Steve ANTON NELCON!"
+            fr: "Bonjour ! Laissez-moi vous présenter le parcours de Steve ANTON NELCON.",
+            en: "Hello! Let me introduce you to Steve ANTON NELCON's journey."
         },
         {
             id: 2,
             robotPose: "left-reveal",
-            accessory: "sparkles",
+            accessory: "camera sparkles",
             transition: "zoom",
             year: "",
+            bubbleFr: "Clic ! Souriez !",
+            bubbleEn: "Click! Smile!",
             titleFr: "Portrait",
             titleEn: "Portrait",
             chipsFr: ["Steve ANTON NELCON"],
             chipsEn: ["Steve ANTON NELCON"],
-            fr: "Oui, c'est lui !",
-            en: "Yes, that's him!"
+            fr: "Le voici en image : passionné par la Data et l'Intelligence Artificielle.",
+            en: "Here he is: passionate about Data and Artificial Intelligence."
         },
         {
             id: 3,
-            robotPose: "left",
-            accessory: "beret",
+            robotPose: "left-search",
+            accessory: "loupe map",
             transition: "slide",
             year: "",
+            bubbleFr: "Voyons voir...",
+            bubbleEn: "Let's see...",
             titleFr: "Localisation",
             titleEn: "Location",
             chipsFr: ["Région parisienne", "Île-de-France"],
             chipsEn: ["Paris region", "Île-de-France"],
-            fr: "Il habite en région parisienne.",
-            en: "He lives in the Paris region."
+            fr: "Basé en région parisienne, il est mobile en Île-de-France.",
+            en: "Based in the Paris region, he is available across Île-de-France."
         },
         {
             id: 4,
             robotPose: "left-happy",
-            accessory: "gradcap neurons",
+            accessory: "gradcap gown diploma neurons",
             transition: "zoom",
             year: "2026–2027",
+            bubbleFr: "Félicitations !",
+            bubbleEn: "Congrats!",
             titleFr: "Formation",
             titleEn: "Education",
-            chipsFr: ["Master 2 IA", "Université Paris 8"],
-            chipsEn: ["Master 2 AI", "Paris 8 University"],
-            fr: "Il est actuellement étudiant en Master 2 IA à Paris 8.",
-            en: "He is currently a Master 2 AI student at Paris 8."
+            chipsFr: ["Master 2 Intelligence Artificielle", "Université Paris 8"],
+            chipsEn: ["Master 2 Artificial Intelligence", "Paris 8 University"],
+            fr: "Il est actuellement étudiant en Master 2 Intelligence Artificielle à l'Université Paris 8.",
+            en: "He is currently a Master 2 Artificial Intelligence student at Paris 8 University."
         },
         {
             id: 5,
@@ -102,12 +130,14 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "tie",
             transition: "rise",
             year: "Oct. 2027",
+            bubbleFr: "Cap sur 2027 !",
+            bubbleEn: "Aiming for 2027!",
             titleFr: "Objectif CDI",
             titleEn: "Career Goal",
             chipsFr: ["CDI", "Octobre 2027"],
             chipsEn: ["Permanent Role", "October 2027"],
-            fr: "Il recherche un CDI à partir d'octobre 2027.",
-            en: "He is looking for a permanent position (CDI) starting October 2027."
+            fr: "Son objectif : décrocher un CDI à partir d'octobre 2027 pour mettre son expertise au service de projets ambitieux.",
+            en: "His goal: secure a permanent position starting October 2027 to contribute to ambitious AI and Data projects."
         },
         {
             id: 6,
@@ -115,6 +145,8 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "binary headset",
             transition: "slide",
             year: "Alternance",
+            bubbleFr: "En mer !",
+            bubbleEn: "All aboard!",
             titleFr: "Thales",
             titleEn: "Thales",
             chipsFr: ["Thales", "Gennevilliers", "Python & C++"],
@@ -129,8 +161,8 @@ window.STEVE_PRESENTATION_DATA = {
                 "Naval communications",
                 "Data valorization"
             ],
-            fr: "En alternance chez Thales, il développe des applications IA (LLM, RAG, MCP) et des cas d'usage pour les communications navales, en Python et C++.",
-            en: "In a work-study program at Thales, he builds AI applications (LLM, RAG, MCP) and use cases for naval communications in Python and C++."
+            fr: "En alternance chez Thales, il conçoit des applications d'IA générative avec LLM, RAG et MCP pour les communications navales, en Python et C++.",
+            en: "In a work-study program at Thales, he builds generative AI applications with LLM, RAG, and MCP for naval communications in Python and C++."
         },
         {
             id: 7,
@@ -138,6 +170,8 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "binary tie",
             transition: "flip",
             year: "2026",
+            bubbleFr: "100 % automatisé !",
+            bubbleEn: "100% automated!",
             titleFr: "Capgemini",
             titleEn: "Capgemini",
             chipsFr: ["Capgemini", "Power Platform", "Workflows IA"],
@@ -152,21 +186,23 @@ window.STEVE_PRESENTATION_DATA = {
                 "AI solutions integration",
                 "Migration to secure databases"
             ],
-            fr: "En 2026, stage chez Capgemini : automatisation Power Platform, workflows IA et migration de données vers des bases sécurisées.",
-            en: "In 2026, internship at Capgemini: Power Platform automation, AI workflows, and data migration to secure databases."
+            fr: "En 2026, lors de son stage chez Capgemini, il a automatisé des processus avec Power Platform, intégré des workflows IA et migré des données vers des bases sécurisées.",
+            en: "In 2026, during his internship at Capgemini, he automated workflows with Power Platform, integrated AI solutions, and migrated data to secure databases."
         },
         {
             id: 8,
             robotPose: "left",
             accessory: "coder",
             transition: "slide",
-            year: "Stages",
-            titleFr: "TiqTec & StreamVision",
-            titleEn: "TiqTec & StreamVision",
-            chipsFr: ["TiqTec", "StreamVision", "Développement"],
-            chipsEn: ["TiqTec", "StreamVision", "Development"],
-            fr: "Avant : développeur stagiaire chez TiqTec et StreamVision.",
-            en: "Previously: software developer intern at TiqTec and StreamVision."
+            year: "BTS & L3",
+            bubbleFr: "C'est codé !",
+            bubbleEn: "Coded!",
+            titleFr: "StreamVision & TiqTec",
+            titleEn: "StreamVision & TiqTec",
+            chipsFr: ["BTS · StreamVision", "Licence 3 · TiqTec"],
+            chipsEn: ["BTS · StreamVision", "3rd Year · TiqTec"],
+            fr: "Avant cela, il a effectué un premier stage en BTS chez StreamVision, puis un autre en Licence 3 chez TiqTec en développement logiciel.",
+            en: "Before that, he completed an internship during his BTS at StreamVision, followed by another in his 3rd-year Bachelor's at TiqTec in software development."
         },
         {
             id: 9,
@@ -174,48 +210,58 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "hardhat",
             transition: "slide",
             year: "Depuis 2022",
+            bubbleFr: "CACES validé !",
+            bubbleEn: "Forklift ready!",
             titleFr: "Carrefour & CACES",
             titleEn: "Carrefour & CACES",
             chipsFr: ["Carrefour", "CACES 2022", "Rigueur & Autonomie"],
             chipsEn: ["Carrefour", "CACES 2022", "Rigor & Autonomy"],
-            fr: "Depuis 2022, avec son CACES obtenu en 2022, il est préparateur de commandes en intérim chez Carrefour les samedis soir.",
-            en: "Since 2022, with his CACES certification earned in 2022, he has been a temp order picker at Carrefour on Saturday evenings."
+            fr: "Depuis 2022, grâce à son CACES, il travaille en parallèle comme préparateur de commandes en intérim chez Carrefour les samedis soir : une vraie preuve d'endurance et de fiabilité.",
+            en: "Since 2022, with his CACES certification, he has worked alongside his studies as a temp order picker at Carrefour on Saturday evenings, demonstrating strong reliability."
         },
         {
             id: 10,
             robotPose: "left-happy",
-            accessory: "heart",
+            accessory: "sweater heart",
             transition: "zoom",
             year: "Depuis 2024",
+            bubbleFr: "Aumônerie des collèges !",
+            bubbleEn: "Middle school chaplaincy!",
             titleFr: "Diocèse de Saint-Denis",
             titleEn: "Diocese of Saint-Denis",
             chipsFr: ["Animateur", "Diocèse de Saint-Denis"],
             chipsEn: ["Youth Leader", "Diocese of Saint-Denis"],
-            fr: "Depuis 2024, il est animateur au diocèse de Saint-Denis.",
-            en: "Since 2024, he has been a youth leader at the Diocese of Saint-Denis."
+            fr: "Engagé sur le terrain depuis 2024, il est également animateur bénévole auprès des jeunes au diocèse de Saint-Denis.",
+            en: "Committed to his community since 2024, he also volunteers as a youth leader at the Diocese of Saint-Denis."
         },
         {
             id: 11,
             robotPose: "left",
-            accessory: "coder sparkles",
+            accessory: "digging coder sparkles",
             transition: "flip",
             year: "",
-            titleFr: "Projets",
-            titleEn: "Projects",
-            chipsFr: ["IA", "Data", "Python"],
-            chipsEn: ["AI", "Data", "Python"],
+            titleFr: "6 Projets IA & Data",
+            titleEn: "6 AI & Data Projects",
+            chipsFr: ["IA & RAG", "Deep Learning", "DataViz"],
+            chipsEn: ["AI & RAG", "Deep Learning", "DataViz"],
             projectsFr: [
-                { name: "Recommandation d'offres par CV", tag: "NLP · Matching IA & CV" },
-                { name: "Exoplanet Studio", tag: "DataViz & Astronomie" },
-                { name: "JurisConsult AI", tag: "RAG · Assistant juridique" }
+                { name: "JobMatch", tag: "Matching sémantique CV" },
+                { name: "Exoplanet Studio", tag: "NASA & assistant RAG" },
+                { name: "JurisConsult AI", tag: "RAG juridique" },
+                { name: "Espérance de Vie", tag: "DataViz mondiale" },
+                { name: "Émotions Deep Learning", tag: "CNN & vision IA" },
+                { name: "Taux de Natalité ML", tag: "Prédiction Machine Learning" }
             ],
             projectsEn: [
-                { name: "CV Job Recommendation", tag: "NLP · AI & CV Matching" },
-                { name: "Exoplanet Studio", tag: "DataViz & Astronomy" },
-                { name: "JurisConsult AI", tag: "RAG · Legal Assistant" }
+                { name: "JobMatch", tag: "Semantic CV matching" },
+                { name: "Exoplanet Studio", tag: "NASA & RAG assistant" },
+                { name: "JurisConsult AI", tag: "Legal RAG agent" },
+                { name: "Life Expectancy", tag: "Global DataViz" },
+                { name: "Emotion Deep Learning", tag: "CNN & computer vision" },
+                { name: "Birth Rate ML", tag: "Machine Learning prediction" }
             ],
-            fr: "Ses projets IA : JobMatch pour recommander des offres par analyse sémantique de CV, Exoplanet Studio pour explorer les exoplanètes de la NASA avec un assistant RAG, et JurisConsult AI pour analyser la jurisprudence.",
-            en: "His AI projects: JobMatch to recommend jobs via semantic CV analysis, Exoplanet Studio to explore NASA's exoplanet catalog with a RAG assistant, and JurisConsult AI for legal case-law analysis."
+            fr: "Côté réalisations, voici 6 projets concrets : JobMatch pour le matching sémantique de CV, Exoplanet Studio sur les données de la NASA, JurisConsult AI en droit, l'analyse mondiale de l'espérance de vie, la reconnaissance d'émotions en Deep Learning et la prédiction des taux de natalité.",
+            en: "On the project side, here are 6 concrete builds: JobMatch for semantic CV matching, Exoplanet Studio on NASA data, JurisConsult AI for legal analysis, global life expectancy analytics, Deep Learning emotion recognition, and birth-rate prediction."
         },
         {
             id: 12,
@@ -223,53 +269,76 @@ window.STEVE_PRESENTATION_DATA = {
             accessory: "medal neurons",
             transition: "zoom",
             year: "",
+            bubbleFr: "Bravo !",
+            bubbleEn: "Certified!",
             titleFr: "Certifications",
             titleEn: "Certifications",
-            chipsFr: ["Agent IA", "Claude", "Power BI"],
-            chipsEn: ["AI Agent", "Claude", "Power BI"],
-            fr: "Certifié Agent IA, Claude et Power BI.",
-            en: "Certified in AI Agents, Claude, and Power BI."
+            chipsFr: ["Agent IA · Claude · Power BI", "TOEIC · Cambridge", "Protéger l'enfance"],
+            chipsEn: ["AI Agent · Claude · Power BI", "TOEIC · Cambridge", "Child Protection"],
+            fr: "Ses acquis sont validés par les certifications Agent IA, Claude et Power BI, ainsi que le TOEIC, Cambridge KET et Protéger l'enfance.",
+            en: "His expertise is backed by certifications in AI Agents, Claude, and Power BI, alongside TOEIC, Cambridge KET, and Child Protection."
         },
         {
             id: 13,
             robotPose: "left",
+            accessory: "neurons binary",
+            transition: "slide",
+            year: "",
+            bubbleFr: "Boîte à outils prête !",
+            bubbleEn: "Full stack ready!",
+            titleFr: "Compétences",
+            titleEn: "Skills",
+            chipsFr: ["VS Code · Windows · Linux", "Python · C++ · SQL · Web", "Power BI · Tableau · Jira · Gantt"],
+            chipsEn: ["VS Code · Windows · Linux", "Python · C++ · SQL · Web", "Power BI · Tableau · Jira · Gantt"],
+            fr: "Côté environnement et compétences : il travaille sous VS Code, Windows et Linux, maîtrise Python, C++, SQL, HTML, CSS, JavaScript, le Machine Learning, le Deep Learning, l'IA générative (RAG, LLM, MCP), la visualisation de données avec Power BI et Tableau Public, ainsi que Power Platform, Git, Jira et Gantt.",
+            en: "On the technical side: he works with VS Code, Windows, and Linux, masters Python, C++, SQL, HTML, CSS, JavaScript, Machine Learning, Deep Learning, Generative AI (RAG, LLM, MCP), data visualization with Power BI and Tableau Public, as well as Power Platform, Git, Jira, and Gantt."
+        },
+        {
+            id: 14,
+            robotPose: "left",
             accessory: "globe",
             transition: "slide",
             year: "",
+            bubbleFr: "Multilingue !",
+            bubbleEn: "Multilingual!",
             titleFr: "Langues",
             titleEn: "Languages",
             chipsFr: ["Français", "Tamoul", "Anglais B1", "Espagnol A1"],
             chipsEn: ["French", "Tamil", "English B1", "Spanish A1"],
-            fr: "Côté langues, il parle français et tamoul couramment en langues maternelles, maîtrise l'anglais technique à un niveau B1, et possède des notions d'espagnol niveau A1.",
-            en: "For languages, he is a native French and Tamil speaker, has an intermediate B1 level in technical English, and basic A1 Spanish."
-        },
-        {
-            id: 14,
-            robotPose: "left-happy",
-            accessory: "headband sparkles",
-            transition: "zoom",
-            year: "",
-            titleFr: "Centres d'intérêt",
-            titleEn: "Interests",
-            chipsFr: ["Mario", "Tennis", "Badminton"],
-            chipsEn: ["Mario", "Tennis", "Badminton"],
-            fr: "Côté loisirs, il est passionné par l'univers Mario Kart et les jeux vidéo, et il a pratiqué le tennis et le badminton en sport.",
-            en: "Outside of tech, he loves Mario Kart and video games, and has played both tennis and badminton."
+            fr: "À l'international, il parle français et tamoul en langues maternelles, maîtrise l'anglais technique au niveau B1 et possède des notions d'espagnol A1.",
+            en: "On the language side, he is a native French and Tamil speaker, speaks technical English at a B1 level, and has basic A1 Spanish."
         },
         {
             id: 15,
+            robotPose: "left-happy",
+            accessory: "gamepad headband sparkles",
+            transition: "zoom",
+            year: "",
+            bubbleFr: "À fond !",
+            bubbleEn: "Game on!",
+            titleFr: "Centres d'intérêt",
+            titleEn: "Interests",
+            chipsFr: ["Mario Kart", "Tennis", "Badminton"],
+            chipsEn: ["Mario Kart", "Tennis", "Badminton"],
+            fr: "Pour garder l'équilibre, il apprécie Mario Kart et les jeux vidéo, et a pratiqué le tennis ainsi que le badminton.",
+            en: "To stay balanced, he enjoys Mario Kart and video games, and has played both tennis and badminton."
+        },
+        {
+            id: 16,
             robotPose: "wave",
             accessory: "tie sparkles",
             transition: "rise",
             year: "",
+            bubbleFr: "Écrivez-lui !",
+            bubbleEn: "Say hello!",
             titleFr: "Contact",
             titleEn: "Contact",
             chipsFr: ["Disponible Oct. 2027", "antonsteve05@gmail.com"],
             chipsEn: ["Available Oct. 2027", "antonsteve05@gmail.com"],
-            summaryFr: "Master 2 IA (Paris 8) · Alternant Thales · Ex-Capgemini · Disponible CDI Oct. 2027",
-            summaryEn: "Master 2 AI (Paris 8) · Thales Apprentice · Ex-Capgemini · Available Oct. 2027",
-            fr: "Envie de le rencontrer ? Contactez Steve !",
-            en: "Want to meet him? Contact Steve!"
+            summaryFr: "Master 2 IA (Université Paris 8) · Alternant Thales · Ex-Capgemini · Disponible CDI Oct. 2027",
+            summaryEn: "Master 2 AI (Paris 8 University) · Thales Apprentice · Ex-Capgemini · Available Oct. 2027",
+            fr: "Vous recherchez un profil Data et IA motivé, ponctuel, rigoureux et opérationnel ? Contactez Steve dès maintenant !",
+            en: "Looking for a motivated, punctual, reliable, and hands-on Data and AI engineer? Get in touch with Steve today!"
         }
     ]
 };

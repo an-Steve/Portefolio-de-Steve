@@ -25,6 +25,9 @@
     const stage = document.getElementById('presStage');
     const transitionStage = document.getElementById('presTransitionStage');
     const robotWrap = document.getElementById('presRobotWrap');
+    const ribbonRain = document.getElementById('presRibbonRain');
+    const robotMiniBubble = document.getElementById('presRobotMiniBubble');
+    const robotEyes = robotWrap ? robotWrap.querySelector('.pres-robot-eyes') : null;
     const visualStage = document.getElementById('presVisualStage');
     const chipsEl = document.getElementById('presChips');
     const subtitleEl = document.getElementById('presSubtitle');
@@ -46,7 +49,11 @@
     const downloadCvBtn = document.getElementById('presDownloadCvBtn');
     const sendEmailBtn = document.getElementById('presSendEmailBtn');
     const viewProjectsBtn = document.getElementById('presViewProjectsBtn');
+    const copyLinkBtn = document.getElementById('presCopyLinkBtn');
     const enterPortfolioBtn = document.getElementById('presEnterPortfolioBtn');
+    const chaptersBtn = document.getElementById('presChaptersBtn');
+    const chaptersDrawer = document.getElementById('presChaptersDrawer');
+    const chaptersList = document.getElementById('presChaptersList');
 
     const TRANSITION_MS = 1050;
     const TYPEWRITER_CHAR_MS = 20;
@@ -104,6 +111,8 @@
     let elapsedAccumMs = 0;
 
     let transitionTimer = null;
+    let voyageSafetyTimer = null;
+    let digRevealTimer = null;
     let typewriterTimer = null;
     let advanceTimer = null;
     let speechFallbackTimer = null;
@@ -135,6 +144,8 @@
 
     const clearPendingTimers = () => {
         clearTimeout(transitionTimer);
+        clearTimeout(voyageSafetyTimer);
+        clearTimeout(digRevealTimer);
         clearInterval(typewriterTimer);
         clearTimeout(advanceTimer);
         clearTimeout(speechFallbackTimer);
@@ -143,10 +154,13 @@
             progressRafId = null;
         }
         transitionTimer = null;
+        voyageSafetyTimer = null;
+        digRevealTimer = null;
         typewriterTimer = null;
         advanceTimer = null;
         speechFallbackTimer = null;
         isInTransition = false;
+        if (robotMiniBubble) robotMiniBubble.hidden = true;
         if (transitionStage) {
             transitionStage.hidden = true;
             transitionStage.innerHTML = '';
@@ -159,11 +173,13 @@
     const startElapsedClock = () => {
         clearInterval(elapsedInterval);
         elapsedStartTs = Date.now();
-        elapsedInterval = setInterval(() => {
+        const renderClock = () => {
             if (!isOpen || !isPlaying) return;
             const totalMs = elapsedAccumMs + (Date.now() - elapsedStartTs);
             if (timeCounter) timeCounter.textContent = formatMs(totalMs);
-        }, 250);
+        };
+        renderClock();
+        elapsedInterval = setInterval(renderClock, 250);
     };
 
     const pauseElapsedClock = () => {
@@ -194,26 +210,36 @@
                 return `
                     <div class="pres-tr-box pres-tr-rocket-to-sea">
                         <div class="pres-tr-sky-arc">
-                            <svg class="pres-tr-rocket-svg" viewBox="0 0 240 210" fill="none">
+                            <svg class="pres-tr-rocket-svg pres-tr-rocket-grand" viewBox="0 0 280 220" fill="none">
                                 <g class="pres-tr-rocket-body">
-                                    <path d="M120 26 C140 52 144 88 140 124 H100 C96 88 100 52 120 26 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="2.5" />
-                                    <path d="M120 26 C130 40 134 52 135 60 H105 C106 52 110 40 120 26 Z" class="pres-accent-fill" />
-                                    <circle cx="120" cy="84" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
-                                    <rect x="112" y="78" width="16" height="12" rx="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
-                                    <rect x="116" y="81.5" width="2.5" height="4" rx="1" fill="#ffffff" />
-                                    <rect x="121.5" y="81.5" width="2.5" height="4" rx="1" fill="#ffffff" />
-                                    <path d="M100 104 L78 130 L100 124 Z" class="pres-accent-fill" />
-                                    <path d="M140 104 L162 130 L140 124 Z" class="pres-accent-fill" />
-                                    <path class="pres-rocket-flame" d="M108 126 Q120 168 132 126 Z" fill="#facc15" />
+                                    <path d="M140 22 C162 50 166 90 162 132 H118 C114 90 118 50 140 22 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="2.5" />
+                                    <path d="M140 22 C151 38 156 50 157 58 H123 C124 50 129 38 140 22 Z" class="pres-accent-fill" />
+                                    <rect x="106" y="96" width="12" height="36" rx="5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="162" y="96" width="12" height="36" rx="5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5" />
+                                    <circle cx="140" cy="84" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+                                    <rect x="131" y="77" width="18" height="14" rx="4.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="135" y="81" width="3" height="4.5" rx="1" fill="#ffffff" />
+                                    <rect x="142" y="81" width="3" height="4.5" rx="1" fill="#ffffff" />
+                                    <path d="M118 112 L94 138 L118 132 Z" class="pres-accent-fill" />
+                                    <path d="M162 112 L186 138 L162 132 Z" class="pres-accent-fill" />
+                                    <path class="pres-rocket-flame" d="M126 134 Q140 176 154 134 Z" fill="#f97316" />
+                                    <path class="pres-rocket-flame" d="M132 134 Q140 162 148 134 Z" fill="#fde047" />
                                 </g>
                             </svg>
                         </div>
                         <div class="pres-tr-sea-wave">
-                            <svg class="pres-tr-sea-ship-svg" viewBox="0 0 220 90" fill="none">
-                                <path d="M36 46 H184 L168 70 H52 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-                                <rect x="74" y="24" width="60" height="22" rx="4" fill="#334155" stroke="#ffffff" stroke-width="2" />
-                                <rect x="90" y="10" width="26" height="14" rx="3" class="pres-accent-fill" />
-                                <path d="M12 76 Q36 66 60 76 T108 76 T156 76 T208 76" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                            <svg class="pres-tr-sea-ship-svg pres-tr-ship-grand" viewBox="0 0 260 120" fill="none">
+                                <g class="pres-tr-robot-disembark">
+                                    <rect x="114" y="2" width="24" height="18" rx="6" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                                    <rect x="120" y="7" width="3.5" height="4.5" rx="1.2" fill="#ffffff" />
+                                    <rect x="128.5" y="7" width="3.5" height="4.5" rx="1.2" fill="#ffffff" />
+                                </g>
+                                <path d="M36 68 H224 L200 98 H56 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                <rect x="82" y="38" width="76" height="30" rx="5" fill="#334155" stroke="#ffffff" stroke-width="2" />
+                                <rect x="104" y="20" width="32" height="18" rx="3" class="pres-accent-fill" />
+                                <rect x="94" y="46" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                <rect x="116" y="46" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                <path d="M10 104 Q38 92 66 104 T122 104 T178 104 T250 104" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
                             </svg>
                         </div>
                     </div>`;
@@ -262,19 +288,25 @@
                     </div>`;
             case '12-13':
                 return `
+                    <div class="pres-tr-box pres-tr-cards-to-medals">
+                        <div class="pres-tr-morph-item m1"><i class="fa-solid fa-code"></i></div>
+                        <div class="pres-tr-morph-item m2"><i class="fa-solid fa-brain"></i></div>
+                        <div class="pres-tr-morph-item m3"><i class="fa-solid fa-database"></i></div>
+                    </div>`;
+            case '13-14':
+                return `
                     <div class="pres-tr-box pres-tr-balloon-flags">
                         <div class="pres-tr-balloon-lift">
                             <i class="fa-solid fa-balloon"></i>
                             <div class="pres-tr-hanging-flags">FR · TA · EN · ES</div>
                         </div>
                     </div>`;
-            case '13-14':
+            case '14-15':
                 return `
                     <div class="pres-tr-box pres-tr-balloon-land">
-                        <div class="pres-tr-balloon-drop"><i class="fa-solid fa-balloon"></i></div>
                         <div class="pres-tr-gamepad-spot"><i class="fa-solid fa-gamepad"></i></div>
                     </div>`;
-            case '14-15':
+            case '15-16':
                 return `
                     <div class="pres-tr-box pres-tr-center-wave">
                         <div class="pres-tr-center-glow"><i class="fa-solid fa-hand-sparkles"></i></div>
@@ -295,8 +327,14 @@
             case 2:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-2" aria-hidden="true">
-                        <div class="pres-photo-card">
-                            <img src="PhotoSteveIA.jpg" alt="Steve ANTON NELCON" class="pres-photo-img">
+                        <div class="pres-photo-orbit">
+                            <span class="pres-orbit-tag t1"><i class="fa-solid fa-brain"></i> IA</span>
+                            <span class="pres-orbit-tag t2"><i class="fa-solid fa-database"></i> Data</span>
+                            <span class="pres-orbit-tag t3">01</span>
+                            <span class="pres-orbit-tag t4"><i class="fa-solid fa-chart-line"></i> ML</span>
+                            <div class="pres-photo-card">
+                                <img src="PhotoSteveIA.jpg" alt="Steve ANTON NELCON" class="pres-photo-img">
+                            </div>
                         </div>
                     </div>`;
             case 3:
@@ -316,12 +354,35 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-4" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg" viewBox="0 0 240 185" fill="none">
+                            <svg class="pres-svg pres-svg-theater" viewBox="0 0 280 185" fill="none">
+                                <!-- Fond scène et projecteur -->
+                                <rect x="16" y="12" width="248" height="148" rx="12" fill="#170b18" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                                <polygon points="140,14 68,146 212,146" fill="rgba(253, 224, 71, 0.12)" />
+                                <!-- Rideaux rouges gauche et droite + cantonnière -->
+                                <path d="M16 12 H76 C66 64 74 106 58 148 H16 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
+                                <path d="M264 12 H204 C214 64 206 106 222 148 H264 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
+                                <path d="M16 12 H264 V28 Q210 38 140 28 Q70 38 16 28 Z" fill="#b91c1c" />
+                                <!-- Public qui applaudit en bas de scène -->
+                                <g class="pres-audience">
+                                    <circle cx="52" cy="140" r="7" fill="#0f172a" />
+                                    <path d="M40 160 C40 148 64 148 64 160" fill="#1e293b" />
+                                    <circle cx="86" cy="138" r="7.5" fill="#0f172a" />
+                                    <path d="M73 160 C73 147 99 147 99 160" fill="#334155" />
+                                    <circle cx="122" cy="141" r="7" fill="#0f172a" />
+                                    <path d="M110 160 C110 149 134 149 134 160" fill="#1e293b" />
+                                    <circle cx="158" cy="138" r="7.5" fill="#0f172a" />
+                                    <path d="M145 160 C145 147 171 147 171 160" fill="#334155" />
+                                    <circle cx="194" cy="141" r="7" fill="#0f172a" />
+                                    <path d="M182 160 C182 149 206 149 206 160" fill="#1e293b" />
+                                    <circle cx="228" cy="139" r="7" fill="#0f172a" />
+                                    <path d="M216 160 C216 148 240 148 240 160" fill="#334155" />
+                                </g>
+                                <!-- Toque centrale sur la scène -->
                                 <g class="pres-grad-cap">
-                                    <polygon points="120,32 206,68 120,104 34,68" class="pres-accent-fill" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
-                                    <path d="M68 86 V126 C68 142 172 142 172 126 V86" fill="#1e293b" stroke="#ffffff" stroke-width="3" />
-                                    <line x1="194" y1="73" x2="194" y2="122" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
-                                    <circle cx="194" cy="127" r="6" fill="#fde047" />
+                                    <polygon points="140,46 196,68 140,90 84,68" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                    <path d="M108 79 V104 C108 114 172 114 172 104 V79" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
+                                    <line x1="188" y1="71" x2="188" y2="104" stroke="#fde047" stroke-width="3" stroke-linecap="round" />
+                                    <circle cx="188" cy="108" r="4.5" fill="#fde047" />
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
@@ -335,16 +396,42 @@
             case 5:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-5" aria-hidden="true">
-                        <svg class="pres-svg" viewBox="0 0 240 210" fill="none">
-                            <g class="pres-rocket">
-                                <path d="M120 26 C140 52 144 88 140 124 H100 C96 88 100 52 120 26 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="2.5" />
-                                <path d="M120 26 C130 40 134 52 135 60 H105 C106 52 110 40 120 26 Z" class="pres-accent-fill" />
-                                <circle cx="120" cy="84" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
-                                <path d="M100 104 L78 130 L100 124 Z" class="pres-accent-fill" />
-                                <path d="M140 104 L162 130 L140 124 Z" class="pres-accent-fill" />
-                                <path class="pres-rocket-flame" d="M108 126 Q120 164 132 126 Z" fill="#facc15" />
+                        <svg class="pres-svg pres-svg-rocket" viewBox="0 0 280 220" fill="none">
+                            <!-- Étoiles spatiales -->
+                            <g class="pres-space-stars">
+                                <circle cx="38" cy="36" r="2" fill="#ffffff" />
+                                <circle cx="82" cy="22" r="1.5" fill="#fde047" />
+                                <circle cx="230" cy="40" r="2.2" fill="#38bdf8" />
+                                <circle cx="252" cy="96" r="1.6" fill="#ffffff" />
+                                <circle cx="48" cy="112" r="1.8" fill="#fde047" />
                             </g>
-                            <text x="120" y="186" text-anchor="middle" class="pres-svg-label">CDI · Octobre 2027</text>
+                            <!-- Objectif Planète / Cible CDI -->
+                            <g class="pres-target-planet">
+                                <circle cx="216" cy="42" r="18" class="pres-accent-fill" fill-opacity="0.25" stroke="var(--pres-accent)" stroke-width="2" />
+                                <ellipse cx="216" cy="42" rx="26" ry="7" transform="rotate(-18 216 42)" stroke="#fde047" stroke-width="1.6" fill="none" />
+                                <text x="216" y="45" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">2027</text>
+                            </g>
+                            <!-- Base de lancement et fumée -->
+                            <rect x="74" y="176" width="132" height="8" rx="4" fill="#334155" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                            <g class="pres-rocket-smoke">
+                                <circle cx="116" cy="172" r="10" fill="rgba(255,255,255,0.35)" />
+                                <circle cx="140" cy="170" r="13" fill="rgba(255,255,255,0.45)" />
+                                <circle cx="164" cy="172" r="10" fill="rgba(255,255,255,0.35)" />
+                            </g>
+                            <!-- Fusée multi-étages avec boosters -->
+                            <g class="pres-rocket">
+                                <path d="M140 22 C162 50 166 90 162 132 H118 C114 90 118 50 140 22 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="2.5" />
+                                <path d="M140 22 C151 38 156 50 157 58 H123 C124 50 129 38 140 22 Z" class="pres-accent-fill" />
+                                <rect x="106" y="96" width="12" height="36" rx="5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5" />
+                                <rect x="162" y="96" width="12" height="36" rx="5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5" />
+                                <circle cx="140" cy="84" r="12" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+                                <circle cx="140" cy="84" r="5" fill="#38bdf8" fill-opacity="0.45" />
+                                <path d="M118 112 L94 138 L118 132 Z" class="pres-accent-fill" />
+                                <path d="M162 112 L186 138 L162 132 Z" class="pres-accent-fill" />
+                                <path class="pres-rocket-flame" d="M126 134 Q140 176 154 134 Z" fill="#f97316" />
+                                <path class="pres-rocket-flame" d="M132 134 Q140 162 148 134 Z" fill="#fde047" />
+                            </g>
+                            <text x="140" y="206" text-anchor="middle" class="pres-svg-label">Objectif CDI · Octobre 2027</text>
                         </svg>
                     </div>`;
             case 6: {
@@ -352,21 +439,27 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-6" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 165" fill="none">
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 280 170" fill="none">
                                 <g class="pres-radar">
-                                    <circle cx="184" cy="54" r="32" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-                                    <circle cx="184" cy="54" r="18" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" />
-                                    <circle cx="184" cy="54" r="4" class="pres-accent-fill" />
-                                    <line class="pres-radar-sweep" x1="184" y1="54" x2="184" y2="22" stroke-width="3" stroke-linecap="round" />
+                                    <circle cx="212" cy="52" r="34" stroke="rgba(56,189,248,0.28)" stroke-width="2" />
+                                    <circle cx="212" cy="52" r="20" stroke="rgba(56,189,248,0.38)" stroke-width="1.6" />
+                                    <circle cx="212" cy="52" r="4" class="pres-accent-fill" />
+                                    <circle class="pres-radar-blip" cx="226" cy="38" r="3.5" fill="#fde047" />
+                                    <line class="pres-radar-sweep" x1="212" y1="52" x2="212" y2="18" stroke-width="3" stroke-linecap="round" />
                                 </g>
                                 <g class="pres-ship">
-                                    <path d="M36 112 H194 L174 140 H54 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-                                    <rect x="74" y="82" width="66" height="30" rx="4" fill="#334155" stroke="#ffffff" stroke-width="2" />
-                                    <rect x="92" y="62" width="30" height="20" rx="3" class="pres-accent-fill" />
-                                    <rect x="84" y="90" width="12" height="8" rx="1.5" fill="#bae6fd" />
-                                    <rect x="104" y="90" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                    <path d="M26 116 H222 L198 144 H44 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                    <path d="M40 124 H206" stroke="rgba(56,189,248,0.5)" stroke-width="2" stroke-linecap="round" />
+                                    <rect x="64" y="84" width="84" height="32" rx="5" fill="#334155" stroke="#ffffff" stroke-width="2" />
+                                    <rect x="88" y="62" width="40" height="22" rx="3.5" class="pres-accent-fill" stroke="#ffffff" stroke-width="1.5" />
+                                    <line x1="108" y1="62" x2="108" y2="42" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                                    <circle cx="108" cy="40" r="3.5" fill="#38bdf8" />
+                                    <rect x="74" y="92" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                    <rect x="94" y="92" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                    <rect x="114" y="92" width="12" height="8" rx="1.5" fill="#bae6fd" />
                                 </g>
-                                <path class="pres-waves" d="M22 148 Q44 138 66 148 T110 148 T154 148 T198 148 T238 148" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                                <path class="pres-waves" d="M14 148 Q38 138 62 148 T110 148 T158 148 T206 148 T264 148" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                                <path class="pres-waves-back" d="M20 158 Q46 150 72 158 T124 158 T176 158 T228 158 T268 158" stroke="rgba(186,230,253,0.5)" stroke-width="2" stroke-linecap="round" />
                             </svg>
                             <div class="pres-mission-list">
                                 ${missions.map((m, idx) => `<div class="pres-mission-item" style="--m-i:${idx}"><i class="fa-solid fa-check"></i><span>${m}</span></div>`).join('')}
@@ -385,14 +478,22 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-7" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 240 145" fill="none">
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 155" fill="none">
+                                <!-- Flux Data & IA -->
+                                <path class="pres-workflow-line" d="M36 128 H224" stroke="rgba(56,189,248,0.45)" stroke-width="3" stroke-dasharray="6 5" />
+                                <circle class="pres-workflow-pulse" cx="44" cy="128" r="5" fill="#fde047" />
+                                <!-- 3 engrenages imbriqués -->
                                 <g class="pres-gear pres-gear-1">
-                                    <circle cx="94" cy="70" r="26" class="pres-accent-stroke" stroke-width="10" stroke-dasharray="12 8" />
-                                    <circle cx="94" cy="70" r="13" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                    <circle cx="88" cy="66" r="28" class="pres-accent-stroke" stroke-width="10" stroke-dasharray="11 7" />
+                                    <circle cx="88" cy="66" r="14" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                 </g>
                                 <g class="pres-gear pres-gear-2">
-                                    <circle cx="154" cy="94" r="20" stroke="#ffffff" stroke-width="8" stroke-dasharray="10 7" />
-                                    <circle cx="154" cy="94" r="9" class="pres-accent-fill" />
+                                    <circle cx="146" cy="86" r="22" stroke="#ffffff" stroke-width="8" stroke-dasharray="9 6" />
+                                    <circle cx="146" cy="86" r="9" class="pres-accent-fill" />
+                                </g>
+                                <g class="pres-gear pres-gear-3">
+                                    <circle cx="192" cy="54" r="16" stroke="#38bdf8" stroke-width="7" stroke-dasharray="8 5" />
+                                    <circle cx="192" cy="54" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
                                 </g>
                             </svg>
                             <div class="pres-mission-list">
@@ -422,12 +523,12 @@
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
-                                    <img src="Tiq tec.png" alt="TiqTec">
-                                    <span>TiqTec</span>
+                                    <img src="streamvision.jpg" alt="StreamVision">
+                                    <span>BTS · StreamVision</span>
                                 </div>
                                 <div class="pres-logo-pill">
-                                    <img src="streamvision.jpg" alt="StreamVision">
-                                    <span>StreamVision</span>
+                                    <img src="Tiq tec.png" alt="TiqTec">
+                                    <span>Licence 3 · TiqTec</span>
                                 </div>
                             </div>
                         </div>
@@ -462,6 +563,13 @@
                                 <g class="pres-forklift">
                                     <rect x="54" y="102" width="66" height="38" rx="6" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" />
                                     <path d="M68 102 V72 H108 L118 102" stroke="#ffffff" stroke-width="3" fill="rgba(255,255,255,0.08)" />
+                                    <!-- Robot conducteur dans le chariot -->
+                                    <g class="pres-forklift-driver">
+                                        <rect x="78" y="80" width="18" height="14" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                                        <rect x="82" y="84" width="3" height="4" rx="1" fill="#ffffff" />
+                                        <rect x="89" y="84" width="3" height="4" rx="1" fill="#ffffff" />
+                                        <path d="M78 81 C78 75 96 75 96 81 Z" fill="#facc15" />
+                                    </g>
                                     <rect x="134" y="62" width="6" height="82" rx="2" fill="#e2e8f0" />
                                     <path d="M140 132 H186" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
                                     <rect class="pres-pallet-box" x="148" y="104" width="32" height="24" rx="3" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
@@ -509,13 +617,17 @@
                     </div>`;
             case 11: {
                 const projs = lang === 'en' ? scene.projectsEn : scene.projectsFr;
-                const icons = ['fa-file-lines', 'fa-globe', 'fa-scale-balanced'];
+                const icons = ['fa-file-lines', 'fa-globe', 'fa-scale-balanced', 'fa-heart-pulse', 'fa-face-smile', 'fa-chart-line'];
+                const thumbs = ['AnalyseCV-Steve.png', 'DashboardAstronomie.png', '', 'DashboardSanté.png', 'cnn.png', ''];
                 return `
                     <div class="pres-visual ${transClass} pres-scene-11" aria-hidden="true">
-                        <div class="pres-project-cards">
+                        <div class="pres-project-cards pres-project-grid-6">
                             ${projs.map((p, idx) => `
                                 <div class="pres-project-card" style="--card-i: ${idx}">
-                                    <i class="fa-solid ${icons[idx]}"></i>
+                                    ${thumbs[idx]
+                                        ? `<div class="pres-project-thumb"><img src="${thumbs[idx]}" alt="${p.name}"></div>`
+                                        : `<div class="pres-project-thumb pres-project-thumb-icon"><i class="fa-solid ${icons[idx]}"></i></div>`
+                                    }
                                     <span class="pres-project-title">${p.name}</span>
                                     <small class="pres-project-tag">${p.tag}</small>
                                 </div>
@@ -526,11 +638,9 @@
             case 12:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-12" aria-hidden="true">
-                        <div class="pres-medals">
+                        <div class="pres-medals pres-medals-6">
                             <div class="pres-medal" style="--medal-i: 0">
-                                <div class="pres-medal-disc">
-                                    <img src="AgentIA.png" alt="Agent IA" class="pres-medal-img">
-                                </div>
+                                <div class="pres-medal-disc"><img src="AgentIA.png" alt="Agent IA" class="pres-medal-img"></div>
                                 <span>Agent IA</span>
                             </div>
                             <div class="pres-medal" style="--medal-i: 1">
@@ -538,36 +648,128 @@
                                 <span>Claude</span>
                             </div>
                             <div class="pres-medal" style="--medal-i: 2">
-                                <div class="pres-medal-disc">
-                                    <img src="Power BI.png" alt="Power BI" class="pres-medal-img">
-                                </div>
+                                <div class="pres-medal-disc"><img src="Power BI.png" alt="Power BI" class="pres-medal-img"></div>
                                 <span>Power BI</span>
+                            </div>
+                            <div class="pres-medal" style="--medal-i: 3">
+                                <div class="pres-medal-disc"><img src="toiec.png" alt="TOEIC" class="pres-medal-img"></div>
+                                <span>TOEIC</span>
+                            </div>
+                            <div class="pres-medal" style="--medal-i: 4">
+                                <div class="pres-medal-disc"><img src="cambridge_ket.png" alt="Cambridge KET" class="pres-medal-img"></div>
+                                <span>Cambridge KET</span>
+                            </div>
+                            <div class="pres-medal" style="--medal-i: 5">
+                                <div class="pres-medal-disc"><i class="fa-solid fa-shield-heart"></i></div>
+                                <span>${lang === 'en' ? 'Child Protection' : "Protéger l'enfance"}</span>
                             </div>
                         </div>
                     </div>`;
             case 13:
                 return `
-                    <div class="pres-visual ${transClass} pres-scene-13" aria-hidden="true">
-                        <div class="pres-flags">
-                            <div class="pres-flag-card" style="--flag-i: 0">
-                                <span class="pres-flag-badge">FR</span>
-                                <span>${lang === 'en' ? 'French' : 'Français'}</span>
+                    <div class="pres-visual ${transClass} pres-scene-13-skills" aria-hidden="true">
+                        <div class="pres-skills-grid pres-skills-grid-9">
+                            <div class="pres-skill-card" style="--sk-i: 0">
+                                <i class="fa-solid fa-laptop-code"></i>
+                                <span>VS Code (IDE)</span>
                             </div>
-                            <div class="pres-flag-card" style="--flag-i: 1">
-                                <span class="pres-flag-badge">TA</span>
-                                <span>${lang === 'en' ? 'Tamil' : 'Tamoul'}</span>
+                            <div class="pres-skill-card" style="--sk-i: 1">
+                                <i class="fa-brands fa-linux"></i>
+                                <span>Windows &amp; Linux</span>
                             </div>
-                            <div class="pres-flag-card" style="--flag-i: 2">
-                                <span class="pres-flag-badge">EN</span>
-                                <span>${lang === 'en' ? 'English B1' : 'Anglais B1'}</span>
+                            <div class="pres-skill-card" style="--sk-i: 2">
+                                <i class="fa-brands fa-python"></i>
+                                <span>Python &amp; C++</span>
                             </div>
-                            <div class="pres-flag-card" style="--flag-i: 3">
-                                <span class="pres-flag-badge">ES</span>
-                                <span>${lang === 'en' ? 'Spanish A1' : 'Espagnol A1'}</span>
+                            <div class="pres-skill-card" style="--sk-i: 3">
+                                <i class="fa-solid fa-code"></i>
+                                <span>HTML · CSS · JS</span>
+                            </div>
+                            <div class="pres-skill-card" style="--sk-i: 4">
+                                <i class="fa-solid fa-robot"></i>
+                                <span>RAG · LLM · MCP</span>
+                            </div>
+                            <div class="pres-skill-card" style="--sk-i: 5">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>ML &amp; Deep Learning</span>
+                            </div>
+                            <div class="pres-skill-card" style="--sk-i: 6">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                <span>Power BI &amp; Tableau Public</span>
+                            </div>
+                            <div class="pres-skill-card" style="--sk-i: 7">
+                                <i class="fa-solid fa-database"></i>
+                                <span>SQL &amp; Power Platform</span>
+                            </div>
+                            <div class="pres-skill-card" style="--sk-i: 8">
+                                <i class="fa-solid fa-diagram-project"></i>
+                                <span>Jira · Gantt · Git</span>
                             </div>
                         </div>
                     </div>`;
             case 14:
+                return `
+                    <div class="pres-visual ${transClass} pres-scene-13" aria-hidden="true">
+                        <div class="pres-stage-stack">
+                            <div class="pres-lang-greetings">
+                                <span class="pres-greet-pill" style="--g-i: 0">Bonjour !</span>
+                                <span class="pres-greet-pill" style="--g-i: 1">Vanakkam !</span>
+                                <span class="pres-greet-pill" style="--g-i: 2">Hello !</span>
+                                <span class="pres-greet-pill" style="--g-i: 3">¡Hola!</span>
+                            </div>
+                            <div class="pres-flags">
+                                <div class="pres-flag-card" style="--flag-i: 0; --lvl: 100%">
+                                    <svg class="pres-country-flag" viewBox="0 0 36 24" aria-hidden="true">
+                                        <rect width="12" height="24" x="0" fill="#2563eb"/>
+                                        <rect width="12" height="24" x="12" fill="#ffffff"/>
+                                        <rect width="12" height="24" x="24" fill="#dc2626"/>
+                                    </svg>
+                                    <div class="pres-flag-info">
+                                        <span>${lang === 'en' ? 'French (Native)' : 'Français (Natif)'}</span>
+                                        <div class="pres-flag-gauge"><span></span></div>
+                                    </div>
+                                </div>
+                                <div class="pres-flag-card" style="--flag-i: 1; --lvl: 100%">
+                                    <svg class="pres-country-flag" viewBox="0 0 36 24" aria-hidden="true">
+                                        <rect width="36" height="24" fill="#facc15"/>
+                                        <rect x="2" y="2" width="5" height="20" fill="#15803d"/>
+                                        <rect x="7" y="2" width="5" height="20" fill="#ea580c"/>
+                                        <rect x="13.5" y="2" width="20.5" height="20" fill="#991b1b"/>
+                                        <circle cx="24" cy="12" r="4.5" fill="#facc15"/>
+                                    </svg>
+                                    <div class="pres-flag-info">
+                                        <span>${lang === 'en' ? 'Tamil (Native)' : 'Tamoul (Natif)'}</span>
+                                        <div class="pres-flag-gauge"><span></span></div>
+                                    </div>
+                                </div>
+                                <div class="pres-flag-card" style="--flag-i: 2; --lvl: 65%">
+                                    <svg class="pres-country-flag" viewBox="0 0 36 24" aria-hidden="true">
+                                        <rect width="36" height="24" fill="#1e3a8a"/>
+                                        <path d="M0 0 L36 24 M36 0 L0 24" stroke="#ffffff" stroke-width="4"/>
+                                        <path d="M0 0 L36 24 M36 0 L0 24" stroke="#dc2626" stroke-width="2"/>
+                                        <path d="M18 0 V24 M0 12 H36" stroke="#ffffff" stroke-width="6"/>
+                                        <path d="M18 0 V24 M0 12 H36" stroke="#dc2626" stroke-width="3.5"/>
+                                    </svg>
+                                    <div class="pres-flag-info">
+                                        <span>${lang === 'en' ? 'English B1' : 'Anglais B1'}</span>
+                                        <div class="pres-flag-gauge"><span></span></div>
+                                    </div>
+                                </div>
+                                <div class="pres-flag-card" style="--flag-i: 3; --lvl: 30%">
+                                    <svg class="pres-country-flag" viewBox="0 0 36 24" aria-hidden="true">
+                                        <rect width="36" height="6" y="0" fill="#dc2626"/>
+                                        <rect width="36" height="12" y="6" fill="#facc15"/>
+                                        <rect width="36" height="6" y="18" fill="#dc2626"/>
+                                    </svg>
+                                    <div class="pres-flag-info">
+                                        <span>${lang === 'en' ? 'Spanish A1' : 'Espagnol A1'}</span>
+                                        <div class="pres-flag-gauge"><span></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            case 15:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-14" aria-hidden="true">
                         <svg class="pres-svg pres-svg-hobby" viewBox="0 0 320 205" fill="none">
@@ -611,17 +813,31 @@
                             <text x="160" y="196" text-anchor="middle" class="pres-svg-label">Mario Kart · Tennis · Badminton</text>
                         </svg>
                     </div>`;
-            case 15:
+            case 16:
             default: {
                 const summary = lang === 'en' ? scene.summaryEn : scene.summaryFr;
                 return `
-                    <div class="pres-visual ${transClass} pres-scene-15" aria-hidden="true">
+                    <div class="pres-visual ${transClass} pres-scene-15">
                         <div class="pres-recruiter-card">
                             <div class="pres-recruiter-badge">
                                 <i class="fa-solid fa-star"></i>
                                 <span>${lang === 'en' ? 'Ready for your AI & Data team' : 'Prêt pour votre équipe Data & IA'}</span>
                             </div>
                             <p class="pres-recruiter-summary">${summary || ''}</p>
+                            <div class="pres-contact-links">
+                                <a href="https://www.linkedin.com/in/ansteve" target="_blank" rel="noopener noreferrer" class="pres-contact-chip">
+                                    <i class="fa-brands fa-linkedin"></i>
+                                    <span>LinkedIn</span>
+                                </a>
+                                <a href="https://github.com/an-Steve" target="_blank" rel="noopener noreferrer" class="pres-contact-chip">
+                                    <i class="fa-brands fa-github"></i>
+                                    <span>GitHub</span>
+                                </a>
+                                <a href="mailto:antonsteve05@gmail.com" class="pres-contact-chip">
+                                    <i class="fa-solid fa-envelope"></i>
+                                    <span>antonsteve05@gmail.com</span>
+                                </a>
+                            </div>
                         </div>
                     </div>`;
             }
@@ -671,6 +887,22 @@
         if (viewProjectsBtn) {
             const span = viewProjectsBtn.querySelector('span');
             if (span) span.textContent = ui.viewProjects;
+        }
+        if (copyLinkBtn) {
+            const span = copyLinkBtn.querySelector('span');
+            if (span) span.textContent = ui.copyLink;
+        }
+        if (chaptersBtn) {
+            chaptersBtn.setAttribute('aria-label', ui.chaptersLabel);
+            const span = chaptersBtn.querySelector('span');
+            if (span) span.textContent = ui.chaptersLabel;
+        }
+        if (chaptersList) {
+            chaptersList.innerHTML = data.scenes.map((scene, idx) => {
+                const title = lang === 'en' ? scene.titleEn : scene.titleFr;
+                const activeCls = idx === currentIndex ? ' is-active' : '';
+                return `<button type="button" class="pres-chapter-item${activeCls}" data-scene-idx="${idx}"><span>${idx + 1}. ${title}</span></button>`;
+            }).join('');
         }
         if (enterPortfolioBtn) {
             const span = enterPortfolioBtn.querySelector('span');
@@ -743,6 +975,7 @@
     const finishPresentation = () => {
         isPlaying = false;
         pauseElapsedClock();
+        updateProgressUi(1);
         updatePlayPauseUi();
     };
 
@@ -886,6 +1119,56 @@
             actionsEl.classList.toggle('is-visible', isLast);
         }
 
+        if (chaptersList) {
+            chaptersList.querySelectorAll('.pres-chapter-item').forEach((btn, idx) => {
+                btn.classList.toggle('is-active', idx === currentIndex);
+            });
+        }
+
+        if (robotMiniBubble) {
+            if (scene.id === 11) {
+                const projs = (lang === 'en' ? scene.projectsEn : scene.projectsFr) || [];
+                robotMiniBubble.textContent = lang === 'en' ? 'Digging...' : 'Je fouille...';
+                robotMiniBubble.hidden = false;
+                if (projs.length) {
+                    const picked = projs[Math.floor(Math.random() * projs.length)];
+                    digRevealTimer = setTimeout(() => {
+                        if (!isOpen || currentIndex !== 10) return;
+                        if (robotWrap) {
+                            robotWrap.classList.remove('acc-digging');
+                            robotWrap.classList.add('acc-diamond', 'is-admiring-diamond');
+                        }
+                        robotMiniBubble.textContent = lang === 'en' ? `Found! ${picked.name}` : `Trouvé ! ${picked.name}`;
+                    }, 3400);
+                }
+            } else {
+                const sceneBubble = lang === 'en' ? scene.bubbleEn : scene.bubbleFr;
+                if (sceneBubble) {
+                    robotMiniBubble.textContent = sceneBubble;
+                    robotMiniBubble.hidden = false;
+                } else {
+                    robotMiniBubble.hidden = true;
+                }
+            }
+        }
+
+        if (ribbonRain) {
+            if (scene.id === 12) {
+                const colors = ['#a855f7', '#facc15', '#c084fc', '#fde047'];
+                ribbonRain.innerHTML = Array.from({ length: 14 }, (_, i) => {
+                    const left = 6 + ((i * 7) % 88);
+                    const delay = ((i % 5) * 0.28).toFixed(2);
+                    const dur = (1.7 + (i % 4) * 0.25).toFixed(2);
+                    const color = colors[i % colors.length];
+                    return `<span class="pres-ribbon" style="left:${left}%;background:${color};animation-delay:${delay}s;animation-duration:${dur}s"></span>`;
+                }).join('');
+                ribbonRain.hidden = false;
+            } else {
+                ribbonRain.hidden = true;
+                ribbonRain.innerHTML = '';
+            }
+        }
+
         updateProgressUi(0);
 
         if (startSpeech && isPlaying) {
@@ -897,6 +1180,55 @@
         }
     };
 
+    const runRocketToThalesVoyage = (targetIdx) => {
+        clearPendingTimers();
+        isInTransition = true;
+        const lang = getLang();
+        const ui = data.ui[lang] || data.ui.fr;
+        const quote = ui.voyageQuote || "C'est parti !";
+
+        // Fondu doux de la scène 5 sans à-coup
+        if (visualStage) {
+            const oldVisual = visualStage.querySelector('.pres-visual');
+            if (oldVisual) oldVisual.classList.add('is-leaving');
+        }
+        if (subtitleEl) subtitleEl.textContent = '';
+
+        const targetScene = data.scenes[targetIdx];
+        const targetTitle = targetScene ? (lang === 'en' ? targetScene.titleEn : targetScene.titleFr) : 'Thales';
+
+        transitionStage.innerHTML = `
+            <div class="pres-tr-named-wrap">
+                <div class="pres-tr-chapter-title"><span>${targetTitle}</span><span class="pres-tr-chapter-bar"></span></div>
+                ${buildTransitionMarkup(5, 6)}
+            </div>`;
+        transitionStage.className = 'pres-transition-stage pres-voyage-active pres-tr-pair-5-6';
+        transitionStage.hidden = false;
+
+        if (robotWrap) {
+            robotWrap.classList.add('is-boarding-rocket');
+        }
+        if (robotMiniBubble) {
+            robotMiniBubble.textContent = quote;
+            robotMiniBubble.hidden = false;
+        }
+        if (SFX && soundEnabled) {
+            SFX.playTransition(5, 6);
+        }
+
+        advanceTimer = setTimeout(() => {
+            if (robotMiniBubble) robotMiniBubble.hidden = true;
+        }, 1150);
+
+        // À 2.3s : on prépare la scène 6 en arrière-plan pendant que l'overlay de voyage s'efface en douceur
+        transitionTimer = setTimeout(() => {
+            if (!isOpen || !isPlaying) return;
+            transitionStage.classList.add('is-voyage-fading');
+            if (robotWrap) robotWrap.classList.remove('is-traveling', 'is-boarding-rocket');
+            renderScene(targetIdx, isPlaying);
+        }, 2300);
+    };
+
     const runTransitionTo = (nextIdx) => {
         const targetIdx = Math.max(0, Math.min(data.scenes.length - 1, nextIdx));
         const fromId = currentIndex + 1;
@@ -904,6 +1236,11 @@
 
         if (isReducedMotion() || !transitionStage || toId !== fromId + 1) {
             renderScene(targetIdx, isPlaying);
+            return;
+        }
+
+        if (fromId === 5 && toId === 6) {
+            runRocketToThalesVoyage(targetIdx);
             return;
         }
 
@@ -918,17 +1255,29 @@
             }
         }
 
-        transitionStage.innerHTML = buildTransitionMarkup(fromId, toId);
+        const targetScene = data.scenes[targetIdx];
+        const lang = getLang();
+        const targetTitle = targetScene ? (lang === 'en' ? targetScene.titleEn : targetScene.titleFr) : '';
+
+        transitionStage.innerHTML = `
+            <div class="pres-tr-named-wrap">
+                ${targetTitle ? `<div class="pres-tr-chapter-title"><span>${targetTitle}</span><span class="pres-tr-chapter-bar"></span></div>` : ''}
+                ${buildTransitionMarkup(fromId, toId)}
+            </div>`;
         transitionStage.className = `pres-transition-stage is-active pres-tr-pair-${fromId}-${toId}`;
         transitionStage.hidden = false;
 
         if (robotWrap) {
             robotWrap.classList.add('is-traveling');
+            if (fromId === 5 && toId === 6) {
+                robotWrap.classList.add('is-boarding-rocket');
+            }
         }
         if (SFX && soundEnabled) {
             SFX.playTransition(fromId, toId);
         }
 
+        const trDur = (fromId === 5 && toId === 6) ? 1650 : TRANSITION_MS;
         transitionTimer = setTimeout(() => {
             if (!isOpen) return;
             isInTransition = false;
@@ -937,9 +1286,9 @@
                 transitionStage.innerHTML = '';
                 transitionStage.className = 'pres-transition-stage';
             }
-            if (robotWrap) robotWrap.classList.remove('is-traveling');
+            if (robotWrap) robotWrap.classList.remove('is-traveling', 'is-boarding-rocket');
             renderScene(targetIdx, isPlaying);
-        }, TRANSITION_MS);
+        }, trDur);
     };
 
     const silenceCompanion = () => {
@@ -970,6 +1319,7 @@
         if (SFX) {
             SFX.setEnabled(true);
             if (typeof SFX.unlock === 'function') SFX.unlock();
+            if (typeof SFX.startBgm === 'function') SFX.startBgm();
         }
         isPlaying = true;
         currentIndex = 0;
@@ -996,6 +1346,9 @@
         isPlaying = false;
         pauseElapsedClock();
         clearPendingTimers();
+        if (SFX && typeof SFX.stopBgm === 'function') SFX.stopBgm();
+        if (chaptersDrawer) chaptersDrawer.hidden = true;
+        if (chaptersBtn) chaptersBtn.setAttribute('aria-expanded', 'false');
 
         overlay.classList.remove('is-open');
         overlay.hidden = true;
@@ -1061,9 +1414,11 @@
             updatePlayPauseUi();
             if (isPlaying) {
                 startElapsedClock();
+                if (SFX && soundEnabled && typeof SFX.startBgm === 'function') SFX.startBgm();
                 renderScene(currentIndex, true);
             } else {
                 pauseElapsedClock();
+                if (SFX && typeof SFX.stopBgm === 'function') SFX.stopBgm();
                 clearPendingTimers();
                 const lang = getLang();
                 const scene = data.scenes[currentIndex];
@@ -1089,6 +1444,8 @@
             if (SFX) {
                 SFX.setEnabled(soundEnabled);
                 if (soundEnabled && typeof SFX.unlock === 'function') SFX.unlock();
+                if (soundEnabled && isPlaying && typeof SFX.startBgm === 'function') SFX.startBgm();
+                if (!soundEnabled && typeof SFX.stopBgm === 'function') SFX.stopBgm();
             }
             updateSoundUi();
             if (isPlaying && !isInTransition) {
@@ -1121,6 +1478,102 @@
     if (viewProjectsBtn) {
         viewProjectsBtn.addEventListener('click', () => exitToPortfolio('#projects'));
     }
+
+    if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', () => {
+            const url = `${window.location.origin}${window.location.pathname}#presentation`;
+            const lang = getLang();
+            const ui = data.ui[lang] || data.ui.fr;
+            const span = copyLinkBtn.querySelector('span');
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(url).catch(() => {});
+            }
+            if (span) {
+                span.textContent = ui.linkCopied;
+                setTimeout(() => {
+                    span.textContent = ui.copyLink;
+                }, 2000);
+            }
+        });
+    }
+
+    if (chaptersBtn && chaptersDrawer) {
+        chaptersBtn.addEventListener('click', () => {
+            const willOpen = chaptersDrawer.hidden;
+            chaptersDrawer.hidden = !willOpen;
+            chaptersBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+    }
+
+    if (chaptersList && chaptersDrawer) {
+        chaptersList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pres-chapter-item');
+            if (!btn) return;
+            const idx = Number(btn.getAttribute('data-scene-idx'));
+            if (!Number.isNaN(idx)) {
+                chaptersDrawer.hidden = true;
+                if (chaptersBtn) chaptersBtn.setAttribute('aria-expanded', 'false');
+                goToScene(idx);
+            }
+        });
+    }
+
+    let pokeIdx = 0;
+    let pokeTimer = null;
+    if (robotWrap) {
+        const triggerRobotPoke = () => {
+            if (!isOpen) return;
+            const lang = getLang();
+            const ui = data.ui[lang] || data.ui.fr;
+            const phrases = ui.robotPokes || ['Coucou !'];
+            const msg = phrases[pokeIdx % phrases.length];
+            pokeIdx += 1;
+
+            robotWrap.classList.remove('is-robot-poked');
+            void robotWrap.offsetWidth;
+            robotWrap.classList.add('is-robot-poked');
+
+            if (robotMiniBubble) {
+                robotMiniBubble.textContent = msg;
+                robotMiniBubble.hidden = false;
+            }
+            if (SFX && soundEnabled) SFX.playScene(1);
+
+            clearTimeout(pokeTimer);
+            pokeTimer = setTimeout(() => {
+                robotWrap.classList.remove('is-robot-poked');
+                if (robotMiniBubble) robotMiniBubble.hidden = true;
+            }, 2200);
+        };
+
+        robotWrap.addEventListener('click', triggerRobotPoke);
+        robotWrap.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                triggerRobotPoke();
+            }
+        });
+    }
+
+    overlay.addEventListener('mousemove', (e) => {
+        if (!isOpen || !robotEyes || !robotWrap || isReducedMotion()) return;
+        const rect = robotWrap.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.36;
+        const dx = Math.max(-2.8, Math.min(2.8, (e.clientX - cx) / 90));
+        const dy = Math.max(-2, Math.min(2, (e.clientY - cy) / 90));
+        robotEyes.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    }, { passive: true });
+
+    const checkAutoOpenFromUrl = () => {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (window.location.hash === '#presentation' || params.get('presentation') === '1') {
+                setTimeout(openPresentation, 250);
+            }
+        } catch (e) {}
+    };
+    checkAutoOpenFromUrl();
 
     document.addEventListener('keydown', (e) => {
         if (!isOpen) return;

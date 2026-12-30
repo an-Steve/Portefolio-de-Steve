@@ -28054,7 +28054,15 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-heart,
 .pres-robot-medal,
 .pres-robot-globe,
-.pres-robot-headband {
+.pres-robot-headband,
+.pres-robot-loupe,
+.pres-robot-mini-map,
+.pres-robot-camera,
+.pres-robot-gamepad,
+.pres-robot-dirt,
+.pres-robot-gown,
+.pres-robot-diploma,
+.pres-robot-sweater {
     opacity: 0;
     transition: opacity 0.25s ease;
 }
@@ -28071,7 +28079,15 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-wrap.acc-heart .pres-robot-heart,
 .pres-robot-wrap.acc-medal .pres-robot-medal,
 .pres-robot-wrap.acc-globe .pres-robot-globe,
-.pres-robot-wrap.acc-headband .pres-robot-headband {
+.pres-robot-wrap.acc-headband .pres-robot-headband,
+.pres-robot-wrap.acc-loupe .pres-robot-loupe,
+.pres-robot-wrap.acc-map .pres-robot-mini-map,
+.pres-robot-wrap.acc-camera .pres-robot-camera,
+.pres-robot-wrap.acc-gamepad .pres-robot-gamepad,
+.pres-robot-wrap.acc-digging .pres-robot-dirt,
+.pres-robot-wrap.acc-gown .pres-robot-gown,
+.pres-robot-wrap.acc-diploma .pres-robot-diploma,
+.pres-robot-wrap.acc-sweater .pres-robot-sweater {
     opacity: 1;
 }
 
@@ -28950,16 +28966,21 @@ body.a11y-reduced-motion .pres-france-map {
 }
 
 .pres-overlay[data-scene="13"] {
+    background: radial-gradient(circle at 58% 44%, rgba(6, 182, 212, 0.22), transparent 56%),
+                linear-gradient(160deg, #071e32 0%, #0d162c 100%);
+}
+
+.pres-overlay[data-scene="14"] {
     background: radial-gradient(circle at 58% 44%, rgba(56, 189, 248, 0.22), transparent 56%),
                 linear-gradient(160deg, #09213a 0%, #121c38 100%);
 }
 
-.pres-overlay[data-scene="14"] {
+.pres-overlay[data-scene="15"] {
     background: radial-gradient(circle at 58% 42%, rgba(236, 72, 153, 0.2), transparent 56%),
                 linear-gradient(160deg, #24102f 0%, #0d202e 100%);
 }
 
-.pres-overlay[data-scene="15"] {
+.pres-overlay[data-scene="16"] {
     background: radial-gradient(circle at 50% 42%, var(--pres-glow), transparent 60%),
                 linear-gradient(160deg, #180b18 0%, #0c1428 100%);
 }
@@ -29066,5 +29087,1078 @@ body.a11y-reduced-motion .pres-tennis-p2,
 body.a11y-reduced-motion .pres-tennis-ball,
 body.a11y-reduced-motion .pres-kart-1,
 body.a11y-reduced-motion .pres-kart-2 {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   MENU CHAPITRES, APERÇUS PROJETS KEN BURNS & JAUGES LANGUES
+   ============================================================================ */
+.pres-chapters-drawer {
+    position: absolute;
+    top: 72px;
+    right: 28px;
+    width: min(320px, calc(100vw - 32px));
+    max-height: 55vh;
+    overflow-y: auto;
+    background: rgba(10, 15, 30, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(10px);
+    z-index: 20;
+}
+
+.pres-chapters-drawer[hidden] {
+    display: none !important;
+}
+
+.pres-chapters-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pres-overlay .pres-chapter-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent !important;
+    color: rgba(248, 250, 252, 0.85) !important;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.pres-overlay .pres-chapter-item:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.pres-overlay .pres-chapter-item.is-active {
+    background: var(--pres-accent-soft) !important;
+    border-color: var(--pres-accent) !important;
+    color: #ffffff !important;
+}
+
+.pres-project-thumb {
+    width: 100%;
+    height: 78px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pres-project-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: presKenBurns 6s ease-in-out infinite alternate;
+}
+
+.pres-project-thumb-icon i {
+    font-size: 1.9rem;
+    color: var(--pres-accent);
+}
+
+.pres-flag-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pres-flag-gauge {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.pres-flag-gauge span {
+    display: block;
+    height: 100%;
+    width: var(--lvl, 100%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pres-accent-strong), var(--pres-accent));
+    transform-origin: left center;
+    animation: presGaugeFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes presKenBurns {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+}
+
+@keyframes presGaugeFill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@media (max-width: 768px) {
+    .pres-project-thumb {
+        width: 72px;
+        height: 52px;
+        flex-shrink: 0;
+    }
+
+    .pres-overlay .pres-sound-pill span {
+        display: none;
+    }
+
+    .pres-overlay .pres-sound-pill {
+        padding: 0 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-project-thumb img,
+    .pres-flag-gauge span {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-project-thumb img,
+body.a11y-reduced-motion .pres-flag-gauge span {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   GRILLES 6 PROJETS / 6 CERTIFICATIONS, FUSÉE SPATIALE & INTERACTIONS ROBOT
+   ============================================================================ */
+.pres-robot-wrap {
+    cursor: pointer;
+    outline: none;
+}
+
+.pres-robot-wrap:hover .pres-robot-svg {
+    transform: rotate(-4deg) scale(1.04);
+    transition: transform 0.25s ease;
+}
+
+.pres-robot-wrap:focus-visible .pres-robot-svg {
+    outline: 2px solid #ffffff;
+    outline-offset: 6px;
+    border-radius: 16px;
+}
+
+.pres-robot-wrap.is-robot-poked .pres-robot-bob {
+    animation: presRobotPokeBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.pres-robot-wrap.is-robot-poked .pres-robot-eyes,
+.pres-robot-wrap.is-robot-poked .pres-robot-mouth {
+    opacity: 0;
+}
+
+.pres-robot-wrap.is-robot-poked .pres-robot-happy-eyes,
+.pres-robot-wrap.is-robot-poked .pres-robot-cheeks,
+.pres-robot-wrap.is-robot-poked .pres-robot-laugh-mouth {
+    opacity: 1;
+}
+
+.pres-robot-mini-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--pres-accent-strong);
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    z-index: 6;
+    animation: presStaggerUp 0.25s ease both;
+}
+
+.pres-robot-mini-bubble[hidden] {
+    display: none !important;
+}
+
+/* Fusée améliorée */
+.pres-svg-rocket {
+    width: min(350px, 84vw);
+}
+
+.pres-space-stars {
+    animation: presStarsTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.pres-target-planet {
+    animation: presFloatGentle 3s ease-in-out infinite;
+}
+
+.pres-rocket-smoke {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presSmokePuff 1.6s ease-in-out infinite alternate;
+}
+
+.pres-rocket-flame {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: presFlameFlicker 0.28s ease-in-out infinite alternate;
+}
+
+/* Grille 6 projets */
+.pres-project-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.pres-project-grid-6 .pres-project-card {
+    padding: 10px 10px 12px;
+    gap: 6px;
+}
+
+.pres-project-grid-6 .pres-project-thumb {
+    height: 54px;
+}
+
+.pres-project-grid-6 .pres-project-title {
+    font-size: 0.82rem;
+}
+
+.pres-project-grid-6 .pres-project-tag {
+    font-size: 0.72rem;
+}
+
+/* Grille 6 certifications */
+.pres-medals-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(90px, 140px));
+    gap: 16px 20px;
+    justify-items: center;
+}
+
+.pres-medals-6 .pres-medal-disc {
+    width: 66px;
+    height: 66px;
+    font-size: 1.5rem;
+}
+
+.pres-medals-6 .pres-medal-img {
+    width: 44px;
+    height: 44px;
+}
+
+.pres-medals-6 .pres-medal span {
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+@keyframes presRobotPokeBounce {
+    0% { transform: scale(1) translateY(0); }
+    40% { transform: scale(1.12, 0.92) translateY(-14px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes presSmokePuff {
+    0% { transform: scale(0.9); opacity: 0.5; }
+    100% { transform: scale(1.25); opacity: 0.85; }
+}
+
+@keyframes presFlameFlicker {
+    0% { transform: scaleY(0.85); }
+    100% { transform: scaleY(1.15); }
+}
+
+@media (max-width: 768px) {
+    .pres-project-grid-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .pres-project-grid-6 .pres-project-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 8px;
+    }
+
+    .pres-project-grid-6 .pres-project-thumb {
+        width: 100%;
+        height: 42px;
+    }
+
+    .pres-medals-6 {
+        grid-template-columns: repeat(3, minmax(76px, 1fr));
+        gap: 10px;
+    }
+
+    .pres-medals-6 .pres-medal-disc {
+        width: 52px;
+        height: 52px;
+        font-size: 1.2rem;
+    }
+
+    .pres-medals-6 .pres-medal-img {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.is-robot-poked .pres-robot-bob,
+    .pres-space-stars,
+    .pres-target-planet,
+    .pres-rocket-smoke,
+    .pres-rocket-flame {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.is-robot-poked .pres-robot-bob,
+body.a11y-reduced-motion .pres-space-stars,
+body.a11y-reduced-motion .pres-target-planet,
+body.a11y-reduced-motion .pres-rocket-smoke,
+body.a11y-reduced-motion .pres-rocket-flame {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   TRANSITION GRAND FORMAT 5 -> 6 (FUSÉE AVEC ROBOT -> NAVIRE THALES)
+   ============================================================================ */
+.pres-voyage-active .pres-tr-box {
+    width: min(860px, 95vw);
+    height: min(360px, 52vh);
+}
+
+.pres-voyage-active .pres-robot-wrap.is-boarding-rocket,
+.pres-robot-wrap.is-boarding-rocket {
+    animation: presBoardRocket 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pres-voyage-active .pres-tr-sky-arc {
+    height: 195px;
+}
+
+.pres-voyage-active .pres-tr-rocket-grand {
+    position: absolute;
+    left: 4%;
+    top: 10px;
+    width: 155px;
+    height: 155px;
+    transform-origin: center;
+    animation: trRocketGrandDive 2.2s cubic-bezier(0.32, 0.05, 0.22, 1) forwards;
+}
+
+.pres-voyage-active .pres-tr-sea-wave {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 24px;
+    animation: trSeaArrive 0.8s ease both;
+}
+
+.pres-tr-ship-grand {
+    width: min(290px, 56vw);
+    height: auto;
+}
+
+.pres-voyage-active .pres-tr-robot-disembark {
+    opacity: 0;
+    animation: trRobotDisembark 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s forwards;
+}
+
+@keyframes presBoardRocket {
+    0% { opacity: 1; transform: translateX(-18px) scale(1); }
+    12% { opacity: 0; transform: translateX(90px) translateY(-30px) scale(0.35); }
+    90% { opacity: 0; transform: translateX(-18px) scale(0.75); }
+    100% { opacity: 1; transform: translateX(-18px) scale(1); }
+}
+
+@keyframes trRocketGrandDive {
+    0% { transform: translate(0, 40px) rotate(-18deg) scale(0.95); opacity: 1; }
+    38% { transform: translate(230px, -72px) rotate(18deg) scale(1.1); opacity: 1; }
+    72% { transform: translate(470px, 65px) rotate(8deg) scale(0.92); opacity: 1; }
+    88% { transform: translate(505px, 95px) rotate(0deg) scale(0.82); opacity: 1; }
+    100% { transform: translate(505px, 95px) rotate(0deg) scale(0.82); opacity: 0.92; }
+}
+
+@keyframes trRobotDisembark {
+    0% { opacity: 0; transform: translateY(-28px) scale(0.5); }
+    60% { opacity: 1; transform: translateY(3px) scale(1.08); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 768px) {
+    @keyframes trRocketGrandDive {
+        0% { transform: translate(0, 20px) rotate(-18deg) scale(0.8); opacity: 1; }
+        38% { transform: translate(95px, -48px) rotate(18deg) scale(0.95); opacity: 1; }
+        75% { transform: translate(185px, 50px) rotate(6deg) scale(0.78); opacity: 1; }
+        100% { transform: translate(195px, 65px) rotate(0deg) scale(0.72); opacity: 0.92; }
+    }
+}
+
+
+/* ============================================================================
+   MOTS MULTILINGUES (SCÈNE 13) & STABILITÉ LAYOUT / OVERFLOW
+   ============================================================================ */
+.pres-transition-stage {
+    overflow: hidden;
+}
+
+.pres-lang-greetings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.pres-greet-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--pres-accent-strong);
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    animation: presGreetPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--g-i, 0) * 0.22s) both,
+               presFloatGentle 2.4s ease-in-out calc(var(--g-i, 0) * 0.25s + 0.6s) infinite;
+}
+
+@keyframes presGreetPop {
+    0% { opacity: 0; transform: scale(0.4) translateY(14px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .pres-stage {
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 0;
+    }
+
+    .pres-greet-pill {
+        padding: 5px 11px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-greet-pill {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-greet-pill {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   SCÈNE 3 (PARIS) : ROBOT AVEC LOUPE, CARTE & YEUX QUI CHERCHENT
+   ============================================================================ */
+.pres-robot-wrap.pose-left-search {
+    transform: translateX(-18px);
+}
+
+.pres-robot-wrap.pose-left-search .pres-robot-eyes {
+    animation: presEyesSearch 1.8s ease-in-out infinite;
+}
+
+.pres-robot-wrap.acc-loupe .pres-robot-loupe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presLoupeScan 1.8s ease-in-out infinite;
+}
+
+@keyframes presEyesSearch {
+    0%, 100% { transform: translate(-2.5px, 0); }
+    50% { transform: translate(2.8px, -1px); }
+}
+
+@keyframes presLoupeScan {
+    0%, 100% { transform: translate(-2px, 1px) rotate(-10deg); }
+    50% { transform: translate(3px, -3px) rotate(12deg); }
+}
+
+@media (max-width: 768px) {
+    .pres-robot-wrap.pose-left-search {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.pose-left-search .pres-robot-eyes,
+    .pres-robot-wrap.acc-loupe .pres-robot-loupe {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.pose-left-search .pres-robot-eyes,
+body.a11y-reduced-motion .pres-robot-wrap.acc-loupe .pres-robot-loupe {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   COORDINATION FLUIDE 5 -> 6 (FUSÉE -> NAVIRE THALES)
+   ============================================================================ */
+.pres-voyage-active.is-voyage-fading {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.pres-voyage-active .pres-tr-rocket-grand {
+    left: 28%;
+    top: 22px;
+    animation: trRocketCoordinated 2.3s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+}
+
+.pres-voyage-active .pres-tr-sea-wave {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 160px;
+    animation: trSeaCoordinated 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes trRocketCoordinated {
+    0% { transform: translate(0, 12px) rotate(-8deg) scale(1); opacity: 1; }
+    35% { transform: translate(90px, -65px) rotate(14deg) scale(1.06); opacity: 1; }
+    72% { transform: translate(195px, 55px) rotate(4deg) scale(0.86); opacity: 1; }
+    92% { transform: translate(205px, 78px) rotate(0deg) scale(0.75); opacity: 0.9; }
+    100% { transform: translate(205px, 78px) rotate(0deg) scale(0.7); opacity: 0; }
+}
+
+@keyframes trSeaCoordinated {
+    0% { transform: translateX(140px); opacity: 0; }
+    45% { transform: translateX(30px); opacity: 0.95; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .pres-voyage-active .pres-tr-rocket-grand {
+        left: 16%;
+    }
+
+    .pres-voyage-active .pres-tr-sea-wave {
+        padding-left: 40px;
+    }
+
+    @keyframes trRocketCoordinated {
+        0% { transform: translate(0, 10px) rotate(-8deg) scale(0.85); opacity: 1; }
+        38% { transform: translate(55px, -45px) rotate(14deg) scale(0.92); opacity: 1; }
+        75% { transform: translate(115px, 42px) rotate(4deg) scale(0.74); opacity: 1; }
+        100% { transform: translate(120px, 56px) rotate(0deg) scale(0.65); opacity: 0; }
+    }
+}
+
+
+/* ============================================================================
+   SCÈNE 2 (PHOTO) : APPAREIL PHOTO & MINI FLASH
+   ============================================================================ */
+.pres-robot-wrap.acc-camera .pres-camera-flash {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: presCameraFlash 1.4s ease-out 0.15s both;
+}
+
+@keyframes presCameraFlash {
+    0% { opacity: 0; transform: scale(0.3); }
+    18% { opacity: 1; transform: scale(1.8); }
+    40% { opacity: 0; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-camera .pres-camera-flash {
+        animation: none !important;
+        opacity: 0.7;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-camera .pres-camera-flash {
+    animation: none !important;
+    opacity: 0.7;
+}
+
+
+/* ============================================================================
+   THALES / CAPGEMINI ENRICHIS & PLUIE DE RUBANS VIOLETS/JAUNES (SCÈNE 12)
+   ============================================================================ */
+.pres-radar-sweep {
+    transform-origin: 212px 52px;
+}
+
+.pres-radar-blip {
+    animation: presRadarBlip 1.4s ease-in-out infinite alternate;
+}
+
+.pres-waves-back {
+    animation: presFloatGentle 3.4s ease-in-out infinite reverse;
+}
+
+.pres-gear-3 {
+    animation: presGearSpin 3.2s linear infinite;
+}
+
+.pres-workflow-pulse {
+    animation: presWorkflowTravel 1.8s linear infinite;
+}
+
+.pres-ribbon-rain {
+    position: absolute;
+    inset: -38px -24px -10px -24px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.pres-ribbon-rain[hidden] {
+    display: none !important;
+}
+
+.pres-ribbon {
+    position: absolute;
+    top: -18px;
+    width: 6px;
+    height: 18px;
+    border-radius: 3px;
+    opacity: 0.92;
+    animation: presRibbonFall 2s linear infinite;
+}
+
+@keyframes presRadarBlip {
+    0% { opacity: 0.25; transform: scale(0.75); }
+    100% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes presWorkflowTravel {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(172px); opacity: 0; }
+}
+
+@keyframes presRibbonFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.95; }
+    85% { opacity: 0.95; }
+    100% { transform: translateY(190px) rotate(210deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-radar-blip,
+    .pres-waves-back,
+    .pres-gear-3,
+    .pres-workflow-pulse,
+    .pres-ribbon {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-radar-blip,
+body.a11y-reduced-motion .pres-waves-back,
+body.a11y-reduced-motion .pres-gear-3,
+body.a11y-reduced-motion .pres-workflow-pulse,
+body.a11y-reduced-motion .pres-ribbon {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   TRANSITION 13 -> 14 : MANETTE AVEC "LOISIRS" EN BLANC GRAS
+   ============================================================================ */
+.pres-tr-loisirs-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: trScaleIn 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-tr-loisirs-title {
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+
+/* ============================================================================
+   SCÈNE 11 (PROJETS) : ROBOT QUI FOUILLE LA TERRE & SORT UN PROJET AU HASARD
+   ============================================================================ */
+.pres-robot-wrap.acc-digging .pres-robot-bob {
+    animation: presRobotDig 0.9s ease-in-out 2 !important;
+}
+
+.pres-robot-wrap.acc-digging .pres-dirt-clod {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presDirtFly 0.85s ease-out infinite;
+}
+
+.pres-robot-wrap.acc-digging .pres-dirt-clod.c2 {
+    animation-delay: 0.25s;
+}
+
+.pres-robot-wrap.acc-digging .pres-dirt-clod.c3 {
+    animation-delay: 0.5s;
+}
+
+@keyframes presRobotDig {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    35% { transform: translateY(22px) rotate(14deg) scale(0.88); }
+    72% { transform: translateY(-10px) rotate(-6deg) scale(1.05); }
+}
+
+@keyframes presDirtFly {
+    0% { transform: translateY(4px) scale(0.5); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: translateY(-18px) scale(1.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-digging .pres-robot-bob,
+    .pres-robot-wrap.acc-digging .pres-dirt-clod {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-digging .pres-robot-bob,
+body.a11y-reduced-motion .pres-robot-wrap.acc-digging .pres-dirt-clod {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   ENGIN DE FOUILLE (SCÈNE 11) & TITRE BLANC GRAS SUR TOUTES LES TRANSITIONS
+   ============================================================================ */
+.pres-tr-named-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.pres-tr-chapter-title {
+    color: #ffffff;
+    font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+}
+
+.pres-robot-wrap.acc-digging .pres-robot-bob {
+    animation: presRobotDig 0.95s ease-in-out infinite !important;
+}
+
+.pres-robot-wrap.acc-digging .pres-excavator-arm {
+    transform-box: fill-box;
+    transform-origin: 48px 42px;
+    animation: presExcavatorDig 0.95s ease-in-out infinite;
+}
+
+@keyframes presExcavatorDig {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(28deg) translateY(3px); }
+    75% { transform: rotate(-16deg) translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-digging .pres-excavator-arm {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-digging .pres-excavator-arm {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   AMÉLIORATION CINÉMATIQUE DU TITRE BLANC GRAS SUR LES TRANSITIONS
+   ============================================================================ */
+.pres-tr-chapter-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: presTitleReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-tr-chapter-bar {
+    display: block;
+    width: 64px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pres-accent-strong), #ffffff, var(--pres-accent));
+    box-shadow: 0 0 12px var(--pres-glow);
+    transform-origin: center;
+    animation: presBarExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes presTitleReveal {
+    0% { opacity: 0; transform: translateY(10px) scale(0.92); letter-spacing: 0.12em; }
+    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.04em; }
+}
+
+@keyframes presBarExpand {
+    0% { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-tr-chapter-title,
+    .pres-tr-chapter-bar {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-tr-chapter-title,
+body.a11y-reduced-motion .pres-tr-chapter-bar {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   SCÈNE 4 (DIPLÔME PARIS 8) : SCÈNE RIDEAUX ROUGES & PUBLIC
+   ============================================================================ */
+.pres-svg-theater {
+    width: min(380px, 86vw);
+}
+
+.pres-audience {
+    animation: presAudienceCheer 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes presAudienceCheer {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-audience {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-audience {
+    animation: none !important;
+}
+
+
+/* ============================================================================
+   SCÈNE 13 (COMPÉTENCES) & DRAPEAUX PAYS (SCÈNE 14)
+   ============================================================================ */
+.pres-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 540px;
+}
+
+.pres-skill-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 3px solid var(--pres-accent);
+    text-align: center;
+    animation: presStaggerUp 0.5s ease calc(var(--sk-i, 0) * 0.1s) both;
+}
+
+.pres-skill-card i {
+    font-size: 1.65rem;
+    color: var(--pres-accent);
+}
+
+.pres-skill-card span {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pres-country-flag {
+    width: 36px;
+    height: 24px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .pres-skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .pres-skill-card {
+        padding: 10px 8px;
+        gap: 6px;
+    }
+
+    .pres-skill-card i {
+        font-size: 1.3rem;
+    }
+
+    .pres-skill-card span {
+        font-size: 0.78rem;
+    }
+}
+
+
+/* ============================================================================
+   DIAMANT TROUVÉ (SCÈNE 11) & LIENS CONTACT (SCÈNE 16)
+   ============================================================================ */
+.pres-robot-diamond {
+    opacity: 0;
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pres-robot-wrap.acc-diamond .pres-robot-diamond {
+    opacity: 1;
+    animation: presDiamondPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+               presFloatGentle 2s ease-in-out 0.65s infinite;
+}
+
+.pres-robot-wrap.is-admiring-diamond .pres-robot-eyes,
+.pres-robot-wrap.is-admiring-diamond .pres-robot-mouth {
+    opacity: 0;
+}
+
+.pres-robot-wrap.is-admiring-diamond .pres-robot-happy-eyes,
+.pres-robot-wrap.is-admiring-diamond .pres-robot-cheeks,
+.pres-robot-wrap.is-admiring-diamond .pres-robot-laugh-mouth {
+    opacity: 1;
+}
+
+.pres-contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.pres-overlay .pres-contact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pres-overlay .pres-contact-chip:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border-color: var(--pres-accent);
+    transform: translateY(-2px);
+}
+
+@keyframes presDiamondPop {
+    0% { opacity: 0; transform: scale(0.2) translateY(18px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-diamond .pres-robot-diamond {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-diamond .pres-robot-diamond {
+    animation: none !important;
+}
+
+
+.pres-skills-grid-9 {
+    gap: 9px;
+}
+
+.pres-skills-grid-9 .pres-skill-card {
+    padding: 11px 8px;
+    gap: 6px;
+}
+
+.pres-skills-grid-9 .pres-skill-card i {
+    font-size: 1.35rem;
+}
+
+.pres-skills-grid-9 .pres-skill-card span {
+    font-size: 0.78rem;
+}
+
+
+/* ============================================================================
+   SCÈNE 2 : ÉLÉMENTS DATA & IA AUTOUR DU PORTRAIT
+   ============================================================================ */
+.pres-photo-orbit {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 38px;
+}
+
+.pres-orbit-tag {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid var(--pres-accent);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--pres-glow);
+    z-index: 3;
+    animation: presFloatGentle 2.6s ease-in-out infinite;
+}
+
+.pres-orbit-tag i {
+    color: var(--pres-accent);
+}
+
+.pres-orbit-tag.t1 { top: 4px; left: 4px; animation-delay: 0s; }
+.pres-orbit-tag.t2 { top: 10px; right: 0; animation-delay: 0.5s; }
+.pres-orbit-tag.t3 { bottom: 10px; left: 6px; animation-delay: 0.9s; font-family: monospace; }
+.pres-orbit-tag.t4 { bottom: 4px; right: 6px; animation-delay: 1.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-orbit-tag {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-orbit-tag {
     animation: none !important;
 }
