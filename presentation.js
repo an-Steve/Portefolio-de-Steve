@@ -75,8 +75,8 @@
         { name: 'SQL', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
         { name: 'PHP', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg' },
         { name: 'Python', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-        { name: 'Laragon', img: 'https://laragon.org/favicon.ico' },
-        { name: 'WampServer', img: 'https://www.wampserver.com/favicon.ico' }
+        { name: 'Laragon', img: 'https://laragon.org/favicon.ico', fallbackIcon: 'fa-solid fa-laptop-code' },
+        { name: 'WampServer', img: 'https://www.wampserver.com/favicon.ico', fallbackIcon: 'fa-solid fa-server' }
     ];
 
     const COMPANY_ORBIT_TOOLS = {
@@ -137,8 +137,9 @@
                 ${tools.map((tool, idx) => {
                     const angle = ((360 / count) * idx).toFixed(2);
                     const globalIdx = startIndex + idx;
+                    const fallback = tool.fallbackIcon || 'fa-solid fa-code';
                     const media = tool.img
-                        ? `<img src="${tool.img}" alt="${escapeHtml(tool.name)}" onerror="this.style.display='none'">`
+                        ? `<img src="${tool.img}" alt="${escapeHtml(tool.name)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><i class="${fallback}" aria-hidden="true" style="display:none"></i>`
                         : `<i class="${tool.icon}" aria-hidden="true"></i>`;
                     return `
                         <div class="pres-orbit-slot" style="--angle:${angle}deg">
