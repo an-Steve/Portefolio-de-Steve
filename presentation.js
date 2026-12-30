@@ -62,8 +62,7 @@
         { name: 'HTML', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg' },
         { name: 'CSS', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg' },
         { name: 'JavaScript', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },
-        { name: 'VS Code', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg' },
-        { name: 'Git', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' }
+        { name: 'VS Code', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg' }
     ];
 
     const TIQTEC_TOOLS = [
@@ -71,7 +70,6 @@
         { name: 'Kotlin', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kotlin/kotlin-original.svg' },
         { name: 'WordPress', icon: 'fa-brands fa-wordpress' },
         { name: 'Android Studio', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/androidstudio/androidstudio-original.svg' },
-        { name: 'Git', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' },
         { name: 'SQL', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
         { name: 'PHP', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg' },
         { name: 'Python', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
@@ -813,6 +811,17 @@
                                     <path d="M16 12 H264 V28 Q210 38 140 28 Q70 38 16 28 Z" fill="#b91c1c" />
                                 </g>
                             </svg>
+                            <div class="pres-diploma-steps">
+                                <span class="pres-diploma-step" style="--step-i: 0">Brevet</span>
+                                <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
+                                <span class="pres-diploma-step" style="--step-i: 1">Bac STI2D</span>
+                                <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
+                                <span class="pres-diploma-step" style="--step-i: 2">BTS SNIR</span>
+                                <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
+                                <span class="pres-diploma-step" style="--step-i: 3">Licence 3</span>
+                                <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
+                                <span class="pres-diploma-step is-current" style="--step-i: 4">Bac+5</span>
+                            </div>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
                                     <img src="univ8.png" alt="Université Paris 8">
@@ -842,12 +851,16 @@
                             </g>
                             <!-- Trajectoire vers la planète 2027 -->
                             <path class="pres-rocket-trail" d="M140 128 Q166 76 204 48" stroke="#fde047" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.7" fill="none" />
-                            <!-- Base de lancement et fumée -->
-                            <rect x="74" y="176" width="132" height="8" rx="4" fill="#334155" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                            <!-- Planète de départ Bac+5 et fumée de décollage -->
+                            <g class="pres-origin-planet">
+                                <circle cx="140" cy="196" r="34" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2" />
+                                <ellipse cx="140" cy="196" rx="48" ry="10" transform="rotate(-10 140 196)" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.55" fill="none" />
+                                <text x="140" y="198" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">Bac+5</text>
+                            </g>
                             <g class="pres-rocket-smoke">
-                                <circle cx="116" cy="172" r="10" fill="rgba(255,255,255,0.35)" />
-                                <circle cx="140" cy="170" r="13" fill="rgba(255,255,255,0.45)" />
-                                <circle cx="164" cy="172" r="10" fill="rgba(255,255,255,0.35)" />
+                                <circle cx="116" cy="166" r="10" fill="rgba(255,255,255,0.35)" />
+                                <circle cx="140" cy="164" r="13" fill="rgba(255,255,255,0.45)" />
+                                <circle cx="164" cy="166" r="10" fill="rgba(255,255,255,0.35)" />
                             </g>
                             <!-- Fusée multi-étages avec boosters -->
                             <g class="pres-rocket">
@@ -862,7 +875,6 @@
                                 <path class="pres-rocket-flame" d="M126 134 Q140 176 154 134 Z" fill="#f97316" />
                                 <path class="pres-rocket-flame" d="M132 134 Q140 162 148 134 Z" fill="#fde047" />
                             </g>
-                            <text x="140" y="206" text-anchor="middle" class="pres-svg-label">Objectif CDI · Octobre 2027</text>
                         </svg>
                     </div>`;
             case 6: {
@@ -909,22 +921,42 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-7" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 155" fill="none">
-                                <!-- Flux Data & IA -->
-                                <path class="pres-workflow-line" d="M36 128 H224" stroke="rgba(56,189,248,0.45)" stroke-width="3" stroke-dasharray="6 5" />
-                                <circle class="pres-workflow-pulse" cx="44" cy="128" r="5" fill="#fde047" />
-                                <!-- 3 engrenages imbriqués -->
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 270 155" fill="none">
+                                <!-- Pipeline Capgemini : Données -> Automatisation IA -> Base sécurisée -->
+                                <path class="pres-workflow-line" d="M46 122 H224" stroke="rgba(56,189,248,0.45)" stroke-width="3" stroke-dasharray="6 5" />
+                                <circle class="pres-workflow-pulse" cx="46" cy="122" r="5" fill="#fde047" />
+                                <circle class="pres-workflow-pulse p2" cx="46" cy="122" r="4" fill="#38bdf8" />
+                                <!-- Nœud source : Fichiers / Données -->
+                                <g transform="translate(18 102)">
+                                    <rect width="34" height="36" rx="7" fill="#0f172a" stroke="#94a3b8" stroke-width="1.8" />
+                                    <line x1="9" y1="12" x2="25" y2="12" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="9" y1="19" x2="22" y2="19" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="9" y1="26" x2="19" y2="26" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                </g>
+                                <!-- 3 engrenages Power Platform & IA imbriqués -->
                                 <g class="pres-gear pres-gear-1">
-                                    <circle cx="88" cy="66" r="28" class="pres-accent-stroke" stroke-width="10" stroke-dasharray="11 7" />
-                                    <circle cx="88" cy="66" r="14" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                    <circle cx="94" cy="58" r="27" stroke="#0ea5e9" stroke-width="10" stroke-dasharray="10 6" />
+                                    <circle cx="94" cy="58" r="17" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+                                    <line x1="82" y1="58" x2="106" y2="58" stroke="#38bdf8" stroke-width="2" />
+                                    <line x1="94" y1="46" x2="94" y2="70" stroke="#38bdf8" stroke-width="2" />
+                                    <circle cx="94" cy="58" r="6" fill="#38bdf8" />
                                 </g>
                                 <g class="pres-gear pres-gear-2">
-                                    <circle cx="146" cy="86" r="22" stroke="#ffffff" stroke-width="8" stroke-dasharray="9 6" />
-                                    <circle cx="146" cy="86" r="9" class="pres-accent-fill" />
+                                    <circle cx="144" cy="80" r="22" stroke="#ffffff" stroke-width="8" stroke-dasharray="8 5.5" />
+                                    <circle cx="144" cy="80" r="14" fill="#0f172a" stroke="#fde047" stroke-width="2" />
+                                    <polygon points="145,71 139,80 144,80 142,89 150,79 145,79" fill="#fde047" />
                                 </g>
                                 <g class="pres-gear pres-gear-3">
-                                    <circle cx="192" cy="54" r="16" stroke="#38bdf8" stroke-width="7" stroke-dasharray="8 5" />
-                                    <circle cx="192" cy="54" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+                                    <circle cx="186" cy="48" r="17" stroke="var(--pres-accent, #ef4444)" stroke-width="7" stroke-dasharray="7 5" />
+                                    <circle cx="186" cy="48" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+                                    <circle cx="186" cy="48" r="4" fill="#ffffff" />
+                                </g>
+                                <!-- Nœud cible : Base de données sécurisée -->
+                                <g class="pres-cap-db" transform="translate(216 98)">
+                                    <rect width="38" height="40" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
+                                    <ellipse cx="19" cy="14" rx="10" ry="4" fill="#22c55e" fill-opacity="0.3" stroke="#22c55e" stroke-width="1.6" />
+                                    <path d="M9 14 V26 C9 29 29 29 29 26 V14" stroke="#22c55e" stroke-width="1.6" fill="none" />
+                                    <path d="M9 20 C9 23 29 23 29 20" stroke="#22c55e" stroke-width="1.4" fill="none" />
                                 </g>
                             </svg>
                             <div class="pres-mission-list">
@@ -944,22 +976,46 @@
                     <div class="pres-visual ${transClass} pres-scene-8" aria-hidden="true">
                         <div class="pres-stage-stack pres-scene-8-pc">
                             <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 165" fill="none">
-                                <!-- Écran TV d'affichage dynamique (StreamVision · JO 2024) -->
+                                <!-- Écran TV JO 2024 : 1) HTML (texte) -> 2) CSS (couleurs) -> 3) JS (animations) -->
                                 <rect x="26" y="16" width="208" height="108" rx="10" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
-                                <rect x="36" y="26" width="188" height="88" rx="5" fill="#172554" />
-                                <!-- Bandeau LIVE JO 2024 -->
-                                <rect x="44" y="33" width="44" height="15" rx="4" fill="#ef4444" />
-                                <text x="66" y="44" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">LIVE</text>
-                                <text x="158" y="44" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">PARIS 2024</text>
-                                <!-- Compte à rebours central -->
-                                <rect x="48" y="55" width="164" height="32" rx="6" fill="rgba(15, 23, 42, 0.78)" stroke="#38bdf8" stroke-width="1.5" />
-                                <text x="130" y="76" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" letter-spacing="1.5">00 : 24 : 15</text>
-                                <!-- Barre ticker en bas de l'écran -->
-                                <rect x="44" y="94" width="172" height="12" rx="3" fill="rgba(56, 189, 248, 0.22)" />
-                                <line class="pres-code-line" x1="52" y1="100" x2="188" y2="100" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+                                <!-- Fond brut puis couleur CSS -->
+                                <rect x="36" y="26" width="188" height="88" rx="5" fill="#1e293b" />
+                                <rect class="pres-jo-css-bg" x="36" y="26" width="188" height="88" rx="5" fill="#172554" />
+                                <!-- Étape 1 : Texte HTML brut -->
+                                <text x="66" y="44" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="700">LIVE</text>
+                                <text x="158" y="44" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">PARIS 2024</text>
+                                <rect x="48" y="55" width="164" height="32" rx="6" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                                <text x="130" y="76" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700" letter-spacing="1.5">00 : 24 : 15</text>
+                                <line x1="52" y1="100" x2="188" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round" />
+                                <!-- Étape 2 : Couleurs CSS -->
+                                <g class="pres-jo-css-layer">
+                                    <rect x="44" y="33" width="44" height="15" rx="4" fill="#ef4444" />
+                                    <text x="66" y="44" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">LIVE</text>
+                                    <text x="158" y="44" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">PARIS 2024</text>
+                                    <rect x="48" y="55" width="164" height="32" rx="6" fill="rgba(15, 23, 42, 0.78)" stroke="#38bdf8" stroke-width="1.5" />
+                                    <rect x="44" y="94" width="172" height="12" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+                                </g>
+                                <!-- Étape 3 : Animations JS (point live, compteur & ticker) -->
+                                <g class="pres-jo-js-layer">
+                                    <circle class="pres-jo-live-dot" cx="50" cy="40.5" r="2.5" fill="#ffffff" />
+                                    <text class="pres-jo-countdown" x="130" y="76" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" letter-spacing="1.5">00 : 24 : 15</text>
+                                    <line class="pres-jo-ticker" x1="52" y1="100" x2="188" y2="100" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+                                </g>
+                                <!-- Badges d'étapes HTML -> CSS -> JS -->
+                                <g class="pres-jo-step-tag s-html">
+                                    <rect x="40" y="130" width="44" height="15" rx="7.5" fill="#e34f26" />
+                                    <text x="62" y="140.5" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">HTML</text>
+                                </g>
+                                <g class="pres-jo-step-tag s-css">
+                                    <rect x="108" y="130" width="44" height="15" rx="7.5" fill="#2563eb" />
+                                    <text x="130" y="140.5" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">CSS</text>
+                                </g>
+                                <g class="pres-jo-step-tag s-js">
+                                    <rect x="176" y="130" width="44" height="15" rx="7.5" fill="#facc15" />
+                                    <text x="198" y="140.5" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="900">JS</text>
+                                </g>
                                 <!-- Pied TV -->
-                                <line x1="130" y1="124" x2="130" y2="138" stroke="#ffffff" stroke-width="4" />
-                                <line x1="94" y1="138" x2="166" y2="138" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+                                <line x1="130" y1="124" x2="130" y2="130" stroke="#ffffff" stroke-width="4" />
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
@@ -969,40 +1025,59 @@
                             </div>
                         </div>
                         <div class="pres-stage-stack pres-scene-8-devices" hidden>
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 300 165" fill="none">
-                                <!-- PC Portable (Site Web WordPress) -->
-                                <rect x="14" y="24" width="132" height="82" rx="6" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" />
-                                <rect x="22" y="32" width="116" height="66" rx="3" fill="#1e293b" />
-                                <rect x="26" y="36" width="108" height="12" rx="2" fill="#38bdf8" fill-opacity="0.28" />
-                                <text x="34" y="45" fill="#ffffff" font-size="7.5" font-weight="800">WEB · WP</text>
-                                <rect x="26" y="52" width="50" height="40" rx="3" class="pres-accent-fill" fill-opacity="0.82" />
-                                <rect x="82" y="52" width="52" height="17" rx="3" fill="rgba(255,255,255,0.16)" />
-                                <rect x="82" y="74" width="52" height="18" rx="3" fill="rgba(56,189,248,0.28)" />
-                                <!-- Base clavier du PC portable -->
-                                <path d="M4 108 H156 L148 118 H12 Z" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
-                                <rect x="64" y="111" width="32" height="4" rx="1.5" fill="#475569" />
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 300 172" fill="none">
+                                <!-- Étape 1 : PC Portable (WordPress · Laragon) -->
+                                <g class="pres-tiq-pc-layer">
+                                    <rect x="14" y="18" width="132" height="82" rx="6" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" />
+                                    <rect x="22" y="26" width="116" height="66" rx="3" fill="#1e293b" />
+                                    <rect x="26" y="30" width="108" height="12" rx="2" fill="#38bdf8" fill-opacity="0.28" />
+                                    <text x="34" y="39" fill="#ffffff" font-size="7.5" font-weight="800">WEB · WP</text>
+                                    <rect x="26" y="46" width="50" height="40" rx="3" class="pres-accent-fill" fill-opacity="0.82" />
+                                    <rect x="82" y="46" width="52" height="17" rx="3" fill="rgba(255,255,255,0.16)" />
+                                    <rect x="82" y="68" width="52" height="18" rx="3" fill="rgba(56,189,248,0.28)" />
+                                    <path d="M4 102 H156 L148 112 H12 Z" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                                    <rect x="64" y="105" width="32" height="4" rx="1.5" fill="#475569" />
+                                </g>
 
-                                <!-- Tablette (Interface & Base SQL) -->
-                                <rect x="166" y="26" width="70" height="94" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.4" />
-                                <rect x="173" y="34" width="56" height="76" rx="3" fill="#1e293b" />
-                                <rect x="178" y="40" width="46" height="14" rx="2.5" fill="#38bdf8" fill-opacity="0.35" />
-                                <rect x="180" y="60" width="10" height="24" rx="2" class="pres-accent-fill" />
-                                <rect x="195" y="66" width="10" height="18" rx="2" fill="#38bdf8" />
-                                <rect x="210" y="56" width="10" height="28" rx="2" fill="#fde047" />
-                                <line x1="178" y1="94" x2="222" y2="94" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-                                <line x1="178" y1="102" x2="212" y2="102" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
-                                <circle cx="201" cy="115" r="2.2" fill="#94a3b8" />
+                                <!-- Étape 2 : Tablette (Base SQL · PHP) -->
+                                <g class="pres-tiq-tab-layer">
+                                    <rect x="166" y="20" width="70" height="94" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.4" />
+                                    <rect x="173" y="28" width="56" height="76" rx="3" fill="#1e293b" />
+                                    <rect x="178" y="34" width="46" height="14" rx="2.5" fill="#38bdf8" fill-opacity="0.35" />
+                                    <rect x="180" y="54" width="10" height="24" rx="2" class="pres-accent-fill" />
+                                    <rect x="195" y="60" width="10" height="18" rx="2" fill="#38bdf8" />
+                                    <rect x="210" y="50" width="10" height="28" rx="2" fill="#fde047" />
+                                    <line x1="178" y1="88" x2="222" y2="88" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                                    <line x1="178" y1="96" x2="212" y2="96" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+                                    <circle cx="201" cy="109" r="2.2" fill="#94a3b8" />
+                                </g>
 
-                                <!-- Smartphone Android animé (App Kotlin) -->
-                                <g class="pres-tiqtec-phone">
-                                    <rect x="248" y="46" width="40" height="74" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.2" />
-                                    <rect x="253" y="54" width="30" height="56" rx="3" fill="#1e293b" />
-                                    <rect x="256" y="57" width="24" height="10" rx="2" fill="#22c55e" fill-opacity="0.85" />
-                                    <text x="268" y="64.5" text-anchor="middle" fill="#090d16" font-size="6.5" font-weight="900">APP</text>
-                                    <rect class="pres-tiqtec-app-card pres-accent-fill" x="257" y="72" width="22" height="14" rx="3" />
-                                    <line x1="257" y1="93" x2="279" y2="93" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-                                    <line x1="257" y1="100" x2="274" y2="100" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
-                                    <circle class="pres-tiqtec-ping" cx="283" cy="50" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1" />
+                                <!-- Étape 3 : Smartphone Android (App Kotlin) -->
+                                <g class="pres-tiq-phone-layer">
+                                    <g class="pres-tiqtec-phone">
+                                        <rect x="248" y="40" width="40" height="74" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.2" />
+                                        <rect x="253" y="48" width="30" height="56" rx="3" fill="#1e293b" />
+                                        <rect x="256" y="51" width="24" height="10" rx="2" fill="#22c55e" fill-opacity="0.85" />
+                                        <text x="268" y="58.5" text-anchor="middle" fill="#090d16" font-size="6.5" font-weight="900">APP</text>
+                                        <rect class="pres-tiqtec-app-card pres-accent-fill" x="257" y="66" width="22" height="14" rx="3" />
+                                        <line x1="257" y1="87" x2="279" y2="87" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                                        <line x1="257" y1="94" x2="274" y2="94" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                        <circle class="pres-tiqtec-ping" cx="283" cy="44" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1" />
+                                    </g>
+                                </g>
+
+                                <!-- Badges d'étapes WordPress/Laragon -> SQL/PHP -> Kotlin -->
+                                <g class="pres-tiq-step-tag s-wp">
+                                    <rect x="22" y="132" width="88" height="16" rx="8" fill="#2563eb" />
+                                    <text x="66" y="143" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800">WP · Laragon</text>
+                                </g>
+                                <g class="pres-tiq-step-tag s-sql">
+                                    <rect x="122" y="132" width="76" height="16" rx="8" fill="#0ea5e9" />
+                                    <text x="160" y="143" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800">SQL · PHP</text>
+                                </g>
+                                <g class="pres-tiq-step-tag s-kotlin">
+                                    <rect x="210" y="132" width="68" height="16" rx="8" fill="#22c55e" />
+                                    <text x="244" y="143" text-anchor="middle" fill="#090d16" font-size="7.5" font-weight="900">Kotlin</text>
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
@@ -1051,28 +1126,34 @@
                                         <path d="M78 81 C78 75 96 75 96 81 Z" fill="#facc15" />
                                     </g>
                                     <rect x="134" y="56" width="6" height="88" rx="2" fill="#e2e8f0" />
-                                    <path d="M140 132 H190" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
-                                    <!-- Plusieurs cartons empilés sur les fourches -->
-                                    <g class="pres-pallet-box">
-                                        <rect x="144" y="106" width="24" height="22" rx="2.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6" />
-                                        <line x1="156" y1="106" x2="156" y2="114" stroke="#fef3c7" stroke-width="2.5" />
-                                        <rect x="168" y="108" width="20" height="20" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
-                                        <line x1="178" y1="108" x2="178" y2="115" stroke="#fef3c7" stroke-width="2.2" />
-                                        <rect x="150" y="84" width="26" height="22" rx="2.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6" />
-                                        <line x1="163" y1="84" x2="163" y2="92" stroke="#fef3c7" stroke-width="2.5" />
+                                    <g class="pres-fork-lift-group">
+                                        <path d="M140 132 H190" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+                                        <!-- Plusieurs cartons empilés sur les fourches -->
+                                        <g class="pres-pallet-box">
+                                            <rect x="144" y="106" width="24" height="22" rx="2.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6" />
+                                            <line x1="156" y1="106" x2="156" y2="114" stroke="#fef3c7" stroke-width="2.5" />
+                                            <rect x="168" y="108" width="20" height="20" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+                                            <line x1="178" y1="108" x2="178" y2="115" stroke="#fef3c7" stroke-width="2.2" />
+                                            <rect x="150" y="84" width="26" height="22" rx="2.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6" />
+                                            <line x1="163" y1="84" x2="163" y2="92" stroke="#fef3c7" stroke-width="2.5" />
+                                        </g>
                                     </g>
                                     <circle cx="70" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                     <circle cx="110" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                 </g>
-                                <!-- Pile de cartons sur palette à droite -->
+                                <!-- Palette à droite avec cartons posés par le chariot -->
                                 <g class="pres-warehouse-boxes">
-                                    <rect x="198" y="148" width="48" height="6" rx="1.5" fill="#92400e" stroke="#fde68a" stroke-width="1" />
+                                    <rect x="198" y="148" width="52" height="6" rx="1.5" fill="#92400e" stroke="#fde68a" stroke-width="1" />
                                     <rect x="200" y="126" width="22" height="22" rx="2.5" fill="#b45309" stroke="#ffffff" stroke-width="1.5" />
                                     <line x1="211" y1="126" x2="211" y2="133" stroke="#fef3c7" stroke-width="2" />
                                     <rect x="222" y="128" width="22" height="20" rx="2.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
                                     <line x1="233" y1="128" x2="233" y2="134" stroke="#fef3c7" stroke-width="2" />
-                                    <rect x="208" y="106" width="24" height="20" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
-                                    <line x1="220" y1="106" x2="220" y2="112" stroke="#fef3c7" stroke-width="2" />
+                                    <g class="pres-placed-boxes">
+                                        <rect x="204" y="104" width="24" height="22" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+                                        <line x1="216" y1="104" x2="216" y2="111" stroke="#fef3c7" stroke-width="2" />
+                                        <rect x="228" y="108" width="18" height="20" rx="2.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" />
+                                        <line x1="237" y1="108" x2="237" y2="114" stroke="#fef3c7" stroke-width="2" />
+                                    </g>
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
@@ -1115,13 +1196,13 @@
                     </div>`;
             case 11: {
                 const projs = lang === 'en' ? scene.projectsEn : scene.projectsFr;
-                const icons = ['fa-file-lines', 'fa-globe', 'fa-scale-balanced', 'fa-heart-pulse', 'fa-face-smile', 'fa-chart-line'];
-                const thumbs = ['AnalyseCV-Steve.png', 'DashboardAstronomie.png', '', 'DashboardSanté.png', 'cnn.png', ''];
+                const icons = ['fa-file-lines', 'fa-globe', 'fa-scale-balanced', 'fa-heart-pulse', 'fa-face-smile', 'fa-chart-line', 'fa-store', 'fa-mobile-screen-button'];
+                const thumbs = ['AnalyseCV-Steve.png', 'DashboardAstronomie.png', '', 'DashboardSanté.png', 'cnn.png', '', 'siteparfum.png', ''];
                 return `
                     <div class="pres-visual ${transClass} pres-scene-11" aria-hidden="true">
-                        <div class="pres-project-cards pres-project-grid-6">
+                        <div class="pres-project-cards pres-project-grid-8">
                             ${projs.map((p, idx) => `
-                                <div class="pres-project-card" style="--card-i: ${idx}">
+                                <div class="pres-project-card pres-project-burst" style="--card-i: ${idx}">
                                     ${thumbs[idx]
                                         ? `<div class="pres-project-thumb"><img src="${thumbs[idx]}" alt="${p.name}"></div>`
                                         : `<div class="pres-project-thumb pres-project-thumb-icon"><i class="fa-solid ${icons[idx]}"></i></div>`
@@ -1170,38 +1251,47 @@
                             <div class="pres-skill-card" style="--sk-i: 0">
                                 <i class="fa-solid fa-laptop-code"></i>
                                 <span>VS Code (IDE)</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 1">
                                 <i class="fa-brands fa-linux"></i>
                                 <span>Windows &amp; Linux</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 2">
                                 <i class="fa-brands fa-python"></i>
                                 <span>Python &amp; C++</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 3">
                                 <i class="fa-solid fa-code"></i>
                                 <span>HTML · CSS · JS</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 4">
                                 <i class="fa-solid fa-robot"></i>
                                 <span>RAG · LLM · MCP</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 5">
                                 <i class="fa-solid fa-brain"></i>
                                 <span>ML &amp; Deep Learning</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 6">
                                 <i class="fa-solid fa-chart-pie"></i>
                                 <span>Power BI &amp; Tableau Public</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 7">
                                 <i class="fa-solid fa-database"></i>
                                 <span>SQL &amp; Power Platform</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 8">
                                 <i class="fa-solid fa-diagram-project"></i>
                                 <span>Jira · Gantt · Git</span>
+                                <div class="pres-skill-bar"><span></span></div>
                             </div>
                         </div>
                     </div>`;
@@ -1542,7 +1632,7 @@
         advanceTimer = setTimeout(() => {
             if (!isOpen || !isPlaying) return;
             runTransitionTo(currentIndex + 1);
-        }, 350);
+        }, 400);
     };
 
     const speakAndSchedule = (text, onFinished = null) => {

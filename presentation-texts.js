@@ -133,7 +133,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 5,
             robotPose: "left-lookup",
-            accessory: "tie",
+            accessory: "tie telescope",
             transition: "rise",
             year: "Oct. 2027",
             bubbleFr: "Cap sur 2027 !",
@@ -278,7 +278,9 @@ window.STEVE_PRESENTATION_DATA = {
                 { name: "JurisConsult AI", tag: "RAG juridique" },
                 { name: "Espérance de Vie", tag: "DataViz mondiale" },
                 { name: "Émotions Deep Learning", tag: "CNN & vision IA" },
-                { name: "Taux de Natalité ML", tag: "Prédiction Machine Learning" }
+                { name: "Taux de Natalité ML", tag: "Prédiction Machine Learning" },
+                { name: "Site de Parfum", tag: "Développement Web" },
+                { name: "App Android", tag: "Mobile Kotlin" }
             ],
             projectsEn: [
                 { name: "JobMatch", tag: "Semantic CV matching" },
@@ -286,7 +288,9 @@ window.STEVE_PRESENTATION_DATA = {
                 { name: "JurisConsult AI", tag: "Legal RAG agent" },
                 { name: "Life Expectancy", tag: "Global DataViz" },
                 { name: "Emotion Deep Learning", tag: "CNN & computer vision" },
-                { name: "Birth Rate ML", tag: "Machine Learning prediction" }
+                { name: "Birth Rate ML", tag: "Machine Learning prediction" },
+                { name: "Perfume Website", tag: "Web Development" },
+                { name: "Android App", tag: "Kotlin Mobile" }
             ],
             fr: "Sur son [GitHub], retrouvez [plus de 8 projets] en [IA], [Data] et [Web].",
             en: "On his [GitHub], find [over 8 projects] in [AI], [Data], and [Web]."
