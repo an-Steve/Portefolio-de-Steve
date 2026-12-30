@@ -9642,6 +9642,7 @@ function initRagRobotGuide() {
     };
 
     const enterSleepState = () => {
+        if (document.body.classList.contains('presentation-active')) return;
         const sp = document.getElementById('simple-splash');
         const splashOpen = sp && !sp.classList.contains('hide') && sp.style.display !== 'none';
         if (splashOpen) {
@@ -9667,7 +9668,7 @@ function initRagRobotGuide() {
 
     const scheduleNextContact = (delayMs = 10000) => {
         clearTimeout(contactNextTimer);
-        if (guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
+        if (document.body.classList.contains('presentation-active') || guideMuted || isSleeping || isInFooter || isReadingCv || isSocialVisiting || isAboutVisiting || isWarehouseWorking || isThalesSailing || isCapgeminiWorking || isTiqtecCoding || isStreamvisionLive || isStage3emeVisiting || isDioceseTeaching || isFormationVisiting || isSkillVisiting || isSkating || document.hidden || isBlockedByOverlay() || isFormFocused() || isMouseOnCard || currentCardKey) {
             return;
         }
         contactNextTimer = setTimeout(() => {
@@ -16377,6 +16378,7 @@ function initRagRobotGuide() {
 
     const triggerTickle = () => {
         clearTimeout(calmTimer);
+        if (document.body.classList.contains('presentation-active')) return;
         clearAllReactions();
         resetSplashIdle();
 
@@ -16459,6 +16461,7 @@ function initRagRobotGuide() {
 
     const triggerPhotoAdmire = () => {
         clearTimeout(photoCalmTimer);
+        if (document.body.classList.contains('presentation-active')) return;
         clearAllReactions();
         resetSplashIdle();
         companion.classList.remove('is-sleeping');
@@ -16499,6 +16502,7 @@ function initRagRobotGuide() {
     const ALL_REACTION_CLASSES = [
         'is-tickled', 'is-mega-tickled', 'is-startled', 'is-admiring',
         'is-react-enter', 'is-react-linkedin', 'is-react-github',
+        'is-react-popcorn',
         'is-react-data', 'is-react-ia', 'is-react-name',
         'is-react-dizzy', 'is-react-leaving', 'is-react-back',
         'is-arrow-shield', 'is-arrow-hit'
@@ -16510,7 +16514,7 @@ function initRagRobotGuide() {
     };
     const setSplashReaction = (cls, msgFr, msgEn, autoClearMs = 0) => {
         resetSplashIdle();
-        companion.classList.remove('is-sleeping');
+        companion.classList.remove('is-sleeping', 'is-bubble-closed');
         clearAllReactions();
         companion.classList.add(cls);
         if (bubble) bubble.textContent = isEn() ? msgEn : msgFr;
@@ -16546,6 +16550,19 @@ function initRagRobotGuide() {
 
     // 6. Souris secouée très vite -> tournis (desktop uniquement)
     const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const presBtn = splash.querySelector('#splashPresentationBtn');
+    if (presBtn) {
+        presBtn.addEventListener('mouseenter', () => {
+            if (!isDesktopPointer() || document.body.classList.contains('presentation-active')) return;
+            setSplashReaction('is-react-popcorn', 'Yesss ! Installez-vous, la séance commence !', 'Yesss! Grab a seat, showtime!');
+        });
+        presBtn.addEventListener('mouseleave', () => {
+            clearTimeout(reactionTimer);
+            companion.classList.remove('is-react-popcorn');
+            companion.classList.add('is-bubble-closed');
+        });
+    }
     let lastX = null;
     let lastDir = 0;
     let shakeChanges = 0;
@@ -17440,7 +17457,7 @@ function initRagRobotGuide() {
 
     // Rotation douce des astuces dans la bulle quand le robot est au repos
     const splashHintTimer = setInterval(() => {
-        if (!bubble || splash.classList.contains('hide') || isBurgerBusy || companion.classList.contains('is-sleeping')) return;
+        if (document.body.classList.contains('presentation-active') || !bubble || splash.classList.contains('hide') || isBurgerBusy || companion.classList.contains('is-sleeping') || companion.classList.contains('is-bubble-closed')) return;
         const hasActiveReaction = ALL_REACTION_CLASSES.some((cls) => companion.classList.contains(cls));
         if (hasActiveReaction) return;
         idleHintIdx = (idleHintIdx + 1) % IDLE_HINTS_FR.length;

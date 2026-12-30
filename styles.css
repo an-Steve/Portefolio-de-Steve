@@ -27138,3 +27138,1110 @@ body.a11y-reduced-motion .rag-skill-stage * {
     animation: none !important;
     transition: none !important;
 }
+
+
+/* ============================================================================
+   PRÉSENTATION ANIMÉE PLEIN ÉCRAN (PAGE D'OUVERTURE)
+   ============================================================================ */
+#simple-splash .simple-splash-socials {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: nowrap;
+}
+
+#simple-splash .simple-splash-socials a {
+    flex-shrink: 0;
+}
+
+#simple-splash .splash-presentation-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px !important;
+    padding: 0 18px !important;
+    box-sizing: border-box;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease !important;
+}
+
+#simple-splash .splash-presentation-pill i {
+    font-size: 0.72em;
+}
+
+.splash-pres-label-short {
+    display: none;
+}
+
+#simple-splash .splash-presentation-pill:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.78) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+#simple-splash .splash-presentation-pill:focus-visible {
+    outline: 2px solid #fecaca !important;
+    outline-offset: 3px;
+}
+
+body.dark-theme #simple-splash .splash-presentation-pill:focus-visible {
+    outline-color: #93c5fd !important;
+}
+
+@media (max-width: 520px) {
+    #simple-splash .simple-splash-socials {
+        gap: 12px;
+    }
+
+    .splash-pres-label-full {
+        display: none;
+    }
+
+    .splash-pres-label-short {
+        display: inline;
+    }
+
+    #simple-splash .splash-presentation-pill {
+        padding: 0 14px !important;
+        font-size: 0.8rem !important;
+    }
+}
+
+body.presentation-active #splashCompanion,
+body.presentation-active #ragAgentFab {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.pres-overlay {
+    --pres-accent: #ef4444;
+    --pres-accent-strong: #dc2626;
+    --pres-accent-soft: rgba(239, 68, 68, 0.18);
+    --pres-glow: rgba(239, 68, 68, 0.24);
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 28px 26px;
+    background: radial-gradient(circle at 50% 35%, var(--pres-glow), transparent 58%),
+                linear-gradient(180deg, #060913 0%, #0b1120 100%);
+    color: #f8fafc;
+    overflow: hidden;
+    font-family: 'Space Grotesk', 'Manrope', sans-serif;
+}
+
+.pres-overlay[hidden] {
+    display: none !important;
+}
+
+body.dark-theme .pres-overlay {
+    --pres-accent: #3b82f6;
+    --pres-accent-strong: #2563eb;
+    --pres-accent-soft: rgba(59, 130, 246, 0.2);
+    --pres-glow: rgba(59, 130, 246, 0.24);
+}
+
+.pres-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 3;
+}
+
+.pres-scene-counter {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(248, 250, 252, 0.78);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 6px 14px;
+    border-radius: 999px;
+}
+
+.pres-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pres-overlay .pres-icon-btn,
+.pres-overlay .pres-ctrl-btn,
+.pres-overlay .pres-replay-btn,
+.pres-overlay .pres-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    text-decoration: none;
+}
+
+.pres-overlay .pres-icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.pres-overlay .pres-icon-btn:hover,
+.pres-overlay .pres-ctrl-btn:hover,
+.pres-overlay .pres-replay-btn:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-color: var(--pres-accent);
+    transform: translateY(-1px);
+}
+
+.pres-overlay .pres-icon-btn.is-sound-on {
+    background: var(--pres-accent-strong) !important;
+    border-color: var(--pres-accent);
+}
+
+.pres-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 260px;
+}
+
+.pres-robot-wrap {
+    position: relative;
+    width: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.pres-robot-wrap.pose-surge {
+    animation: presRobotSurge 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-robot-wrap.pose-left,
+.pres-robot-wrap.pose-left-reveal,
+.pres-robot-wrap.pose-left-happy {
+    transform: translateX(-18px);
+}
+
+.pres-robot-wrap.pose-wave {
+    transform: translateX(0);
+}
+
+.pres-robot-bob {
+    width: 164px;
+    height: 164px;
+    animation: presRobotFloat 3.4s ease-in-out infinite;
+}
+
+.pres-robot-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+}
+
+.pres-robot-shadow {
+    width: 96px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.48);
+    margin-top: 6px;
+    filter: blur(4px);
+}
+
+.pres-robot-happy-eyes,
+.pres-robot-cheeks,
+.pres-robot-laugh-mouth,
+.pres-robot-wave-arm {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.pres-robot-wrap.pose-left-happy .pres-robot-eyes,
+.pres-robot-wrap.pose-wave .pres-robot-eyes,
+.pres-robot-wrap.pose-left-happy .pres-robot-mouth,
+.pres-robot-wrap.pose-wave .pres-robot-mouth {
+    opacity: 0;
+}
+
+.pres-robot-wrap.pose-left-happy .pres-robot-happy-eyes,
+.pres-robot-wrap.pose-left-happy .pres-robot-cheeks,
+.pres-robot-wrap.pose-left-happy .pres-robot-laugh-mouth,
+.pres-robot-wrap.pose-wave .pres-robot-happy-eyes,
+.pres-robot-wrap.pose-wave .pres-robot-cheeks,
+.pres-robot-wrap.pose-wave .pres-robot-laugh-mouth,
+.pres-robot-wrap.pose-wave .pres-robot-wave-arm {
+    opacity: 1;
+}
+
+.pres-robot-wrap.pose-wave .pres-robot-wave-arm {
+    transform-origin: 51px 38px;
+    animation: presWaveHand 0.9s ease-in-out infinite alternate;
+}
+
+.pres-visual-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 600px;
+}
+
+.pres-stage[data-scene="1"] .pres-visual-stage,
+.pres-stage[data-scene="15"] .pres-visual-stage {
+    display: none;
+}
+
+.pres-visual {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: presSceneIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scène 2 : Photo sortant de derrière le robot */
+.pres-photo-card {
+    width: 240px;
+    height: 240px;
+    border-radius: 26px;
+    padding: 6px;
+    background: linear-gradient(135deg, var(--pres-accent), #ffffff);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    animation: presPhotoReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 21px;
+    display: block;
+}
+
+.pres-svg {
+    width: min(360px, 78vw);
+    height: auto;
+    overflow: visible;
+}
+
+.pres-france-map {
+    fill: rgba(255, 255, 255, 0.08);
+    stroke: rgba(255, 255, 255, 0.72);
+}
+
+.pres-accent-fill {
+    fill: var(--pres-accent);
+}
+
+.pres-accent-stroke {
+    stroke: var(--pres-accent);
+}
+
+.pres-pin-pulse {
+    fill: var(--pres-accent-soft);
+    animation: presPinPulse 1.6s ease-out infinite;
+    transform-origin: 122px 76px;
+}
+
+.pres-svg-label {
+    fill: rgba(248, 250, 252, 0.9);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.pres-grad-cap {
+    animation: presFloatGentle 2.8s ease-in-out infinite;
+}
+
+.pres-rocket {
+    animation: presRocketLaunch 2.4s ease-in-out infinite;
+}
+
+.pres-radar-sweep {
+    stroke: var(--pres-accent);
+    transform-origin: 184px 64px;
+    animation: presRadarSpin 2.5s linear infinite;
+}
+
+.pres-ship {
+    animation: presFloatGentle 3s ease-in-out infinite;
+}
+
+.pres-gear {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pres-gear-1 {
+    animation: presGearSpin 5s linear infinite;
+}
+
+.pres-gear-2 {
+    animation: presGearSpinReverse 4s linear infinite;
+}
+
+.pres-code-line {
+    stroke: var(--pres-accent);
+}
+
+.pres-forklift {
+    animation: presForkliftMove 2.6s ease-in-out infinite alternate;
+}
+
+/* Scène 11 : 3 cartes projets */
+.pres-project-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.pres-project-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 3px solid var(--pres-accent);
+    border-radius: 16px;
+    padding: 20px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: presStaggerUp 0.55s ease calc(var(--card-i, 0) * 0.14s) both;
+}
+
+.pres-project-card i {
+    font-size: 1.75rem;
+    color: var(--pres-accent);
+}
+
+.pres-project-card span {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* Scène 12 : Médailles */
+.pres-medals {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.pres-medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: presStaggerUp 0.55s ease calc(var(--medal-i, 0) * 0.14s) both;
+}
+
+.pres-medal-disc {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--pres-accent), var(--pres-accent-strong));
+    border: 3px solid #fde047;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.pres-medal span {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+/* Scène 13 : Drapeaux / Langues */
+.pres-flags {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(140px, 190px));
+    gap: 14px;
+}
+
+.pres-flag-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-weight: 700;
+    animation: presStaggerUp 0.5s ease calc(var(--flag-i, 0) * 0.12s) both;
+}
+
+.pres-flag-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--pres-accent-strong);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.pres-gamepad,
+.pres-racket {
+    animation: presFloatGentle 2.5s ease-in-out infinite;
+}
+
+/* Bas de l'écran : sous-titres + actions finales + commandes */
+.pres-bottom {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 3;
+}
+
+.pres-subtitle {
+    margin: 0;
+    padding: 14px 24px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    color: #ffffff;
+    max-width: 780px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.pres-end-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.pres-end-actions[hidden] {
+    display: none !important;
+}
+
+.pres-overlay .pres-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.pres-overlay .pres-action-btn.pres-action-primary {
+    background: var(--pres-accent-strong) !important;
+    border-color: var(--pres-accent) !important;
+}
+
+.pres-overlay .pres-action-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--pres-accent);
+}
+
+.pres-controls-bar {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pres-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.pres-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pres-accent-strong), var(--pres-accent));
+    transition: width 0.12s linear;
+}
+
+.pres-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pres-overlay .pres-ctrl-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.pres-overlay .pres-ctrl-btn.pres-ctrl-main {
+    width: 52px;
+    height: 52px;
+    background: var(--pres-accent-strong) !important;
+    border-color: var(--pres-accent) !important;
+    font-size: 1.15rem;
+}
+
+.pres-overlay .pres-replay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+@keyframes presRobotSurge {
+    from { opacity: 0; transform: translateY(140px) scale(0.8); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes presRobotFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes presWaveHand {
+    from { transform: rotate(-10deg); }
+    to { transform: rotate(18deg); }
+}
+
+@keyframes presPhotoReveal {
+    0% { opacity: 0; transform: translateX(-110px) scale(0.28); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes presSceneIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes presPinPulse {
+    0% { transform: scale(0.7); opacity: 0.9; }
+    100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes presFloatGentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes presRocketLaunch {
+    0% { transform: translateY(14px); }
+    50% { transform: translateY(-16px); }
+    100% { transform: translateY(14px); }
+}
+
+@keyframes presRadarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes presGearSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes presGearSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+@keyframes presForkliftMove {
+    from { transform: translateX(-12px); }
+    to { transform: translateX(12px); }
+}
+
+@keyframes presStaggerUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .pres-overlay {
+        padding: 14px 16px 18px;
+    }
+
+    .pres-stage {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pres-robot-wrap,
+    .pres-robot-wrap.pose-left,
+    .pres-robot-wrap.pose-left-reveal,
+    .pres-robot-wrap.pose-left-happy {
+        transform: none;
+        width: 120px;
+    }
+
+    .pres-robot-bob {
+        width: 116px;
+        height: 116px;
+    }
+
+    .pres-photo-card {
+        width: 170px;
+        height: 170px;
+    }
+
+    .pres-project-cards {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .pres-project-card {
+        flex-direction: row;
+        padding: 12px 14px;
+        text-align: left;
+    }
+
+    .pres-medals {
+        gap: 14px;
+    }
+
+    .pres-medal-disc {
+        width: 64px;
+        height: 64px;
+        font-size: 1.4rem;
+    }
+
+    .pres-flags {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .pres-subtitle {
+        padding: 11px 14px;
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-overlay,
+    .pres-overlay *,
+    .pres-robot-wrap,
+    .pres-robot-bob {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-overlay,
+body.a11y-reduced-motion .pres-overlay *,
+body.a11y-reduced-motion .pres-robot-wrap,
+body.a11y-reduced-motion .pres-robot-bob {
+    animation: none !important;
+    transition: none !important;
+}
+
+
+/* ============================================================================
+   RÉACTION POP-CORN AU SURVOL DU BOUTON VIDÉO (#splashPresentationBtn)
+   ============================================================================ */
+.splash-robot-3d-glasses,
+.splash-robot-popcorn {
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 49px 56px;
+}
+
+.splash-companion.is-react-popcorn .splash-robot-svg {
+    overflow: visible;
+}
+
+.splash-companion.is-react-popcorn .splash-robot-eyes,
+.splash-companion.is-react-popcorn .splash-robot-mouth {
+    opacity: 0;
+}
+
+.splash-companion.is-react-popcorn .splash-robot-happy-eyes,
+.splash-companion.is-react-popcorn .splash-robot-3d-glasses {
+    opacity: 1;
+}
+
+.splash-companion.is-react-popcorn .splash-robot-eat-mouth {
+    opacity: 1;
+    transform-origin: 32px 51px;
+    animation: splashPopcornChew 0.55s ease-in-out infinite;
+}
+
+.splash-companion.is-react-popcorn .splash-robot-popcorn {
+    opacity: 1;
+    animation: splashPopcornPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.splash-companion.is-react-popcorn .splash-popcorn-k1 {
+    animation: splashPopcornJump 0.9s ease-in-out infinite;
+}
+
+.splash-companion.is-react-popcorn .splash-popcorn-k2 {
+    animation: splashPopcornJump 0.9s ease-in-out 0.28s infinite;
+}
+
+.splash-companion.is-react-popcorn .splash-popcorn-k3 {
+    animation: splashPopcornJump 0.9s ease-in-out 0.52s infinite;
+}
+
+.splash-companion.is-react-popcorn .splash-popcorn-eat {
+    animation: splashPopcornEat 1.1s ease-in-out infinite;
+}
+
+.splash-companion.is-bubble-closed .splash-companion-bubble {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+@keyframes splashPopcornPopIn {
+    0% { opacity: 0; transform: scale(0.35) translateY(10px); }
+    70% { opacity: 1; transform: scale(1.1) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes splashPopcornJump {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-7px); }
+}
+
+@keyframes splashPopcornEat {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+    20% { opacity: 1; transform: translate(-4px, -6px) scale(1); }
+    65% { opacity: 1; transform: translate(-15px, 9px) scale(0.95); }
+    85%, 100% { opacity: 0; transform: translate(-15px, 10px) scale(0.2); }
+}
+
+@keyframes splashPopcornChew {
+    0%, 100% { transform: scaleY(0.55); }
+    50% { transform: scaleY(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-companion.is-react-popcorn .splash-robot-popcorn,
+    .splash-companion.is-react-popcorn .splash-popcorn-kernel,
+    .splash-companion.is-react-popcorn .splash-popcorn-eat,
+    .splash-companion.is-react-popcorn .splash-robot-eat-mouth {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-popcorn,
+body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-popcorn-kernel,
+body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-popcorn-eat,
+body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mouth {
+    animation: none !important;
+    transition: none !important;
+}
+
+
+/* ============================================================================
+   AMÉLIORATIONS PRÉSENTATION : ACCESSOIRES ROBOT, LOGOS, FRISE & CHAPITRES
+   ============================================================================ */
+.pres-ambient-bg {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 20% 25%, var(--pres-accent-soft) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, var(--pres-accent-soft) 0%, transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    animation: presAmbientDrift 18s linear infinite;
+    z-index: 0;
+}
+
+.pres-topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pres-time-counter,
+.pres-timeline-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.pres-time-counter {
+    color: rgba(248, 250, 252, 0.72);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-variant-numeric: tabular-nums;
+}
+
+.pres-timeline-badge {
+    color: #ffffff;
+    background: var(--pres-accent-strong);
+    border: 1px solid var(--pres-accent);
+    box-shadow: 0 4px 14px var(--pres-glow);
+}
+
+.pres-timeline-badge[hidden] {
+    display: none !important;
+}
+
+/* Accessoires du robot dans la présentation */
+.pres-robot-tie,
+.pres-robot-coder-glasses,
+.pres-robot-binary,
+.pres-robot-neurons,
+.pres-robot-sparkles {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.pres-robot-wrap.acc-tie .pres-robot-tie,
+.pres-robot-wrap.acc-coder .pres-robot-coder-glasses,
+.pres-robot-wrap.acc-binary .pres-robot-binary,
+.pres-robot-wrap.acc-neurons .pres-robot-neurons,
+.pres-robot-wrap.acc-sparkles .pres-robot-sparkles {
+    opacity: 1;
+}
+
+.pres-robot-wrap.acc-binary .pres-robot-binary {
+    animation: presFloatGentle 2.2s ease-in-out infinite;
+}
+
+.pres-robot-wrap.pose-left-lookup {
+    transform: translateX(-18px);
+}
+
+.pres-robot-wrap.pose-left-lookup .pres-robot-eyes {
+    transform: translate(1.5px, -2.5px);
+    transition: transform 0.35s ease;
+}
+
+/* Transitions variées entre scènes */
+.pres-visual.pres-trans-rise {
+    animation: presSceneIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-visual.pres-trans-zoom {
+    animation: presTransZoom 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-visual.pres-trans-slide {
+    animation: presTransSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-visual.pres-trans-flip {
+    animation: presTransFlip 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Logos réels + pile visuelle */
+.pres-stage-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.pres-logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pres-logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(6px);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pres-logo-pill img {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 2px;
+}
+
+.pres-project-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.pres-project-tag {
+    font-size: 0.78rem;
+    color: rgba(248, 250, 252, 0.72);
+    font-weight: 600;
+}
+
+.pres-medal-img {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff;
+}
+
+/* Chips mots-clés au-dessus des sous-titres */
+.pres-chips {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pres-chip {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--pres-accent-soft);
+    border: 1px solid var(--pres-accent);
+    color: #ffffff;
+}
+
+/* Barre de progression chapitrée */
+.pres-progress-track {
+    position: relative;
+}
+
+.pres-progress-chapters {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+}
+
+.pres-chapter-seg {
+    height: 100%;
+    border-right: 1px solid rgba(6, 9, 19, 0.65);
+    box-sizing: border-box;
+}
+
+.pres-chapter-seg:last-child {
+    border-right: none;
+}
+
+@keyframes presAmbientDrift {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-22px, -16px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes presTransZoom {
+    from { opacity: 0; transform: scale(0.84); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes presTransSlide {
+    from { opacity: 0; transform: translateX(36px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes presTransFlip {
+    from { opacity: 0; transform: perspective(700px) rotateY(18deg) scale(0.94); }
+    to { opacity: 1; transform: perspective(700px) rotateY(0deg) scale(1); }
+}
+
+@media (max-width: 768px) {
+    .pres-robot-wrap.pose-left-lookup {
+        transform: none;
+    }
+
+    .pres-chips {
+        gap: 6px;
+    }
+
+    .pres-chip {
+        font-size: 0.72rem;
+        padding: 3px 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-ambient-bg,
+    .pres-visual,
+    .pres-robot-wrap.acc-binary .pres-robot-binary {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-ambient-bg,
+body.a11y-reduced-motion .pres-visual,
+body.a11y-reduced-motion .pres-robot-wrap.acc-binary .pres-robot-binary {
+    animation: none !important;
+    transition: none !important;
+}

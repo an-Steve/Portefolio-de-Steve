@@ -82,6 +82,13 @@
                             <rect x="33" y="25" width="11" height="9" rx="2.5" stroke="var(--splash-accent, #ff4d4d)" stroke-width="2" fill="rgba(9,13,22,0.55)" />
                             <line x1="31" y1="29.5" x2="33" y2="29.5" stroke="var(--splash-accent, #ff4d4d)" stroke-width="2" />
                         </g>
+                        <g class="splash-robot-3d-glasses">
+                            <rect x="19" y="24.5" width="12" height="10" rx="2" fill="rgba(56, 189, 248, 0.42)" stroke="#facc15" stroke-width="2.2" />
+                            <rect x="33" y="24.5" width="12" height="10" rx="2" fill="rgba(239, 68, 68, 0.42)" stroke="#facc15" stroke-width="2.2" />
+                            <line x1="31" y1="28.5" x2="33" y2="28.5" stroke="#facc15" stroke-width="2.2" />
+                            <line x1="16" y1="27.5" x2="19" y2="27.5" stroke="#facc15" stroke-width="2" stroke-linecap="round" />
+                            <line x1="45" y1="27.5" x2="48" y2="27.5" stroke="#facc15" stroke-width="2" stroke-linecap="round" />
+                        </g>
                         <g class="splash-robot-binary">
                             <text x="2" y="24" fill="#ffffff" font-size="8" font-weight="800" class="splash-bin-1">0</text>
                             <text x="55" y="24" fill="var(--splash-accent, #ff4d4d)" font-size="8" font-weight="800" class="splash-bin-2">1</text>
@@ -115,6 +122,24 @@
                             <path class="splash-shield-core" d="M4 40 C6 56, 20 66, 36 62" stroke="#86efac" stroke-width="2" stroke-linecap="round" fill="none" />
                             <path class="splash-shield-dome" d="M2 36 C2 58, 22 68, 40 62 C26 60, 12 50, 8 34 Z" fill="rgba(34, 197, 94, 0.24)" />
                         </g>
+                        <g class="splash-robot-popcorn">
+                            <g class="splash-popcorn-bucket">
+                                <circle cx="44" cy="43" r="3.4" fill="#fef08a" />
+                                <circle cx="49" cy="41.5" r="3.8" fill="#ffffff" />
+                                <circle cx="54" cy="43" r="3.4" fill="#fde047" />
+                                <circle cx="46.5" cy="44.5" r="3" fill="#fde047" />
+                                <circle cx="51.5" cy="44.5" r="3" fill="#fef9c3" />
+                                <polygon points="40,45 58,45 55,62 43,62" fill="#ffffff" stroke="#090d16" stroke-width="0.9" stroke-linejoin="round" />
+                                <polygon points="42.5,45 45.5,45 46,62 44,62" fill="#dc2626" />
+                                <polygon points="47.5,45 50.5,45 50.5,62 47.5,62" fill="#dc2626" />
+                                <polygon points="52.5,45 55.5,45 54,62 52,62" fill="#dc2626" />
+                                <rect x="39.5" y="44.2" width="19" height="2.4" rx="1" fill="#f8fafc" stroke="#090d16" stroke-width="0.7" />
+                            </g>
+                            <circle class="splash-popcorn-kernel splash-popcorn-k1" cx="44" cy="39" r="2.2" fill="#fef08a" />
+                            <circle class="splash-popcorn-kernel splash-popcorn-k2" cx="50" cy="37" r="2.4" fill="#ffffff" />
+                            <circle class="splash-popcorn-kernel splash-popcorn-k3" cx="55" cy="39.5" r="2.1" fill="#fde047" />
+                            <circle class="splash-popcorn-eat" cx="47" cy="41" r="2.3" fill="#fef08a" />
+                        </g>
                     </svg>
                 </div>
                 <div class="splash-robot-shadow"></div>
@@ -127,12 +152,16 @@
         <button id="simpleEnter" class="simple-enter" disabled>
             <span class="simple-enter-label">Entrer <i class="fa-solid fa-arrow-right simple-enter-arrow" aria-hidden="true"></i></span>
         </button>
-            
 
         <div class="simple-splash-socials">
             <a href="https://www.linkedin.com/in/ansteve" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 <i class="fa-brands fa-linkedin"></i>
             </a>
+            <button type="button" id="splashPresentationBtn" class="splash-presentation-pill" aria-label="Voir la présentation vidéo">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span class="splash-pres-label-full">Voir la présentation vidéo</span>
+                <span class="splash-pres-label-short" aria-hidden="true">Présentation</span>
+            </button>
             <a href="https://github.com/an-Steve" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <i class="fa-brands fa-github"></i>
             </a>
@@ -2960,5 +2989,134 @@ new Chart(skillsDonutCanvas, {
     <script src="rag-guide-cards.js"></script>
     <script src="steve.js"></script>
     <script src="rag-agent.js"></script>
+
+<!-- Présentation animée plein écran -->
+<div id="stevePresentationOverlay" class="pres-overlay" role="dialog" aria-modal="true" aria-label="Présentation animée de Steve ANTON NELCON" hidden>
+    <div class="pres-ambient-bg" aria-hidden="true"></div>
+    <div class="pres-topbar">
+        <div class="pres-topbar-meta">
+            <span id="presSceneCounter" class="pres-scene-counter">Scène 1 / 15</span>
+            <span id="presTimeCounter" class="pres-time-counter">0:00 / 1:15</span>
+            <span id="presTimelineBadge" class="pres-timeline-badge" hidden></span>
+        </div>
+        <div class="pres-topbar-actions">
+            <button type="button" id="presSoundBtn" class="pres-icon-btn" aria-label="Activer le son et la voix" aria-pressed="false">
+                <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="presCloseBtn" class="pres-icon-btn pres-close-btn" aria-label="Fermer la présentation">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="presStage" class="pres-stage" data-scene="1">
+        <div id="presRobotWrap" class="pres-robot-wrap pose-surge" aria-hidden="true">
+            <div class="pres-robot-bob">
+                <svg class="pres-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line class="pres-robot-antenna" x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                    <circle class="pres-robot-antenna-dot" cx="32" cy="6" r="3" fill="#ffffff" />
+                    <rect class="pres-robot-head-shell" x="12" y="16" width="40" height="30" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                    <rect x="17" y="21" width="30" height="19" rx="6.5" fill="#090d16" />
+                    <g class="pres-robot-eyes">
+                        <rect class="pres-robot-eye" x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                        <rect class="pres-robot-eye" x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
+                    </g>
+                    <g class="pres-robot-happy-eyes">
+                        <path d="M21.5 33 Q25.75 26.5 30 33" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M34 33 Q38.25 26.5 42.5 33" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                    </g>
+                    <g class="pres-robot-cheeks">
+                        <circle cx="21" cy="36.5" r="2.8" fill="#fda4af" fill-opacity="0.85" />
+                        <circle cx="43" cy="36.5" r="2.8" fill="#fda4af" fill-opacity="0.85" />
+                    </g>
+                    <path class="pres-robot-mouth" d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8" />
+                    <path class="pres-robot-laugh-mouth" d="M24 49 Q32 56.5 40 49 Z" fill="#ffffff" />
+                    <g class="pres-robot-tie">
+                        <polygon points="32,48 29,52 32,62 35,52" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                    </g>
+                    <g class="pres-robot-coder-glasses">
+                        <rect x="20" y="25" width="11" height="9" rx="2.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" fill="rgba(9,13,22,0.55)" />
+                        <rect x="33" y="25" width="11" height="9" rx="2.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" fill="rgba(9,13,22,0.55)" />
+                        <line x1="31" y1="29.5" x2="33" y2="29.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" />
+                    </g>
+                    <g class="pres-robot-binary">
+                        <text x="2" y="24" fill="#ffffff" font-size="8" font-weight="800" class="pres-bin-1">0</text>
+                        <text x="55" y="24" fill="var(--pres-accent, #ef4444)" font-size="8" font-weight="800" class="pres-bin-2">1</text>
+                        <text x="4" y="48" fill="var(--pres-accent, #ef4444)" font-size="8" font-weight="800" class="pres-bin-3">1</text>
+                        <text x="53" y="48" fill="#ffffff" font-size="8" font-weight="800" class="pres-bin-4">0</text>
+                    </g>
+                    <g class="pres-robot-neurons">
+                        <line x1="6" y1="20" x2="18" y2="12" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.75" />
+                        <line x1="46" y1="12" x2="58" y2="20" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.75" />
+                        <circle cx="6" cy="20" r="2.2" fill="#ffffff" />
+                        <circle cx="18" cy="12" r="2.2" fill="var(--pres-accent, #ef4444)" />
+                        <circle cx="46" cy="12" r="2.2" fill="var(--pres-accent, #ef4444)" />
+                        <circle cx="58" cy="20" r="2.2" fill="#ffffff" />
+                    </g>
+                    <g class="pres-robot-sparkles">
+                        <path d="M52 14 L53.5 17.5 L57 19 L53.5 20.5 L52 24 L50.5 20.5 L47 19 L50.5 17.5 Z" fill="#fde047" />
+                        <path d="M10 38 L11 40.5 L13.5 41.5 L11 42.5 L10 45 L9 42.5 L6.5 41.5 L9 40.5 Z" fill="#ffffff" />
+                    </g>
+                    <g class="pres-robot-wave-arm">
+                        <path d="M51 38 Q59 32 57 22" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" />
+                        <circle cx="57" cy="21" r="3" fill="#ffffff" />
+                    </g>
+                </svg>
+            </div>
+            <div class="pres-robot-shadow"></div>
+        </div>
+
+        <div id="presVisualStage" class="pres-visual-stage"></div>
+    </div>
+
+    <div class="pres-bottom">
+        <div id="presChips" class="pres-chips" aria-hidden="true"></div>
+        <p id="presSubtitle" class="pres-subtitle" aria-live="polite"></p>
+
+        <div id="presEndActions" class="pres-end-actions" hidden>
+            <a id="presDownloadCvBtn" href="CV_Steve_ANTON_NELCON.pdf" download="CV_ANTONNELCON_Steve.pdf" class="pres-action-btn pres-action-primary">
+                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+                <span>Télécharger le CV</span>
+            </a>
+            <a id="presSendEmailBtn" href="mailto:antonsteve05@gmail.com" class="pres-action-btn pres-action-secondary">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                <span>Envoyer un mail</span>
+            </a>
+            <button type="button" id="presViewProjectsBtn" class="pres-action-btn pres-action-secondary">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                <span>Voir les projets</span>
+            </button>
+            <button type="button" id="presEnterPortfolioBtn" class="pres-action-btn pres-action-secondary">
+                <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+                <span>Entrer dans le portfolio</span>
+            </button>
+        </div>
+
+        <div class="pres-controls-bar">
+            <div id="presProgressTrack" class="pres-progress-track" role="slider" aria-label="Progression de la présentation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div id="presProgressFill" class="pres-progress-fill"></div>
+                <div id="presProgressChapters" class="pres-progress-chapters" aria-hidden="true"></div>
+            </div>
+            <div class="pres-controls-row">
+                <button type="button" id="presPrevBtn" class="pres-ctrl-btn" aria-label="Scène précédente">
+                    <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="presPlayPauseBtn" class="pres-ctrl-btn pres-ctrl-main" aria-label="Pause">
+                    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="presNextBtn" class="pres-ctrl-btn" aria-label="Scène suivante">
+                    <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="presReplayBtn" class="pres-replay-btn" aria-label="Revoir">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Revoir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="presentation-texts.js"></script>
+    <script src="presentation.js"></script>
 </body>
 </html>
