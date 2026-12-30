@@ -27241,6 +27241,8 @@ body.presentation-active #ragAgentFab {
     --pres-glow: rgba(239, 68, 68, 0.24);
     position: fixed;
     inset: 0;
+    height: 100dvh;
+    contain: layout style paint;
     z-index: 100050;
     display: flex;
     flex-direction: column;
@@ -27862,6 +27864,17 @@ body.dark-theme .pres-overlay .pres-subtitle .pres-hl {
 @media (max-width: 768px) {
     .pres-overlay {
         padding: 14px 16px 18px;
+    }
+
+    .pres-robot-svg,
+    .pres-tr-mini-bot svg {
+        filter: none !important;
+        overflow: hidden;
+    }
+
+    .pres-logo-pill,
+    .pres-chapters-drawer {
+        backdrop-filter: none !important;
     }
 
     .pres-stage {
@@ -30374,8 +30387,12 @@ body.a11y-reduced-motion .pres-orbit-tag {
 
 @media (max-width: 768px) {
     .pres-robot-wrap.has-orbit {
-        width: 268px;
-        height: 268px;
+        width: 248px;
+        height: 248px;
+    }
+
+    .pres-stage.is-orbit-scene .pres-svg-compact {
+        width: min(230px, 68vw);
     }
 
     .pres-robot-wrap.has-orbit .pres-robot-bob {
@@ -30396,7 +30413,7 @@ body.a11y-reduced-motion .pres-orbit-tag {
     }
 
     .pres-orbit-ring--outer {
-        --orbit-r: 120px;
+        --orbit-r: 112px;
     }
 
     .pres-orbit-icon {
@@ -30627,7 +30644,7 @@ body.a11y-reduced-motion .pres-scene-8-devices.is-sliding-in {
 
 @media (max-width: 768px) {
     .pres-tr-card {
-        padding: 44px 20px;
+        padding: 62px 16px 24px;
         gap: 10px;
     }
 
