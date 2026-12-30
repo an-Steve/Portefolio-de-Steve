@@ -27421,8 +27421,7 @@ body.dark-theme .pres-overlay {
     max-width: 600px;
 }
 
-.pres-stage[data-scene="1"] .pres-visual-stage,
-.pres-stage[data-scene="15"] .pres-visual-stage {
+.pres-stage[data-scene="1"] .pres-visual-stage {
     display: none;
 }
 
@@ -27710,7 +27709,6 @@ body.dark-theme .pres-overlay {
     height: 100%;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--pres-accent-strong), var(--pres-accent));
-    transition: width 0.12s linear;
 }
 
 .pres-controls-row {
@@ -27999,15 +27997,14 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
    ============================================================================ */
 .pres-ambient-bg {
     position: absolute;
-    inset: -20%;
+    inset: 0;
     pointer-events: none;
     background-image:
-        radial-gradient(circle at 20% 25%, var(--pres-accent-soft) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, var(--pres-accent-soft) 0%, transparent 42%),
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        radial-gradient(circle at 20% 25%, var(--pres-accent-soft) 0%, transparent 42%),
+        radial-gradient(circle at 80% 70%, var(--pres-accent-soft) 0%, transparent 44%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-    animation: presAmbientDrift 18s linear infinite;
     z-index: 0;
 }
 
@@ -28049,7 +28046,15 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-coder-glasses,
 .pres-robot-binary,
 .pres-robot-neurons,
-.pres-robot-sparkles {
+.pres-robot-sparkles,
+.pres-robot-beret,
+.pres-robot-gradcap,
+.pres-robot-headset,
+.pres-robot-hardhat,
+.pres-robot-heart,
+.pres-robot-medal,
+.pres-robot-globe,
+.pres-robot-headband {
     opacity: 0;
     transition: opacity 0.25s ease;
 }
@@ -28058,7 +28063,15 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-wrap.acc-coder .pres-robot-coder-glasses,
 .pres-robot-wrap.acc-binary .pres-robot-binary,
 .pres-robot-wrap.acc-neurons .pres-robot-neurons,
-.pres-robot-wrap.acc-sparkles .pres-robot-sparkles {
+.pres-robot-wrap.acc-sparkles .pres-robot-sparkles,
+.pres-robot-wrap.acc-beret .pres-robot-beret,
+.pres-robot-wrap.acc-gradcap .pres-robot-gradcap,
+.pres-robot-wrap.acc-headset .pres-robot-headset,
+.pres-robot-wrap.acc-hardhat .pres-robot-hardhat,
+.pres-robot-wrap.acc-heart .pres-robot-heart,
+.pres-robot-wrap.acc-medal .pres-robot-medal,
+.pres-robot-wrap.acc-globe .pres-robot-globe,
+.pres-robot-wrap.acc-headband .pres-robot-headband {
     opacity: 1;
 }
 
@@ -28244,4 +28257,814 @@ body.a11y-reduced-motion .pres-visual,
 body.a11y-reduced-motion .pres-robot-wrap.acc-binary .pres-robot-binary {
     animation: none !important;
     transition: none !important;
+}
+
+
+/* ============================================================================
+   TRANSITIONS CINÉMATIQUES, MISSIONS THALES/CAPGEMINI & CIEL SOIR CARREFOUR
+   ============================================================================ */
+/* ============================================================================
+   BOUTON SON VISIBLE & TRANSITIONS CHORÉGRAPHIÉES (1,5 s)
+   ============================================================================ */
+.pres-overlay .pres-sound-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pres-overlay .pres-sound-pill.is-sound-on {
+    background: var(--pres-accent-strong) !important;
+    border-color: var(--pres-accent) !important;
+    box-shadow: 0 4px 16px var(--pres-glow);
+}
+
+.pres-overlay .pres-sound-pill:hover {
+    transform: translateY(-1px);
+    border-color: #ffffff;
+}
+
+.pres-robot-wrap.is-traveling .pres-robot-bob {
+    animation: presRobotTravel 1.5s ease-in-out both;
+}
+
+.pres-transition-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.pres-transition-stage[hidden] {
+    display: none !important;
+}
+
+.pres-tr-box {
+    position: relative;
+    width: min(520px, 88vw);
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 2->3 : Photo -> épingle Paris */
+.pres-tr-photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 3px solid var(--pres-accent);
+    animation: trPhotoShrink 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pres-tr-pin {
+    position: absolute;
+    font-size: 3.4rem;
+    color: var(--pres-accent);
+    animation: trPinPop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 3->4 : Épingle -> toque */
+.pres-tr-pin-rise {
+    position: absolute;
+    font-size: 3rem;
+    color: var(--pres-accent);
+    animation: trFadeOutUp 0.75s ease forwards;
+}
+
+.pres-tr-cap-morph {
+    font-size: 3.6rem;
+    color: #fde047;
+    animation: trScaleIn 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 5->6 : Fusée traverse le ciel -> plonge en mer -> navire */
+.pres-tr-rocket-to-sea {
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.pres-tr-sky-arc {
+    width: 100%;
+    height: 120px;
+    position: relative;
+}
+
+.pres-tr-rocket-svg {
+    position: absolute;
+    left: 6%;
+    top: -10px;
+    width: 96px;
+    height: 96px;
+    transform-origin: center;
+    animation: trRocketDive 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.pres-tr-sea-wave {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 24px;
+    animation: trSeaArrive 1.05s ease forwards;
+}
+
+.pres-tr-sea-ship-svg {
+    width: 150px;
+    height: auto;
+}
+
+/* 6->7 : Navire accoste -> tapis roulant -> engrenages */
+.pres-tr-dock-to-gears {
+    gap: 24px;
+}
+
+.pres-tr-ship-dock {
+    font-size: 2.8rem;
+    color: #38bdf8;
+    animation: trSlideRightFade 1.5s ease forwards;
+}
+
+.pres-tr-conveyor {
+    display: flex;
+    gap: 12px;
+}
+
+.pres-tr-conveyor span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--pres-accent);
+    animation: trConveyorPulse 0.5s linear infinite;
+}
+
+.pres-tr-gears-wait {
+    font-size: 3.2rem;
+    color: #ffffff;
+    animation: presGearSpin 1.5s linear infinite;
+}
+
+/* 7->8 : Saut dans l'écran */
+.pres-tr-jump-screen {
+    gap: 28px;
+}
+
+.pres-tr-jump-bot {
+    font-size: 2.6rem;
+    color: #ffffff;
+    animation: trJumpInto 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pres-tr-screen-portal {
+    font-size: 4rem;
+    color: #38bdf8;
+    animation: trPortalGlow 1.5s ease forwards;
+}
+
+/* 8->9 : Sortie de l'écran en chariot élévateur */
+.pres-tr-drive-out {
+    gap: 20px;
+}
+
+.pres-tr-screen-exit {
+    font-size: 3.2rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.pres-tr-forklift-drive {
+    font-size: 3.2rem;
+    color: #f59e0b;
+    animation: trDriveAcross 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 9->10 : Cartons s'empilent -> tableau */
+.pres-tr-boxes-to-board {
+    gap: 14px;
+}
+
+.pres-tr-stack-box {
+    font-size: 2.6rem;
+    color: #f59e0b;
+    animation: trFadeOutUp 1s ease forwards;
+}
+
+.pres-tr-board-appear {
+    position: absolute;
+    font-size: 3.8rem;
+    color: #4ade80;
+    animation: trScaleIn 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 10->11 : Craie dessine 3 cartes */
+.pres-tr-chalk-to-cards {
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pres-tr-chalk-stroke {
+    width: 240px;
+    height: 4px;
+    border-radius: 4px;
+    background: #ffffff;
+    transform-origin: left center;
+    animation: presCodeType 0.8s ease forwards;
+}
+
+.pres-tr-proj-icons {
+    display: flex;
+    gap: 28px;
+    font-size: 2.5rem;
+    color: var(--pres-accent);
+    animation: trScaleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.pres-recruiter-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid var(--pres-accent);
+    border-radius: 20px;
+    padding: 20px 26px;
+    max-width: 460px;
+    text-align: center;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 28px var(--pres-glow);
+}
+
+.pres-recruiter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--pres-accent-strong);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.pres-recruiter-summary {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #f8fafc;
+}
+
+/* 11->12 : Cartes -> médailles */
+.pres-tr-cards-to-medals {
+    gap: 24px;
+}
+
+.pres-tr-morph-item {
+    font-size: 3rem;
+    color: #fde047;
+    animation: trScaleIn 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 12->13 : Ballon + drapeaux */
+.pres-tr-balloon-lift {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 3.4rem;
+    color: var(--pres-accent);
+    animation: trBalloonFloat 1.5s ease-in-out forwards;
+}
+
+.pres-tr-hanging-flags {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* 13->14 : Ballon se pose près de la manette */
+.pres-tr-balloon-land {
+    gap: 26px;
+}
+
+.pres-tr-balloon-drop {
+    font-size: 3rem;
+    color: var(--pres-accent);
+    animation: trFadeOutUp 1.4s ease forwards;
+}
+
+.pres-tr-gamepad-spot {
+    font-size: 3.6rem;
+    color: #fde047;
+    animation: trScaleIn 1.4s ease both;
+}
+
+/* 14->15 : Retour au centre et salut */
+.pres-tr-center-glow {
+    font-size: 3.8rem;
+    color: #fde047;
+    animation: trScaleIn 1.4s ease both;
+}
+
+@keyframes presRobotTravel {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-16px) scale(0.95) rotate(-5deg); }
+    75% { transform: translateY(4px) scale(1.04) rotate(3deg); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes trPhotoShrink {
+    0% { transform: scale(1.1); opacity: 1; }
+    65% { transform: scale(0.2); opacity: 0.4; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes trPinPop {
+    0% { transform: scale(0); opacity: 0; }
+    55% { transform: scale(0.4); opacity: 0; }
+    85% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes trFadeOutUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-44px) scale(0.6); opacity: 0; }
+}
+
+@keyframes trScaleIn {
+    0% { transform: scale(0.2); opacity: 0; }
+    60% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes trRocketDive {
+    0% { transform: translate(0, 20px) rotate(-35deg); }
+    45% { transform: translate(160px, -45px) rotate(15deg); }
+    100% { transform: translate(280px, 55px) rotate(65deg); opacity: 0.2; }
+}
+
+@keyframes trSeaArrive {
+    0% { transform: translateX(40px); opacity: 0.2; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes trSlideRightFade {
+    0% { transform: translateX(-30px); opacity: 1; }
+    100% { transform: translateX(40px); opacity: 0.2; }
+}
+
+@keyframes trConveyorPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes trJumpInto {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    50% { transform: translate(65px, -45px) scale(0.9); opacity: 1; }
+    100% { transform: translate(120px, 0) scale(0.2); opacity: 0; }
+}
+
+@keyframes trPortalGlow {
+    0%, 100% { transform: scale(1); }
+    60% { transform: scale(1.18); }
+}
+
+@keyframes trDriveAcross {
+    0% { transform: translateX(-60px); opacity: 0.3; }
+    100% { transform: translateX(90px); opacity: 1; }
+}
+
+@keyframes trBalloonFloat {
+    0% { transform: translateY(36px); opacity: 0; }
+    50% { transform: translateY(-14px); opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.pres-stage.is-scene-entering {
+    animation: presStagePush 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pres-robot-wrap.is-robot-hop .pres-robot-svg {
+    animation: presRobotHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pres-svg-compact {
+    width: min(300px, 72vw);
+}
+
+/* Liste des missions (Thales & Capgemini) */
+.pres-mission-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.pres-mission-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f8fafc;
+    animation: presStaggerUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--m-i, 0) * 0.14s) both;
+}
+
+.pres-mission-item i {
+    color: var(--pres-accent);
+    font-size: 0.78rem;
+}
+
+/* Scène 9 : Coucher de soleil et lever de lune (Samedi soir) */
+.pres-sky-night {
+    opacity: 0;
+    animation: presNightFadeIn 3.6s ease-in-out forwards;
+}
+
+.pres-sun-set {
+    animation: presSunSet 2.6s ease-in forwards;
+}
+
+.pres-moon-rise {
+    opacity: 0;
+    animation: presMoonRise 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards;
+}
+
+.pres-stars {
+    opacity: 0;
+    animation: presStarsIn 1.8s ease-in 1.7s forwards, presStarsTwinkle 2.2s ease-in-out 3.5s infinite alternate;
+}
+
+/* Animations internes enrichies */
+.pres-france-map {
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    animation: presDrawPath 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pres-code-line {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: presCodeType 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-code-line:nth-of-type(2) {
+    animation-delay: 0.18s;
+}
+
+.pres-code-line:nth-of-type(3) {
+    animation-delay: 0.36s;
+}
+
+.pres-chalk-line {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: presCodeType 0.7s ease-out both;
+}
+
+.pres-chalk-line:nth-of-type(2) {
+    animation-delay: 0.2s;
+}
+
+.pres-chalk-line:nth-of-type(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes presLightSweep {
+    0% { opacity: 0.9; transform: translateX(-85%); }
+    100% { opacity: 0; transform: translateX(95%); }
+}
+
+@keyframes presStagePush {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+}
+
+@keyframes presRobotHop {
+    0% { transform: scale(1, 1) translateY(0); }
+    30% { transform: scale(1.06, 0.93) translateY(4px); }
+    65% { transform: scale(0.97, 1.05) translateY(-10px); }
+    100% { transform: scale(1, 1) translateY(0); }
+}
+
+@keyframes presNightFadeIn {
+    0% { opacity: 0; }
+    45% { opacity: 0.45; }
+    100% { opacity: 0.96; }
+}
+
+@keyframes presSunSet {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(64px) scale(0.85); opacity: 0; }
+}
+
+@keyframes presMoonRise {
+    0% { transform: translateY(54px) scale(0.75); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes presStarsIn {
+    from { opacity: 0; }
+    to { opacity: 0.95; }
+}
+
+@keyframes presStarsTwinkle {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+}
+
+@keyframes presDrawPath {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes presCodeType {
+    from { transform: scaleX(0); opacity: 0.2; }
+    to { transform: scaleX(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-transition-fx,
+    .pres-stage.is-scene-entering,
+    .pres-robot-wrap.is-robot-hop .pres-robot-svg,
+    .pres-mission-item,
+    .pres-sky-night,
+    .pres-sun-set,
+    .pres-moon-rise,
+    .pres-stars,
+    .pres-france-map,
+    .pres-code-line,
+    .pres-chalk-line {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .pres-sky-night,
+    .pres-moon-rise,
+    .pres-stars {
+        opacity: 1 !important;
+    }
+
+    .pres-sun-set {
+        opacity: 0 !important;
+    }
+
+    .pres-france-map {
+        stroke-dashoffset: 0 !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-transition-fx,
+body.a11y-reduced-motion .pres-stage.is-scene-entering,
+body.a11y-reduced-motion .pres-robot-wrap.is-robot-hop .pres-robot-svg,
+body.a11y-reduced-motion .pres-mission-item,
+body.a11y-reduced-motion .pres-sky-night,
+body.a11y-reduced-motion .pres-sun-set,
+body.a11y-reduced-motion .pres-moon-rise,
+body.a11y-reduced-motion .pres-stars,
+body.a11y-reduced-motion .pres-france-map,
+body.a11y-reduced-motion .pres-code-line,
+body.a11y-reduced-motion .pres-chalk-line {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.a11y-reduced-motion .pres-sky-night,
+body.a11y-reduced-motion .pres-moon-rise,
+body.a11y-reduced-motion .pres-stars {
+    opacity: 1 !important;
+}
+
+body.a11y-reduced-motion .pres-sun-set {
+    opacity: 0 !important;
+}
+
+body.a11y-reduced-motion .pres-france-map {
+    stroke-dashoffset: 0 !important;
+}
+
+
+/* ============================================================================
+   FLUIDITÉ DES TRANSITIONS (ZÉRO ÉCRAN BLANC / ENCHAÎNEMENT CONTINU)
+   ============================================================================ */
+.pres-visual.is-leaving {
+    opacity: 0;
+    transform: scale(0.92) translateY(-10px);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation: none !important;
+    pointer-events: none;
+}
+
+.pres-transition-stage.is-active {
+    animation: presTrFadeOverlap 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes presTrFadeOverlap {
+    0% { opacity: 0; transform: scale(0.92); }
+    25% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+}
+
+
+/* ============================================================================
+   FOND THÉMATISÉ PAR SCÈNE (TRANSITION DOUCE ENTRE AMBIANCES)
+   ============================================================================ */
+.pres-overlay {
+    transition: background 0.9s ease;
+}
+
+.pres-overlay[data-scene="1"] {
+    background: radial-gradient(circle at 50% 42%, var(--pres-glow), transparent 58%),
+                linear-gradient(160deg, #160914 0%, #090e1c 100%);
+}
+
+.pres-overlay[data-scene="2"] {
+    background: radial-gradient(circle at 60% 45%, rgba(248, 113, 113, 0.22), transparent 55%),
+                linear-gradient(160deg, #1b0f1b 0%, #0c1222 100%);
+}
+
+.pres-overlay[data-scene="3"] {
+    background: radial-gradient(circle at 62% 40%, rgba(99, 102, 241, 0.24), transparent 56%),
+                linear-gradient(160deg, #0e1738 0%, #151438 100%);
+}
+
+.pres-overlay[data-scene="4"] {
+    background: radial-gradient(circle at 58% 42%, rgba(168, 85, 247, 0.22), transparent 56%),
+                linear-gradient(160deg, #18133a 0%, #0d152b 100%);
+}
+
+.pres-overlay[data-scene="5"] {
+    background: radial-gradient(circle at 60% 35%, rgba(250, 204, 21, 0.16), transparent 52%),
+                linear-gradient(180deg, #0b102c 0%, #1d1038 100%);
+}
+
+.pres-overlay[data-scene="6"] {
+    background: radial-gradient(circle at 60% 45%, rgba(56, 189, 248, 0.22), transparent 58%),
+                linear-gradient(170deg, #062135 0%, #081829 100%);
+}
+
+.pres-overlay[data-scene="7"] {
+    background: radial-gradient(circle at 58% 45%, rgba(14, 165, 233, 0.22), transparent 56%),
+                linear-gradient(160deg, #082036 0%, #10253d 100%);
+}
+
+.pres-overlay[data-scene="8"] {
+    background: radial-gradient(circle at 58% 45%, rgba(16, 185, 129, 0.2), transparent 56%),
+                linear-gradient(160deg, #07201b 0%, #0c1f2c 100%);
+}
+
+.pres-overlay[data-scene="9"] {
+    background: radial-gradient(circle at 62% 38%, rgba(245, 158, 11, 0.2), transparent 55%),
+                linear-gradient(170deg, #241428 0%, #0e1630 100%);
+}
+
+.pres-overlay[data-scene="10"] {
+    background: radial-gradient(circle at 58% 42%, rgba(34, 197, 94, 0.2), transparent 56%),
+                linear-gradient(160deg, #0b271a 0%, #0e1d24 100%);
+}
+
+.pres-overlay[data-scene="11"] {
+    background: radial-gradient(circle at 58% 44%, rgba(139, 92, 246, 0.24), transparent 58%),
+                linear-gradient(160deg, #19123a 0%, #0e162e 100%);
+}
+
+.pres-overlay[data-scene="12"] {
+    background: radial-gradient(circle at 58% 42%, rgba(250, 204, 21, 0.2), transparent 56%),
+                linear-gradient(160deg, #261b0b 0%, #121524 100%);
+}
+
+.pres-overlay[data-scene="13"] {
+    background: radial-gradient(circle at 58% 44%, rgba(56, 189, 248, 0.22), transparent 56%),
+                linear-gradient(160deg, #09213a 0%, #121c38 100%);
+}
+
+.pres-overlay[data-scene="14"] {
+    background: radial-gradient(circle at 58% 42%, rgba(236, 72, 153, 0.2), transparent 56%),
+                linear-gradient(160deg, #24102f 0%, #0d202e 100%);
+}
+
+.pres-overlay[data-scene="15"] {
+    background: radial-gradient(circle at 50% 42%, var(--pres-glow), transparent 60%),
+                linear-gradient(160deg, #180b18 0%, #0c1428 100%);
+}
+
+
+/* ============================================================================
+   SCÈNE 14 : MATCH DE TENNIS ENTRE ROBOTS & COURSE MARIO KART
+   ============================================================================ */
+.pres-svg-hobby {
+    width: min(400px, 88vw);
+}
+
+.pres-tennis-p1,
+.pres-tennis-p2,
+.pres-tennis-ball,
+.pres-kart-1,
+.pres-kart-2,
+.pres-racket-swing-l,
+.pres-racket-swing-r {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pres-tennis-p1 {
+    animation: presTennisMove1 1.15s ease-in-out infinite alternate !important;
+}
+
+.pres-tennis-p2 {
+    animation: presTennisMove2 1.15s ease-in-out infinite alternate !important;
+}
+
+.pres-racket-swing-l {
+    animation: presRacketSwingL 1.15s ease-in-out infinite alternate !important;
+}
+
+.pres-racket-swing-r {
+    animation: presRacketSwingR 1.15s ease-in-out infinite alternate !important;
+}
+
+.pres-tennis-ball {
+    animation: presTennisBallRally 1.15s ease-in-out infinite alternate !important;
+}
+
+.pres-kart-1 {
+    animation: presKartRace1 1.75s linear infinite !important;
+}
+
+.pres-kart-2 {
+    animation: presKartRace2 2.05s linear 0.25s infinite !important;
+}
+
+@keyframes presTennisMove1 {
+    0% { transform: translateY(-22px); }
+    100% { transform: translateY(20px); }
+}
+
+@keyframes presTennisMove2 {
+    0% { transform: translateY(20px); }
+    100% { transform: translateY(-22px); }
+}
+
+@keyframes presRacketSwingL {
+    0% { transform: rotate(-28deg); }
+    100% { transform: rotate(28deg); }
+}
+
+@keyframes presRacketSwingR {
+    0% { transform: rotate(28deg); }
+    100% { transform: rotate(-28deg); }
+}
+
+@keyframes presTennisBallRally {
+    0% { transform: translate(0px, -16px) scale(0.95); }
+    50% { transform: translate(78px, -36px) scale(1.22); }
+    100% { transform: translate(158px, 14px) scale(0.95); }
+}
+
+@keyframes presKartRace1 {
+    0% { transform: translateX(-25px); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateX(225px); opacity: 0; }
+}
+
+@keyframes presKartRace2 {
+    0% { transform: translateX(-60px); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateX(190px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-tennis-p1,
+    .pres-tennis-p2,
+    .pres-tennis-ball,
+    .pres-kart-1,
+    .pres-kart-2 {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-tennis-p1,
+body.a11y-reduced-motion .pres-tennis-p2,
+body.a11y-reduced-motion .pres-tennis-ball,
+body.a11y-reduced-motion .pres-kart-1,
+body.a11y-reduced-motion .pres-kart-2 {
+    animation: none !important;
 }

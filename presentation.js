@@ -1,5 +1,6 @@
 (() => {
     const data = window.STEVE_PRESENTATION_DATA;
+    const SFX = window.STEVE_PRESENTATION_SFX;
     if (!data || !Array.isArray(data.scenes) || !data.scenes.length) return;
 
     const getLang = () => {
@@ -13,11 +14,16 @@
         return document.documentElement.lang === 'en' ? 'en' : 'fr';
     };
 
+    const isReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
     const overlay = document.getElementById('stevePresentationOverlay');
     const openBtn = document.getElementById('splashPresentationBtn');
     if (!overlay || !openBtn) return;
 
     const stage = document.getElementById('presStage');
+    const transitionStage = document.getElementById('presTransitionStage');
     const robotWrap = document.getElementById('presRobotWrap');
     const visualStage = document.getElementById('presVisualStage');
     const chipsEl = document.getElementById('presChips');
@@ -42,16 +48,69 @@
     const viewProjectsBtn = document.getElementById('presViewProjectsBtn');
     const enterPortfolioBtn = document.getElementById('presEnterPortfolioBtn');
 
-    const totalDuration = data.scenes.reduce((acc, s) => acc + s.duration, 0);
+    const TRANSITION_MS = 1050;
+    const TYPEWRITER_CHAR_MS = 20;
 
     let isOpen = false;
     let isPlaying = false;
-    let soundEnabled = false;
+    let soundEnabled = true;
     let currentIndex = 0;
-    let sceneElapsed = 0;
-    let lastTickTime = null;
-    let rafId = null;
-    let audioCtx = null;
+    let isInTransition = false;
+    let cachedVoices = [];
+
+    const refreshVoices = () => {
+        if (!('speechSynthesis' in window)) return;
+        try {
+            const list = window.speechSynthesis.getVoices();
+            if (list && list.length) cachedVoices = list;
+        } catch (e) {}
+    };
+    if ('speechSynthesis' in window) {
+        refreshVoices();
+        if (typeof window.speechSynthesis.addEventListener === 'function') {
+            window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+        } else {
+            window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+    }
+
+    const pickFriendlyVoice = (lang) => {
+        refreshVoices();
+        if (!cachedVoices.length) return null;
+        const prefix = lang === 'en' ? 'en' : 'fr';
+        const matching = cachedVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (!matching.length) return null;
+
+        const scoreVoice = (v) => {
+            const name = (v.name || '').toLowerCase();
+            let score = 0;
+            if (name.includes('natural') || name.includes('neural')) score += 100;
+            if (name.includes('online')) score += 60;
+            if (name.includes('google')) score += 50;
+            if (name.includes('denise') || name.includes('henri') || name.includes('vivienne') || name.includes('remy')) score += 45;
+            if (name.includes('thomas') || name.includes('amelie') || name.includes('audrey')) score += 35;
+            if (name.includes('aria') || name.includes('jenny') || name.includes('guy')) score += 35;
+            if (name.includes('eloise') || name.includes('paul')) score += 25;
+            if (!v.localService) score += 20;
+            if (name.includes('espeak') || name.includes('compact')) score -= 80;
+            return score;
+        };
+
+        return matching.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    };
+
+    let elapsedInterval = null;
+    let elapsedStartTs = 0;
+    let elapsedAccumMs = 0;
+
+    let transitionTimer = null;
+    let typewriterTimer = null;
+    let advanceTimer = null;
+    let speechFallbackTimer = null;
+    let progressRafId = null;
+    let sceneStartTs = 0;
+    let sceneEstMs = 5000;
+    let activeUtterance = null;
 
     const formatMs = (ms) => {
         const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -60,53 +119,13 @@
         return `${min}:${sec < 10 ? '0' : ''}${sec}`;
     };
 
-    const getSceneStartMs = (index) => {
-        let sum = 0;
-        for (let i = 0; i < index; i++) sum += data.scenes[i].duration;
-        return sum;
-    };
-
-    const playTone = (freqStart, freqEnd, durationSec, type = 'sine', gainPeak = 0.04, delaySec = 0) => {
-        if (!soundEnabled) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        try {
-            if (!audioCtx) audioCtx = new AudioCtx();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const now = audioCtx.currentTime + delaySec;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freqStart, now);
-            if (freqEnd !== freqStart) {
-                osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + durationSec);
-            }
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + durationSec + 0.02);
-        } catch (e) {}
-    };
-
-    const playSceneSfx = (sceneId) => {
-        if (!soundEnabled) return;
-        if (sceneId === 5) {
-            playTone(220, 620, 0.35, 'triangle', 0.035);
-        } else if (sceneId === 11 || sceneId === 12) {
-            playTone(587.33, 880, 0.18, 'sine', 0.035);
-            playTone(880, 1046.5, 0.22, 'sine', 0.03, 0.1);
-        } else if (sceneId === 15) {
-            playTone(523.25, 659.25, 0.2, 'sine', 0.035);
-            playTone(659.25, 783.99, 0.3, 'sine', 0.035, 0.12);
-        } else {
-            playTone(340, 480, 0.11, 'sine', 0.022);
-        }
-    };
-
     const stopSpeech = () => {
+        if (activeUtterance) {
+            activeUtterance.onend = null;
+            activeUtterance.onerror = null;
+            activeUtterance = null;
+        }
+        if (SFX) SFX.setSpeaking(false);
         if ('speechSynthesis' in window) {
             try {
                 window.speechSynthesis.cancel();
@@ -114,22 +133,158 @@
         }
     };
 
-    const speakText = (text) => {
-        if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
+    const clearPendingTimers = () => {
+        clearTimeout(transitionTimer);
+        clearInterval(typewriterTimer);
+        clearTimeout(advanceTimer);
+        clearTimeout(speechFallbackTimer);
+        if (progressRafId !== null) {
+            cancelAnimationFrame(progressRafId);
+            progressRafId = null;
+        }
+        transitionTimer = null;
+        typewriterTimer = null;
+        advanceTimer = null;
+        speechFallbackTimer = null;
+        isInTransition = false;
+        if (transitionStage) {
+            transitionStage.hidden = true;
+            transitionStage.innerHTML = '';
+            transitionStage.className = 'pres-transition-stage';
+        }
+        if (SFX) SFX.stopAll();
         stopSpeech();
-        try {
-            const lang = getLang();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = lang === 'en' ? 'en-US' : 'fr-FR';
-            utter.rate = 1.02;
-            const voices = window.speechSynthesis.getVoices();
-            if (voices && voices.length) {
-                const prefix = lang === 'en' ? 'en' : 'fr';
-                const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
-                if (match) utter.voice = match;
-            }
-            window.speechSynthesis.speak(utter);
-        } catch (e) {}
+    };
+
+    const startElapsedClock = () => {
+        clearInterval(elapsedInterval);
+        elapsedStartTs = Date.now();
+        elapsedInterval = setInterval(() => {
+            if (!isOpen || !isPlaying) return;
+            const totalMs = elapsedAccumMs + (Date.now() - elapsedStartTs);
+            if (timeCounter) timeCounter.textContent = formatMs(totalMs);
+        }, 250);
+    };
+
+    const pauseElapsedClock = () => {
+        if (elapsedStartTs) {
+            elapsedAccumMs += Date.now() - elapsedStartTs;
+            elapsedStartTs = 0;
+        }
+        clearInterval(elapsedInterval);
+        elapsedInterval = null;
+    };
+
+    const buildTransitionMarkup = (fromId, toId) => {
+        const pair = `${fromId}-${toId}`;
+        switch (pair) {
+            case '2-3':
+                return `
+                    <div class="pres-tr-box pres-tr-photo-to-pin">
+                        <img src="PhotoSteveIA.jpg" alt="" class="pres-tr-photo">
+                        <div class="pres-tr-pin"><i class="fa-solid fa-location-dot"></i></div>
+                    </div>`;
+            case '3-4':
+                return `
+                    <div class="pres-tr-box pres-tr-pin-to-cap">
+                        <div class="pres-tr-pin-rise"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="pres-tr-cap-morph"><i class="fa-solid fa-graduation-cap"></i></div>
+                    </div>`;
+            case '5-6':
+                return `
+                    <div class="pres-tr-box pres-tr-rocket-to-sea">
+                        <div class="pres-tr-sky-arc">
+                            <svg class="pres-tr-rocket-svg" viewBox="0 0 240 210" fill="none">
+                                <g class="pres-tr-rocket-body">
+                                    <path d="M120 26 C140 52 144 88 140 124 H100 C96 88 100 52 120 26 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="2.5" />
+                                    <path d="M120 26 C130 40 134 52 135 60 H105 C106 52 110 40 120 26 Z" class="pres-accent-fill" />
+                                    <circle cx="120" cy="84" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+                                    <rect x="112" y="78" width="16" height="12" rx="4" fill="#1e293b" stroke="#ffffff" stroke-width="1.4" />
+                                    <rect x="116" y="81.5" width="2.5" height="4" rx="1" fill="#ffffff" />
+                                    <rect x="121.5" y="81.5" width="2.5" height="4" rx="1" fill="#ffffff" />
+                                    <path d="M100 104 L78 130 L100 124 Z" class="pres-accent-fill" />
+                                    <path d="M140 104 L162 130 L140 124 Z" class="pres-accent-fill" />
+                                    <path class="pres-rocket-flame" d="M108 126 Q120 168 132 126 Z" fill="#facc15" />
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="pres-tr-sea-wave">
+                            <svg class="pres-tr-sea-ship-svg" viewBox="0 0 220 90" fill="none">
+                                <path d="M36 46 H184 L168 70 H52 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                <rect x="74" y="24" width="60" height="22" rx="4" fill="#334155" stroke="#ffffff" stroke-width="2" />
+                                <rect x="90" y="10" width="26" height="14" rx="3" class="pres-accent-fill" />
+                                <path d="M12 76 Q36 66 60 76 T108 76 T156 76 T208 76" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </div>`;
+            case '6-7':
+                return `
+                    <div class="pres-tr-box pres-tr-dock-to-gears">
+                        <div class="pres-tr-ship-dock"><i class="fa-solid fa-ship"></i></div>
+                        <div class="pres-tr-conveyor"><span></span><span></span><span></span></div>
+                        <div class="pres-tr-gears-wait"><i class="fa-solid fa-gear"></i></div>
+                    </div>`;
+            case '7-8':
+                return `
+                    <div class="pres-tr-box pres-tr-jump-screen">
+                        <div class="pres-tr-jump-bot"><i class="fa-solid fa-robot"></i></div>
+                        <div class="pres-tr-screen-portal"><i class="fa-solid fa-desktop"></i></div>
+                    </div>`;
+            case '8-9':
+                return `
+                    <div class="pres-tr-box pres-tr-drive-out">
+                        <div class="pres-tr-screen-exit"><i class="fa-solid fa-desktop"></i></div>
+                        <div class="pres-tr-forklift-drive"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                    </div>`;
+            case '9-10':
+                return `
+                    <div class="pres-tr-box pres-tr-boxes-to-board">
+                        <div class="pres-tr-stack-box b1"><i class="fa-solid fa-box"></i></div>
+                        <div class="pres-tr-stack-box b2"><i class="fa-solid fa-box"></i></div>
+                        <div class="pres-tr-board-appear"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    </div>`;
+            case '10-11':
+                return `
+                    <div class="pres-tr-box pres-tr-chalk-to-cards">
+                        <div class="pres-tr-chalk-stroke"></div>
+                        <div class="pres-tr-proj-icons">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <i class="fa-solid fa-globe"></i>
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                    </div>`;
+            case '11-12':
+                return `
+                    <div class="pres-tr-box pres-tr-cards-to-medals">
+                        <div class="pres-tr-morph-item m1"><i class="fa-solid fa-award"></i></div>
+                        <div class="pres-tr-morph-item m2"><i class="fa-solid fa-medal"></i></div>
+                        <div class="pres-tr-morph-item m3"><i class="fa-solid fa-trophy"></i></div>
+                    </div>`;
+            case '12-13':
+                return `
+                    <div class="pres-tr-box pres-tr-balloon-flags">
+                        <div class="pres-tr-balloon-lift">
+                            <i class="fa-solid fa-balloon"></i>
+                            <div class="pres-tr-hanging-flags">FR · TA · EN · ES</div>
+                        </div>
+                    </div>`;
+            case '13-14':
+                return `
+                    <div class="pres-tr-box pres-tr-balloon-land">
+                        <div class="pres-tr-balloon-drop"><i class="fa-solid fa-balloon"></i></div>
+                        <div class="pres-tr-gamepad-spot"><i class="fa-solid fa-gamepad"></i></div>
+                    </div>`;
+            case '14-15':
+                return `
+                    <div class="pres-tr-box pres-tr-center-wave">
+                        <div class="pres-tr-center-glow"><i class="fa-solid fa-hand-sparkles"></i></div>
+                    </div>`;
+            default:
+                return `
+                    <div class="pres-tr-box pres-tr-gentle">
+                        <div class="pres-tr-dot"></div>
+                    </div>`;
+        }
     };
 
     const buildSceneVisual = (scene, lang) => {
@@ -192,26 +347,30 @@
                             <text x="120" y="186" text-anchor="middle" class="pres-svg-label">CDI · Octobre 2027</text>
                         </svg>
                     </div>`;
-            case 6:
+            case 6: {
+                const missions = (lang === 'en' ? scene.missionsEn : scene.missionsFr) || [];
                 return `
                     <div class="pres-visual ${transClass} pres-scene-6" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg" viewBox="0 0 260 185" fill="none">
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 165" fill="none">
                                 <g class="pres-radar">
-                                    <circle cx="184" cy="60" r="34" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-                                    <circle cx="184" cy="60" r="20" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" />
-                                    <circle cx="184" cy="60" r="4" class="pres-accent-fill" />
-                                    <line class="pres-radar-sweep" x1="184" y1="60" x2="184" y2="26" stroke-width="3" stroke-linecap="round" />
+                                    <circle cx="184" cy="54" r="32" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+                                    <circle cx="184" cy="54" r="18" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" />
+                                    <circle cx="184" cy="54" r="4" class="pres-accent-fill" />
+                                    <line class="pres-radar-sweep" x1="184" y1="54" x2="184" y2="22" stroke-width="3" stroke-linecap="round" />
                                 </g>
                                 <g class="pres-ship">
-                                    <path d="M36 124 H194 L174 152 H54 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-                                    <rect x="74" y="94" width="66" height="30" rx="4" fill="#334155" stroke="#ffffff" stroke-width="2" />
-                                    <rect x="92" y="74" width="30" height="20" rx="3" class="pres-accent-fill" />
-                                    <rect x="84" y="102" width="12" height="8" rx="1.5" fill="#bae6fd" />
-                                    <rect x="104" y="102" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                    <path d="M36 112 H194 L174 140 H54 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                    <rect x="74" y="82" width="66" height="30" rx="4" fill="#334155" stroke="#ffffff" stroke-width="2" />
+                                    <rect x="92" y="62" width="30" height="20" rx="3" class="pres-accent-fill" />
+                                    <rect x="84" y="90" width="12" height="8" rx="1.5" fill="#bae6fd" />
+                                    <rect x="104" y="90" width="12" height="8" rx="1.5" fill="#bae6fd" />
                                 </g>
-                                <path class="pres-waves" d="M22 160 Q44 150 66 160 T110 160 T154 160 T198 160 T238 160" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                                <path class="pres-waves" d="M22 148 Q44 138 66 148 T110 148 T154 148 T198 148 T238 148" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
                             </svg>
+                            <div class="pres-mission-list">
+                                ${missions.map((m, idx) => `<div class="pres-mission-item" style="--m-i:${idx}"><i class="fa-solid fa-check"></i><span>${m}</span></div>`).join('')}
+                            </div>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
                                     <img src="Thales.png" alt="Thales">
@@ -220,20 +379,25 @@
                             </div>
                         </div>
                     </div>`;
-            case 7:
+            }
+            case 7: {
+                const missions = (lang === 'en' ? scene.missionsEn : scene.missionsFr) || [];
                 return `
                     <div class="pres-visual ${transClass} pres-scene-7" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg" viewBox="0 0 240 175" fill="none">
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 240 145" fill="none">
                                 <g class="pres-gear pres-gear-1">
-                                    <circle cx="94" cy="84" r="28" class="pres-accent-stroke" stroke-width="10" stroke-dasharray="12 8" />
-                                    <circle cx="94" cy="84" r="14" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                    <circle cx="94" cy="70" r="26" class="pres-accent-stroke" stroke-width="10" stroke-dasharray="12 8" />
+                                    <circle cx="94" cy="70" r="13" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                 </g>
                                 <g class="pres-gear pres-gear-2">
-                                    <circle cx="154" cy="110" r="22" stroke="#ffffff" stroke-width="8" stroke-dasharray="10 7" />
-                                    <circle cx="154" cy="110" r="10" class="pres-accent-fill" />
+                                    <circle cx="154" cy="94" r="20" stroke="#ffffff" stroke-width="8" stroke-dasharray="10 7" />
+                                    <circle cx="154" cy="94" r="9" class="pres-accent-fill" />
                                 </g>
                             </svg>
+                            <div class="pres-mission-list">
+                                ${missions.map((m, idx) => `<div class="pres-mission-item" style="--m-i:${idx}"><i class="fa-solid fa-bolt"></i><span>${m}</span></div>`).join('')}
+                            </div>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
                                     <img src="capgemini.png" alt="Capgemini">
@@ -242,6 +406,7 @@
                             </div>
                         </div>
                     </div>`;
+            }
             case 8:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-8" aria-hidden="true">
@@ -271,21 +436,47 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-9" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg" viewBox="0 0 250 170" fill="none">
+                            <svg class="pres-svg" viewBox="0 0 260 178" fill="none">
+                                <defs>
+                                    <clipPath id="presSkyClip">
+                                        <rect x="18" y="10" width="224" height="92" rx="14" />
+                                    </clipPath>
+                                </defs>
+                                <g clip-path="url(#presSkyClip)">
+                                    <rect class="pres-sky-dusk" x="18" y="10" width="224" height="92" fill="#ea580c" />
+                                    <rect class="pres-sky-night" x="18" y="10" width="224" height="92" fill="#0f172a" />
+                                    <circle class="pres-sun-set" cx="76" cy="54" r="16" fill="#fbbf24" />
+                                    <g class="pres-stars">
+                                        <circle cx="48" cy="28" r="1.8" fill="#ffffff" />
+                                        <circle cx="106" cy="24" r="1.5" fill="#fde047" />
+                                        <circle cx="144" cy="36" r="2" fill="#ffffff" />
+                                        <circle cx="218" cy="26" r="1.6" fill="#ffffff" />
+                                        <circle cx="182" cy="20" r="1.4" fill="#fde047" />
+                                    </g>
+                                    <g class="pres-moon-rise">
+                                        <circle cx="192" cy="44" r="14" fill="#fef08a" />
+                                        <circle cx="198" cy="40" r="12" fill="#0f172a" />
+                                    </g>
+                                </g>
+                                <rect x="18" y="10" width="224" height="92" rx="14" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" />
                                 <g class="pres-forklift">
-                                    <rect x="54" y="86" width="66" height="40" rx="6" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" />
-                                    <path d="M68 86 V54 H108 L118 86" stroke="#ffffff" stroke-width="3" fill="rgba(255,255,255,0.08)" />
-                                    <rect x="134" y="42" width="6" height="88" rx="2" fill="#e2e8f0" />
-                                    <path d="M140 118 H186" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
-                                    <rect class="pres-pallet-box" x="148" y="88" width="32" height="26" rx="3" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
-                                    <circle cx="70" cy="134" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
-                                    <circle cx="110" cy="134" r="12" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                    <rect x="54" y="102" width="66" height="38" rx="6" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" />
+                                    <path d="M68 102 V72 H108 L118 102" stroke="#ffffff" stroke-width="3" fill="rgba(255,255,255,0.08)" />
+                                    <rect x="134" y="62" width="6" height="82" rx="2" fill="#e2e8f0" />
+                                    <path d="M140 132 H186" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+                                    <rect class="pres-pallet-box" x="148" y="104" width="32" height="24" rx="3" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+                                    <circle cx="70" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                    <circle cx="110" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
                                     <img src="carrefour.jpg" alt="Carrefour">
-                                    <span>Carrefour · Depuis 2022</span>
+                                    <span>Carrefour · Samedis soir</span>
+                                </div>
+                                <div class="pres-logo-pill">
+                                    <img src="caces.png" alt="CACES">
+                                    <span>CACES 2022</span>
                                 </div>
                             </div>
                         </div>
@@ -296,9 +487,9 @@
                         <div class="pres-stage-stack">
                             <svg class="pres-svg" viewBox="0 0 250 170" fill="none">
                                 <rect x="44" y="18" width="162" height="84" rx="8" fill="#14532d" stroke="#d97706" stroke-width="5" />
-                                <line x1="68" y1="44" x2="148" y2="44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-                                <line x1="68" y1="64" x2="180" y2="64" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round" />
-                                <line x1="68" y1="82" x2="128" y2="82" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round" />
+                                <line class="pres-chalk-line" x1="68" y1="44" x2="148" y2="44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                                <line class="pres-chalk-line" x1="68" y1="64" x2="180" y2="64" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round" />
+                                <line class="pres-chalk-line" x1="68" y1="82" x2="128" y2="82" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round" />
                                 <g class="pres-students">
                                     <circle cx="76" cy="124" r="10" fill="#fde047" />
                                     <path d="M62 148 C62 136 90 136 90 148" class="pres-accent-fill" />
@@ -310,8 +501,8 @@
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
-                                    <img src="diocese.png" alt="Pastorale des jeunes">
-                                    <span>2024 – 2025</span>
+                                    <img src="diocese.png" alt="Diocèse de Saint-Denis">
+                                    <span>${lang === 'en' ? 'Youth Leader · Since 2024' : 'Animateur · Depuis 2024'}</span>
                                 </div>
                             </div>
                         </div>
@@ -379,34 +570,71 @@
             case 14:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-14" aria-hidden="true">
-                        <svg class="pres-svg" viewBox="0 0 260 200" fill="none">
-                            <g class="pres-gamepad">
-                                <rect x="34" y="72" width="96" height="54" rx="22" fill="#1e293b" stroke="#ffffff" stroke-width="3" />
-                                <path d="M56 99 H72 M64 91 V107" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
-                                <circle cx="102" cy="93" r="4.5" class="pres-accent-fill" />
-                                <circle cx="112" cy="103" r="4.5" fill="#fde047" />
+                        <svg class="pres-svg pres-svg-hobby" viewBox="0 0 320 205" fill="none">
+                            <!-- Court de tennis en arrière-plan -->
+                            <rect x="20" y="14" width="280" height="96" rx="12" fill="rgba(21, 128, 61, 0.38)" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" />
+                            <line x1="160" y1="18" x2="160" y2="106" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-dasharray="4 3" />
+                            <!-- Joueur robot gauche -->
+                            <g class="pres-tennis-p1">
+                                <rect x="40" y="54" width="22" height="17" rx="6" fill="#1e293b" stroke="#ffffff" stroke-width="1.6" />
+                                <rect x="45" y="59" width="4" height="5" rx="1.5" fill="#ffffff" />
+                                <rect x="53" y="59" width="4" height="5" rx="1.5" fill="#ffffff" />
+                                <ellipse class="pres-racket-swing-l" cx="72" cy="56" rx="8" ry="12" transform="rotate(20 72 56)" fill="rgba(255,255,255,0.12)" stroke="#fde047" stroke-width="2" />
                             </g>
-                            <g class="pres-racket">
-                                <ellipse cx="192" cy="76" rx="26" ry="34" transform="rotate(-24 192 76)" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="3" />
-                                <line x1="206" y1="106" x2="226" y2="148" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
-                                <circle cx="164" cy="126" r="10" fill="#bef264" stroke="#ffffff" stroke-width="2" />
+                            <!-- Joueur robot adversaire droite -->
+                            <g class="pres-tennis-p2">
+                                <rect x="258" y="54" width="22" height="17" rx="6" fill="#334155" stroke="#38bdf8" stroke-width="1.6" />
+                                <rect x="263" y="59" width="4" height="5" rx="1.5" fill="#38bdf8" />
+                                <rect x="271" y="59" width="4" height="5" rx="1.5" fill="#38bdf8" />
+                                <ellipse class="pres-racket-swing-r" cx="248" cy="56" rx="8" ry="12" transform="rotate(-20 248 56)" fill="rgba(255,255,255,0.12)" stroke="#38bdf8" stroke-width="2" />
                             </g>
-                            <text x="130" y="184" text-anchor="middle" class="pres-svg-label">Mario · Tennis · Badminton</text>
+                            <!-- Balle de tennis qui rebondit entre les deux robots -->
+                            <circle class="pres-tennis-ball" cx="82" cy="54" r="5.5" fill="#bef264" stroke="#ffffff" stroke-width="1.2" />
+
+                            <!-- Piste Mario Kart au premier plan -->
+                            <rect x="20" y="122" width="280" height="54" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <line x1="28" y1="149" x2="292" y2="149" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="10 8" />
+                            <!-- Kart 1 (rouge) -->
+                            <g class="pres-kart-1">
+                                <rect x="40" y="130" width="34" height="14" rx="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                                <rect x="50" y="122" width="14" height="10" rx="3.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+                                <circle cx="47" cy="145" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
+                                <circle cx="67" cy="145" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
+                            </g>
+                            <!-- Kart 2 (bleu/or) -->
+                            <g class="pres-kart-2">
+                                <rect x="82" y="152" width="34" height="14" rx="5" fill="#3b82f6" stroke="#fde047" stroke-width="1.4" />
+                                <rect x="92" y="144" width="14" height="10" rx="3.5" fill="#1e293b" stroke="#fde047" stroke-width="1.2" />
+                                <circle cx="89" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
+                                <circle cx="109" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
+                            </g>
+                            <text x="160" y="196" text-anchor="middle" class="pres-svg-label">Mario Kart · Tennis · Badminton</text>
                         </svg>
                     </div>`;
             case 15:
-            default:
-                return `<div class="pres-visual ${transClass} pres-scene-15" aria-hidden="true"></div>`;
+            default: {
+                const summary = lang === 'en' ? scene.summaryEn : scene.summaryFr;
+                return `
+                    <div class="pres-visual ${transClass} pres-scene-15" aria-hidden="true">
+                        <div class="pres-recruiter-card">
+                            <div class="pres-recruiter-badge">
+                                <i class="fa-solid fa-star"></i>
+                                <span>${lang === 'en' ? 'Ready for your AI & Data team' : 'Prêt pour votre équipe Data & IA'}</span>
+                            </div>
+                            <p class="pres-recruiter-summary">${summary || ''}</p>
+                        </div>
+                    </div>`;
+            }
         }
     };
 
     const buildProgressChapters = () => {
         if (!progressChapters) return;
         const lang = getLang();
+        const widthPct = 100 / data.scenes.length;
         progressChapters.innerHTML = data.scenes.map((scene, idx) => {
-            const pct = (scene.duration / totalDuration) * 100;
             const title = lang === 'en' ? scene.titleEn : scene.titleFr;
-            return `<span class="pres-chapter-seg" data-scene-idx="${idx}" style="width:${pct.toFixed(3)}%" title="${idx + 1}. ${title}"></span>`;
+            return `<span class="pres-chapter-seg" data-scene-idx="${idx}" style="width:${widthPct.toFixed(3)}%" title="${idx + 1}. ${title}"></span>`;
         }).join('');
     };
 
@@ -472,28 +700,149 @@
         const lang = getLang();
         const ui = data.ui[lang] || data.ui.fr;
         const icon = soundBtn.querySelector('i');
+        const label = soundBtn.querySelector('span');
         if (soundEnabled) {
             soundBtn.setAttribute('aria-label', ui.soundOnLabel);
             soundBtn.setAttribute('aria-pressed', 'true');
             soundBtn.classList.add('is-sound-on');
             if (icon) icon.className = 'fa-solid fa-volume-high';
+            if (label) label.textContent = ui.soundOnText;
         } else {
             soundBtn.setAttribute('aria-label', ui.soundOffLabel);
             soundBtn.setAttribute('aria-pressed', 'false');
             soundBtn.classList.remove('is-sound-on');
             if (icon) icon.className = 'fa-solid fa-volume-xmark';
+            if (label) label.textContent = ui.soundOffText;
         }
     };
 
-    const updateProgressUi = () => {
-        const globalMs = Math.min(totalDuration, getSceneStartMs(currentIndex) + sceneElapsed);
-        const pct = Math.max(0, Math.min(100, (globalMs / totalDuration) * 100));
+    const updateProgressUi = (intraProgress = 0) => {
+        const clampedIntra = Math.max(0, Math.min(0.98, intraProgress));
+        const pct = currentIndex >= data.scenes.length - 1 && !isPlaying
+            ? 100
+            : ((currentIndex + clampedIntra) / data.scenes.length) * 100;
         if (progressFill) progressFill.style.width = `${pct.toFixed(2)}%`;
         if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
-        if (timeCounter) timeCounter.textContent = `${formatMs(globalMs)} / ${formatMs(totalDuration)}`;
     };
 
-    const renderScene = (index, shouldSpeak = true) => {
+    const startProgressRaf = () => {
+        if (progressRafId !== null) cancelAnimationFrame(progressRafId);
+        const step = () => {
+            if (!isOpen || !isPlaying) {
+                progressRafId = null;
+                return;
+            }
+            const elapsed = Date.now() - sceneStartTs;
+            const intra = Math.min(0.98, elapsed / Math.max(1500, sceneEstMs));
+            updateProgressUi(intra);
+            progressRafId = requestAnimationFrame(step);
+        };
+        progressRafId = requestAnimationFrame(step);
+    };
+
+    const finishPresentation = () => {
+        isPlaying = false;
+        pauseElapsedClock();
+        updatePlayPauseUi();
+    };
+
+    const scheduleNextAdvance = () => {
+        clearTimeout(advanceTimer);
+        if (!isOpen || !isPlaying) return;
+        if (currentIndex >= data.scenes.length - 1) {
+            finishPresentation();
+            return;
+        }
+        advanceTimer = setTimeout(() => {
+            if (!isOpen || !isPlaying) return;
+            runTransitionTo(currentIndex + 1);
+        }, 1000);
+    };
+
+    const speakAndSchedule = (text) => {
+        if (!isOpen || !isPlaying) return;
+        if (subtitleEl) subtitleEl.textContent = text;
+
+        if (soundEnabled && 'speechSynthesis' in window) {
+            stopSpeech();
+            try {
+                const lang = getLang();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = lang === 'en' ? 'en-US' : 'fr-FR';
+                utter.rate = 0.98;
+                utter.pitch = 1.06;
+                utter.volume = 1.0;
+                const bestVoice = pickFriendlyVoice(lang);
+                if (bestVoice) utter.voice = bestVoice;
+
+                activeUtterance = utter;
+                if (SFX) SFX.setSpeaking(true);
+
+                let settled = false;
+                const onSpeechDone = () => {
+                    if (settled || activeUtterance !== utter) return;
+                    settled = true;
+                    clearTimeout(speechFallbackTimer);
+                    activeUtterance = null;
+                    if (SFX) SFX.setSpeaking(false);
+                    scheduleNextAdvance();
+                };
+
+                utter.onend = onSpeechDone;
+                utter.onerror = onSpeechDone;
+
+                const fallbackMs = Math.max(4500, text.length * 85 + 1500);
+                speechFallbackTimer = setTimeout(onSpeechDone, fallbackMs);
+
+                window.speechSynthesis.speak(utter);
+                return;
+            } catch (e) {
+                if (SFX) SFX.setSpeaking(false);
+            }
+        }
+
+        // Mode sans son : écriture progressive puis lecture (~60 ms/caractère, min 3 s)
+        const readDelayMs = Math.max(3000, text.length * 60);
+        if (isReducedMotion()) {
+            if (subtitleEl) subtitleEl.textContent = text;
+            advanceTimer = setTimeout(() => {
+                if (!isOpen || !isPlaying) return;
+                if (currentIndex >= data.scenes.length - 1) {
+                    finishPresentation();
+                } else {
+                    runTransitionTo(currentIndex + 1);
+                }
+            }, readDelayMs);
+            return;
+        }
+
+        if (subtitleEl) subtitleEl.textContent = '';
+        let charIdx = 0;
+        typewriterTimer = setInterval(() => {
+            if (!isOpen || !isPlaying) {
+                clearInterval(typewriterTimer);
+                typewriterTimer = null;
+                return;
+            }
+            charIdx += 1;
+            if (subtitleEl) subtitleEl.textContent = text.slice(0, charIdx);
+            if (charIdx >= text.length) {
+                clearInterval(typewriterTimer);
+                typewriterTimer = null;
+                advanceTimer = setTimeout(() => {
+                    if (!isOpen || !isPlaying) return;
+                    if (currentIndex >= data.scenes.length - 1) {
+                        finishPresentation();
+                    } else {
+                        runTransitionTo(currentIndex + 1);
+                    }
+                }, readDelayMs);
+            }
+        }, TYPEWRITER_CHAR_MS);
+    };
+
+    const renderScene = (index, startSpeech = true) => {
+        clearPendingTimers();
         currentIndex = Math.max(0, Math.min(data.scenes.length - 1, index));
         const scene = data.scenes[currentIndex];
         const lang = getLang();
@@ -501,9 +850,18 @@
         const text = lang === 'en' ? scene.en : scene.fr;
         const chips = (lang === 'en' ? scene.chipsEn : scene.chipsFr) || [];
 
-        if (stage) stage.setAttribute('data-scene', String(scene.id));
+        sceneStartTs = Date.now();
+        sceneEstMs = Math.max(4000, text.length * 72 + (isReducedMotion() ? 0 : TRANSITION_MS));
+
+        if (overlay) {
+            overlay.setAttribute('data-scene', String(scene.id));
+        }
+        if (stage) {
+            stage.setAttribute('data-scene', String(scene.id));
+        }
         if (robotWrap) {
-            robotWrap.className = `pres-robot-wrap pose-${scene.robotPose} acc-${scene.accessory || 'none'}`;
+            const accClasses = (scene.accessory || 'none').split(/\s+/).filter(Boolean).map((a) => `acc-${a}`).join(' ');
+            robotWrap.className = `pres-robot-wrap pose-${scene.robotPose} ${accClasses}`;
         }
         if (visualStage) {
             visualStage.innerHTML = buildSceneVisual(scene, lang);
@@ -519,9 +877,6 @@
                 timelineBadge.hidden = true;
             }
         }
-        if (subtitleEl) {
-            subtitleEl.textContent = text;
-        }
         if (sceneCounter) {
             sceneCounter.textContent = `${ui.sceneCounterPrefix} ${currentIndex + 1} / ${data.scenes.length}`;
         }
@@ -531,57 +886,60 @@
             actionsEl.classList.toggle('is-visible', isLast);
         }
 
-        updateProgressUi();
+        updateProgressUi(0);
 
-        if (shouldSpeak && soundEnabled && isPlaying) {
-            playSceneSfx(scene.id);
-            speakText(text);
+        if (startSpeech && isPlaying) {
+            startProgressRaf();
+            if (SFX && soundEnabled) SFX.playScene(scene.id);
+            speakAndSchedule(text);
+        } else if (subtitleEl) {
+            subtitleEl.textContent = text;
         }
     };
 
-    const stopLoop = () => {
-        if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-        }
-        lastTickTime = null;
-    };
+    const runTransitionTo = (nextIdx) => {
+        const targetIdx = Math.max(0, Math.min(data.scenes.length - 1, nextIdx));
+        const fromId = currentIndex + 1;
+        const toId = targetIdx + 1;
 
-    const tick = (now) => {
-        if (!isOpen || !isPlaying) {
-            stopLoop();
+        if (isReducedMotion() || !transitionStage || toId !== fromId + 1) {
+            renderScene(targetIdx, isPlaying);
             return;
         }
-        if (lastTickTime === null) lastTickTime = now;
-        const dt = now - lastTickTime;
-        lastTickTime = now;
 
-        sceneElapsed += dt;
-        const currentScene = data.scenes[currentIndex];
+        clearPendingTimers();
+        isInTransition = true;
 
-        if (sceneElapsed >= currentScene.duration) {
-            if (currentIndex < data.scenes.length - 1) {
-                sceneElapsed = 0;
-                renderScene(currentIndex + 1, true);
-            } else {
-                sceneElapsed = currentScene.duration;
-                isPlaying = false;
-                updatePlayPauseUi();
-                updateProgressUi();
-                stopLoop();
-                return;
+        // Garder le visuel sortant en fondu fluide pendant que la transition s'enchaîne (zéro écran blanc)
+        if (visualStage) {
+            const oldVisual = visualStage.querySelector('.pres-visual');
+            if (oldVisual) {
+                oldVisual.classList.add('is-leaving');
             }
-        } else {
-            updateProgressUi();
         }
 
-        rafId = requestAnimationFrame(tick);
-    };
+        transitionStage.innerHTML = buildTransitionMarkup(fromId, toId);
+        transitionStage.className = `pres-transition-stage is-active pres-tr-pair-${fromId}-${toId}`;
+        transitionStage.hidden = false;
 
-    const startLoop = () => {
-        stopLoop();
-        if (!isPlaying) return;
-        rafId = requestAnimationFrame(tick);
+        if (robotWrap) {
+            robotWrap.classList.add('is-traveling');
+        }
+        if (SFX && soundEnabled) {
+            SFX.playTransition(fromId, toId);
+        }
+
+        transitionTimer = setTimeout(() => {
+            if (!isOpen) return;
+            isInTransition = false;
+            if (transitionStage) {
+                transitionStage.hidden = true;
+                transitionStage.innerHTML = '';
+                transitionStage.className = 'pres-transition-stage';
+            }
+            if (robotWrap) robotWrap.classList.remove('is-traveling');
+            renderScene(targetIdx, isPlaying);
+        }, TRANSITION_MS);
     };
 
     const silenceCompanion = () => {
@@ -608,10 +966,15 @@
     const openPresentation = () => {
         if (isOpen) return;
         isOpen = true;
-        soundEnabled = false;
+        soundEnabled = true;
+        if (SFX) {
+            SFX.setEnabled(true);
+            if (typeof SFX.unlock === 'function') SFX.unlock();
+        }
         isPlaying = true;
         currentIndex = 0;
-        sceneElapsed = 0;
+        elapsedAccumMs = 0;
+        if (timeCounter) timeCounter.textContent = '0:00';
 
         document.body.classList.add('presentation-active');
         silenceCompanion();
@@ -620,9 +983,9 @@
         overlay.hidden = false;
         overlay.classList.add('is-open');
 
-        renderScene(0, false);
+        startElapsedClock();
+        renderScene(0, true);
         updatePlayPauseUi();
-        startLoop();
 
         if (closeBtn) closeBtn.focus();
     };
@@ -631,8 +994,8 @@
         if (!isOpen) return;
         isOpen = false;
         isPlaying = false;
-        stopLoop();
-        stopSpeech();
+        pauseElapsedClock();
+        clearPendingTimers();
 
         overlay.classList.remove('is-open');
         overlay.hidden = true;
@@ -663,12 +1026,7 @@
 
     const goToScene = (index) => {
         const clamped = Math.max(0, Math.min(data.scenes.length - 1, index));
-        sceneElapsed = 0;
-        stopSpeech();
         renderScene(clamped, isPlaying);
-        if (isPlaying) {
-            lastTickTime = null;
-        }
     };
 
     openBtn.addEventListener('click', openPresentation);
@@ -690,50 +1048,58 @@
 
     if (playPauseBtn) {
         playPauseBtn.addEventListener('click', () => {
-            if (currentIndex === data.scenes.length - 1 && sceneElapsed >= data.scenes[currentIndex].duration) {
-                goToScene(0);
+            if (!isPlaying && currentIndex === data.scenes.length - 1) {
+                elapsedAccumMs = 0;
+                if (timeCounter) timeCounter.textContent = '0:00';
                 isPlaying = true;
                 updatePlayPauseUi();
-                startLoop();
+                startElapsedClock();
+                renderScene(0, true);
                 return;
             }
             isPlaying = !isPlaying;
             updatePlayPauseUi();
             if (isPlaying) {
-                startLoop();
-                if (soundEnabled) {
-                    const lang = getLang();
-                    const scene = data.scenes[currentIndex];
-                    speakText(lang === 'en' ? scene.en : scene.fr);
-                }
+                startElapsedClock();
+                renderScene(currentIndex, true);
             } else {
-                stopLoop();
-                stopSpeech();
+                pauseElapsedClock();
+                clearPendingTimers();
+                const lang = getLang();
+                const scene = data.scenes[currentIndex];
+                if (subtitleEl) subtitleEl.textContent = lang === 'en' ? scene.en : scene.fr;
             }
         });
     }
 
     if (replayBtn) {
         replayBtn.addEventListener('click', () => {
-            stopSpeech();
+            elapsedAccumMs = 0;
+            if (timeCounter) timeCounter.textContent = '0:00';
             isPlaying = true;
             updatePlayPauseUi();
-            goToScene(0);
-            startLoop();
+            startElapsedClock();
+            renderScene(0, true);
         });
     }
 
     if (soundBtn) {
         soundBtn.addEventListener('click', () => {
             soundEnabled = !soundEnabled;
+            if (SFX) {
+                SFX.setEnabled(soundEnabled);
+                if (soundEnabled && typeof SFX.unlock === 'function') SFX.unlock();
+            }
             updateSoundUi();
-            if (soundEnabled && isPlaying) {
+            if (isPlaying && !isInTransition) {
+                clearPendingTimers();
                 const lang = getLang();
                 const scene = data.scenes[currentIndex];
-                playSceneSfx(scene.id);
-                speakText(lang === 'en' ? scene.en : scene.fr);
-            } else {
+                if (soundEnabled && SFX) SFX.playScene(scene.id);
+                speakAndSchedule(lang === 'en' ? scene.en : scene.fr);
+            } else if (!soundEnabled) {
                 stopSpeech();
+                if (SFX) SFX.stopAll();
             }
         });
     }
@@ -742,20 +1108,9 @@
         progressTrack.addEventListener('click', (e) => {
             const rect = progressTrack.getBoundingClientRect();
             if (!rect.width) return;
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            const targetMs = ratio * totalDuration;
-            let acc = 0;
-            for (let i = 0; i < data.scenes.length; i++) {
-                const dur = data.scenes[i].duration;
-                if (targetMs <= acc + dur || i === data.scenes.length - 1) {
-                    sceneElapsed = Math.max(0, Math.min(dur, targetMs - acc));
-                    stopSpeech();
-                    renderScene(i, isPlaying);
-                    lastTickTime = null;
-                    break;
-                }
-                acc += dur;
-            }
+            const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+            const targetIdx = Math.floor(ratio * data.scenes.length);
+            goToScene(targetIdx);
         });
     }
 

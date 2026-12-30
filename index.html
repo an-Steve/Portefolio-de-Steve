@@ -3000,8 +3000,9 @@ new Chart(skillsDonutCanvas, {
             <span id="presTimelineBadge" class="pres-timeline-badge" hidden></span>
         </div>
         <div class="pres-topbar-actions">
-            <button type="button" id="presSoundBtn" class="pres-icon-btn" aria-label="Activer le son et la voix" aria-pressed="false">
-                <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+            <button type="button" id="presSoundBtn" class="pres-sound-pill is-sound-on" aria-label="Couper le son et la voix" aria-pressed="true">
+                <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                <span>Son activé</span>
             </button>
             <button type="button" id="presCloseBtn" class="pres-icon-btn pres-close-btn" aria-label="Fermer la présentation">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -3010,6 +3011,7 @@ new Chart(skillsDonutCanvas, {
     </div>
 
     <div id="presStage" class="pres-stage" data-scene="1">
+        <div id="presTransitionStage" class="pres-transition-stage" aria-hidden="true" hidden></div>
         <div id="presRobotWrap" class="pres-robot-wrap pose-surge" aria-hidden="true">
             <div class="pres-robot-bob">
                 <svg class="pres-robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -3056,6 +3058,39 @@ new Chart(skillsDonutCanvas, {
                     <g class="pres-robot-sparkles">
                         <path d="M52 14 L53.5 17.5 L57 19 L53.5 20.5 L52 24 L50.5 20.5 L47 19 L50.5 17.5 Z" fill="#fde047" />
                         <path d="M10 38 L11 40.5 L13.5 41.5 L11 42.5 L10 45 L9 42.5 L6.5 41.5 L9 40.5 Z" fill="#ffffff" />
+                    </g>
+                    <g class="pres-robot-beret">
+                        <ellipse cx="32" cy="14.5" rx="14" ry="4.5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.3" />
+                        <line x1="32" y1="10" x2="34" y2="7.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+                    </g>
+                    <g class="pres-robot-gradcap">
+                        <polygon points="32,4 50,11 32,18 14,11" fill="#1e293b" stroke="#fde047" stroke-width="1.4" stroke-linejoin="round" />
+                        <line x1="47" y1="12" x2="47" y2="20" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" />
+                        <circle cx="47" cy="21" r="1.8" fill="#fde047" />
+                    </g>
+                    <g class="pres-robot-headset">
+                        <path d="M11 30 C11 16 53 16 53 30" stroke="#38bdf8" stroke-width="2.4" fill="none" />
+                        <rect x="8" y="26" width="5" height="10" rx="2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                        <rect x="51" y="26" width="5" height="10" rx="2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                    </g>
+                    <g class="pres-robot-hardhat">
+                        <path d="M14 18 C14 7 50 7 50 18 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.4" />
+                        <rect x="11" y="16.5" width="42" height="3.2" rx="1.5" fill="#eab308" stroke="#ffffff" stroke-width="1" />
+                    </g>
+                    <g class="pres-robot-heart">
+                        <path d="M54 49 C50 45.5 50 41.5 52.5 41.5 C53.8 41.5 54.4 42.5 54.4 42.5 C54.4 42.5 55 41.5 56.3 41.5 C58.8 41.5 58.8 45.5 54 49 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="0.9" />
+                    </g>
+                    <g class="pres-robot-medal">
+                        <path d="M27 46 L32 54 L37 46" stroke="#38bdf8" stroke-width="2.2" fill="none" />
+                        <circle cx="32" cy="56" r="4.2" fill="#facc15" stroke="#ffffff" stroke-width="1.2" />
+                    </g>
+                    <g class="pres-robot-globe">
+                        <circle cx="54" cy="18" r="6" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.2" />
+                        <ellipse cx="54" cy="18" rx="2.6" ry="6" stroke="#bae6fd" stroke-width="0.9" fill="none" />
+                        <line x1="48" y1="18" x2="60" y2="18" stroke="#bae6fd" stroke-width="0.9" />
+                    </g>
+                    <g class="pres-robot-headband">
+                        <rect x="12" y="18" width="40" height="4" rx="2" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1" />
                     </g>
                     <g class="pres-robot-wave-arm">
                         <path d="M51 38 Q59 32 57 22" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" />
@@ -3117,6 +3152,7 @@ new Chart(skillsDonutCanvas, {
 </div>
 
     <script src="presentation-texts.js"></script>
+    <script src="presentation-sfx.js"></script>
     <script src="presentation.js"></script>
 </body>
 </html>

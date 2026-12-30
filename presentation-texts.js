@@ -10,6 +10,8 @@ window.STEVE_PRESENTATION_DATA = {
             playLabel: "Lecture",
             pauseLabel: "Pause",
             replayLabel: "Revoir",
+            soundOnText: "Son activé",
+            soundOffText: "Son coupé",
             soundOnLabel: "Couper le son et la voix",
             soundOffLabel: "Activer le son et la voix",
             progressLabel: "Progression de la présentation",
@@ -29,6 +31,8 @@ window.STEVE_PRESENTATION_DATA = {
             playLabel: "Play",
             pauseLabel: "Pause",
             replayLabel: "Replay",
+            soundOnText: "Sound on",
+            soundOffText: "Sound off",
             soundOnLabel: "Mute sound and voice",
             soundOffLabel: "Enable sound and voice",
             progressLabel: "Presentation progress",
@@ -42,7 +46,6 @@ window.STEVE_PRESENTATION_DATA = {
     scenes: [
         {
             id: 1,
-            duration: 4500,
             robotPose: "surge",
             accessory: "sparkles",
             transition: "rise",
@@ -56,7 +59,6 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 2,
-            duration: 4200,
             robotPose: "left-reveal",
             accessory: "sparkles",
             transition: "zoom",
@@ -70,9 +72,8 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 3,
-            duration: 4500,
             robotPose: "left",
-            accessory: "none",
+            accessory: "beret",
             transition: "slide",
             year: "",
             titleFr: "Localisation",
@@ -84,9 +85,8 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 4,
-            duration: 5000,
             robotPose: "left-happy",
-            accessory: "neurons",
+            accessory: "gradcap neurons",
             transition: "zoom",
             year: "2026–2027",
             titleFr: "Formation",
@@ -98,7 +98,6 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 5,
-            duration: 4800,
             robotPose: "left-lookup",
             accessory: "tie",
             transition: "rise",
@@ -112,35 +111,52 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 6,
-            duration: 5200,
             robotPose: "left",
-            accessory: "binary",
+            accessory: "binary headset",
             transition: "slide",
             year: "Alternance",
             titleFr: "Thales",
             titleEn: "Thales",
-            chipsFr: ["Thales", "Ingénieur Data & IA", "Alternance"],
-            chipsEn: ["Thales", "Data & AI Engineer", "Work-study"],
-            fr: "En alternance chez Thales, il est apprenti ingénieur Data et IA.",
-            en: "In a work-study program at Thales, he is an apprentice Data and AI engineer."
+            chipsFr: ["Thales", "Gennevilliers", "Python & C++"],
+            chipsEn: ["Thales", "Gennevilliers", "Python & C++"],
+            missionsFr: [
+                "IA générative : LLM, RAG & MCP",
+                "Communications navales",
+                "Valorisation des données"
+            ],
+            missionsEn: [
+                "Generative AI: LLM, RAG & MCP",
+                "Naval communications",
+                "Data valorization"
+            ],
+            fr: "En alternance chez Thales, il développe des applications IA (LLM, RAG, MCP) et des cas d'usage pour les communications navales, en Python et C++.",
+            en: "In a work-study program at Thales, he builds AI applications (LLM, RAG, MCP) and use cases for naval communications in Python and C++."
         },
         {
             id: 7,
-            duration: 5000,
             robotPose: "left",
-            accessory: "binary",
+            accessory: "binary tie",
             transition: "flip",
             year: "2026",
             titleFr: "Capgemini",
             titleEn: "Capgemini",
-            chipsFr: ["Capgemini", "Data", "Automatisation IA"],
-            chipsEn: ["Capgemini", "Data", "AI Automation"],
-            fr: "En 2026, stage chez Capgemini : data et automatisation IA.",
-            en: "In 2026, internship at Capgemini: data and AI automation."
+            chipsFr: ["Capgemini", "Power Platform", "Workflows IA"],
+            chipsEn: ["Capgemini", "Power Platform", "AI Workflows"],
+            missionsFr: [
+                "Automatisation Power Automate & Apps",
+                "Intégration de solutions IA",
+                "Migration vers bases sécurisées"
+            ],
+            missionsEn: [
+                "Power Automate & Apps workflows",
+                "AI solutions integration",
+                "Migration to secure databases"
+            ],
+            fr: "En 2026, stage chez Capgemini : automatisation Power Platform, workflows IA et migration de données vers des bases sécurisées.",
+            en: "In 2026, internship at Capgemini: Power Platform automation, AI workflows, and data migration to secure databases."
         },
         {
             id: 8,
-            duration: 5000,
             robotPose: "left",
             accessory: "coder",
             transition: "slide",
@@ -154,37 +170,34 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 9,
-            duration: 6200,
             robotPose: "left",
-            accessory: "none",
+            accessory: "hardhat",
             transition: "slide",
             year: "Depuis 2022",
-            titleFr: "Carrefour",
-            titleEn: "Carrefour",
-            chipsFr: ["Carrefour", "Intérim", "Samedis soir"],
-            chipsEn: ["Carrefour", "Temp work", "Saturday evenings"],
-            fr: "Depuis 2022, en parallèle de ses études, il est préparateur de commandes en intérim chez Carrefour, les samedis soir.",
-            en: "Since 2022, alongside his studies, he has been a temp order picker at Carrefour on Saturday evenings."
+            titleFr: "Carrefour & CACES",
+            titleEn: "Carrefour & CACES",
+            chipsFr: ["Carrefour", "CACES 2022", "Rigueur & Autonomie"],
+            chipsEn: ["Carrefour", "CACES 2022", "Rigor & Autonomy"],
+            fr: "Depuis 2022, avec son CACES obtenu en 2022, il est préparateur de commandes en intérim chez Carrefour les samedis soir.",
+            en: "Since 2022, with his CACES certification earned in 2022, he has been a temp order picker at Carrefour on Saturday evenings."
         },
         {
             id: 10,
-            duration: 6000,
             robotPose: "left-happy",
-            accessory: "none",
+            accessory: "heart",
             transition: "zoom",
-            year: "2024–2025",
-            titleFr: "Engagement",
-            titleEn: "Volunteering",
-            chipsFr: ["Catéchiste (2024)", "Coordinateur pastoral (2025)"],
-            chipsEn: ["Catechist (2024)", "Youth Coordinator (2025)"],
-            fr: "Depuis 2024, il est catéchiste bénévole, puis coordinateur pastoral des jeunes depuis 2025.",
-            en: "Since 2024, he has been a volunteer catechist, and youth pastoral coordinator since 2025."
+            year: "Depuis 2024",
+            titleFr: "Diocèse de Saint-Denis",
+            titleEn: "Diocese of Saint-Denis",
+            chipsFr: ["Animateur", "Diocèse de Saint-Denis"],
+            chipsEn: ["Youth Leader", "Diocese of Saint-Denis"],
+            fr: "Depuis 2024, il est animateur au diocèse de Saint-Denis.",
+            en: "Since 2024, he has been a youth leader at the Diocese of Saint-Denis."
         },
         {
             id: 11,
-            duration: 5400,
             robotPose: "left",
-            accessory: "sparkles",
+            accessory: "coder sparkles",
             transition: "flip",
             year: "",
             titleFr: "Projets",
@@ -192,23 +205,22 @@ window.STEVE_PRESENTATION_DATA = {
             chipsFr: ["IA", "Data", "Python"],
             chipsEn: ["AI", "Data", "Python"],
             projectsFr: [
-                { name: "Recommandation d'offres par CV", tag: "Matching IA & CV" },
-                { name: "Exoplanet Studio", tag: "Data & Astronomie" },
-                { name: "JurisConsult AI", tag: "Assistant IA juridique" }
+                { name: "Recommandation d'offres par CV", tag: "NLP · Matching IA & CV" },
+                { name: "Exoplanet Studio", tag: "DataViz & Astronomie" },
+                { name: "JurisConsult AI", tag: "RAG · Assistant juridique" }
             ],
             projectsEn: [
-                { name: "CV Job Recommendation", tag: "AI & CV Matching" },
-                { name: "Exoplanet Studio", tag: "Data & Astronomy" },
-                { name: "JurisConsult AI", tag: "Legal AI Assistant" }
+                { name: "CV Job Recommendation", tag: "NLP · AI & CV Matching" },
+                { name: "Exoplanet Studio", tag: "DataViz & Astronomy" },
+                { name: "JurisConsult AI", tag: "RAG · Legal Assistant" }
             ],
-            fr: "Recommandation d'offres par CV, Exoplanet Studio et JurisConsult AI.",
-            en: "CV-based job recommendation, Exoplanet Studio, and JurisConsult AI."
+            fr: "Ses projets IA : JobMatch pour recommander des offres par analyse sémantique de CV, Exoplanet Studio pour explorer les exoplanètes de la NASA avec un assistant RAG, et JurisConsult AI pour analyser la jurisprudence.",
+            en: "His AI projects: JobMatch to recommend jobs via semantic CV analysis, Exoplanet Studio to explore NASA's exoplanet catalog with a RAG assistant, and JurisConsult AI for legal case-law analysis."
         },
         {
             id: 12,
-            duration: 4800,
             robotPose: "left-happy",
-            accessory: "neurons",
+            accessory: "medal neurons",
             transition: "zoom",
             year: "",
             titleFr: "Certifications",
@@ -220,43 +232,42 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 13,
-            duration: 4800,
             robotPose: "left",
-            accessory: "none",
+            accessory: "globe",
             transition: "slide",
             year: "",
             titleFr: "Langues",
             titleEn: "Languages",
             chipsFr: ["Français", "Tamoul", "Anglais B1", "Espagnol A1"],
             chipsEn: ["French", "Tamil", "English B1", "Spanish A1"],
-            fr: "Français et tamoul natifs, anglais B1, espagnol A1.",
-            en: "Native French and Tamil, English B1, Spanish A1."
+            fr: "Côté langues, il parle français et tamoul couramment en langues maternelles, maîtrise l'anglais technique à un niveau B1, et possède des notions d'espagnol niveau A1.",
+            en: "For languages, he is a native French and Tamil speaker, has an intermediate B1 level in technical English, and basic A1 Spanish."
         },
         {
             id: 14,
-            duration: 4800,
             robotPose: "left-happy",
-            accessory: "sparkles",
+            accessory: "headband sparkles",
             transition: "zoom",
             year: "",
             titleFr: "Centres d'intérêt",
             titleEn: "Interests",
             chipsFr: ["Mario", "Tennis", "Badminton"],
             chipsEn: ["Mario", "Tennis", "Badminton"],
-            fr: "Il aime Mario, et a pratiqué le tennis et le badminton.",
-            en: "He loves Mario, and has played tennis and badminton."
+            fr: "Côté loisirs, il est passionné par l'univers Mario Kart et les jeux vidéo, et il a pratiqué le tennis et le badminton en sport.",
+            en: "Outside of tech, he loves Mario Kart and video games, and has played both tennis and badminton."
         },
         {
             id: 15,
-            duration: 4800,
             robotPose: "wave",
-            accessory: "sparkles",
+            accessory: "tie sparkles",
             transition: "rise",
             year: "",
             titleFr: "Contact",
             titleEn: "Contact",
             chipsFr: ["Disponible Oct. 2027", "antonsteve05@gmail.com"],
             chipsEn: ["Available Oct. 2027", "antonsteve05@gmail.com"],
+            summaryFr: "Master 2 IA (Paris 8) · Alternant Thales · Ex-Capgemini · Disponible CDI Oct. 2027",
+            summaryEn: "Master 2 AI (Paris 8) · Thales Apprentice · Ex-Capgemini · Available Oct. 2027",
             fr: "Envie de le rencontrer ? Contactez Steve !",
             en: "Want to meet him? Contact Steve!"
         }
