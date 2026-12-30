@@ -173,6 +173,7 @@
     let soundEnabled = true;
     let currentIndex = 0;
     let isInTransition = false;
+    let pendingTransitionIndex = null;
     let cachedVoices = [];
 
     const refreshVoices = () => {
@@ -1425,6 +1426,7 @@
         const chips = (lang === 'en' ? scene.chipsEn : scene.chipsFr) || [];
         const hasOrbit = Boolean(COMPANY_ORBIT_TOOLS[scene.id]);
 
+        pendingTransitionIndex = null;
         sceneStartTs = Date.now();
         sceneEstMs = Math.max(2600, (plainText.length + plainPart2.length) * 42 + (isReducedMotion() ? 0 : TRANSITION_MS));
 
@@ -1563,10 +1565,19 @@
         }
     };
 
-    const runRocketToThalesVoyage = (targetIdx) => {
+    const showTransitionCardTo = (targetIdx) => {
+        const clamped = Math.max(0, Math.min(data.scenes.length - 1, targetIdx));
+        if (isReducedMotion() || !transitionStage || clamped === 0) {
+            renderScene(clamped, isPlaying);
+            return;
+        }
+
+        const fromId = Math.max(1, clamped);
+        const toId = clamped + 1;
+
         clearPendingTimers();
         isInTransition = true;
-        const lang = getLang();
+        pendingTransitionIndex = clamped;
 
         if (stage) stage.classList.add('is-transitioning');
         if (subtitleEl) {
@@ -1574,53 +1585,7 @@
             subtitleEl.innerHTML = '';
         }
 
-        const targetScene = data.scenes[targetIdx];
-        transitionStage.innerHTML = buildTransitionCardMarkup(targetScene, lang);
-        transitionStage.className = 'pres-transition-stage is-active pres-tr-pair-5-6';
-        transitionStage.hidden = false;
-
-        if (SFX && soundEnabled) {
-            SFX.playTransition(5, 6);
-        }
-
-        transitionTimer = setTimeout(() => {
-            if (!isOpen) return;
-            isInTransition = false;
-            if (transitionStage) {
-                transitionStage.hidden = true;
-                transitionStage.innerHTML = '';
-                transitionStage.className = 'pres-transition-stage';
-            }
-            if (stage) stage.classList.remove('is-transitioning');
-            renderScene(targetIdx, isPlaying);
-        }, TRANSITION_MS);
-    };
-
-    const runTransitionTo = (nextIdx) => {
-        const targetIdx = Math.max(0, Math.min(data.scenes.length - 1, nextIdx));
-        const fromId = currentIndex + 1;
-        const toId = targetIdx + 1;
-
-        if (isReducedMotion() || !transitionStage || toId !== fromId + 1) {
-            renderScene(targetIdx, isPlaying);
-            return;
-        }
-
-        if (fromId === 5 && toId === 6) {
-            runRocketToThalesVoyage(targetIdx);
-            return;
-        }
-
-        clearPendingTimers();
-        isInTransition = true;
-
-        if (stage) stage.classList.add('is-transitioning');
-        if (subtitleEl) {
-            subtitleEl.classList.remove('pres-subtitle-enter');
-            subtitleEl.innerHTML = '';
-        }
-
-        const targetScene = data.scenes[targetIdx];
+        const targetScene = data.scenes[clamped];
         const lang = getLang();
         transitionStage.innerHTML = buildTransitionCardMarkup(targetScene, lang);
         transitionStage.className = `pres-transition-stage is-active pres-tr-pair-${fromId}-${toId}`;
@@ -1633,14 +1598,32 @@
         transitionTimer = setTimeout(() => {
             if (!isOpen) return;
             isInTransition = false;
+            pendingTransitionIndex = null;
             if (transitionStage) {
                 transitionStage.hidden = true;
                 transitionStage.innerHTML = '';
                 transitionStage.className = 'pres-transition-stage';
             }
             if (stage) stage.classList.remove('is-transitioning');
-            renderScene(targetIdx, isPlaying);
+            renderScene(clamped, isPlaying);
         }, TRANSITION_MS);
+    };
+
+    const runRocketToThalesVoyage = (targetIdx) => {
+        showTransitionCardTo(targetIdx);
+    };
+
+    const runTransitionTo = (nextIdx) => {
+        const targetIdx = Math.max(0, Math.min(data.scenes.length - 1, nextIdx));
+        const fromId = currentIndex + 1;
+        const toId = targetIdx + 1;
+
+        if (isReducedMotion() || !transitionStage || toId !== fromId + 1) {
+            renderScene(targetIdx, isPlaying);
+            return;
+        }
+
+        showTransitionCardTo(targetIdx);
     };
 
     const silenceCompanion = () => {
@@ -1767,7 +1750,12 @@
             if (isPlaying) {
                 startElapsedClock();
                 if (SFX && soundEnabled && typeof SFX.startBgm === 'function') SFX.startBgm();
-                renderScene(currentIndex, true);
+                const resumeIdx = pendingTransitionIndex !== null ? pendingTransitionIndex : currentIndex;
+                if (resumeIdx > 0) {
+                    showTransitionCardTo(resumeIdx);
+                } else {
+                    renderScene(0, true);
+                }
             } else {
                 pauseElapsedClock();
                 if (SFX && typeof SFX.stopBgm === 'function') SFX.stopBgm();
