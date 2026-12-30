@@ -27512,7 +27512,15 @@ body.dark-theme .pres-overlay {
 }
 
 .pres-rocket {
-    animation: presRocketLaunch 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: presRocketToPlanet 3.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.pres-rocket-trail {
+    stroke-dasharray: 160;
+    stroke-dashoffset: 160;
+    animation: presDrawPath 3.0s ease-out 0.75s forwards;
 }
 
 .pres-radar-sweep {
@@ -27522,7 +27530,25 @@ body.dark-theme .pres-overlay {
 }
 
 .pres-ship {
-    animation: presFloatGentle 3s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: presShipSail 3.6s ease-in-out infinite;
+}
+
+.pres-waves {
+    animation: presWavePush 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes presShipSail {
+    0% { transform: translate(-16px, 2px) rotate(-3deg); }
+    35% { transform: translate(6px, -7px) rotate(3.5deg); }
+    65% { transform: translate(22px, -3px) rotate(2deg); }
+    100% { transform: translate(-16px, 2px) rotate(-3deg); }
+}
+
+@keyframes presWavePush {
+    0% { transform: translate(-14px, 3px); }
+    100% { transform: translate(14px, -5px); }
 }
 
 .pres-gear {
@@ -27836,6 +27862,45 @@ body.dark-theme .pres-overlay .pres-subtitle .pres-hl {
     100% { transform: translateY(14px); }
 }
 
+@keyframes presRocketToPlanet {
+    0% {
+        transform: translate(0, 36px) rotate(0deg) scale(1);
+    }
+    30% {
+        transform: translate(18px, -18px) rotate(24deg) scale(0.84);
+    }
+    65% {
+        transform: translate(58px, -72px) rotate(18deg) scale(0.54);
+    }
+    86% {
+        transform: translate(76px, -82px) rotate(4deg) scale(0.42);
+    }
+    100% {
+        transform: translate(76px, -68px) rotate(0deg) scale(0.42);
+    }
+}
+
+.pres-scene-5 .pres-rocket-flame {
+    animation: presRocketFlameLand 3.8s ease-out 0.3s both !important;
+}
+
+.pres-planet-land-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: presPlanetLandPulse 1.1s ease-out 3.85s forwards;
+}
+
+@keyframes presRocketFlameLand {
+    0%, 75% { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+@keyframes presPlanetLandPulse {
+    0% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.9); }
+}
+
 @keyframes presRadarSpin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
@@ -28130,7 +28195,8 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-laptop,
 .pres-robot-radar,
 .pres-robot-gear,
-.pres-robot-box {
+.pres-robot-box,
+.pres-robot-wrench {
     opacity: 0;
     transition: opacity 0.25s ease;
 }
@@ -28159,7 +28225,8 @@ body.a11y-reduced-motion .splash-companion.is-react-popcorn .splash-robot-eat-mo
 .pres-robot-wrap.acc-laptop .pres-robot-laptop,
 .pres-robot-wrap.acc-radar .pres-robot-radar,
 .pres-robot-wrap.acc-gear .pres-robot-gear,
-.pres-robot-wrap.acc-box .pres-robot-box {
+.pres-robot-wrap.acc-box .pres-robot-box,
+.pres-robot-wrap.acc-wrench .pres-robot-wrench {
     opacity: 1;
 }
 
@@ -28803,7 +28870,46 @@ body.a11y-reduced-motion .pres-robot-wrap.acc-binary .pres-robot-binary {
 .pres-france-map {
     stroke-dasharray: 640;
     stroke-dashoffset: 640;
-    animation: presDrawPath 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: presDrawPath 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pres-france-zoom-group {
+    transform-origin: 126px 64px;
+    animation: presFranceZoomParis 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+}
+
+.pres-paris-pin {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    opacity: 0;
+    animation: presPinDropParis 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s forwards;
+}
+
+@keyframes presFranceZoomParis {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-6px, 34px) scale(1.75); }
+}
+
+@keyframes presPinDropParis {
+    0% { opacity: 0; transform: translateY(-28px) scale(0.5); }
+    70% { opacity: 1; transform: translateY(3px) scale(1.08); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-france-zoom-group,
+    .pres-paris-pin {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-france-zoom-group,
+body.a11y-reduced-motion .pres-paris-pin {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
 }
 
 .pres-code-line {
@@ -29858,6 +29964,8 @@ body.a11y-reduced-motion .pres-robot-wrap.acc-camera .pres-camera-flash {
 
 @media (prefers-reduced-motion: reduce) {
     .pres-radar-blip,
+    .pres-ship,
+    .pres-waves,
     .pres-waves-back,
     .pres-gear-3,
     .pres-workflow-pulse,
@@ -29867,6 +29975,8 @@ body.a11y-reduced-motion .pres-robot-wrap.acc-camera .pres-camera-flash {
 }
 
 body.a11y-reduced-motion .pres-radar-blip,
+body.a11y-reduced-motion .pres-ship,
+body.a11y-reduced-motion .pres-waves,
 body.a11y-reduced-motion .pres-waves-back,
 body.a11y-reduced-motion .pres-gear-3,
 body.a11y-reduced-motion .pres-workflow-pulse,
@@ -30703,4 +30813,270 @@ body.a11y-reduced-motion .pres-tr-qmark {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+}
+
+
+/* Rideaux de la scène 4 : fermés puis ouverture */
+.pres-curtain-left {
+    animation: presCurtainOpenLeft 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+
+.pres-curtain-right {
+    animation: presCurtainOpenRight 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+
+@keyframes presCurtainOpenLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-82px); }
+}
+
+@keyframes presCurtainOpenRight {
+    from { transform: translateX(0); }
+    to { transform: translateX(82px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-curtain-left {
+        animation: none !important;
+        transform: translateX(-82px);
+    }
+
+    .pres-curtain-right {
+        animation: none !important;
+        transform: translateX(82px);
+    }
+}
+
+body.a11y-reduced-motion .pres-curtain-left {
+    animation: none !important;
+    transform: translateX(-82px);
+}
+
+body.a11y-reduced-motion .pres-curtain-right {
+    animation: none !important;
+    transform: translateX(82px);
+}
+
+
+/* Animation du téléphone Android TiqTec (scène 8) */
+.pres-tiqtec-phone {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: presTiqtecPhoneMove 2.2s ease-in-out infinite;
+}
+
+.pres-tiqtec-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presRadarBlip 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes presTiqtecPhoneMove {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    35% { transform: translateY(-7px) rotate(-4deg); }
+    70% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-tiqtec-phone,
+    .pres-tiqtec-ping {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-tiqtec-phone,
+body.a11y-reduced-motion .pres-tiqtec-ping {
+    animation: none !important;
+}
+
+
+/* Globe animé sur le robot (scène 14 - Langues) */
+.pres-robot-wrap.acc-globe .pres-robot-globe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presFloatGentle 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-globe .pres-robot-globe {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-globe .pres-robot-globe {
+    animation: none !important;
+}
+
+
+/* Robot mécano avec clé à molette (scène 13 - Compétences) */
+.pres-robot-wrap.acc-wrench .pres-wrench-arm {
+    transform-box: fill-box;
+    transform-origin: 53px 47px;
+    animation: presWrenchTighten 0.9s ease-in-out infinite alternate;
+}
+
+.pres-robot-wrap.acc-wrench .pres-wrench-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presRadarBlip 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes presWrenchTighten {
+    0% { transform: rotate(-18deg); }
+    100% { transform: rotate(22deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-robot-wrap.acc-wrench .pres-wrench-arm,
+    .pres-robot-wrap.acc-wrench .pres-wrench-spark {
+        animation: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-robot-wrap.acc-wrench .pres-wrench-arm,
+body.a11y-reduced-motion .pres-robot-wrap.acc-wrench .pres-wrench-spark {
+    animation: none !important;
+}
+
+
+/* Notifications animées Téléphone, Mail & GitHub (scène 16 - Contact) */
+.pres-contact-notifs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.pres-notif-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    animation: presNotifPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--n-i, 0) * 0.55s) both;
+}
+
+.pres-notif-item:hover {
+    border-color: var(--pres-accent);
+    transform: translateY(-2px);
+}
+
+.pres-notif-icon {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--pres-accent-strong);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.pres-notif-item.notif-phone .pres-notif-icon i {
+    animation: presPhoneRing 0.85s ease-in-out infinite;
+}
+
+.pres-notif-ring-wave {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--pres-accent);
+    animation: presPinPulse 1.3s ease-out infinite;
+}
+
+.pres-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: presRadarBlip 1.1s ease-in-out infinite alternate;
+}
+
+.pres-notif-bubble {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+@keyframes presNotifPop {
+    0% { opacity: 0; transform: scale(0.72) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes presPhoneRing {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-18deg); }
+    30% { transform: rotate(18deg); }
+    45% { transform: rotate(-14deg); }
+    60% { transform: rotate(12deg); }
+    75% { transform: rotate(0deg); }
+}
+
+@media (max-width: 768px) {
+    .pres-contact-notifs {
+        gap: 8px;
+    }
+
+    .pres-notif-item {
+        padding: 6px 12px 6px 8px;
+        gap: 8px;
+    }
+
+    .pres-notif-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 0.82rem;
+    }
+
+    .pres-notif-bubble {
+        font-size: 0.76rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pres-notif-item,
+    .pres-notif-item.notif-phone .pres-notif-icon i,
+    .pres-notif-ring-wave,
+    .pres-notif-badge {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+body.a11y-reduced-motion .pres-notif-item,
+body.a11y-reduced-motion .pres-notif-item.notif-phone .pres-notif-icon i,
+body.a11y-reduced-motion .pres-notif-ring-wave,
+body.a11y-reduced-motion .pres-notif-badge {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Scène 16 : bulle du robot placée sous/sur le centre du robot sans toucher le texte */
+.pres-stage[data-scene="16"] .pres-robot-mini-bubble {
+    bottom: auto;
+    top: calc(100% - 18px);
+    left: 50%;
+    transform: translateX(-50%);
 }

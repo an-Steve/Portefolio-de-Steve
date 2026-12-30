@@ -385,11 +385,12 @@ window.STEVE_PRESENTATION_SFX = (() => {
                 tone(520, 230, 0.11, 'sine', 0.42, 0.12);
                 break;
             case 4:
-                // Carillon de diplôme + applaudissements réalistes + sifflement
-                tone(659.25, 659.25, 0.2, 'sine', 0.26, 0.03);
-                tone(880, 880, 0.24, 'sine', 0.24, 0.13);
-                tone(1174.66, 1174.66, 0.28, 'sine', 0.2, 0.23);
-                playApplauseWithWhistle();
+                // Pause rideaux fermés (1.05 s), puis fanfare "bravo !" à l'ouverture
+                tone(523.25, 523.25, 0.22, 'triangle', 0.32, 1.15);
+                tone(659.25, 659.25, 0.24, 'triangle', 0.34, 1.28);
+                tone(783.99, 783.99, 0.28, 'triangle', 0.36, 1.42);
+                tone(1046.5, 1046.5, 0.55, 'triangle', 0.42, 1.56);
+                tone(1318.5, 1318.5, 0.5, 'sine', 0.26, 1.56);
                 break;
             case 5:
                 // Décollage de fusée réaliste

@@ -225,6 +225,8 @@
     let voyageSafetyTimer = null;
     let digRevealTimer = null;
     let orbitSwapTimer = null;
+    let langBubbleTimer = null;
+    let contactBubbleTimers = [];
     let typewriterTimer = null;
     let advanceTimer = null;
     let speechFallbackTimer = null;
@@ -260,6 +262,9 @@
         clearTimeout(voyageSafetyTimer);
         clearTimeout(digRevealTimer);
         clearTimeout(orbitSwapTimer);
+        clearInterval(langBubbleTimer);
+        contactBubbleTimers.forEach((id) => clearTimeout(id));
+        contactBubbleTimers = [];
         clearInterval(typewriterTimer);
         clearTimeout(advanceTimer);
         clearTimeout(speechFallbackTimer);
@@ -272,6 +277,7 @@
         voyageSafetyTimer = null;
         digRevealTimer = null;
         orbitSwapTimer = null;
+        langBubbleTimer = null;
         typewriterTimer = null;
         advanceTimer = null;
         speechFallbackTimer = null;
@@ -309,72 +315,198 @@
         elapsedInterval = null;
     };
 
-    const getTransitionHatTheme = (sceneId) => {
+    const getTransitionBotRoles = (sceneId) => {
         switch (sceneId) {
-            case 2: return 'portrait';
-            case 3: return 'explorer';
-            case 4: return 'gradcap';
-            case 5: return 'tophat';
-            case 6: return 'headset';
-            case 7: return 'tie';
-            case 8: return 'coder';
-            case 9: return 'hardhat';
-            case 10: return 'heart';
-            case 11: return 'coder';
-            case 12: return 'medal';
-            case 13: return 'neurons';
-            case 14: return 'globe';
-            case 15: return 'hobby';
-            case 16: return 'tophat';
-            default: return 'tie';
+            case 2: return ['beret-camera', 'photo-frame', 'happy-sparkles', 'wave-hand'];
+            case 3: return ['explorer-loupe', 'map-folded', 'backpack', 'red-pin'];
+            case 4: return ['gradcap', 'schoolbag', 'laptop', 'diploma'];
+            case 5: return ['tophat-tie', 'briefcase', 'mini-rocket', 'star-target'];
+            case 6: return ['headset', 'radar', 'laptop', 'neurons'];
+            case 7: return ['tie', 'gear', 'chart', 'bolt'];
+            case 8: return ['coder', 'phone', 'laptop', 'tablet'];
+            case 9: return ['hardhat', 'box', 'scanner', 'vest'];
+            case 10: return ['heart-sweater', 'book', 'dance-happy', 'star-target'];
+            case 11: return ['pickaxe', 'diamond', 'coder', 'chart'];
+            case 12: return ['medal', 'diploma', 'gradcap', 'shield'];
+            case 13: return ['wrench', 'gear', 'neurons', 'laptop'];
+            case 14: return ['beret-camera', 'globe', 'headset', 'speech-hi'];
+            case 15: return ['racket-ball', 'gamepad', 'music-dance', 'kart-cap'];
+            case 16: return ['phone-ring', 'mail-env', 'github-badge', 'tie-wave'];
+            default: return ['tie', 'laptop', 'neurons', 'star-target'];
         }
     };
 
-    const buildMiniBotHatMarkup = (theme) => {
-        switch (theme) {
-            case 'portrait':
+    const buildMiniBotRoleMarkup = (role) => {
+        switch (role) {
+            case 'beret-camera':
                 return `
                     <ellipse cx="32" cy="14" rx="14" ry="4.5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.3" />
                     <line x1="32" y1="9.5" x2="34" y2="7" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
                     <rect x="44" y="38" width="15" height="11" rx="2.5" fill="#334155" stroke="#ffffff" stroke-width="1.2" />
                     <circle cx="51.5" cy="43.5" r="3.2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />`;
-            case 'explorer':
+            case 'photo-frame':
+                return `
+                    <rect x="42" y="36" width="18" height="20" rx="2.5" fill="#f8fafc" stroke="#ffffff" stroke-width="1.1" />
+                    <rect x="45" y="39" width="12" height="11" rx="1.5" fill="#38bdf8" />
+                    <circle cx="51" cy="44" r="2.6" fill="#0f172a" />`;
+            case 'happy-sparkles':
+                return `
+                    <path d="M51 12 L52.5 15.5 L56 17 L52.5 18.5 L51 22 L49.5 18.5 L46 17 L49.5 15.5 Z" fill="#fde047" />
+                    <circle cx="21" cy="36" r="2.5" fill="#fda4af" />
+                    <circle cx="43" cy="36" r="2.5" fill="#fda4af" />`;
+            case 'wave-hand':
+            case 'tie-wave':
+                return `
+                    <path d="M51 36 Q59 30 57 20" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                    <circle cx="57" cy="19" r="2.8" fill="#ffffff" />
+                    <polygon points="32,48 29,52 32,61 35,52" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.1" />`;
+            case 'explorer-loupe':
                 return `
                     <path d="M18 16 C18 7 46 7 46 16 Z" fill="#b45309" stroke="#fef3c7" stroke-width="1.3" />
                     <ellipse cx="32" cy="16.5" rx="20" ry="3.8" fill="#d97706" stroke="#fef3c7" stroke-width="1.2" />
-                    <path d="M21 14 H43" stroke="#78350f" stroke-width="2" />`;
+                    <circle cx="52" cy="40" r="6" fill="rgba(56,189,248,0.28)" stroke="#fde047" stroke-width="1.8" />
+                    <line x1="56.5" y1="44.5" x2="61" y2="50" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />`;
+            case 'map-folded':
+                return `
+                    <polygon points="41,38 47,35 53,38 59,35 59,51 53,54 47,51 41,54" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+                    <path d="M44 43 Q50 41 56 46" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="2 1.5" fill="none" />`;
+            case 'backpack':
+                return `
+                    <rect x="4" y="24" width="9" height="20" rx="4" fill="#b45309" stroke="#fef3c7" stroke-width="1.2" />
+                    <rect x="5" y="28" width="7" height="6" rx="1.5" fill="#d97706" />`;
+            case 'red-pin':
+                return `
+                    <path d="M53 30 C48.5 30 45 33.5 45 38 C45 43.5 53 51 53 51 C53 51 61 43.5 61 38 C61 33.5 57.5 30 53 30 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                    <circle cx="53" cy="37.5" r="2.4" fill="#ffffff" />`;
             case 'gradcap':
                 return `
                     <polygon points="32,4 50,11 32,18 14,11" fill="#1e293b" stroke="#fde047" stroke-width="1.4" stroke-linejoin="round" />
                     <line x1="47" y1="12" x2="47" y2="20" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" />
                     <circle cx="47" cy="21" r="1.8" fill="#fde047" />`;
-            case 'tophat':
+            case 'schoolbag':
+                return `
+                    <rect x="43" y="38" width="16" height="15" rx="3" fill="#92400e" stroke="#fde68a" stroke-width="1.2" />
+                    <path d="M43 43 H59" stroke="#fde68a" stroke-width="1.3" />
+                    <rect x="49" y="42" width="4" height="3.5" rx="0.8" fill="#fde047" />`;
+            case 'laptop':
+                return `
+                    <rect x="42" y="38" width="18" height="12" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+                    <line x1="45" y1="42.5" x2="53" y2="42.5" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" />
+                    <line x1="45" y1="46" x2="56" y2="46" stroke="#fde047" stroke-width="1.4" stroke-linecap="round" />
+                    <path d="M39 51 H63 L61 54 H41 Z" fill="#cbd5e1" />`;
+            case 'diploma':
+                return `
+                    <rect x="43" y="40" width="16" height="6" rx="2.5" transform="rotate(-18 51 43)" fill="#fef9c3" stroke="#ffffff" stroke-width="1" />
+                    <rect x="49.5" y="40" width="3" height="6.5" rx="1" transform="rotate(-18 51 43)" fill="#dc2626" />`;
+            case 'tophat-tie':
                 return `
                     <rect x="20" y="4" width="24" height="12" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
                     <rect x="20" y="12.5" width="24" height="2.8" fill="var(--pres-accent, #ef4444)" />
-                    <rect x="14" y="15" width="36" height="3.2" rx="1.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />`;
+                    <rect x="14" y="15" width="36" height="3.2" rx="1.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+                    <polygon points="32,48 29,52 32,61 35,52" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.1" />`;
+            case 'briefcase':
+                return `
+                    <rect x="43" y="40" width="17" height="13" rx="2.5" fill="#78350f" stroke="#fde68a" stroke-width="1.2" />
+                    <path d="M48 40 V37 H55 V40" stroke="#fde68a" stroke-width="1.3" fill="none" />
+                    <rect x="50" y="45" width="3" height="2.5" fill="#fde047" />`;
+            case 'mini-rocket':
+                return `
+                    <path d="M53 28 C57 34 57 42 56 48 H50 C49 42 49 34 53 28 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="1.1" />
+                    <path d="M50 48 Q53 55 56 48 Z" fill="#f97316" />`;
+            case 'star-target':
+                return `
+                    <path d="M53 34 L55.2 39 L60.5 39.5 L56.5 43 L57.8 48.2 L53 45.4 L48.2 48.2 L49.5 43 L45.5 39.5 L50.8 39 Z" fill="#fde047" stroke="#ffffff" stroke-width="1" />`;
             case 'headset':
                 return `
                     <path d="M11 30 C11 16 53 16 53 30" stroke="#38bdf8" stroke-width="2.4" fill="none" />
                     <rect x="8" y="26" width="5" height="10" rx="2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
                     <rect x="51" y="26" width="5" height="10" rx="2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />`;
+            case 'radar':
+                return `
+                    <circle cx="53" cy="44" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+                    <line x1="53" y1="44" x2="58.5" y2="38.5" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" />`;
+            case 'gear':
+                return `
+                    <circle cx="53" cy="44" r="6.5" fill="#1e293b" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 2" />
+                    <circle cx="53" cy="44" r="2.5" fill="var(--pres-accent, #ef4444)" />`;
+            case 'chart':
+                return `
+                    <rect x="43" y="36" width="18" height="16" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+                    <rect x="46" y="45" width="3" height="5" fill="#ef4444" />
+                    <rect x="50.5" y="42" width="3" height="8" fill="#38bdf8" />
+                    <rect x="55" y="39" width="3" height="11" fill="#fde047" />`;
+            case 'bolt':
+                return `
+                    <polygon points="54,32 47,43 52,43 50,53 59,41 53,41" fill="#fde047" stroke="#ffffff" stroke-width="1" stroke-linejoin="round" />`;
             case 'coder':
                 return `
                     <rect x="20" y="25" width="11" height="9" rx="2.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" fill="rgba(9,13,22,0.55)" />
                     <rect x="33" y="25" width="11" height="9" rx="2.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" fill="rgba(9,13,22,0.55)" />
                     <line x1="31" y1="29.5" x2="33" y2="29.5" stroke="var(--pres-accent, #ef4444)" stroke-width="2" />`;
+            case 'phone':
+                return `
+                    <rect x="45" y="34" width="13" height="22" rx="3" fill="#0f172a" stroke="#22c55e" stroke-width="1.4" />
+                    <rect x="47.5" y="37" width="8" height="14" rx="1" fill="#1e293b" />
+                    <rect x="48.5" y="39" width="6" height="4" rx="1" fill="#22c55e" />`;
+            case 'tablet':
+                return `
+                    <rect x="42" y="35" width="17" height="20" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+                    <rect x="45" y="38" width="11" height="13" rx="1" fill="#1e293b" />
+                    <rect x="46.5" y="40" width="8" height="4" rx="1" fill="#38bdf8" />`;
             case 'hardhat':
                 return `
                     <path d="M14 18 C14 7 50 7 50 18 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.4" />
                     <rect x="11" y="16.5" width="42" height="3.2" rx="1.5" fill="#eab308" stroke="#ffffff" stroke-width="1" />`;
-            case 'heart':
+            case 'box':
+                return `
+                    <rect x="44" y="40" width="16" height="14" rx="2" fill="#d97706" stroke="#ffffff" stroke-width="1.2" />
+                    <line x1="52" y1="40" x2="52" y2="46" stroke="#fef3c7" stroke-width="2" />`;
+            case 'scanner':
+                return `
+                    <rect x="44" y="36" width="14" height="18" rx="2.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
+                    <line x1="47" y1="41" x2="55" y2="41" stroke="#38bdf8" stroke-width="1.5" />
+                    <line x1="47" y1="45" x2="54" y2="45" stroke="#fde047" stroke-width="1.5" />
+                    <line x1="47" y1="49" x2="52" y2="49" stroke="#ffffff" stroke-width="1.5" />`;
+            case 'vest':
+                return `
+                    <path d="M16 46 L48 46 L52 61 L12 61 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.2" />
+                    <line x1="16" y1="53" x2="48" y2="53" stroke="#ffffff" stroke-width="2" />`;
+            case 'heart-sweater':
                 return `
                     <ellipse cx="32" cy="14.5" rx="14" ry="4.5" fill="#991b1b" stroke="#ffffff" stroke-width="1.2" />
                     <path d="M54 46 C50 42.5 50 38.5 52.5 38.5 C53.8 38.5 54.4 39.5 54.4 39.5 C54.4 39.5 55 38.5 56.3 38.5 C58.8 38.5 58.8 42.5 54 46 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="0.9" />`;
+            case 'book':
+                return `
+                    <rect x="43" y="37" width="16" height="18" rx="2" fill="#2563eb" stroke="#ffffff" stroke-width="1.2" />
+                    <line x1="47" y1="42" x2="56" y2="42" stroke="#ffffff" stroke-width="1.4" />
+                    <line x1="47" y1="46" x2="54" y2="46" stroke="#fde047" stroke-width="1.4" />`;
+            case 'dance-happy':
+                return `
+                    <path d="M10 34 Q4 26 8 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <path d="M54 34 Q60 26 56 18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <circle cx="8" cy="17" r="2.4" fill="#fde047" />
+                    <circle cx="56" cy="17" r="2.4" fill="#fde047" />`;
+            case 'pickaxe':
+                return `
+                    <line x1="45" y1="53" x2="58" y2="34" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M49 32 Q57 32 61 40" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" fill="none" />`;
+            case 'diamond':
+                return `
+                    <polygon points="52,28 59,34 52,44 45,34" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2" />
+                    <polyline points="45,34 52,36 59,34" stroke="#bae6fd" stroke-width="1" fill="none" />`;
             case 'medal':
                 return `
                     <path d="M27 46 L32 54 L37 46" stroke="#38bdf8" stroke-width="2.2" fill="none" />
                     <circle cx="32" cy="56" r="4.2" fill="#facc15" stroke="#ffffff" stroke-width="1.2" />`;
+            case 'shield':
+                return `
+                    <path d="M53 33 L60 36 V43 C60 48 53 52 53 52 C53 52 46 48 46 43 V36 Z" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+                    <path d="M50 42 L52.2 44.5 L56.5 39.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />`;
+            case 'wrench':
+                return `
+                    <rect x="46" y="34" width="3.8" height="14" rx="1.8" transform="rotate(-32 48 41)" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.9" />
+                    <circle cx="53" cy="46" r="4" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.9" />
+                    <circle cx="54.5" cy="47.5" r="1.8" fill="#0f172a" />`;
             case 'neurons':
                 return `
                     <line x1="6" y1="20" x2="18" y2="12" stroke="#ffffff" stroke-width="1.4" />
@@ -385,15 +517,48 @@
                     <circle cx="58" cy="20" r="2.4" fill="#ffffff" />`;
             case 'globe':
                 return `
-                    <ellipse cx="32" cy="14.5" rx="14" ry="4.5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.2" />
-                    <circle cx="54" cy="18" r="6" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.2" />
-                    <line x1="48" y1="18" x2="60" y2="18" stroke="#bae6fd" stroke-width="0.9" />`;
-            case 'hobby':
+                    <circle cx="54" cy="36" r="7" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.2" />
+                    <ellipse cx="54" cy="36" rx="3" ry="7" stroke="#bae6fd" stroke-width="0.9" fill="none" />
+                    <line x1="47" y1="36" x2="61" y2="36" stroke="#bae6fd" stroke-width="0.9" />`;
+            case 'speech-hi':
                 return `
-                    <path d="M16 17 C16 8 48 8 48 17 Z" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.3" />
-                    <path d="M46 16 H56" stroke="var(--pres-accent, #ef4444)" stroke-width="3" stroke-linecap="round" />
-                    <rect x="20" y="48" width="24" height="12" rx="5" fill="#1e293b" stroke="#ffffff" stroke-width="1.3" />
-                    <circle cx="38" cy="54" r="1.4" fill="#fde047" />`;
+                    <rect x="42" y="28" width="19" height="12" rx="5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.1" />
+                    <text x="51.5" y="36.5" text-anchor="middle" fill="#ffffff" font-size="6.5" font-weight="800">HI!</text>`;
+            case 'racket-ball':
+                return `
+                    <ellipse cx="52" cy="36" rx="6" ry="8.5" transform="rotate(20 52 36)" fill="rgba(255,255,255,0.16)" stroke="#fde047" stroke-width="1.6" />
+                    <line x1="49" y1="43" x2="45" y2="52" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="58" cy="25" r="3" fill="#bef264" stroke="#ffffff" stroke-width="0.8" />`;
+            case 'gamepad':
+                return `
+                    <rect x="19" y="47" width="26" height="13" rx="5.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.3" />
+                    <path d="M24 53.5 H29 M26.5 51 V56" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                    <circle cx="37.5" cy="52" r="1.4" fill="var(--pres-accent, #ef4444)" />
+                    <circle cx="40.5" cy="55" r="1.4" fill="#fde047" />`;
+            case 'music-dance':
+                return `
+                    <path d="M10 34 Q4 26 8 18" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <path d="M54 34 Q60 26 56 18" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <circle cx="50" cy="14" r="2.6" fill="#fde047" />
+                    <line x1="52.2" y1="14" x2="52.2" y2="6" stroke="#fde047" stroke-width="1.6" />
+                    <line x1="52.2" y1="6" x2="57" y2="8" stroke="#fde047" stroke-width="1.6" />`;
+            case 'kart-cap':
+                return `
+                    <path d="M16 17 C16 8 48 8 48 17 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.3" />
+                    <path d="M46 16 H56" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="32" cy="12" r="3" fill="#ffffff" />`;
+            case 'phone-ring':
+                return `
+                    <rect x="45" y="34" width="13" height="21" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" />
+                    <path d="M41 34 Q38 38 41 42 M61 34 Q64 38 61 42" stroke="#fde047" stroke-width="1.4" stroke-linecap="round" fill="none" />`;
+            case 'mail-env':
+                return `
+                    <rect x="42" y="37" width="18" height="13" rx="2" fill="#f8fafc" stroke="#ffffff" stroke-width="1.1" />
+                    <polyline points="42,38 51,45 60,38" stroke="#ef4444" stroke-width="1.5" fill="none" />`;
+            case 'github-badge':
+                return `
+                    <circle cx="52" cy="42" r="8" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
+                    <text x="52" y="44.5" text-anchor="middle" fill="#38bdf8" font-size="7" font-weight="900">&lt;/&gt;</text>`;
             case 'tie':
             default:
                 return `
@@ -404,9 +569,8 @@
     const buildTransitionCardMarkup = (targetScene, lang) => {
         const title = targetScene ? (lang === 'en' ? (targetScene.cardTitleEn || targetScene.titleEn) : (targetScene.cardTitleFr || targetScene.titleFr)) : '';
         const sub = targetScene ? (lang === 'en' ? targetScene.transitionEn : targetScene.transitionFr) : '';
-        const theme = getTransitionHatTheme(targetScene ? targetScene.id : 1);
-        const hatMarkup = buildMiniBotHatMarkup(theme);
-        const miniBotSvg = `
+        const roles = getTransitionBotRoles(targetScene ? targetScene.id : 1);
+        const makeMiniBotSvg = (role) => `
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <line x1="32" y1="15" x2="32" y2="7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
                 <circle cx="32" cy="6" r="2.8" fill="#ffffff" />
@@ -415,14 +579,11 @@
                 <rect x="23" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
                 <rect x="35.5" y="27" width="5.5" height="7" rx="2.75" fill="#ffffff" />
                 <path d="M25 50 L39 50" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-                ${hatMarkup}
+                ${buildMiniBotRoleMarkup(role)}
             </svg>`;
         return `
             <div class="pres-tr-card">
-                <div class="pres-tr-mini-bot mb-1" style="--mb-i:0">${miniBotSvg}<span class="pres-tr-qmark">?</span></div>
-                <div class="pres-tr-mini-bot mb-2" style="--mb-i:1">${miniBotSvg}<span class="pres-tr-qmark">?</span></div>
-                <div class="pres-tr-mini-bot mb-3" style="--mb-i:2">${miniBotSvg}<span class="pres-tr-qmark">?</span></div>
-                <div class="pres-tr-mini-bot mb-4" style="--mb-i:3">${miniBotSvg}<span class="pres-tr-qmark">?</span></div>
+                ${roles.map((role, idx) => `<div class="pres-tr-mini-bot mb-${idx + 1}" style="--mb-i:${idx}">${makeMiniBotSvg(role)}<span class="pres-tr-qmark">?</span></div>`).join('')}
                 <div class="pres-tr-card-title">${escapeHtml(title)}</div>
                 ${sub ? `<p class="pres-tr-card-sub">${escapeHtml(sub)}</p>` : ''}
             </div>`;
@@ -577,49 +738,79 @@
             case 3:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-3" aria-hidden="true">
-                        <svg class="pres-svg" viewBox="0 0 240 220" fill="none">
-                            <path class="pres-france-map" d="M114 22 L145 34 L168 58 L194 68 L186 96 L196 124 L178 154 L184 180 L146 192 L118 182 L94 192 L64 176 L58 148 L34 118 L24 88 L56 76 L72 52 L96 34 Z" stroke-width="3" stroke-linejoin="round" />
-                            <g class="pres-paris-pin">
-                                <circle class="pres-pin-pulse" cx="122" cy="76" r="16" />
-                                <path d="M122 44 C112 44 104 52 104 62 C104 74 122 92 122 92 C122 92 140 74 140 62 C140 52 132 44 122 44 Z" class="pres-accent-fill" />
-                                <circle cx="122" cy="61" r="6" fill="#ffffff" />
-                            </g>
-                            <text x="122" y="114" text-anchor="middle" class="pres-svg-label">Paris / Île-de-France</text>
-                        </svg>
+                        <div class="pres-stage-stack">
+                            <svg class="pres-svg pres-svg-france" viewBox="0 0 240 206" fill="none">
+                                <defs>
+                                    <clipPath id="presFranceFrame">
+                                        <rect x="8" y="6" width="224" height="192" rx="16" />
+                                    </clipPath>
+                                </defs>
+                                <rect x="8" y="6" width="224" height="192" rx="16" fill="rgba(15, 23, 42, 0.45)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+                                <g clip-path="url(#presFranceFrame)">
+                                    <g class="pres-france-zoom-group">
+                                        <!-- Silhouette détaillée de la France + Corse -->
+                                        <path class="pres-france-map" d="M122 18 L138 22 L148 34 L166 42 L188 54 L194 68 L184 82 L188 96 L178 112 L186 128 L194 144 L182 158 L166 162 L154 174 L138 174 L126 184 L106 184 L84 178 L66 172 L68 152 L62 128 L52 106 L34 98 L24 88 L36 78 L54 74 L68 62 L66 50 L82 48 L96 40 L108 26 Z" stroke-width="2.5" stroke-linejoin="round" />
+                                        <path class="pres-france-corse" d="M206 164 L213 158 L217 172 L212 186 L205 178 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linejoin="round" />
+                                        <!-- Région Île-de-France mise en évidence -->
+                                        <circle class="pres-idf-zone" cx="126" cy="64" r="14" fill="var(--pres-accent-soft)" stroke="var(--pres-accent)" stroke-width="1.5" stroke-dasharray="3 2" />
+                                        <!-- Épingle animée dont la pointe arrive au centre (126, 64) -->
+                                        <g class="pres-paris-pin">
+                                            <circle class="pres-pin-pulse" cx="126" cy="64" r="13" />
+                                            <path d="M126 24 C117 24 110 31 110 40 C110 50 126 64 126 64 C126 64 142 50 142 40 C142 31 135 24 126 24 Z" class="pres-accent-fill" stroke="#ffffff" stroke-width="1.4" />
+                                            <circle cx="126" cy="39" r="4.8" fill="#ffffff" />
+                                        </g>
+                                    </g>
+                                </g>
+                            </svg>
+                            <div class="pres-logo-row" style="margin-top: -6px;">
+                                <div class="pres-logo-pill">
+                                    <i class="fa-solid fa-location-dot" style="color: var(--pres-accent)"></i>
+                                    <span>Paris · Île-de-France</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>`;
             case 4:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-4" aria-hidden="true">
                         <div class="pres-stage-stack">
                             <svg class="pres-svg pres-svg-theater" viewBox="0 0 280 185" fill="none">
+                                <defs>
+                                    <clipPath id="presTheaterClip">
+                                        <rect x="16" y="12" width="248" height="148" rx="12" />
+                                    </clipPath>
+                                </defs>
                                 <!-- Fond scène et projecteur -->
                                 <rect x="16" y="12" width="248" height="148" rx="12" fill="#170b18" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
-                                <polygon points="140,14 68,146 212,146" fill="rgba(253, 224, 71, 0.12)" />
-                                <!-- Rideaux rouges gauche et droite + cantonnière -->
-                                <path d="M16 12 H76 C66 64 74 106 58 148 H16 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
-                                <path d="M264 12 H204 C214 64 206 106 222 148 H264 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
-                                <path d="M16 12 H264 V28 Q210 38 140 28 Q70 38 16 28 Z" fill="#b91c1c" />
-                                <!-- Public qui applaudit en bas de scène -->
-                                <g class="pres-audience">
-                                    <circle cx="52" cy="140" r="7" fill="#0f172a" />
-                                    <path d="M40 160 C40 148 64 148 64 160" fill="#1e293b" />
-                                    <circle cx="86" cy="138" r="7.5" fill="#0f172a" />
-                                    <path d="M73 160 C73 147 99 147 99 160" fill="#334155" />
-                                    <circle cx="122" cy="141" r="7" fill="#0f172a" />
-                                    <path d="M110 160 C110 149 134 149 134 160" fill="#1e293b" />
-                                    <circle cx="158" cy="138" r="7.5" fill="#0f172a" />
-                                    <path d="M145 160 C145 147 171 147 171 160" fill="#334155" />
-                                    <circle cx="194" cy="141" r="7" fill="#0f172a" />
-                                    <path d="M182 160 C182 149 206 149 206 160" fill="#1e293b" />
-                                    <circle cx="228" cy="139" r="7" fill="#0f172a" />
-                                    <path d="M216 160 C216 148 240 148 240 160" fill="#334155" />
-                                </g>
-                                <!-- Toque centrale sur la scène -->
-                                <g class="pres-grad-cap">
-                                    <polygon points="140,46 196,68 140,90 84,68" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-                                    <path d="M108 79 V104 C108 114 172 114 172 104 V79" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
-                                    <line x1="188" y1="71" x2="188" y2="104" stroke="#fde047" stroke-width="3" stroke-linecap="round" />
-                                    <circle cx="188" cy="108" r="4.5" fill="#fde047" />
+                                <g clip-path="url(#presTheaterClip)">
+                                    <polygon points="140,14 68,146 212,146" fill="rgba(253, 224, 71, 0.12)" />
+                                    <!-- Public en bas de scène -->
+                                    <g class="pres-audience">
+                                        <circle cx="52" cy="140" r="7" fill="#0f172a" />
+                                        <path d="M40 160 C40 148 64 148 64 160" fill="#1e293b" />
+                                        <circle cx="86" cy="138" r="7.5" fill="#0f172a" />
+                                        <path d="M73 160 C73 147 99 147 99 160" fill="#334155" />
+                                        <circle cx="122" cy="141" r="7" fill="#0f172a" />
+                                        <path d="M110 160 C110 149 134 149 134 160" fill="#1e293b" />
+                                        <circle cx="158" cy="138" r="7.5" fill="#0f172a" />
+                                        <path d="M145 160 C145 147 171 147 171 160" fill="#334155" />
+                                        <circle cx="194" cy="141" r="7" fill="#0f172a" />
+                                        <path d="M182 160 C182 149 206 149 206 160" fill="#1e293b" />
+                                        <circle cx="228" cy="139" r="7" fill="#0f172a" />
+                                        <path d="M216 160 C216 148 240 148 240 160" fill="#334155" />
+                                    </g>
+                                    <!-- Toque centrale avec Bac+5 -->
+                                    <g class="pres-grad-cap">
+                                        <polygon points="140,46 196,68 140,90 84,68" class="pres-accent-fill" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                                        <text x="140" y="72" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">Bac+5</text>
+                                        <path d="M108 79 V104 C108 114 172 114 172 104 V79" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
+                                        <line x1="188" y1="71" x2="188" y2="104" stroke="#fde047" stroke-width="3" stroke-linecap="round" />
+                                        <circle cx="188" cy="108" r="4.5" fill="#fde047" />
+                                    </g>
+                                    <!-- Rideaux fermés au début puis qui s'ouvrent -->
+                                    <path class="pres-curtain-left" d="M16 12 H142 V160 H16 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
+                                    <path class="pres-curtain-right" d="M138 12 H264 V160 H138 Z" fill="#991b1b" stroke="#dc2626" stroke-width="1.5" />
+                                    <path d="M16 12 H264 V28 Q210 38 140 28 Q70 38 16 28 Z" fill="#b91c1c" />
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
@@ -644,10 +835,13 @@
                             </g>
                             <!-- Objectif Planète / Cible CDI -->
                             <g class="pres-target-planet">
+                                <circle class="pres-planet-land-ring" cx="216" cy="42" r="18" fill="none" stroke="#fde047" stroke-width="2" />
                                 <circle cx="216" cy="42" r="18" class="pres-accent-fill" fill-opacity="0.25" stroke="var(--pres-accent)" stroke-width="2" />
                                 <ellipse cx="216" cy="42" rx="26" ry="7" transform="rotate(-18 216 42)" stroke="#fde047" stroke-width="1.6" fill="none" />
                                 <text x="216" y="45" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">2027</text>
                             </g>
+                            <!-- Trajectoire vers la planète 2027 -->
+                            <path class="pres-rocket-trail" d="M140 128 Q166 76 204 48" stroke="#fde047" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.7" fill="none" />
                             <!-- Base de lancement et fumée -->
                             <rect x="74" y="176" width="132" height="8" rx="4" fill="#334155" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
                             <g class="pres-rocket-smoke">
@@ -799,14 +993,17 @@
                                 <line x1="178" y1="102" x2="212" y2="102" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
                                 <circle cx="201" cy="115" r="2.2" fill="#94a3b8" />
 
-                                <!-- Smartphone Android (App Kotlin) -->
-                                <rect x="248" y="46" width="40" height="74" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.2" />
-                                <rect x="253" y="54" width="30" height="56" rx="3" fill="#1e293b" />
-                                <rect x="256" y="57" width="24" height="10" rx="2" fill="#22c55e" fill-opacity="0.85" />
-                                <text x="268" y="64.5" text-anchor="middle" fill="#090d16" font-size="6.5" font-weight="900">APP</text>
-                                <rect x="257" y="72" width="22" height="14" rx="3" class="pres-accent-fill" />
-                                <line x1="257" y1="93" x2="279" y2="93" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-                                <line x1="257" y1="100" x2="274" y2="100" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                <!-- Smartphone Android animé (App Kotlin) -->
+                                <g class="pres-tiqtec-phone">
+                                    <rect x="248" y="46" width="40" height="74" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.2" />
+                                    <rect x="253" y="54" width="30" height="56" rx="3" fill="#1e293b" />
+                                    <rect x="256" y="57" width="24" height="10" rx="2" fill="#22c55e" fill-opacity="0.85" />
+                                    <text x="268" y="64.5" text-anchor="middle" fill="#090d16" font-size="6.5" font-weight="900">APP</text>
+                                    <rect class="pres-tiqtec-app-card pres-accent-fill" x="257" y="72" width="22" height="14" rx="3" />
+                                    <line x1="257" y1="93" x2="279" y2="93" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="257" y1="100" x2="274" y2="100" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                    <circle class="pres-tiqtec-ping" cx="283" cy="50" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1" />
+                                </g>
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
@@ -1157,25 +1354,42 @@
                 const summary = lang === 'en' ? scene.summaryEn : scene.summaryFr;
                 return `
                     <div class="pres-visual ${transClass} pres-scene-15">
-                        <div class="pres-recruiter-card">
-                            <div class="pres-recruiter-badge">
-                                <i class="fa-solid fa-star"></i>
-                                <span>${lang === 'en' ? 'Ready for your AI & Data team' : 'Prêt pour votre équipe Data & IA'}</span>
+                        <div class="pres-stage-stack">
+                            <div class="pres-contact-notifs">
+                                <a href="tel:+33652045992" class="pres-notif-item notif-phone" style="--n-i: 0">
+                                    <span class="pres-notif-icon">
+                                        <i class="fa-solid fa-phone-volume" aria-hidden="true"></i>
+                                        <span class="pres-notif-ring-wave" aria-hidden="true"></span>
+                                    </span>
+                                    <span class="pres-notif-bubble">06 52 04 59 92</span>
+                                </a>
+                                <a href="mailto:antonsteve05@gmail.com" class="pres-notif-item notif-mail" style="--n-i: 1">
+                                    <span class="pres-notif-icon">
+                                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                        <span class="pres-notif-badge" aria-hidden="true">1</span>
+                                    </span>
+                                    <span class="pres-notif-bubble">antonsteve05@gmail.com</span>
+                                </a>
+                                <a href="https://github.com/an-Steve" target="_blank" rel="noopener noreferrer" class="pres-notif-item notif-github" style="--n-i: 2">
+                                    <span class="pres-notif-icon">
+                                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                        <span class="pres-notif-badge" aria-hidden="true">1</span>
+                                    </span>
+                                    <span class="pres-notif-bubble">github.com/an-Steve</span>
+                                </a>
                             </div>
-                            <p class="pres-recruiter-summary">${summary || ''}</p>
-                            <div class="pres-contact-links">
-                                <a href="https://www.linkedin.com/in/ansteve" target="_blank" rel="noopener noreferrer" class="pres-contact-chip">
-                                    <i class="fa-brands fa-linkedin"></i>
-                                    <span>LinkedIn</span>
-                                </a>
-                                <a href="https://github.com/an-Steve" target="_blank" rel="noopener noreferrer" class="pres-contact-chip">
-                                    <i class="fa-brands fa-github"></i>
-                                    <span>GitHub</span>
-                                </a>
-                                <a href="mailto:antonsteve05@gmail.com" class="pres-contact-chip">
-                                    <i class="fa-solid fa-envelope"></i>
-                                    <span>antonsteve05@gmail.com</span>
-                                </a>
+                            <div class="pres-recruiter-card">
+                                <div class="pres-recruiter-badge">
+                                    <i class="fa-solid fa-star"></i>
+                                    <span>${lang === 'en' ? 'Ready for your AI & Data team' : 'Prêt pour votre équipe Data & IA'}</span>
+                                </div>
+                                <p class="pres-recruiter-summary">${summary || ''}</p>
+                                <div class="pres-contact-links">
+                                    <a href="https://www.linkedin.com/in/ansteve" target="_blank" rel="noopener noreferrer" class="pres-contact-chip">
+                                        <i class="fa-brands fa-linkedin"></i>
+                                        <span>LinkedIn</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>`;
@@ -1489,6 +1703,24 @@
                         robotMiniBubble.textContent = lang === 'en' ? `Found! ${picked.name}` : `Trouvé ! ${picked.name}`;
                     }, 3400);
                 }
+            } else if (scene.id === 14) {
+                const greetings = ['Bonjour !', 'Vanakkam !', 'Hello !', '¡Hola!'];
+                let gIdx = 0;
+                robotMiniBubble.textContent = greetings[0];
+                robotMiniBubble.hidden = false;
+                if (!isReducedMotion()) {
+                    langBubbleTimer = setInterval(() => {
+                        if (!isOpen || currentIndex !== 13) {
+                            clearInterval(langBubbleTimer);
+                            langBubbleTimer = null;
+                            return;
+                        }
+                        gIdx = (gIdx + 1) % greetings.length;
+                        robotMiniBubble.textContent = greetings[gIdx];
+                    }, 850);
+                }
+            } else if (scene.id === 16) {
+                robotMiniBubble.hidden = true;
             } else {
                 const sceneBubble = lang === 'en' ? scene.bubbleEn : scene.bubbleFr;
                 if (sceneBubble) {
@@ -1714,7 +1946,12 @@
 
     const goToScene = (index) => {
         const clamped = Math.max(0, Math.min(data.scenes.length - 1, index));
-        renderScene(clamped, isPlaying);
+        if (clamped > 0 && !isReducedMotion() && transitionStage) {
+            showTransitionCardTo(clamped);
+        } else {
+            pendingTransitionIndex = null;
+            renderScene(clamped, isPlaying);
+        }
     };
 
     openBtn.addEventListener('click', openPresentation);
@@ -1722,14 +1959,16 @@
 
     if (prevBtn) {
         prevBtn.addEventListener('click', () => {
-            goToScene(currentIndex > 0 ? currentIndex - 1 : 0);
+            const baseIdx = pendingTransitionIndex !== null ? pendingTransitionIndex : currentIndex;
+            goToScene(baseIdx > 0 ? baseIdx - 1 : 0);
         });
     }
 
     if (nextBtn) {
         nextBtn.addEventListener('click', () => {
-            if (currentIndex < data.scenes.length - 1) {
-                goToScene(currentIndex + 1);
+            const baseIdx = pendingTransitionIndex !== null ? pendingTransitionIndex : currentIndex;
+            if (baseIdx < data.scenes.length - 1) {
+                goToScene(baseIdx + 1);
             }
         });
     }
