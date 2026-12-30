@@ -400,7 +400,7 @@
     };
 
     const buildTransitionCardMarkup = (targetScene, lang) => {
-        const title = targetScene ? (lang === 'en' ? targetScene.titleEn : targetScene.titleFr) : '';
+        const title = targetScene ? (lang === 'en' ? (targetScene.cardTitleEn || targetScene.titleEn) : (targetScene.cardTitleFr || targetScene.titleFr)) : '';
         const sub = targetScene ? (lang === 'en' ? targetScene.transitionEn : targetScene.transitionFr) : '';
         const theme = getTransitionHatTheme(targetScene ? targetScene.id : 1);
         const hatMarkup = buildMiniBotHatMarkup(theme);
