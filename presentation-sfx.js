@@ -10,8 +10,8 @@ window.STEVE_PRESENTATION_SFX = (() => {
     let bgmRunning = false;
     let bgmStep = 0;
 
-    const NORMAL_VOL = 0.38;
-    const DUCKED_VOL = 0.2;
+    const NORMAL_VOL = 0.58;
+    const DUCKED_VOL = 0.42;
     const BGM_NORMAL_VOL = 0.045;
     const BGM_DUCKED_VOL = 0.018;
 
@@ -194,6 +194,151 @@ window.STEVE_PRESENTATION_SFX = (() => {
         src.stop(t + dur + 0.03);
     };
 
+    const playApplauseWithWhistle = () => {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c || !masterGain) return;
+        const now = c.currentTime;
+
+        // Fond continu de foule qui applaudit (1.75 s)
+        const bedDur = 1.75;
+        const bedLen = Math.floor(c.sampleRate * bedDur);
+        const bedBuf = c.createBuffer(1, bedLen, c.sampleRate);
+        const bedData = bedBuf.getChannelData(0);
+        for (let i = 0; i < bedLen; i++) {
+            bedData[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / 420));
+        }
+        const bedSrc = track(c.createBufferSource());
+        bedSrc.buffer = bedBuf;
+        const bedFilter = track(c.createBiquadFilter());
+        bedFilter.type = 'bandpass';
+        bedFilter.frequency.setValueAtTime(1350, now);
+        bedFilter.Q.setValueAtTime(0.8, now);
+        const bedGain = track(c.createGain());
+        bedGain.gain.setValueAtTime(0.0001, now + 0.08);
+        bedGain.gain.linearRampToValueAtTime(0.85, now + 0.3);
+        bedGain.gain.setValueAtTime(0.78, now + 1.25);
+        bedGain.gain.exponentialRampToValueAtTime(0.0001, now + bedDur);
+        bedSrc.connect(bedFilter);
+        bedFilter.connect(bedGain);
+        bedGain.connect(masterGain);
+        bedSrc.start(now + 0.08);
+        bedSrc.stop(now + bedDur + 0.05);
+
+        // Claquements individuels nets et irréguliers
+        for (let i = 0; i < 28; i++) {
+            const delay = 0.1 + i * 0.052 + Math.random() * 0.032;
+            const clapDur = 0.038;
+            const len = Math.floor(c.sampleRate * clapDur);
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let j = 0; j < len; j++) data[j] = Math.random() * 2 - 1;
+
+            const src = track(c.createBufferSource());
+            src.buffer = buf;
+            const f = track(c.createBiquadFilter());
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(1050 + Math.random() * 1300, now + delay);
+            f.Q.setValueAtTime(1.5, now + delay);
+
+            const g = track(c.createGain());
+            const env = i < 4 ? 0.78 : i > 21 ? 0.52 : 0.95;
+            const t = now + delay;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(env, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + clapDur);
+
+            src.connect(f);
+            f.connect(g);
+            g.connect(masterGain);
+            src.start(t);
+            src.stop(t + clapDur + 0.02);
+        }
+
+        // Sifflement enthousiaste dans le public ("fiou-wiit !")
+        const wStart = now + 0.45;
+        const wOsc = track(c.createOscillator());
+        const wGain = track(c.createGain());
+        wOsc.type = 'sine';
+        wOsc.frequency.setValueAtTime(1380, wStart);
+        wOsc.frequency.exponentialRampToValueAtTime(2320, wStart + 0.14);
+        wOsc.frequency.exponentialRampToValueAtTime(1980, wStart + 0.24);
+        wOsc.frequency.exponentialRampToValueAtTime(2640, wStart + 0.46);
+
+        wGain.gain.setValueAtTime(0.0001, wStart);
+        wGain.gain.linearRampToValueAtTime(0.55, wStart + 0.05);
+        wGain.gain.setValueAtTime(0.5, wStart + 0.34);
+        wGain.gain.exponentialRampToValueAtTime(0.0001, wStart + 0.5);
+
+        wOsc.connect(wGain);
+        wGain.connect(masterGain);
+        wOsc.start(wStart);
+        wOsc.stop(wStart + 0.52);
+    };
+
+    const playRocketLaunch = () => {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c || !masterGain) return;
+        const now = c.currentTime;
+
+        // 1. Allumage des réacteurs (crépitement)
+        noise(0.22, 'bandpass', 750, 1500, 0.85, 0.02);
+        noise(0.26, 'bandpass', 580, 1200, 0.8, 0.14);
+
+        // 2. Grondement puissant et audible sur haut-parleurs PC/mobile (1.85 s)
+        const roarDur = 1.85;
+        const len = Math.floor(c.sampleRate * roarDur);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const roarSrc = track(c.createBufferSource());
+        roarSrc.buffer = buf;
+        const roarFilter = track(c.createBiquadFilter());
+        roarFilter.type = 'lowpass';
+        roarFilter.frequency.setValueAtTime(380, now + 0.05);
+        roarFilter.frequency.exponentialRampToValueAtTime(1250, now + 0.65);
+        roarFilter.frequency.exponentialRampToValueAtTime(520, now + roarDur);
+
+        const roarGain = track(c.createGain());
+        roarGain.gain.setValueAtTime(0.0001, now + 0.04);
+        roarGain.gain.linearRampToValueAtTime(0.95, now + 0.25);
+        roarGain.gain.setValueAtTime(0.9, now + 1.05);
+        roarGain.gain.exponentialRampToValueAtTime(0.0001, now + roarDur);
+
+        roarSrc.connect(roarFilter);
+        roarFilter.connect(roarGain);
+        roarGain.connect(masterGain);
+        roarSrc.start(now + 0.04);
+        roarSrc.stop(now + roarDur + 0.05);
+
+        // 3. Vibration moteur (sawtooth filtré dans le médium-grave)
+        const engOsc = track(c.createOscillator());
+        const engFilter = track(c.createBiquadFilter());
+        const engGain = track(c.createGain());
+        engOsc.type = 'sawtooth';
+        engOsc.frequency.setValueAtTime(85, now + 0.06);
+        engOsc.frequency.exponentialRampToValueAtTime(155, now + 0.75);
+        engOsc.frequency.exponentialRampToValueAtTime(105, now + 1.65);
+        engFilter.type = 'lowpass';
+        engFilter.frequency.setValueAtTime(480, now + 0.06);
+
+        engGain.gain.setValueAtTime(0.0001, now + 0.06);
+        engGain.gain.linearRampToValueAtTime(0.45, now + 0.24);
+        engGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+
+        engOsc.connect(engFilter);
+        engFilter.connect(engGain);
+        engGain.connect(masterGain);
+        engOsc.start(now + 0.06);
+        engOsc.stop(now + 1.7);
+
+        // 4. Souffle ascendant dans l'air (décollage)
+        noise(1.2, 'bandpass', 480, 2200, 0.78, 0.35);
+    };
+
     const playTransition = (fromId, toId) => {
         if (!enabled) return;
         stopAll();
@@ -240,15 +385,15 @@ window.STEVE_PRESENTATION_SFX = (() => {
                 tone(520, 230, 0.11, 'sine', 0.42, 0.12);
                 break;
             case 4:
-                // Petit carillon (toque)
-                tone(659.25, 659.25, 0.26, 'sine', 0.3, 0.05);
-                tone(880, 880, 0.3, 'sine', 0.28, 0.18);
-                tone(1174.66, 1174.66, 0.35, 'sine', 0.24, 0.32);
+                // Carillon de diplôme + applaudissements réalistes + sifflement
+                tone(659.25, 659.25, 0.2, 'sine', 0.26, 0.03);
+                tone(880, 880, 0.24, 'sine', 0.24, 0.13);
+                tone(1174.66, 1174.66, 0.28, 'sine', 0.2, 0.23);
+                playApplauseWithWhistle();
                 break;
             case 5:
-                // Grondement au décollage + sifflement
-                noise(0.65, 'lowpass', 260, 120, 0.35, 0.05);
-                tone(260, 780, 0.48, 'triangle', 0.24, 0.25);
+                // Décollage de fusée réaliste
+                playRocketLaunch();
                 break;
             case 6:
                 // Thales : vagues, bip radar, corne de navire

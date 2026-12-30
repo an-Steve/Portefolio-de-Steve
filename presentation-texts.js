@@ -352,8 +352,8 @@ window.STEVE_PRESENTATION_DATA = {
             transitionEn: "And to stay balanced...",
             chipsFr: ["Mario Kart", "Tennis", "Badminton"],
             chipsEn: ["Mario Kart", "Tennis", "Badminton"],
-            fr: "Et pour garder l'équilibre, il aime [Mario Kart], et a pratiqué le [tennis] et le [badminton].",
-            en: "And to stay balanced, he enjoys [Mario Kart], and has played [tennis] and [badminton]."
+            fr: "En dehors du code, place aux courses de [Mario Kart] et aux matchs de [tennis] et de [badminton].",
+            en: "Outside of coding, it's time for [Mario Kart] races and [tennis] and [badminton] matches."
         },
         {
             id: 16,

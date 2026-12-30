@@ -748,14 +748,23 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-8" aria-hidden="true">
                         <div class="pres-stage-stack pres-scene-8-pc">
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 250 165" fill="none">
-                                <rect x="40" y="20" width="170" height="100" rx="10" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
-                                <rect x="52" y="32" width="146" height="76" rx="4" fill="#1e293b" />
-                                <line class="pres-code-line" x1="66" y1="50" x2="132" y2="50" stroke-width="4" stroke-linecap="round" />
-                                <line class="pres-code-line" x1="66" y1="68" x2="176" y2="68" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
-                                <line class="pres-code-line" x1="82" y1="86" x2="154" y2="86" stroke="#fde047" stroke-width="4" stroke-linecap="round" />
-                                <line x1="125" y1="120" x2="125" y2="136" stroke="#ffffff" stroke-width="4" />
-                                <line x1="95" y1="136" x2="155" y2="136" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 260 165" fill="none">
+                                <!-- Écran TV d'affichage dynamique (StreamVision · JO 2024) -->
+                                <rect x="26" y="16" width="208" height="108" rx="10" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                <rect x="36" y="26" width="188" height="88" rx="5" fill="#172554" />
+                                <!-- Bandeau LIVE JO 2024 -->
+                                <rect x="44" y="33" width="44" height="15" rx="4" fill="#ef4444" />
+                                <text x="66" y="44" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">LIVE</text>
+                                <text x="158" y="44" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">PARIS 2024</text>
+                                <!-- Compte à rebours central -->
+                                <rect x="48" y="55" width="164" height="32" rx="6" fill="rgba(15, 23, 42, 0.78)" stroke="#38bdf8" stroke-width="1.5" />
+                                <text x="130" y="76" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" letter-spacing="1.5">00 : 24 : 15</text>
+                                <!-- Barre ticker en bas de l'écran -->
+                                <rect x="44" y="94" width="172" height="12" rx="3" fill="rgba(56, 189, 248, 0.22)" />
+                                <line class="pres-code-line" x1="52" y1="100" x2="188" y2="100" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+                                <!-- Pied TV -->
+                                <line x1="130" y1="124" x2="130" y2="138" stroke="#ffffff" stroke-width="4" />
+                                <line x1="94" y1="138" x2="166" y2="138" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
@@ -765,28 +774,38 @@
                             </div>
                         </div>
                         <div class="pres-stage-stack pres-scene-8-devices" hidden>
-                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 290 165" fill="none">
-                                <!-- Ordinateur (centre-gauche) -->
-                                <rect x="16" y="20" width="136" height="84" rx="8" fill="#0f172a" stroke="#ffffff" stroke-width="2.6" />
-                                <rect x="26" y="30" width="116" height="64" rx="3" fill="#1e293b" />
-                                <line class="pres-code-line" x1="36" y1="45" x2="92" y2="45" stroke-width="3.5" stroke-linecap="round" />
-                                <line class="pres-code-line" x1="36" y1="60" x2="126" y2="60" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
-                                <line class="pres-code-line" x1="48" y1="75" x2="108" y2="75" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
-                                <line x1="84" y1="104" x2="84" y2="120" stroke="#ffffff" stroke-width="3.5" />
-                                <line x1="60" y1="120" x2="108" y2="120" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-                                <!-- Tablette (centre-droite) -->
-                                <rect x="164" y="34" width="66" height="88" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.4" />
-                                <rect x="171" y="42" width="52" height="70" rx="3" fill="#1e293b" />
-                                <rect x="177" y="49" width="40" height="14" rx="2.5" class="pres-accent-fill" fill-opacity="0.85" />
-                                <line x1="178" y1="73" x2="216" y2="73" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
-                                <line x1="178" y1="84" x2="208" y2="84" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" />
-                                <circle cx="197" cy="117" r="2.2" fill="#94a3b8" />
-                                <!-- Téléphone (droite) -->
-                                <rect x="240" y="54" width="38" height="68" rx="7" fill="#0f172a" stroke="#fde047" stroke-width="2.2" />
-                                <rect x="245" y="62" width="28" height="50" rx="2.5" fill="#1e293b" />
-                                <circle cx="259" cy="78" r="7" class="pres-accent-fill" />
-                                <line x1="250" y1="94" x2="268" y2="94" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-                                <line x1="250" y1="102" x2="264" y2="102" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
+                            <svg class="pres-svg pres-svg-compact" viewBox="0 0 300 165" fill="none">
+                                <!-- PC Portable (Site Web WordPress) -->
+                                <rect x="14" y="24" width="132" height="82" rx="6" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" />
+                                <rect x="22" y="32" width="116" height="66" rx="3" fill="#1e293b" />
+                                <rect x="26" y="36" width="108" height="12" rx="2" fill="#38bdf8" fill-opacity="0.28" />
+                                <text x="34" y="45" fill="#ffffff" font-size="7.5" font-weight="800">WEB · WP</text>
+                                <rect x="26" y="52" width="50" height="40" rx="3" class="pres-accent-fill" fill-opacity="0.82" />
+                                <rect x="82" y="52" width="52" height="17" rx="3" fill="rgba(255,255,255,0.16)" />
+                                <rect x="82" y="74" width="52" height="18" rx="3" fill="rgba(56,189,248,0.28)" />
+                                <!-- Base clavier du PC portable -->
+                                <path d="M4 108 H156 L148 118 H12 Z" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+                                <rect x="64" y="111" width="32" height="4" rx="1.5" fill="#475569" />
+
+                                <!-- Tablette (Interface & Base SQL) -->
+                                <rect x="166" y="26" width="70" height="94" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.4" />
+                                <rect x="173" y="34" width="56" height="76" rx="3" fill="#1e293b" />
+                                <rect x="178" y="40" width="46" height="14" rx="2.5" fill="#38bdf8" fill-opacity="0.35" />
+                                <rect x="180" y="60" width="10" height="24" rx="2" class="pres-accent-fill" />
+                                <rect x="195" y="66" width="10" height="18" rx="2" fill="#38bdf8" />
+                                <rect x="210" y="56" width="10" height="28" rx="2" fill="#fde047" />
+                                <line x1="178" y1="94" x2="222" y2="94" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                                <line x1="178" y1="102" x2="212" y2="102" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+                                <circle cx="201" cy="115" r="2.2" fill="#94a3b8" />
+
+                                <!-- Smartphone Android (App Kotlin) -->
+                                <rect x="248" y="46" width="40" height="74" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.2" />
+                                <rect x="253" y="54" width="30" height="56" rx="3" fill="#1e293b" />
+                                <rect x="256" y="57" width="24" height="10" rx="2" fill="#22c55e" fill-opacity="0.85" />
+                                <text x="268" y="64.5" text-anchor="middle" fill="#090d16" font-size="6.5" font-weight="900">APP</text>
+                                <rect x="257" y="72" width="22" height="14" rx="3" class="pres-accent-fill" />
+                                <line x1="257" y1="93" x2="279" y2="93" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                                <line x1="257" y1="100" x2="274" y2="100" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
                             </svg>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
@@ -1056,24 +1075,62 @@
                             <!-- Balle de tennis qui rebondit entre les deux robots -->
                             <circle class="pres-tennis-ball" cx="82" cy="54" r="5.5" fill="#bef264" stroke="#ffffff" stroke-width="1.2" />
 
-                            <!-- Piste Mario Kart au premier plan -->
-                            <rect x="20" y="122" width="280" height="54" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
-                            <line x1="28" y1="149" x2="292" y2="149" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="10 8" />
-                            <!-- Kart 1 (rouge) -->
-                            <g class="pres-kart-1">
-                                <rect x="40" y="130" width="34" height="14" rx="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                                <rect x="50" y="122" width="14" height="10" rx="3.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.2" />
-                                <circle cx="47" cy="145" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
-                                <circle cx="67" cy="145" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
+                            <!-- Piste Mario Kart améliorée au premier plan -->
+                            <defs>
+                                <clipPath id="presKartTrackClip">
+                                    <rect x="20" y="118" width="280" height="62" rx="12" />
+                                </clipPath>
+                            </defs>
+                            <g clip-path="url(#presKartTrackClip)">
+                                <rect x="20" y="118" width="280" height="62" fill="#1e293b" />
+                                <!-- Bordures rouge et blanc façon circuit -->
+                                <rect x="20" y="118" width="280" height="5" fill="#ef4444" />
+                                <path d="M20 120.5 H300" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 14" />
+                                <rect x="20" y="175" width="280" height="5" fill="#ef4444" />
+                                <path d="M20 177.5 H300" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 14" />
+                                <!-- Ligne médiane -->
+                                <line x1="26" y1="149" x2="270" y2="149" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 8" />
+                                <!-- Accélérateur Turbo (chevrons) -->
+                                <path d="M128 131 L136 137 L128 143 M137 131 L145 137 L137 143" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M188 156 L196 162 L188 168 M197 156 L205 162 L197 168" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <!-- Boîte Objet "?" -->
+                                <g transform="translate(222 128)">
+                                    <rect width="14" height="14" rx="3" fill="#facc15" stroke="#ffffff" stroke-width="1.3" />
+                                    <text x="7" y="11" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="900">?</text>
+                                </g>
+                                <!-- Ligne d'arrivée à damier -->
+                                <rect x="276" y="123" width="6" height="52" fill="#ffffff" />
+                                <rect x="282" y="123" width="6" height="52" fill="#090d16" />
+                                <path d="M279 123 V175" stroke="#090d16" stroke-width="6" stroke-dasharray="6.5 6.5" />
+                                <path d="M285 129.5 V175" stroke="#ffffff" stroke-width="6" stroke-dasharray="6.5 6.5" />
+                                <!-- Kart 1 (rouge + aileron + flamme turbo + casquette) -->
+                                <g class="pres-kart-1">
+                                    <path d="M26 135 Q18 137 26 139 L34 137 Z" fill="#f97316" />
+                                    <path d="M29 135.5 Q24 137 29 138.5 L34 137 Z" fill="#fde047" />
+                                    <rect x="33" y="127" width="4" height="10" rx="1" fill="#991b1b" stroke="#ffffff" stroke-width="0.9" />
+                                    <path d="M36 131 H66 L74 136 V142 H36 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                                    <rect x="46" y="122" width="13" height="10" rx="3.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.1" />
+                                    <path d="M46 123 C46 118 59 118 59 123 Z" fill="#ef4444" stroke="#ffffff" stroke-width="0.9" />
+                                    <rect x="49" y="125" width="2.5" height="3" rx="0.8" fill="#ffffff" />
+                                    <rect x="54" y="125" width="2.5" height="3" rx="0.8" fill="#ffffff" />
+                                    <circle cx="43" cy="143" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.3" />
+                                    <circle cx="65" cy="143" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.3" />
+                                </g>
+                                <!-- Kart 2 (bleu/or + aileron + flamme) -->
+                                <g class="pres-kart-2">
+                                    <path d="M68 159 Q60 161 68 163 L76 161 Z" fill="#38bdf8" />
+                                    <rect x="75" y="151" width="4" height="10" rx="1" fill="#1e40af" stroke="#fde047" stroke-width="0.9" />
+                                    <path d="M78 155 H108 L116 160 V166 H78 Z" fill="#3b82f6" stroke="#fde047" stroke-width="1.3" stroke-linejoin="round" />
+                                    <rect x="88" y="146" width="13" height="10" rx="3.5" fill="#1e293b" stroke="#fde047" stroke-width="1.1" />
+                                    <path d="M88 147 C88 142 101 142 101 147 Z" fill="#2563eb" stroke="#fde047" stroke-width="0.9" />
+                                    <rect x="91" y="149" width="2.5" height="3" rx="0.8" fill="#fde047" />
+                                    <rect x="96" y="149" width="2.5" height="3" rx="0.8" fill="#fde047" />
+                                    <circle cx="85" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.3" />
+                                    <circle cx="107" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.3" />
+                                </g>
                             </g>
-                            <!-- Kart 2 (bleu/or) -->
-                            <g class="pres-kart-2">
-                                <rect x="82" y="152" width="34" height="14" rx="5" fill="#3b82f6" stroke="#fde047" stroke-width="1.4" />
-                                <rect x="92" y="144" width="14" height="10" rx="3.5" fill="#1e293b" stroke="#fde047" stroke-width="1.2" />
-                                <circle cx="89" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
-                                <circle cx="109" cy="167" r="4.5" fill="#090d16" stroke="#ffffff" stroke-width="1.2" />
-                            </g>
-                            <text x="160" y="196" text-anchor="middle" class="pres-svg-label">Mario Kart · Tennis · Badminton</text>
+                            <rect x="20" y="118" width="280" height="62" rx="12" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
+                            <text x="160" y="197" text-anchor="middle" class="pres-svg-label">Mario Kart · Tennis · Badminton</text>
                         </svg>
                     </div>`;
             case 16:
