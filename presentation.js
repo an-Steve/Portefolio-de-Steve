@@ -852,11 +852,29 @@
                                         <rect x="89" y="84" width="3" height="4" rx="1" fill="#ffffff" />
                                         <path d="M78 81 C78 75 96 75 96 81 Z" fill="#facc15" />
                                     </g>
-                                    <rect x="134" y="62" width="6" height="82" rx="2" fill="#e2e8f0" />
-                                    <path d="M140 132 H186" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
-                                    <rect class="pres-pallet-box" x="148" y="104" width="32" height="24" rx="3" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+                                    <rect x="134" y="56" width="6" height="88" rx="2" fill="#e2e8f0" />
+                                    <path d="M140 132 H190" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+                                    <!-- Plusieurs cartons empilés sur les fourches -->
+                                    <g class="pres-pallet-box">
+                                        <rect x="144" y="106" width="24" height="22" rx="2.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6" />
+                                        <line x1="156" y1="106" x2="156" y2="114" stroke="#fef3c7" stroke-width="2.5" />
+                                        <rect x="168" y="108" width="20" height="20" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+                                        <line x1="178" y1="108" x2="178" y2="115" stroke="#fef3c7" stroke-width="2.2" />
+                                        <rect x="150" y="84" width="26" height="22" rx="2.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6" />
+                                        <line x1="163" y1="84" x2="163" y2="92" stroke="#fef3c7" stroke-width="2.5" />
+                                    </g>
                                     <circle cx="70" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
                                     <circle cx="110" cy="146" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                                </g>
+                                <!-- Pile de cartons sur palette à droite -->
+                                <g class="pres-warehouse-boxes">
+                                    <rect x="198" y="148" width="48" height="6" rx="1.5" fill="#92400e" stroke="#fde68a" stroke-width="1" />
+                                    <rect x="200" y="126" width="22" height="22" rx="2.5" fill="#b45309" stroke="#ffffff" stroke-width="1.5" />
+                                    <line x1="211" y1="126" x2="211" y2="133" stroke="#fef3c7" stroke-width="2" />
+                                    <rect x="222" y="128" width="22" height="20" rx="2.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+                                    <line x1="233" y1="128" x2="233" y2="134" stroke="#fef3c7" stroke-width="2" />
+                                    <rect x="208" y="106" width="24" height="20" rx="2.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+                                    <line x1="220" y1="106" x2="220" y2="112" stroke="#fef3c7" stroke-width="2" />
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
