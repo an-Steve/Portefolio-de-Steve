@@ -244,7 +244,7 @@ window.STEVE_PRESENTATION_DATA = {
         {
             id: 10,
             robotPose: "left-happy",
-            accessory: "sweater heart",
+            accessory: "sweater heart cap",
             transition: "zoom",
             year: "Depuis 2024",
             bubbleFr: "Catéchiste · Aumônerie des collèges !",

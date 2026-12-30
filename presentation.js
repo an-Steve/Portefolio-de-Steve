@@ -25,6 +25,7 @@
     const stage = document.getElementById('presStage');
     const transitionStage = document.getElementById('presTransitionStage');
     const robotWrap = document.getElementById('presRobotWrap');
+    const robotGithubCta = document.getElementById('presRobotGithubCta');
     const orbitLayer = document.getElementById('presOrbitLayer');
     const ribbonRain = document.getElementById('presRibbonRain');
     const robotMiniBubble = document.getElementById('presRobotMiniBubble');
@@ -751,6 +752,13 @@
                                         <path class="pres-france-corse" d="M206 164 L213 158 L217 172 L212 186 L205 178 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linejoin="round" />
                                         <!-- Région Île-de-France mise en évidence -->
                                         <circle class="pres-idf-zone" cx="126" cy="64" r="14" fill="var(--pres-accent-soft)" stroke="var(--pres-accent)" stroke-width="1.5" stroke-dasharray="3 2" />
+                                        <!-- Mini Tour Eiffel à gauche de l'épingle dans Paris -->
+                                        <g class="pres-eiffel-tower">
+                                            <line x1="114" y1="45" x2="114" y2="48.5" stroke="#fde047" stroke-width="1" stroke-linecap="round" />
+                                            <path d="M114 48.5 L111.5 58.5 L109 64 H111 Q114 60.5 117 64 H119 L116.5 58.5 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.65" stroke-linejoin="round" />
+                                            <line x1="111" y1="57" x2="117" y2="57" stroke="#0f172a" stroke-width="0.8" />
+                                            <line x1="112.3" y1="53" x2="115.7" y2="53" stroke="#0f172a" stroke-width="0.75" />
+                                        </g>
                                         <!-- Épingle animée dont la pointe arrive au centre (126, 64) -->
                                         <g class="pres-paris-pin">
                                             <circle class="pres-pin-pulse" cx="126" cy="64" r="13" />
@@ -1172,18 +1180,52 @@
                 return `
                     <div class="pres-visual ${transClass} pres-scene-10" aria-hidden="true">
                         <div class="pres-stage-stack">
-                            <svg class="pres-svg" viewBox="0 0 250 170" fill="none">
-                                <rect x="44" y="18" width="162" height="84" rx="8" fill="#14532d" stroke="#d97706" stroke-width="5" />
-                                <line class="pres-chalk-line" x1="68" y1="44" x2="148" y2="44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-                                <line class="pres-chalk-line" x1="68" y1="64" x2="180" y2="64" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round" />
-                                <line class="pres-chalk-line" x1="68" y1="82" x2="128" y2="82" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round" />
-                                <g class="pres-students">
-                                    <circle cx="76" cy="124" r="10" fill="#fde047" />
-                                    <path d="M62 148 C62 136 90 136 90 148" class="pres-accent-fill" />
-                                    <circle cx="125" cy="120" r="11" fill="#ffffff" />
-                                    <path d="M109 148 C109 134 141 134 141 148" class="pres-accent-fill" />
-                                    <circle cx="174" cy="124" r="10" fill="#38bdf8" />
-                                    <path d="M160 148 C160 136 188 136 188 148" class="pres-accent-fill" />
+                            <svg class="pres-svg" viewBox="0 0 260 175" fill="none">
+                                <!-- Tableau vert avec cadre bois et rebord à craies -->
+                                <rect x="34" y="14" width="192" height="86" rx="8" fill="#14532d" stroke="#b45309" stroke-width="5" />
+                                <rect x="28" y="98" width="204" height="7" rx="3" fill="#d97706" stroke="#92400e" stroke-width="1" />
+                                <rect x="172" y="95" width="14" height="3.5" rx="1" fill="#ffffff" />
+                                <rect x="190" y="95" width="12" height="3.5" rx="1" fill="#fde047" />
+                                <rect x="208" y="93" width="18" height="5.5" rx="1.5" fill="#475569" />
+                                <!-- Mots à la craie sur le tableau -->
+                                <text x="130" y="36" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="800" opacity="0.95">${lang === 'en' ? 'Middle School Chaplaincy' : 'Aumônerie des collèges'}</text>
+                                <text class="pres-chalk-line" x="52" y="54" fill="#ffffff" font-size="9" font-weight="700" opacity="0.92">${lang === 'en' ? '• Listening &amp; Kindness' : '• Écoute &amp; Bienveillance'}</text>
+                                <text class="pres-chalk-line" x="52" y="70" fill="rgba(255,255,255,0.85)" font-size="9" font-weight="700">${lang === 'en' ? '• Games &amp; Sharing' : '• Jeux, Débats &amp; Entraide'}</text>
+                                <text class="pres-chalk-line" x="52" y="86" fill="#bae6fd" font-size="9" font-weight="700">${lang === 'en' ? '• Community &amp; Joy' : '• Partage &amp; Vivre ensemble'}</text>
+                                <!-- Cœur dessiné à la craie à droite du tableau -->
+                                <path d="M196 80 C186 72 186 62 192 62 C195 62 196 65 196 65 C196 65 197 62 200 62 C206 62 206 72 196 80 Z" stroke="#fda4af" stroke-width="2" fill="rgba(253,164,175,0.18)" />
+
+                                <!-- Élève 1 (gauche) : lève la main avec enthousiasme -->
+                                <g class="pres-student pres-student-1">
+                                    <path class="pres-hand-raise" d="M52 142 Q44 126 48 110" stroke="#fde047" stroke-width="4" stroke-linecap="round" fill="none" />
+                                    <circle class="pres-hand-raise" cx="48" cy="108" r="3.5" fill="#fde047" />
+                                    <circle cx="72" cy="126" r="11" fill="#fde047" stroke="#ffffff" stroke-width="1.4" />
+                                    <circle cx="68.5" cy="125" r="1.4" fill="#0f172a" />
+                                    <circle cx="75.5" cy="125" r="1.4" fill="#0f172a" />
+                                    <path d="M68 129.5 Q72 133 76 129.5" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                                    <path d="M56 156 C56 141 88 141 88 156 Z" class="pres-accent-fill" stroke="#ffffff" stroke-width="1.4" />
+                                    <text class="pres-kid-bubble b1" x="42" y="102" fill="#fde047" font-size="11" font-weight="900">!</text>
+                                </g>
+
+                                <!-- Élève 2 (centre) : rigole de bon cœur -->
+                                <g class="pres-student pres-student-2">
+                                    <circle cx="130" cy="123" r="12" fill="#ffffff" stroke="#fde047" stroke-width="1.5" />
+                                    <path d="M124 121 Q126.5 118 129 121" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                                    <path d="M131 121 Q133.5 118 136 121" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                                    <path d="M125 126 Q130 132 135 126 Z" fill="#ef4444" />
+                                    <path d="M112 156 C112 139 148 139 148 156 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" />
+                                    <text class="pres-kid-bubble b2" x="150" y="114" fill="#ffffff" font-size="9" font-weight="800">Haha!</text>
+                                </g>
+
+                                <!-- Élève 3 (droite) : lève les mains et sourit -->
+                                <g class="pres-student pres-student-3">
+                                    <path class="pres-hand-wave" d="M204 142 Q212 128 208 114" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" fill="none" />
+                                    <circle class="pres-hand-wave" cx="208" cy="112" r="3.5" fill="#38bdf8" />
+                                    <circle cx="188" cy="126" r="11" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" />
+                                    <circle cx="184.5" cy="125" r="1.4" fill="#0f172a" />
+                                    <circle cx="191.5" cy="125" r="1.4" fill="#0f172a" />
+                                    <path d="M184 129.5 Q188 133 192 129.5" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                                    <path d="M172 156 C172 141 204 141 204 156 Z" fill="#a855f7" stroke="#ffffff" stroke-width="1.4" />
                                 </g>
                             </svg>
                             <div class="pres-logo-row">
@@ -1249,47 +1291,74 @@
                     <div class="pres-visual ${transClass} pres-scene-13-skills" aria-hidden="true">
                         <div class="pres-skills-grid pres-skills-grid-9">
                             <div class="pres-skill-card" style="--sk-i: 0">
-                                <i class="fa-solid fa-laptop-code"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code">
+                                </div>
                                 <span>VS Code (IDE)</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 1">
-                                <i class="fa-brands fa-linux"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg" alt="Windows">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux">
+                                </div>
                                 <span>Windows &amp; Linux</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 2">
-                                <i class="fa-brands fa-python"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++">
+                                </div>
                                 <span>Python &amp; C++</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 3">
-                                <i class="fa-solid fa-code"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JS">
+                                </div>
                                 <span>HTML · CSS · JS</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 4">
-                                <i class="fa-solid fa-robot"></i>
+                                <div class="pres-skill-logos">
+                                    <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                                    <i class="fa-solid fa-plug" aria-hidden="true"></i>
+                                </div>
                                 <span>RAG · LLM · MCP</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 5">
-                                <i class="fa-solid fa-brain"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" alt="ML & Deep Learning">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" alt="PyTorch">
+                                </div>
                                 <span>ML &amp; Deep Learning</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 6">
-                                <i class="fa-solid fa-chart-pie"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI">
+                                    <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                                </div>
                                 <span>Power BI &amp; Tableau Public</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 7">
-                                <i class="fa-solid fa-database"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="SQL">
+                                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                </div>
                                 <span>SQL &amp; Power Platform</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
                             <div class="pres-skill-card" style="--sk-i: 8">
-                                <i class="fa-solid fa-diagram-project"></i>
+                                <div class="pres-skill-logos">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jira/jira-original.svg" alt="Jira">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git">
+                                </div>
                                 <span>Jira · Gantt · Git</span>
                                 <div class="pres-skill-bar"><span></span></div>
                             </div>
@@ -1822,6 +1891,14 @@
             }
         }
 
+        if (robotGithubCta) {
+            const isGithubScene = scene.id === 11;
+            robotGithubCta.hidden = !isGithubScene;
+            const ctaText = robotGithubCta.querySelector('.pres-github-cta-text');
+            if (ctaText) {
+                ctaText.textContent = lang === 'en' ? 'Click here · github.com/an-Steve' : 'Clique ici · github.com/an-Steve';
+            }
+        }
         if (ribbonRain) {
             if (scene.id === 12) {
                 const colors = ['#a855f7', '#facc15', '#c084fc', '#fde047'];
