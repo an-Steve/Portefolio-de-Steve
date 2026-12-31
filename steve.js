@@ -16962,18 +16962,6 @@ function initRagRobotGuide() {
     // 6. Souris secouée très vite -> tournis (desktop uniquement)
     const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    const presBtn = splash.querySelector('#splashPresentationBtn');
-    if (presBtn) {
-        presBtn.addEventListener('mouseenter', () => {
-            if (!isDesktopPointer() || document.body.classList.contains('presentation-active')) return;
-            setSplashReaction('is-react-popcorn', 'Yesss ! Installez-vous, la séance commence !', 'Yesss! Grab a seat, showtime!');
-        });
-        presBtn.addEventListener('mouseleave', () => {
-            clearTimeout(reactionTimer);
-            companion.classList.remove('is-react-popcorn');
-            companion.classList.add('is-bubble-closed');
-        });
-    }
     let lastX = null;
     let lastDir = 0;
     let shakeChanges = 0;
@@ -18823,5 +18811,281 @@ function initRagRobotGuide() {
         anim.onfinish = () => {
             companion.remove();
         };
+    });
+})();
+
+// ============================================================================
+// MINI SALLE DE CINÉMA AU SURVOL DES BOUTONS PRÉSENTATION VIDÉO
+// ============================================================================
+(function initMiniCinemaPreview() {
+    const btns = [
+        document.getElementById('splashPresentationBtn'),
+        document.getElementById('heroPresentationBtn')
+    ].filter(Boolean);
+    if (!btns.length) return;
+
+    const isDesktop = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isReduced = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+    const isEn = () => (typeof currentLang === 'string' && currentLang === 'en') || document.documentElement.lang === 'en';
+
+    let cinemaEl = null;
+    let activeBtn = null;
+    let slideTimer = null;
+    let closeGraceTimer = null;
+    let removeTimer = null;
+    let isHoveringBtn = false;
+    let isHoveringCinema = false;
+
+    const activateSplashPopcorn = () => {
+        const comp = document.getElementById('splashCompanion');
+        const bub = document.getElementById('splashCompanionBubble');
+        if (!comp) return;
+        comp.classList.remove('is-sleeping', 'is-bubble-closed');
+        comp.classList.add('is-react-popcorn');
+        if (bub) bub.textContent = isEn() ? 'Yesss!' : 'Yesss !';
+    };
+
+    const deactivateSplashPopcorn = () => {
+        const comp = document.getElementById('splashCompanion');
+        if (!comp) return;
+        comp.classList.remove('is-react-popcorn');
+        comp.classList.add('is-bubble-closed');
+    };
+
+    const destroyCinemaImmediate = () => {
+        clearInterval(slideTimer);
+        clearTimeout(closeGraceTimer);
+        clearTimeout(removeTimer);
+        slideTimer = null;
+        if (activeBtn && activeBtn.id === 'splashPresentationBtn') {
+            deactivateSplashPopcorn();
+        }
+        if (cinemaEl && cinemaEl.parentNode) cinemaEl.remove();
+        cinemaEl = null;
+        activeBtn = null;
+        isHoveringBtn = false;
+        isHoveringCinema = false;
+    };
+
+    const closeCinema = () => {
+        if (!cinemaEl) return;
+        clearInterval(slideTimer);
+        slideTimer = null;
+        if (activeBtn && activeBtn.id === 'splashPresentationBtn') {
+            deactivateSplashPopcorn();
+        }
+        cinemaEl.classList.remove('is-open');
+        cinemaEl.classList.add('is-closing');
+        const elToRemove = cinemaEl;
+        clearTimeout(removeTimer);
+        removeTimer = setTimeout(() => {
+            if (elToRemove && elToRemove.parentNode) elToRemove.remove();
+            if (cinemaEl === elToRemove) {
+                cinemaEl = null;
+                activeBtn = null;
+            }
+        }, 400);
+    };
+
+    const scheduleClose = () => {
+        clearTimeout(closeGraceTimer);
+        closeGraceTimer = setTimeout(() => {
+            if (!isHoveringBtn && !isHoveringCinema) {
+                closeCinema();
+            }
+        }, 60);
+    };
+
+    const createCinemaElement = () => {
+        const en = isEn();
+        const el = document.createElement('div');
+        el.className = 'mini-cinema-stage';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = `
+            <div class="mini-cinema-screen">
+                <div class="mini-cinema-slides">
+                    <!-- 1. Portrait -->
+                    <div class="mini-cinema-slide is-active">
+                        <img class="mini-cinema-portrait-img" src="PhotoSteveIA.jpg" alt="">
+                        <div class="mini-cinema-slide-title">Steve ANTON NELCON</div>
+                        <div class="mini-cinema-slide-sub">${en ? 'Big Data & AI Student' : 'Étudiant Big Data & IA'}</div>
+                    </div>
+                    <!-- 2. Carte -->
+                    <div class="mini-cinema-slide">
+                        <svg viewBox="0 0 180 76" width="170" height="72" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:6px;">
+                            <path d="M18 52 Q68 20 112 38 T162 24" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+                            <circle cx="18" cy="52" r="5" fill="#fde047"/>
+                            <circle cx="112" cy="38" r="5" fill="#ef4444"/>
+                            <circle cx="162" cy="24" r="6" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/>
+                        </svg>
+                        <div class="mini-cinema-slide-title">${en ? 'Paris 8 & Île-de-France' : 'Paris 8 & Île-de-France'}</div>
+                        <div class="mini-cinema-slide-sub">${en ? 'Academic & Career Path' : 'Parcours & Mobilité'}</div>
+                    </div>
+                    <!-- 3. Thales -->
+                    <div class="mini-cinema-slide">
+                        <img class="mini-cinema-thales-logo" src="Thales.png" alt="">
+                        <div class="mini-cinema-slide-title">Thales — ${en ? 'Apprenticeship' : 'Alternance'}</div>
+                        <div class="mini-cinema-slide-sub">${en ? 'Data Engineering & AI' : 'Data Engineering & IA'}</div>
+                    </div>
+                    <!-- 4. Projets -->
+                    <div class="mini-cinema-slide">
+                        <div class="mini-cinema-proj-grid">
+                            <span class="mini-cinema-proj-card">Agent IA RAG</span>
+                            <span class="mini-cinema-proj-card">CNN</span>
+                            <span class="mini-cinema-proj-card">Power BI</span>
+                        </div>
+                        <div class="mini-cinema-slide-title">${en ? 'Data & AI Projects' : 'Projets Data & IA'}</div>
+                        <div class="mini-cinema-slide-sub">${en ? 'Interactive Demos' : 'Démos interactives'}</div>
+                    </div>
+                    <!-- 5. Contact -->
+                    <div class="mini-cinema-slide">
+                        <div class="mini-cinema-slide-title" style="font-size:1rem;color:#fde047;margin-bottom:4px;">${en ? "Let's Connect!" : 'Entrons en contact !'}</div>
+                        <div class="mini-cinema-slide-sub">LinkedIn • GitHub • CV</div>
+                    </div>
+                </div>
+                <div class="mini-cinema-curtain mini-cinema-curtain--left"></div>
+                <div class="mini-cinema-curtain mini-cinema-curtain--right"></div>
+                <div class="mini-cinema-play-btn"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <!-- 3 petits robots assis de dos sur des fauteuils rouges -->
+            <div class="mini-cinema-audience">
+                <svg viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Fauteuils rouges -->
+                    <rect x="28" y="24" width="48" height="28" rx="9" fill="#991b1b" stroke="#fecaca" stroke-width="1.4"/>
+                    <rect x="116" y="24" width="48" height="28" rx="9" fill="#991b1b" stroke="#fecaca" stroke-width="1.4"/>
+                    <rect x="204" y="24" width="48" height="28" rx="9" fill="#991b1b" stroke="#fecaca" stroke-width="1.4"/>
+
+                    <!-- Robot 1 (gauche) : mange du pop-corn -->
+                    <g>
+                        <line x1="52" y1="14" x2="52" y2="8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="52" cy="7" r="2.2" fill="#ffffff"/>
+                        <rect x="37" y="14" width="30" height="22" rx="8" fill="#1e293b" stroke="#ffffff" stroke-width="1.8"/>
+                        <g class="mini-cinema-popcorn-arm">
+                            <polygon points="62,22 74,22 72,34 64,34" fill="#ffffff" stroke="#090d16" stroke-width="1"/>
+                            <rect x="65" y="22" width="3" height="12" fill="#dc2626"/>
+                            <circle cx="66" cy="20" r="2.5" fill="#fde047"/>
+                            <circle cx="70" cy="19.5" r="2.5" fill="#fef08a"/>
+                        </g>
+                    </g>
+
+                    <!-- Robot 2 (centre) : boit à la paille -->
+                    <g class="mini-cinema-straw-head">
+                        <line x1="140" y1="14" x2="140" y2="8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="140" cy="7" r="2.2" fill="#ffffff"/>
+                        <rect x="125" y="14" width="30" height="22" rx="8" fill="#1e293b" stroke="#ffffff" stroke-width="1.8"/>
+                        <rect x="152" y="23" width="9" height="12" rx="2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+                        <path d="M156 23 L156 17 L149 15" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- Robot 3 (droite) : réagit ("Waouh !") -->
+                    <g>
+                        <line x1="228" y1="14" x2="228" y2="8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="228" cy="7" r="2.2" fill="#ffffff"/>
+                        <rect x="213" y="14" width="30" height="22" rx="8" fill="#1e293b" stroke="#ffffff" stroke-width="1.8"/>
+                        <g class="mini-cinema-wow">
+                            <rect x="226" y="-4" width="48" height="18" rx="8" fill="#0f172a" stroke="#fde047" stroke-width="1.3"/>
+                            <text x="250" y="8" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="800">${en ? 'Wow!' : 'Waouh !'}</text>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        el.addEventListener('mouseenter', () => {
+            isHoveringCinema = true;
+            clearTimeout(closeGraceTimer);
+        });
+        el.addEventListener('mouseleave', () => {
+            isHoveringCinema = false;
+            scheduleClose();
+        });
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const targetBtn = activeBtn;
+            destroyCinemaImmediate();
+            if (targetBtn) targetBtn.click();
+        });
+
+        return el;
+    };
+
+    const openCinemaFor = (btn) => {
+        if (!isDesktop() || document.body.classList.contains('presentation-active')) return;
+        clearTimeout(closeGraceTimer);
+        clearTimeout(removeTimer);
+
+        if (cinemaEl && activeBtn === btn) {
+            cinemaEl.classList.remove('is-closing');
+            cinemaEl.classList.add('is-open');
+            return;
+        }
+
+        destroyCinemaImmediate();
+        activeBtn = btn;
+        cinemaEl = createCinemaElement();
+        document.body.appendChild(cinemaEl);
+
+        const rect = btn.getBoundingClientRect();
+        const stageW = 268;
+        const stageH = 182;
+        const left = Math.max(12, Math.min(window.innerWidth - stageW - 12, rect.left + rect.width / 2 - stageW / 2));
+        let top = rect.top - 58;
+
+        if (btn.id === 'splashPresentationBtn') {
+            activateSplashPopcorn();
+            const enterEl = document.getElementById('simpleEnter');
+            if (enterEl) {
+                const enterRect = enterEl.getBoundingClientRect();
+                top = Math.max(enterRect.bottom + 8, top);
+            }
+        }
+        top = Math.max(12, Math.min(window.innerHeight - stageH - 12, top));
+
+        cinemaEl.style.left = `${left.toFixed(1)}px`;
+        cinemaEl.style.top = `${top.toFixed(1)}px`;
+
+        requestAnimationFrame(() => {
+            if (cinemaEl) cinemaEl.classList.add('is-open');
+        });
+
+        if (!isReduced()) {
+            const slides = Array.from(cinemaEl.querySelectorAll('.mini-cinema-slide'));
+            let idx = 0;
+            slideTimer = setInterval(() => {
+                if (!cinemaEl || slides.length < 2) return;
+                slides[idx].classList.remove('is-active');
+                idx = (idx + 1) % slides.length;
+                slides[idx].classList.add('is-active');
+            }, 1600);
+        }
+    };
+
+    btns.forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+            if (!isDesktop()) return;
+            isHoveringBtn = true;
+            openCinemaFor(btn);
+        });
+        btn.addEventListener('mouseleave', () => {
+            if (!isDesktop()) return;
+            isHoveringBtn = false;
+            scheduleClose();
+        });
+        btn.addEventListener('click', () => {
+            destroyCinemaImmediate();
+        });
+    });
+
+    window.addEventListener('scroll', () => {
+        if (cinemaEl) destroyCinemaImmediate();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+        if (cinemaEl) destroyCinemaImmediate();
+    }, { passive: true });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && cinemaEl) destroyCinemaImmediate();
     });
 })();
