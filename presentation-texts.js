@@ -144,8 +144,8 @@ window.STEVE_PRESENTATION_DATA = {
             transitionEn: "After his Master's, here is his goal...",
             chipsFr: ["CDI", "Octobre 2027"],
             chipsEn: ["Permanent Role", "October 2027"],
-            fr: "Après son Master, son objectif est clair : décrocher un [CDI] dès [octobre 2027].",
-            en: "After his Master's, his goal is clear: land a [permanent role] in [October 2027]."
+            fr: "Après son Master, il vise un [CDI] en [Data] ou en [IA] dès [octobre 2027], et reste [ouvert à toutes les opportunités] dans la tech.",
+            en: "After his Master's, he is aiming for a [permanent role] in [Data] or [AI] from [October 2027], and stays [open to all opportunities] in tech."
         },
         {
             id: 6,
@@ -238,8 +238,8 @@ window.STEVE_PRESENTATION_DATA = {
             transitionEn: "Alongside his studies",
             chipsFr: ["Carrefour", "Intérim · Depuis 2022", "Rigueur & Autonomie"],
             chipsEn: ["Carrefour", "Temp · Since 2022", "Rigor & Autonomy"],
-            fr: "En parallèle, depuis 2022, il est [préparateur de commandes en intérim] chez [Carrefour].",
-            en: "Alongside this, since 2022, he has been a [temp order picker] at [Carrefour]."
+            fr: "Depuis 2022, en parallèle de ses études universitaires, il est [préparateur de commandes en intérim] chez [Carrefour].",
+            en: "Since 2022, alongside his university studies, he has been a [temp order picker] at [Carrefour]."
         },
         {
             id: 10,
@@ -365,6 +365,43 @@ window.STEVE_PRESENTATION_DATA = {
         },
         {
             id: 16,
+            robotPose: "left-happy",
+            accessory: "tie sparkles",
+            transition: "zoom",
+            year: "",
+            titleFr: "Pourquoi Steve ?",
+            titleEn: "Why Steve?",
+            cardTitleFr: "Pourquoi Steve ?",
+            cardTitleEn: "Why Steve?",
+            transitionFr: "Et pas un autre ?",
+            transitionEn: "And not someone else?",
+            chipsFr: ["Ponctuel", "Équipe", "Leadership", "Gestion du stress", "Curieux", "Créatif"],
+            chipsEn: ["Punctual", "Teamwork", "Leadership", "Stress-proof", "Curious", "Creative"],
+            stepsFr: [
+                "D'abord, il est [très ponctuel].",
+                "Il aime [travailler en équipe]",
+                "et sait aussi [la piloter].",
+                "Même sous pression, il [garde son calme].",
+                "Curieux, il [apprend chaque jour].",
+                "Et il ne manque pas de [créativité].",
+                "Deux grands groupes lui ont déjà fait confiance : [Capgemini] puis [Thales].",
+                "[STEVE], VOTRE PROCHAINE RECRUE ?"
+            ],
+            stepsEn: [
+                "First, he is [always punctual].",
+                "He loves [working in a team]",
+                "and knows how to [lead it].",
+                "Even under pressure, he [stays calm].",
+                "Curious, he [learns every day].",
+                "And he has plenty of [creativity].",
+                "Two major groups have already trusted him: [Capgemini] then [Thales].",
+                "[STEVE], YOUR NEXT HIRE?"
+            ],
+            fr: "D'abord, il est [très ponctuel].",
+            en: "First, he is [always punctual]."
+        },
+        {
+            id: 17,
             robotPose: "wave",
             accessory: "tie sparkles",
             transition: "rise",

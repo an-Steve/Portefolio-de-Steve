@@ -31150,8 +31150,8 @@ body.a11y-reduced-motion .pres-notif-badge {
     transform: none !important;
 }
 
-/* Scène 16 : bulle du robot placée sous/sur le centre du robot sans toucher le texte */
-.pres-stage[data-scene="16"] .pres-robot-mini-bubble {
+/* Scène 17 (Contact) : bulle du robot placée sous/sur le centre du robot sans toucher le texte */
+.pres-stage[data-scene="17"] .pres-robot-mini-bubble {
     bottom: auto;
     top: calc(100% - 18px);
     left: 50%;
@@ -31770,4 +31770,932 @@ body.a11y-reduced-motion .pres-eiffel-tower {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+}
+
+/* ============================================================================
+   SCÈNE 16 : POURQUOI STEVE ? (7 étapes enchaînées)
+   ============================================================================ */
+
+.pres-scene-16 {
+    width: 100%;
+    max-width: 560px;
+}
+
+.pres-why-step {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: presWhyStepIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pres-why-step[hidden] {
+    display: none !important;
+}
+
+.pres-svg-why {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    overflow: visible;
+}
+
+/* Étape 1 : Hélicoptère + banderole flex TRÈS PONCTUEL (O = montre) */
+.pres-heli-stage {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
+}
+
+.pres-heli-fly-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    animation: presHeliFly 3.6s ease-in-out both;
+}
+
+.pres-punctual-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 2.5px solid var(--pres-accent, #ef4444);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.pres-punctual-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: #fde047;
+    line-height: 1.1;
+}
+
+.pres-punctual-word {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.pres-watch-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.92em;
+    height: 0.92em;
+    margin: 0 1px;
+    flex-shrink: 0;
+}
+
+.pres-watch-letter svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.pres-heli-svg {
+    width: 126px;
+    height: 92px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.pres-heli-rotor {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presRotorSpin 0.14s linear infinite;
+}
+
+.pres-watch-min,
+.pres-watch-hour {
+    transform-origin: 14px 14px;
+}
+
+.pres-watch-min {
+    animation: presClockSpin 1s linear infinite;
+}
+
+.pres-watch-hour {
+    animation: presClockSpin 4s linear infinite;
+}
+
+/* Étape 2 : Montre se détache, grandit, aiguilles accélèrent, cadran -> tourbillon, robot jaillit */
+.pres-morph-watch {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presWatchToPortal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both,
+               presPortalClose 0.45s ease-in 2.35s forwards;
+}
+
+.pres-watch-face {
+    animation: presFadeOutFace 0.4s ease-out 0.65s forwards;
+}
+
+.pres-watch-min-fast,
+.pres-watch-hour-fast {
+    transform-origin: 0 0;
+}
+
+.pres-watch-min-fast {
+    animation: presClockSpin 0.22s linear 4, presFadeOutFace 0.3s ease-out 0.7s forwards;
+}
+
+.pres-watch-hour-fast {
+    animation: presClockSpin 0.6s linear 2, presFadeOutFace 0.3s ease-out 0.7s forwards;
+}
+
+.pres-vortex-ring {
+    opacity: 0;
+    animation: presVortexAppear 0.5s ease-out 0.55s forwards;
+}
+
+.pres-vortex-swirl {
+    opacity: 0;
+    transform-origin: 0 0;
+    animation: presVortexAppear 0.45s ease-out 0.55s forwards, presClockSpin 1.4s linear 0.55s infinite;
+}
+
+.pres-tele-bot {
+    opacity: 0;
+    animation: presTeleBounce 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+}
+
+.pres-puz-a {
+    animation: presPuzLeft 0.8s ease-out 1.2s both;
+}
+
+.pres-puz-b {
+    animation: presPuzRight 0.8s ease-out 1.2s both;
+}
+
+/* Étape 3 : Chef + Kanban 3 colonnes + cartes qui glissent + confettis */
+.pres-mega-wave {
+    animation: presPulseWave 0.7s ease-in-out infinite alternate;
+}
+
+.pres-kcard.k1 { animation: presKanbanSlide 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards; }
+.pres-kcard.k2 { animation: presKanbanSlide 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards; }
+.pres-kcard.k3 { animation: presKanbanSlide 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards; }
+
+.pres-highfive-burst {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presHighFive 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 2.1s forwards;
+}
+
+.pres-why-confetti {
+    opacity: 0;
+    animation: presConfettiDrop 1.3s ease-out 2.0s forwards;
+}
+
+/* Étape 4 : Alarme + panique + zen avec tasse + OK */
+.pres-alarm-dome {
+    animation: presAlarmFlash 0.4s ease-in-out 5;
+}
+
+.pres-alarm-wave {
+    animation: presPulseWave 0.35s ease-in-out 6 alternate;
+}
+
+.pres-panic-bot {
+    animation: presPanicShake 0.22s ease-in-out 7;
+}
+
+.pres-cup-steam {
+    animation: presSteamRise 1.6s ease-in-out infinite;
+}
+
+.pres-zen-fix {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presCheckPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s forwards;
+}
+
+/* Étape 5 : Escalier de livres + robot qui monte + XP + ampoule + toque */
+.pres-xp-fill {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: presXpFill 1.5s ease-out 0.2s both;
+}
+
+.pres-climb-bot {
+    animation: presBookClimb 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.pres-climb-bulb {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presCheckPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.55s forwards;
+}
+
+.pres-climb-cap {
+    opacity: 0;
+    animation: presCapDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.85s forwards;
+}
+
+/* Étape 6 : Béret + chevalet + pinceau qui peint dans le cadre -> fusée, app, réseau de neurones */
+.pres-paintbrush {
+    transform-origin: 0 14px;
+    animation: presBrushPaint 2.2s ease-in-out both;
+}
+
+.pres-paint-stroke {
+    stroke-dashoffset: 240;
+    animation: presStrokeDraw 1.6s ease-out 0.15s forwards;
+}
+
+.pres-canvas-glow {
+    animation: presCanvasLightUp 0.65s ease-out 2.1s forwards;
+}
+
+.pres-paint-obj {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pres-paint-obj.p1 { animation: presCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s forwards; }
+.pres-paint-obj.p2 { animation: presCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.05s forwards; }
+.pres-paint-obj.p3 { animation: presCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.6s forwards; }
+
+/* Étape 7 : Deux grands groupes (CAPGEMINI & THALES) + porte, mallette, badge, passerelle, toit+drapeau, médailles */
+.pres-groups-stage {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.pres-groups-sky {
+    position: relative;
+    width: 100%;
+    height: 214px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+    padding: 40px 8px 0;
+    overflow: hidden;
+}
+
+.pres-bldg {
+    position: relative;
+    width: 176px;
+    height: 168px;
+    border-radius: 10px 10px 2px 2px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid rgba(255, 255, 255, 0.32);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 6px 0;
+    transform-origin: bottom center;
+    animation: presBldgRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both,
+               presBldgGlow 0.7s ease-out 5.1s forwards;
+}
+
+.pres-bldg.bldg-thales {
+    animation-delay: 0.12s, 5.1s;
+}
+
+.pres-bldg-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160px;
+    height: 60px;
+    background: #ffffff;
+    padding: 4px 8px;
+    border-radius: 7px;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.pres-bldg-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 1;
+    filter: none;
+    box-shadow: none;
+    flex-shrink: 0;
+}
+
+.pres-bldg-windows {
+    display: grid;
+    grid-template-columns: repeat(2, 18px);
+    gap: 5px 14px;
+    margin-top: 2px;
+}
+
+.pres-win {
+    width: 18px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.pres-win.w-f1 { animation: presWinLight 0.25s ease-out 0.65s forwards; }
+.pres-win.w-f2 { animation: presWinLight 0.25s ease-out 0.85s forwards; }
+.pres-win.w-f3 { animation: presWinLight 0.25s ease-out 1.05s forwards; }
+
+.pres-bldg-fx {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    min-height: 22px;
+}
+
+.pres-cap-file {
+    color: #fde047;
+    opacity: 0;
+    animation: presCheckPop 0.35s ease-out 1.45s forwards, presFileFeed 0.6s ease-in-out 1.65s forwards;
+}
+
+.pres-cap-gear {
+    color: #38bdf8;
+    opacity: 0;
+    animation: presCheckPop 0.35s ease-out 1.5s forwards, presClockSpin 2s linear 1.5s infinite;
+}
+
+.pres-cap-check {
+    color: #22c55e;
+    opacity: 0;
+    animation: presCheckPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 2.05s forwards;
+}
+
+.pres-thales-radar {
+    color: #38bdf8;
+    opacity: 0;
+    animation: presCheckPop 0.35s ease-out 3.65s forwards, presRadarSwing 1.4s ease-in-out 3.9s infinite alternate;
+}
+
+.pres-thales-nn {
+    color: #fde047;
+    opacity: 0;
+    animation: presCheckPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 4.05s forwards;
+}
+
+.pres-bldg-door {
+    position: relative;
+    width: 28px;
+    height: 24px;
+    border-radius: 4px 4px 0 0;
+    background: #020617;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border-bottom: none;
+    overflow: hidden;
+}
+
+.pres-door-leaf {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 100%);
+    transform-origin: left center;
+}
+
+.pres-door-leaf.d-cap {
+    animation: presDoorOpen 0.45s ease-out 1.15s forwards, presDoorClose 0.35s ease-in 2.35s forwards;
+}
+
+.pres-door-leaf.d-thales {
+    animation: presDoorOpen 0.45s ease-out 3.3s forwards, presDoorClose 0.35s ease-in 4.35s forwards;
+}
+
+.pres-skybridge {
+    position: relative;
+    width: 82px;
+    height: 10px;
+    margin-bottom: 58px;
+    background: rgba(15, 23, 42, 0.9);
+    border-top: 2px solid #38bdf8;
+    border-bottom: 2px solid #38bdf8;
+    overflow: hidden;
+    opacity: 0;
+    animation: presCheckPop 0.35s ease-out 2.3s forwards;
+}
+
+.pres-skybridge-trail {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, #fde047, #38bdf8, transparent);
+    transform: translateX(-100%);
+    animation: presBeamSlide 1.1s ease-in-out 2.45s forwards;
+}
+
+.pres-groups-traveler {
+    position: absolute;
+    left: 16px;
+    bottom: 2px;
+    width: 34px;
+    height: 36px;
+    z-index: 4;
+    animation: presGroupsTravel 4.2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+}
+
+.pres-traveler-case {
+    animation: presFadeOutFace 0.25s ease-out 2.3s forwards;
+}
+
+.pres-traveler-badge {
+    opacity: 0;
+    animation: presCheckPop 0.3s ease-out 2.35s forwards;
+}
+
+.pres-roof-celebrate {
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    opacity: 0;
+    animation: presCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 4.6s forwards;
+}
+
+.pres-roof-bot {
+    width: 28px;
+    height: 32px;
+}
+
+.pres-roof-flag {
+    color: var(--pres-accent, #ef4444);
+    font-size: 15px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    transform-origin: bottom left;
+    animation: presFlagPlant 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 4.85s both;
+}
+
+.pres-exp-medals {
+    position: absolute;
+    top: 4px;
+    left: 28%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.pres-exp-medal {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #0f172a;
+    border: 1.5px solid #fde047;
+    color: #fde047;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+}
+
+.pres-exp-medal.m1 { animation: presMedalDrop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 5.15s forwards; }
+.pres-exp-medal.m2 { animation: presMedalDrop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 5.38s forwards; }
+
+.pres-groups-confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    animation: presConfettiDrop 1.2s ease-out 5.15s forwards;
+}
+
+.pgc {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+}
+
+.pgc.c1 { left: 18%; top: 12%; background: #fde047; }
+.pgc.c2 { left: 34%; top: 6%; background: #38bdf8; }
+.pgc.c3 { left: 48%; top: 14%; background: #22c55e; }
+.pgc.c4 { left: 64%; top: 8%; background: #f43f5e; }
+.pgc.c5 { left: 78%; top: 16%; background: #a855f7; }
+.pgc.c6 { left: 86%; top: 10%; background: #fde047; }
+
+.pres-groups-crowd {
+    width: 210px;
+    height: 44px;
+    overflow: visible;
+}
+
+.pres-clap-bot {
+    opacity: 0;
+    animation: presCheckPop 0.35s ease-out 5.35s forwards, presClapHop 0.45s ease-in-out 5.7s infinite alternate;
+}
+
+@keyframes presBldgRise {
+    from { opacity: 0; transform: scaleY(0.1); }
+    to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes presBldgGlow {
+    to {
+        border-color: var(--pres-accent, #ef4444);
+        box-shadow: 0 0 22px var(--pres-glow, rgba(239, 68, 68, 0.35));
+    }
+}
+
+@keyframes presWinLight {
+    to {
+        background: #fde047;
+        border-color: #fef08a;
+        box-shadow: 0 0 6px rgba(253, 224, 71, 0.55);
+    }
+}
+
+@keyframes presFileFeed {
+    to { transform: translateX(10px) scale(0.7); opacity: 0.4; }
+}
+
+@keyframes presRadarSwing {
+    from { transform: rotate(-18deg); }
+    to { transform: rotate(18deg); }
+}
+
+@keyframes presDoorOpen {
+    to { transform: scaleX(0.12); opacity: 0.35; }
+}
+
+@keyframes presDoorClose {
+    to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes presBeamSlide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+@keyframes presGroupsTravel {
+    0% { opacity: 0; transform: translate(0, 0); }
+    12% { opacity: 1; transform: translate(62px, 0); }
+    28% { opacity: 0; transform: translate(84px, 0); }
+    42% { opacity: 1; transform: translate(118px, -60px); }
+    68% { opacity: 1; transform: translate(204px, -60px); }
+    85% { opacity: 0; transform: translate(274px, 0); }
+    100% { opacity: 0; transform: translate(274px, 0); }
+}
+
+@keyframes presFlagPlant {
+    from { transform: scale(0.2) rotate(-25deg); }
+    to { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes presMedalDrop {
+    from { opacity: 0; transform: translateY(-18px) scale(0.7); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes presClapHop {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+}
+
+/* Étape 8 : Banderole STEVE, VOTRE PROCHAINE RECRUE ?, tampon EMBAUCHÉ !, enveloppe qui s'envole */
+.pres-hire-banner-group {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: presBannerUnroll 0.55s cubic-bezier(0.22, 1, 0.36, 1) both,
+               presBannerFoldOut 0.45s ease-in 2.5s forwards;
+}
+
+.pres-hire-stamp {
+    opacity: 0;
+    animation: presStampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+
+.pres-hire-envelope {
+    opacity: 0;
+    animation: presEnvelopeFly 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.75s forwards;
+}
+
+@keyframes presWhyStepIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes presHeliFly {
+    0% { transform: translateX(-22px) translateY(5px); }
+    50% { transform: translateX(8px) translateY(-4px); }
+    100% { transform: translateX(0) translateY(0); }
+}
+
+@keyframes presRotorSpin {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(0.25); }
+}
+
+@keyframes presClockSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes presWatchToPortal {
+    0% { transform: translate(150px, 78px) scale(0.35); }
+    45% { transform: translate(140px, 82px) scale(1.15); }
+    100% { transform: translate(64px, 86px) scale(1); }
+}
+
+@keyframes presPortalClose {
+    0% { opacity: 1; transform: translate(64px, 86px) scale(1); }
+    100% { opacity: 0; transform: translate(64px, 86px) scale(0.12); }
+}
+
+@keyframes presFadeOutFace {
+    to { opacity: 0; }
+}
+
+@keyframes presVortexAppear {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes presTeleBounce {
+    0% { opacity: 0; transform: translate(56px, 66px) scale(0.35); }
+    45% { opacity: 1; transform: translate(102px, 126px) scale(1); }
+    68% { transform: translate(105px, 102px) scale(1.04, 0.96); }
+    85% { transform: translate(106px, 124px) scale(0.97, 1.03); }
+    100% { opacity: 1; transform: translate(106px, 122px) scale(1); }
+}
+
+@keyframes presPuzLeft {
+    from { transform: translateX(-8px); }
+    to { transform: translateX(0); }
+}
+
+@keyframes presPuzRight {
+    from { transform: translateX(8px); }
+    to { transform: translateX(0); }
+}
+
+@keyframes presKanbanSlide {
+    0% { transform: translateX(0); }
+    45% { transform: translateX(72px); }
+    100% { transform: translateX(145px); }
+}
+
+@keyframes presPulseWave {
+    from { opacity: 0.45; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes presCheckPop {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes presHighFive {
+    0% { opacity: 0; transform: scale(0.2); }
+    60% { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes presConfettiDrop {
+    0% { opacity: 0; transform: translateY(-10px); }
+    30% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(14px); }
+}
+
+@keyframes presAlarmFlash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+@keyframes presPanicShake {
+    0%, 100% { transform: translate(56px, 74px); }
+    25% { transform: translate(52px, 72px); }
+    75% { transform: translate(60px, 76px); }
+}
+
+@keyframes presSteamRise {
+    0%, 100% { opacity: 0.35; transform: translateY(2px); }
+    50% { opacity: 0.9; transform: translateY(-3px); }
+}
+
+@keyframes presXpFill {
+    from { transform: scaleX(0.08); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes presBookClimb {
+    0% { transform: translate(48px, 102px); }
+    33% { transform: translate(112px, 82px); }
+    66% { transform: translate(176px, 62px); }
+    100% { transform: translate(244px, 42px); }
+}
+
+@keyframes presCapDrop {
+    from { opacity: 0; transform: translate(1px, -18px); }
+    to { opacity: 1; transform: translate(1px, -4px); }
+}
+
+@keyframes presBrushPaint {
+    0% { transform: translate(28px, 18px) rotate(-8deg); }
+    28% { transform: translate(62px, 12px) rotate(6deg); }
+    56% { transform: translate(118px, 14px) rotate(-4deg); }
+    82% { transform: translate(172px, 16px) rotate(6deg); }
+    100% { transform: translate(28px, 24px) rotate(14deg); }
+}
+
+@keyframes presCanvasLightUp {
+    to {
+        stroke: #fde047;
+        stroke-width: 2.2;
+        fill: #172554;
+    }
+}
+
+@keyframes presStrokeDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes presBannerUnroll {
+    from { opacity: 0; transform: scaleX(0.15); }
+    to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes presStampSlam {
+    0% { opacity: 0; transform: translate(170px, 72px) rotate(-10deg) scale(2.1); }
+    100% { opacity: 1; transform: translate(170px, 72px) rotate(-10deg) scale(1); }
+}
+
+@keyframes presBannerFoldOut {
+    to { opacity: 0; transform: scaleX(0.25) scaleY(0.75); }
+}
+
+@keyframes presEnvelopeFly {
+    0% { opacity: 0; transform: translate(122px, 46px) scale(0.7); }
+    30% { opacity: 1; transform: translate(122px, 46px) scale(1); }
+    100% { opacity: 0; transform: translate(260px, -48px) scale(0.65) rotate(12deg); }
+}
+
+/* Version allégée sur mobile */
+@media (max-width: 768px) {
+    .pres-svg-why {
+        max-width: 310px;
+        max-height: 168px;
+    }
+
+    .pres-punctual-banner {
+        padding: 7px 12px;
+    }
+
+    .pres-punctual-word {
+        font-size: 20px;
+    }
+
+    .pres-heli-svg {
+        width: 96px;
+        height: 72px;
+    }
+
+    .pres-mega-wave,
+    .pres-alarm-wave,
+    .pres-cup-steam,
+    .pres-why-confetti {
+        animation: none !important;
+        opacity: 0.75;
+    }
+
+    .pres-heli-rotor,
+    .pres-vortex-swirl,
+    .pres-cap-gear,
+    .pres-thales-radar,
+    .pres-skybridge-trail,
+    .pres-groups-confetti,
+    .pres-clap-bot {
+        animation: none !important;
+    }
+
+    .pres-groups-sky {
+        height: 176px;
+        padding: 36px 4px 0;
+    }
+
+    .pres-bldg {
+        width: 122px;
+        height: 132px;
+    }
+
+    .pres-bldg-head {
+        width: 110px;
+        height: 42px;
+        padding: 3px 5px;
+    }
+
+    .pres-skybridge {
+        width: 36px;
+        margin-bottom: 42px;
+    }
+
+    .pres-groups-crowd {
+        width: 180px;
+        height: 36px;
+    }
+}
+
+/* Images fixes si les animations sont réduites */
+@media (prefers-reduced-motion: reduce) {
+    .pres-why-step,
+    .pres-why-step * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .pres-why-step .pres-tele-bot,
+    .pres-why-step .pres-vortex-ring,
+    .pres-why-step .pres-vortex-swirl,
+    .pres-why-step .pres-highfive-burst,
+    .pres-why-step .pres-why-confetti,
+    .pres-why-step .pres-zen-fix,
+    .pres-why-step .pres-climb-bulb,
+    .pres-why-step .pres-climb-cap,
+    .pres-why-step .pres-paint-obj,
+    .pres-why-step .pres-hire-stamp,
+    .pres-why-step .pres-cap-file,
+    .pres-why-step .pres-cap-gear,
+    .pres-why-step .pres-cap-check,
+    .pres-why-step .pres-thales-radar,
+    .pres-why-step .pres-thales-nn,
+    .pres-why-step .pres-skybridge,
+    .pres-why-step .pres-roof-celebrate,
+    .pres-why-step .pres-exp-medal,
+    .pres-why-step .pres-groups-confetti,
+    .pres-why-step .pres-clap-bot {
+        opacity: 1 !important;
+    }
+
+    .pres-why-step .pres-win {
+        background: #fde047;
+        border-color: #fef08a;
+    }
+
+    .pres-why-step .pres-kcard {
+        transform: translateX(145px);
+    }
+}
+
+body.a11y-reduced-motion .pres-why-step,
+body.a11y-reduced-motion .pres-why-step * {
+    animation: none !important;
+    transition: none !important;
+}
+
+body.a11y-reduced-motion .pres-why-step .pres-tele-bot,
+body.a11y-reduced-motion .pres-why-step .pres-vortex-ring,
+body.a11y-reduced-motion .pres-why-step .pres-vortex-swirl,
+body.a11y-reduced-motion .pres-why-step .pres-highfive-burst,
+body.a11y-reduced-motion .pres-why-step .pres-why-confetti,
+body.a11y-reduced-motion .pres-why-step .pres-zen-fix,
+body.a11y-reduced-motion .pres-why-step .pres-climb-bulb,
+body.a11y-reduced-motion .pres-why-step .pres-climb-cap,
+body.a11y-reduced-motion .pres-why-step .pres-paint-obj,
+body.a11y-reduced-motion .pres-why-step .pres-hire-stamp,
+body.a11y-reduced-motion .pres-why-step .pres-cap-file,
+body.a11y-reduced-motion .pres-why-step .pres-cap-gear,
+body.a11y-reduced-motion .pres-why-step .pres-cap-check,
+body.a11y-reduced-motion .pres-why-step .pres-thales-radar,
+body.a11y-reduced-motion .pres-why-step .pres-thales-nn,
+body.a11y-reduced-motion .pres-why-step .pres-skybridge,
+body.a11y-reduced-motion .pres-why-step .pres-roof-celebrate,
+body.a11y-reduced-motion .pres-why-step .pres-exp-medal,
+body.a11y-reduced-motion .pres-why-step .pres-groups-confetti,
+body.a11y-reduced-motion .pres-why-step .pres-clap-bot {
+    opacity: 1 !important;
+}
+
+body.a11y-reduced-motion .pres-why-step .pres-win {
+    background: #fde047;
+    border-color: #fef08a;
+}
+
+body.a11y-reduced-motion .pres-why-step .pres-kcard {
+    transform: translateX(145px);
 }

@@ -366,6 +366,86 @@ window.STEVE_PRESENTATION_SFX = (() => {
         noise(0.24, 'bandpass', 500, 1400, 0.12, 0.05);
     };
 
+    const playWhyStep = (stepNum) => {
+        if (!enabled) return;
+        stopAll();
+        switch (stepNum) {
+            case 1:
+                // Hélicoptère (pales rythmées) + tic-tac de la montre
+                for (let i = 0; i < 14; i++) {
+                    noise(0.045, 'lowpass', 280, 140, 0.24, 0.04 + i * 0.095);
+                }
+                tone(110, 125, 1.35, 'sawtooth', 0.06, 0.04);
+                [0.45, 1.15, 1.85, 2.55].forEach((d) => {
+                    tone(1420, 1180, 0.035, 'triangle', 0.24, d);
+                    tone(1020, 860, 0.035, 'triangle', 0.2, d + 0.35);
+                });
+                break;
+            case 2:
+                // Montre qui s'accélère -> tourbillon portail -> rebond
+                [0.04, 0.16, 0.26, 0.34, 0.41].forEach((d, idx) => {
+                    tone(1100 + idx * 140, 950 + idx * 140, 0.03, 'triangle', 0.2, d);
+                });
+                tone(220, 960, 0.55, 'sine', 0.26, 0.45);
+                tone(330, 1400, 0.5, 'triangle', 0.16, 0.48);
+                noise(0.45, 'bandpass', 500, 2400, 0.22, 0.48);
+                tone(250, 480, 0.12, 'sine', 0.26, 1.15);
+                tone(340, 210, 0.11, 'sine', 0.2, 1.3);
+                break;
+            case 3:
+                // Mégaphone + cartes Kanban + high-five confettis
+                tone(640, 860, 0.09, 'triangle', 0.22, 0.08);
+                noise(0.08, 'bandpass', 900, 1600, 0.16, 0.75);
+                tone(784, 987.77, 0.09, 'sine', 0.22, 1.1);
+                tone(987.77, 1318.5, 0.1, 'sine', 0.24, 1.45);
+                noise(0.04, 'bandpass', 1400, 900, 0.28, 2.05);
+                tone(523.25, 783.99, 0.16, 'sine', 0.22, 2.08);
+                break;
+            case 4:
+                // Alarme qui sonne puis son zen apaisant
+                [0.06, 0.42, 0.78].forEach((d) => {
+                    tone(880, 880, 0.14, 'square', 0.16, d);
+                    tone(660, 660, 0.14, 'square', 0.15, d + 0.15);
+                });
+                tone(523.25, 523.25, 0.45, 'sine', 0.24, 1.55);
+                tone(783.99, 783.99, 0.42, 'sine', 0.18, 1.72);
+                break;
+            case 5:
+                // Pas sur les livres + jauge + ampoule + toque
+                [0.12, 0.42, 0.72, 1.02].forEach((d, idx) => {
+                    tone(360 + idx * 85, 420 + idx * 85, 0.08, 'triangle', 0.22, d);
+                });
+                tone(1046.5, 1318.5, 0.22, 'sine', 0.24, 1.45);
+                tone(783.99, 1046.5, 0.28, 'triangle', 0.22, 1.85);
+                break;
+            case 6:
+                // Pinceau créatif + scintillement fusée/app/neurones
+                noise(0.24, 'bandpass', 600, 1800, 0.18, 0.12);
+                noise(0.24, 'bandpass', 800, 2200, 0.18, 0.65);
+                tone(659.25, 987.77, 0.18, 'sine', 0.22, 1.1);
+                tone(880, 1318.5, 0.22, 'sine', 0.22, 1.5);
+                break;
+            case 7:
+                // Grands groupes (bruitages discrets) : immeubles, engrenages/coche Capgemini, passerelle, radar Thales, médailles
+                noise(0.18, 'lowpass', 240, 120, 0.14, 0.08);
+                tone(784, 987.77, 0.1, 'sine', 0.14, 1.85);
+                tone(1174.66, 1174.66, 0.12, 'sine', 0.15, 3.45);
+                tone(880, 1318.5, 0.18, 'triangle', 0.15, 4.95);
+                tone(1046.5, 1318.5, 0.22, 'sine', 0.14, 5.25);
+                break;
+            case 8:
+                // Tampon EMBAUCHÉ ! + fanfare + enveloppe qui s'envole
+                noise(0.1, 'lowpass', 260, 90, 0.42, 1.05);
+                tone(180, 75, 0.14, 'sine', 0.35, 1.05);
+                tone(523.25, 523.25, 0.18, 'triangle', 0.26, 1.25);
+                tone(659.25, 659.25, 0.18, 'triangle', 0.26, 1.38);
+                tone(783.99, 783.99, 0.22, 'triangle', 0.28, 1.51);
+                tone(1046.5, 1046.5, 0.45, 'sine', 0.28, 1.65);
+                noise(0.35, 'bandpass', 500, 2100, 0.2, 2.85);
+                break;
+        }
+    };
+
     const playScene = (sceneId) => {
         if (!enabled) return;
         stopAll();
@@ -462,6 +542,10 @@ window.STEVE_PRESENTATION_SFX = (() => {
                 tone(340, 190, 0.1, 'sine', 0.24, 0.64);
                 break;
             case 16:
+                // Pourquoi Steve ? (Étape 1 : hélicoptère + tic-tac)
+                playWhyStep(1);
+                break;
+            case 17:
                 // Fin : petite fanfare
                 tone(523.25, 523.25, 0.16, 'triangle', 0.28, 0.05);
                 tone(659.25, 659.25, 0.16, 'triangle', 0.28, 0.2);
@@ -478,6 +562,7 @@ window.STEVE_PRESENTATION_SFX = (() => {
         startBgm,
         stopBgm,
         playTransition,
+        playWhyStep,
         playScene,
         stopAll
     };

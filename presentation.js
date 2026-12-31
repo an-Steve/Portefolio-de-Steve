@@ -330,7 +330,8 @@
             case 13: return ['wrench', 'gear', 'neurons', 'laptop'];
             case 14: return ['beret-camera', 'globe', 'headset', 'speech-hi'];
             case 15: return ['racket-ball', 'gamepad', 'music-dance', 'kart-cap'];
-            case 16: return ['phone-ring', 'mail-env', 'github-badge', 'tie-wave'];
+            case 16: return ['suit-tie', 'suit-tie', 'suit-tie', 'suit-tie'];
+            case 17: return ['phone-ring', 'mail-env', 'github-badge', 'tie-wave'];
             default: return ['tie', 'laptop', 'neurons', 'star-target'];
         }
     };
@@ -558,6 +559,11 @@
                 return `
                     <circle cx="52" cy="42" r="8" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
                     <text x="52" y="44.5" text-anchor="middle" fill="#38bdf8" font-size="7" font-weight="900">&lt;/&gt;</text>`;
+            case 'suit-tie':
+                return `
+                    <path d="M16 46 L48 46 L52 62 L12 62 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                    <polygon points="26,46 32,56 38,46" fill="#ffffff" />
+                    <polygon points="32,48 29.5,52 32,61 34.5,52" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="0.9" />`;
             case 'tie':
             default:
                 return `
@@ -703,7 +709,7 @@
                     <div class="pres-tr-box pres-tr-balloon-land">
                         <div class="pres-tr-gamepad-spot"><i class="fa-solid fa-gamepad"></i></div>
                     </div>`;
-            case '15-16':
+            case '16-17':
                 return `
                     <div class="pres-tr-box pres-tr-center-wave">
                         <div class="pres-tr-center-glow"><i class="fa-solid fa-hand-sparkles"></i></div>
@@ -828,7 +834,7 @@
                                 <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
                                 <span class="pres-diploma-step" style="--step-i: 3">Licence 3</span>
                                 <i class="fa-solid fa-arrow-right pres-step-arrow" aria-hidden="true"></i>
-                                <span class="pres-diploma-step is-current" style="--step-i: 4">Bac+5</span>
+                                <span class="pres-diploma-step is-current" style="--step-i: 4">Master</span>
                             </div>
                             <div class="pres-logo-row">
                                 <div class="pres-logo-pill">
@@ -1508,7 +1514,401 @@
                             <text x="160" y="197" text-anchor="middle" class="pres-svg-label">Mario Kart · Tennis · Badminton</text>
                         </svg>
                     </div>`;
-            case 16:
+            case 16: {
+                const isEn = lang === 'en';
+                const makeMiniBot = (x, y, opts = {}) => {
+                    const eyeColor = opts.eyeColor || '#ffffff';
+                    const bodyColor = opts.bodyColor || '#0f172a';
+                    const accent = opts.accent || 'var(--pres-accent, #ef4444)';
+                    const cls = opts.cls ? ` ${opts.cls}` : '';
+                    const extra = opts.extra || '';
+                    const eyes = opts.zen
+                        ? `<path d="M9 12 Q12 9 15 12" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                           <path d="M19 12 Q22 9 25 12" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" />`
+                        : opts.panic
+                            ? `<circle cx="12" cy="12.5" r="3" fill="#ffffff" /><circle cx="12" cy="12.5" r="1.2" fill="#090d16" />
+                               <circle cx="22" cy="12.5" r="3" fill="#ffffff" /><circle cx="22" cy="12.5" r="1.2" fill="#090d16" />`
+                            : `<rect x="10.5" y="10.5" width="3.2" height="4.2" rx="1" fill="${eyeColor}" />
+                               <rect x="20.3" y="10.5" width="3.2" height="4.2" rx="1" fill="${eyeColor}" />`;
+                    const arms = opts.armsUp
+                        ? `<path d="M7 26 Q2 18 5 11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                           <circle cx="5" cy="10.5" r="2.2" fill="#ffffff" />
+                           <path d="M27 26 Q32 18 29 11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                           <circle cx="29" cy="10.5" r="2.2" fill="#ffffff" />`
+                        : `<path d="M7 26 Q2 31 5 35" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" fill="none" />
+                           <circle cx="5" cy="35.5" r="2" fill="#ffffff" />
+                           <path d="M27 26 Q32 31 29 35" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" fill="none" />
+                           <circle cx="29" cy="35.5" r="2" fill="#ffffff" />`;
+                    return `
+                        <g class="pres-mini-full${cls}" transform="translate(${x}, ${y})">
+                            <line x1="17" y1="4" x2="17" y2="0" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+                            <circle cx="17" cy="-1" r="1.8" fill="#fde047" />
+                            <rect x="4" y="4" width="26" height="19" rx="6.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.7" />
+                            <rect x="8" y="8" width="18" height="9.5" rx="3" fill="#090d16" />
+                            ${eyes}
+                            ${arms}
+                            <rect x="8" y="23.5" width="18" height="14" rx="4" fill="${bodyColor}" stroke="#ffffff" stroke-width="1.4" />
+                            <polygon points="17,24.5 15,28 17,35 19,28" fill="${accent}" />
+                            ${extra}
+                        </g>`;
+                };
+
+                const confettiMarkup = `
+                    <g class="pres-why-confetti">
+                        <rect x="65" y="28" width="5" height="5" rx="1" fill="#fde047" />
+                        <circle cx="115" cy="20" r="3" fill="#38bdf8" />
+                        <rect x="172" y="18" width="5" height="5" rx="1" fill="#22c55e" />
+                        <circle cx="228" cy="24" r="3" fill="#f43f5e" />
+                        <rect x="275" y="32" width="5" height="5" rx="1" fill="#a855f7" />
+                        <circle cx="92" cy="42" r="2.5" fill="#22c55e" />
+                        <circle cx="252" cy="40" r="2.5" fill="#fde047" />
+                    </g>`;
+
+                return `
+                    <div class="pres-visual ${transClass} pres-scene-16" aria-hidden="true">
+                        <!-- Étape 1 : Hélicoptère + banderole TRÈS PONCTUEL (ligne flex, O = montre) -->
+                        <div class="pres-why-step pres-why-step-1 is-active">
+                            <div class="pres-heli-stage">
+                                <div class="pres-heli-fly-wrap">
+                                    <div class="pres-punctual-banner">
+                                        <span class="pres-punctual-kicker">${isEn ? 'ALWAYS' : 'TRÈS'}</span>
+                                        <div class="pres-punctual-word">
+                                            ${isEn
+                                                ? `<span>PUNCTUAL</span><span class="pres-watch-letter" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#ffffff" stroke="var(--pres-accent, #ef4444)" stroke-width="2.6"/><line class="pres-watch-hour" x1="14" y1="14" x2="14" y2="8.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><line class="pres-watch-min" x1="14" y1="14" x2="19.5" y2="11" stroke="var(--pres-accent, #ef4444)" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="14" r="1.6" fill="#0f172a"/></svg></span>`
+                                                : `<span>P</span><span class="pres-watch-letter" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#ffffff" stroke="var(--pres-accent, #ef4444)" stroke-width="2.6"/><line class="pres-watch-hour" x1="14" y1="14" x2="14" y2="8.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><line class="pres-watch-min" x1="14" y1="14" x2="19.5" y2="11" stroke="var(--pres-accent, #ef4444)" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="14" r="1.6" fill="#0f172a"/></svg></span><span>NCTUEL</span>`
+                                            }
+                                        </div>
+                                    </div>
+                                    <svg class="pres-heli-svg" viewBox="0 0 132 96" fill="none">
+                                        <line x1="0" y1="54" x2="22" y2="54" stroke="#e2e8f0" stroke-width="2.2" stroke-dasharray="4 3" />
+                                        <g class="pres-heli-craft">
+                                            <line x1="36" y1="14" x2="114" y2="14" class="pres-heli-rotor" stroke="#fde047" stroke-width="3.4" stroke-linecap="round" />
+                                            <line x1="75" y1="14" x2="75" y2="25" stroke="#ffffff" stroke-width="2.6" />
+                                            <path d="M36 48 L14 44 L10 34" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                                            <circle cx="10" cy="33" r="5" stroke="#fde047" stroke-width="1.8" fill="none" />
+                                            <ellipse cx="74" cy="48" rx="36" ry="22" fill="#1e293b" stroke="#ffffff" stroke-width="2.2" />
+                                            <path d="M56 30 C82 28 104 36 106 50 H56 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.7" />
+                                            <!-- Mini robot pilote avec corps et bras -->
+                                            <rect x="64" y="32" width="18" height="14" rx="4.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                                            <rect x="69" y="36" width="3" height="4" rx="1" fill="#ffffff" />
+                                            <rect x="76" y="36" width="3" height="4" rx="1" fill="#ffffff" />
+                                            <rect x="67" y="46" width="12" height="7" rx="2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
+                                            <line x1="79" y1="49" x2="88" y2="47" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+                                            <path d="M52 74 H96 M60 66 L56 74 M88 66 L92 74" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" />
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Étape 2 : La montre se détache, grandit au centre, aiguilles accélèrent, cadran -> tourbillon, robot jaillit vers l'équipe -->
+                        <div class="pres-why-step pres-why-step-2" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                <line x1="16" y1="166" x2="324" y2="166" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" />
+                                <!-- Montre qui grandit et devient tourbillon-portail -->
+                                <g class="pres-morph-watch" transform="translate(64, 86)">
+                                    <circle class="pres-vortex-ring" cx="0" cy="0" r="34" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3" />
+                                    <circle class="pres-vortex-swirl" cx="0" cy="0" r="24" fill="rgba(168,85,247,0.28)" stroke="var(--pres-accent, #ef4444)" stroke-width="2.5" stroke-dasharray="7 5" />
+                                    <circle class="pres-watch-face" cx="0" cy="0" r="18" fill="#ffffff" stroke="var(--pres-accent, #ef4444)" stroke-width="2.5" />
+                                    <line class="pres-watch-hour-fast" x1="0" y1="0" x2="0" y2="-9" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
+                                    <line class="pres-watch-min-fast" x1="0" y1="0" x2="10" y2="-5" stroke="var(--pres-accent, #ef4444)" stroke-width="1.8" stroke-linecap="round" />
+                                </g>
+                                <!-- 4e mini robot qui jaillit du tourbillon et atterrit près de la table -->
+                                ${makeMiniBot(106, 122, { cls: ' pres-tele-bot', armsUp: true })}
+                                <!-- Table de l'équipe + 3 mini robots avec corps et bras -->
+                                <g class="pres-team-group">
+                                    ${makeMiniBot(166, 72, { eyeColor: '#38bdf8' })}
+                                    ${makeMiniBot(216, 66, { eyeColor: '#fde047' })}
+                                    ${makeMiniBot(268, 72, { eyeColor: '#22c55e' })}
+                                    <rect x="154" y="114" width="154" height="12" rx="4" fill="#334155" stroke="#ffffff" stroke-width="1.6" />
+                                    <line x1="172" y1="126" x2="172" y2="166" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" />
+                                    <line x1="290" y1="126" x2="290" y2="166" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" />
+                                    <rect x="166" y="94" width="26" height="16" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                                    <rect x="208" y="96" width="30" height="15" rx="2" fill="#fef9c3" stroke="#d97706" stroke-width="1.2" />
+                                    <line x1="213" y1="103" x2="233" y2="103" stroke="#0f172a" stroke-width="1.5" />
+                                    <g class="pres-team-puzzle" transform="translate(254, 95)">
+                                        <rect class="pres-puz-a" x="0" y="2" width="14" height="14" rx="2.5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.2" />
+                                        <rect class="pres-puz-b" x="14" y="2" width="14" height="14" rx="2.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Étape 3 : Chef + tableau 3 colonnes À faire / En cours / Terminé + travail + high-five confettis -->
+                        <div class="pres-why-step pres-why-step-3" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                ${confettiMarkup}
+                                <!-- Tableau Kanban 3 colonnes -->
+                                <g class="pres-kanban-board" transform="translate(106, 10)">
+                                    <rect x="0" y="0" width="218" height="92" rx="8" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" />
+                                    <line x1="72" y1="4" x2="72" y2="88" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+                                    <line x1="145" y1="4" x2="145" y2="88" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+                                    <text x="36" y="16" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="800">${isEn ? 'To do' : 'À faire'}</text>
+                                    <text x="108" y="16" text-anchor="middle" fill="#38bdf8" font-size="8" font-weight="800">${isEn ? 'Doing' : 'En cours'}</text>
+                                    <text x="181" y="16" text-anchor="middle" fill="#22c55e" font-size="8" font-weight="800">${isEn ? 'Done' : 'Terminé'}</text>
+                                    <rect class="pres-kcard k1" x="10" y="25" width="52" height="14" rx="3.5" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1" />
+                                    <rect class="pres-kcard k2" x="10" y="45" width="52" height="14" rx="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                                    <rect class="pres-kcard k3" x="10" y="65" width="52" height="14" rx="3.5" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                                </g>
+                                <!-- Chef avec brassard et mégaphone -->
+                                ${makeMiniBot(18, 62, {
+                                    cls: ' pres-chef-bot',
+                                    extra: `<rect x="4" y="26" width="8" height="5" rx="1.5" fill="var(--pres-accent, #ef4444)" stroke="#fde047" stroke-width="1" />
+                                            <polygon points="31,14 48,7 48,22 31,16" fill="#fde047" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                                            <path class="pres-mega-wave" d="M52 10 Q56 15 52 20" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="none" />`
+                                })}
+                                <!-- 3 robots équipiers : ordinateur, outil, graphique -->
+                                ${makeMiniBot(120, 128, {
+                                    cls: ' pres-worker-bot',
+                                    extra: `<rect x="-2" y="34" width="16" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />`
+                                })}
+                                ${makeMiniBot(192, 128, {
+                                    cls: ' pres-worker-bot',
+                                    extra: `<rect x="28" y="26" width="3.5" height="12" rx="1.5" transform="rotate(-25 29 32)" fill="#cbd5e1" />`
+                                })}
+                                ${makeMiniBot(264, 128, {
+                                    cls: ' pres-worker-bot',
+                                    armsUp: true,
+                                    extra: `<rect x="26" y="32" width="14" height="12" rx="2" fill="#0f172a" stroke="#22c55e" stroke-width="1.2" />
+                                            <rect x="29" y="38" width="2.5" height="4" fill="#38bdf8" /><rect x="33" y="35" width="2.5" height="7" fill="#fde047" />`
+                                })}
+                                <path class="pres-highfive-burst" d="M172 114 L175 121 L182 124 L175 127 L172 134 L169 127 L162 124 L169 121 Z" fill="#fde047" />
+                                <path class="pres-highfive-burst" d="M244 114 L247 121 L254 124 L247 127 L244 134 L241 127 L234 124 L241 121 Z" fill="#22c55e" />
+                            </svg>
+                        </div>
+
+                        <!-- Étape 4 : Alarme + robot qui panique + robot zen avec tasse qui répare tout -->
+                        <div class="pres-why-step pres-why-step-4" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                <g class="pres-alarm-beacon" transform="translate(152, 14)">
+                                    <rect x="4" y="22" width="28" height="8" rx="3" fill="#334155" stroke="#ffffff" stroke-width="1.3" />
+                                    <path class="pres-alarm-dome" d="M8 22 C8 8 28 8 28 22 Z" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.4" />
+                                    <path class="pres-alarm-wave" d="M-8 10 Q-14 16 -8 22 M44 10 Q50 16 44 22" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" fill="none" />
+                                </g>
+                                ${makeMiniBot(56, 74, {
+                                    cls: ' pres-panic-bot',
+                                    panic: true,
+                                    armsUp: true,
+                                    extra: `<text x="-10" y="6" fill="#ef4444" font-size="16" font-weight="900">!</text>
+                                            <text x="36" y="4" fill="#38bdf8" font-size="12" font-weight="900">💧</text>`
+                                })}
+                                ${makeMiniBot(214, 72, {
+                                    cls: ' pres-zen-bot',
+                                    zen: true,
+                                    extra: `<g class="pres-zen-cup" transform="translate(33, 24)">
+                                                <rect x="0" y="6" width="15" height="13" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2" />
+                                                <path d="M15 9 C20 9 20 15 15 15" stroke="#f8fafc" stroke-width="2" fill="none" />
+                                                <path class="pres-cup-steam" d="M5 2 Q3 -3 6 -6 M10 2 Q8 -3 11 -6" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                                            </g>
+                                            <g class="pres-zen-fix" transform="translate(-8, 46)">
+                                                <rect x="0" y="0" width="52" height="20" rx="10" fill="#22c55e" />
+                                                <text x="26" y="14" text-anchor="middle" fill="#090d16" font-size="10" font-weight="900">✓ OK</text>
+                                            </g>`
+                                })}
+                            </svg>
+                        </div>
+
+                        <!-- Étape 5 : Escalier de livres, robot monte, barre de niveau, ampoule + toque -->
+                        <div class="pres-why-step pres-why-step-5" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                <!-- Barre de niveau XP -->
+                                <g transform="translate(26, 18)">
+                                    <text x="0" y="10" fill="#fde047" font-size="9.5" font-weight="900">LVL UP</text>
+                                    <rect x="46" y="1" width="120" height="11" rx="5.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+                                    <rect class="pres-xp-fill" x="48" y="3" width="116" height="7" rx="3.5" fill="#22c55e" />
+                                </g>
+                                <!-- Escalier de 4 livres empilés -->
+                                <g class="pres-book-stairs">
+                                    <rect x="34" y="142" width="66" height="20" rx="3" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="96" y="122" width="66" height="20" rx="3" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="158" y="102" width="66" height="20" rx="3" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="220" y="82" width="80" height="20" rx="3" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.5" />
+                                </g>
+                                <!-- Robot qui monte marche après marche + ampoule + toque -->
+                                ${makeMiniBot(244, 42, {
+                                    cls: ' pres-climb-bot',
+                                    armsUp: true,
+                                    extra: `<g class="pres-climb-bulb" transform="translate(9, -24)">
+                                                <circle cx="8" cy="8" r="10" fill="rgba(253,224,71,0.3)" />
+                                                <circle cx="8" cy="8" r="6" fill="#fde047" stroke="#ffffff" stroke-width="1.2" />
+                                            </g>
+                                            <g class="pres-climb-cap" transform="translate(1, -4)">
+                                                <polygon points="16,0 32,6 16,12 0,6" fill="#1e293b" stroke="#fde047" stroke-width="1.3" />
+                                                <line x1="29" y1="7" x2="29" y2="14" stroke="#fde047" stroke-width="1.4" />
+                                            </g>`
+                                })}
+                            </svg>
+                        </div>
+
+                        <!-- Étape 6 : Béret + chevalet avec grand tableau + pinceau qui peint dedans -> fusée, app, réseau de neurones -->
+                        <div class="pres-why-step pres-why-step-6" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                <defs>
+                                    <clipPath id="presCanvasClip">
+                                        <rect x="98" y="22" width="212" height="120" rx="5" />
+                                    </clipPath>
+                                </defs>
+                                <!-- Chevalet & grand tableau juste à côté du robot -->
+                                <g class="pres-easel-board">
+                                    <line x1="138" y1="142" x2="122" y2="178" stroke="#b45309" stroke-width="4.5" stroke-linecap="round" />
+                                    <line x1="270" y1="142" x2="286" y2="178" stroke="#b45309" stroke-width="4.5" stroke-linecap="round" />
+                                    <line x1="204" y1="12" x2="204" y2="174" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+                                    <!-- Cadre & toile -->
+                                    <rect x="92" y="16" width="224" height="132" rx="8" fill="#0f172a" stroke="#fde68a" stroke-width="3.5" />
+                                    <rect class="pres-canvas-glow" x="98" y="22" width="212" height="120" rx="5" fill="#1e293b" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                                    <!-- Dessins strictement à l'intérieur du cadre -->
+                                    <g clip-path="url(#presCanvasClip)">
+                                        <path class="pres-paint-stroke" d="M112 96 Q138 42 174 78 T238 66 T288 74" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4" fill="none" />
+                                        <!-- 1. Fusée -->
+                                        <g class="pres-paint-obj p1" transform="translate(114, 52)">
+                                            <path d="M18 0 C25 10 26 22 24 34 H12 C10 22 11 10 18 0 Z" fill="#f8fafc" stroke="#ffffff" stroke-width="1.5" />
+                                            <path d="M13 34 Q18 44 23 34 Z" fill="#f97316" />
+                                        </g>
+                                        <!-- 2. Application -->
+                                        <g class="pres-paint-obj p2" transform="translate(178, 52)">
+                                            <rect x="0" y="0" width="36" height="52" rx="6" fill="#090d16" stroke="#22c55e" stroke-width="2" />
+                                            <rect x="5" y="9" width="26" height="13" rx="2.5" fill="#38bdf8" />
+                                            <line x1="6" y1="30" x2="30" y2="30" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                                            <line x1="6" y1="38" x2="22" y2="38" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                        </g>
+                                        <!-- 3. Réseau de neurones -->
+                                        <g class="pres-paint-obj p3" transform="translate(236, 56)">
+                                            <line x1="8" y1="14" x2="32" y2="6" stroke="#fde047" stroke-width="1.5" />
+                                            <line x1="8" y1="14" x2="32" y2="26" stroke="#fde047" stroke-width="1.5" />
+                                            <line x1="8" y1="36" x2="32" y2="26" stroke="#fde047" stroke-width="1.5" />
+                                            <line x1="32" y1="6" x2="54" y2="18" stroke="#38bdf8" stroke-width="1.5" />
+                                            <line x1="32" y1="26" x2="54" y2="18" stroke="#38bdf8" stroke-width="1.5" />
+                                            <circle cx="8" cy="14" r="4.2" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1" />
+                                            <circle cx="8" cy="36" r="4.2" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1" />
+                                            <circle cx="32" cy="6" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                                            <circle cx="32" cy="26" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1" />
+                                            <circle cx="54" cy="18" r="4.8" fill="#22c55e" stroke="#ffffff" stroke-width="1" />
+                                        </g>
+                                    </g>
+                                </g>
+                                <!-- Robot artiste avec béret + pinceau qui touche la toile -->
+                                ${makeMiniBot(32, 92, {
+                                    cls: ' pres-artist-bot',
+                                    extra: `<ellipse cx="17" cy="4" rx="13" ry="4" fill="var(--pres-accent, #ef4444)" stroke="#ffffff" stroke-width="1.2" />
+                                            <g class="pres-paintbrush" transform="translate(28, 18)">
+                                                <line x1="0" y1="14" x2="40" y2="-10" stroke="#d97706" stroke-width="3.2" stroke-linecap="round" />
+                                                <path d="M38 -12 L47 -17 L42 -7 Z" fill="#fde047" stroke="#ffffff" stroke-width="1" />
+                                            </g>`
+                                })}
+                            </svg>
+                        </div>
+
+                        <!-- Étape 7 : Deux grands groupes (CAPGEMINI & THALES) + porte, mallette, badge, passerelle, toit+drapeau, 2 médailles, 3 robots applaudissent -->
+                        <div class="pres-why-step pres-why-step-7" hidden>
+                            <div class="pres-groups-stage">
+                                <div class="pres-groups-sky">
+                                    <!-- Immeuble CAPGEMINI -->
+                                    <div class="pres-bldg bldg-cap">
+                                        <div class="pres-bldg-head">
+                                            <img src="capgemini.png" alt="Capgemini" class="pres-bldg-logo">
+                                        </div>
+                                        <div class="pres-bldg-windows">
+                                            <span class="pres-win w-f3"></span><span class="pres-win w-f3"></span>
+                                            <span class="pres-win w-f2"></span><span class="pres-win w-f2"></span>
+                                            <span class="pres-win w-f1"></span><span class="pres-win w-f1"></span>
+                                        </div>
+                                        <div class="pres-bldg-fx">
+                                            <i class="fa-solid fa-file-lines pres-cap-file" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-gear pres-cap-gear" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-circle-check pres-cap-check" aria-hidden="true"></i>
+                                        </div>
+                                        <div class="pres-bldg-door">
+                                            <span class="pres-door-leaf d-cap"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Passerelle lumineuse + traînée -->
+                                    <div class="pres-skybridge">
+                                        <span class="pres-skybridge-trail"></span>
+                                    </div>
+
+                                    <!-- Immeuble THALES -->
+                                    <div class="pres-bldg bldg-thales">
+                                        <!-- Robot sur le toit qui plante un drapeau -->
+                                        <div class="pres-roof-celebrate">
+                                            <svg class="pres-roof-bot" viewBox="0 0 36 42" fill="none">
+                                                ${makeMiniBot(1, 3, { armsUp: true })}
+                                            </svg>
+                                            <span class="pres-roof-flag"><i class="fa-solid fa-flag"></i></span>
+                                        </div>
+                                        <div class="pres-bldg-head">
+                                            <img src="Thales.png" alt="Thales" class="pres-bldg-logo">
+                                        </div>
+                                        <div class="pres-bldg-windows">
+                                            <span class="pres-win w-f3"></span><span class="pres-win w-f3"></span>
+                                            <span class="pres-win w-f2"></span><span class="pres-win w-f2"></span>
+                                            <span class="pres-win w-f1"></span><span class="pres-win w-f1"></span>
+                                        </div>
+                                        <div class="pres-bldg-fx">
+                                            <i class="fa-solid fa-satellite-dish pres-thales-radar" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-diagram-project pres-thales-nn" aria-hidden="true"></i>
+                                        </div>
+                                        <div class="pres-bldg-door">
+                                            <span class="pres-door-leaf d-thales"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mini robot voyageur avec mallette puis badge -->
+                                    <svg class="pres-groups-traveler" viewBox="0 0 42 44" fill="none">
+                                        ${makeMiniBot(2, 3, {
+                                            extra: `<rect class="pres-traveler-case" x="28" y="28" width="11" height="9" rx="2" fill="#92400e" stroke="#fde68a" stroke-width="1" />
+                                                    <rect class="pres-traveler-badge" x="19" y="25" width="7" height="5" rx="1" fill="#22c55e" stroke="#ffffff" stroke-width="0.9" />`
+                                        })}
+                                    </svg>
+
+                                    <!-- 2 médailles Expérience + confettis -->
+                                    <div class="pres-exp-medals">
+                                        <span class="pres-exp-medal m1"><i class="fa-solid fa-medal"></i> ${isEn ? 'Experience' : 'Expérience'}</span>
+                                        <span class="pres-exp-medal m2"><i class="fa-solid fa-medal"></i> ${isEn ? 'Experience' : 'Expérience'}</span>
+                                    </div>
+                                    <div class="pres-groups-confetti" aria-hidden="true">
+                                        <span class="pgc c1"></span><span class="pgc c2"></span><span class="pgc c3"></span>
+                                        <span class="pgc c4"></span><span class="pgc c5"></span><span class="pgc c6"></span>
+                                    </div>
+                                </div>
+
+                                <!-- 3 autres robots qui applaudissent -->
+                                <svg class="pres-groups-crowd" viewBox="0 0 210 46" fill="none">
+                                    ${makeMiniBot(22, 4, { cls: ' pres-clap-bot c1', armsUp: true })}
+                                    ${makeMiniBot(86, 4, { cls: ' pres-clap-bot c2', armsUp: true })}
+                                    ${makeMiniBot(150, 4, { cls: ' pres-clap-bot c3', armsUp: true })}
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Étape 8 : Banderole STEVE, VOTRE PROCHAINE RECRUE ?, tampon EMBAUCHÉ !, confettis, puis enveloppe qui s'envole -->
+                        <div class="pres-why-step pres-why-step-8" hidden>
+                            <svg class="pres-svg pres-svg-why" viewBox="0 0 340 190" fill="none">
+                                ${confettiMarkup}
+                                <!-- 4 robots rassemblés avec corps et bras -->
+                                ${makeMiniBot(46, 128, { armsUp: true })}
+                                ${makeMiniBot(112, 128, { armsUp: true })}
+                                ${makeMiniBot(192, 128, { armsUp: true })}
+                                ${makeMiniBot(258, 128, { armsUp: true })}
+                                <!-- Banderole + Tampon -->
+                                <g class="pres-hire-banner-group">
+                                    <rect x="20" y="42" width="300" height="58" rx="10" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" />
+                                    <text x="170" y="76" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" letter-spacing="0.8"><tspan fill="var(--pres-accent, #ef4444)">STEVE</tspan>${isEn ? ', YOUR NEXT HIRE?' : ', VOTRE PROCHAINE RECRUE ?'}</text>
+                                    <g class="pres-hire-stamp" transform="translate(170, 72) rotate(-10)">
+                                        <rect x="-74" y="-20" width="148" height="40" rx="6" fill="rgba(239,68,68,0.18)" stroke="var(--pres-accent, #ef4444)" stroke-width="3.5" />
+                                        <text x="0" y="7" text-anchor="middle" fill="var(--pres-accent, #ef4444)" font-size="20" font-weight="900" letter-spacing="2">${isEn ? 'HIRED!' : 'EMBAUCHÉ !'}</text>
+                                    </g>
+                                </g>
+                                <!-- Enveloppe finale qui se forme et s'envole vers Contact -->
+                                <g class="pres-hire-envelope" transform="translate(122, 46)">
+                                    <rect x="0" y="0" width="96" height="62" rx="8" fill="#f8fafc" stroke="var(--pres-accent, #ef4444)" stroke-width="2.5" />
+                                    <polyline points="2,4 48,38 94,4" stroke="var(--pres-accent, #ef4444)" stroke-width="2.6" fill="none" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>`;
+            }
+            case 17:
             default: {
                 const summary = lang === 'en' ? scene.summaryEn : scene.summaryFr;
                 return `
@@ -1704,12 +2104,25 @@
         }, 400);
     };
 
-    const speakAndSchedule = (text, onFinished = null) => {
+    const speakAndSchedule = (text, onFinished = null, minDurationMs = 0) => {
         if (!isOpen || !isPlaying) return;
         const plainText = stripBrackets(text);
         setSubtitleText(text, true);
+        const stepStartTs = Date.now();
 
-        const doneCallback = typeof onFinished === 'function' ? onFinished : scheduleNextAdvance;
+        const rawDone = typeof onFinished === 'function' ? onFinished : scheduleNextAdvance;
+        const doneCallback = () => {
+            const elapsed = Date.now() - stepStartTs;
+            const remaining = Math.max(0, minDurationMs - elapsed);
+            if (remaining > 50) {
+                advanceTimer = setTimeout(() => {
+                    if (!isOpen || !isPlaying) return;
+                    rawDone();
+                }, remaining);
+            } else {
+                rawDone();
+            }
+        };
 
         if (soundEnabled && 'speechSynthesis' in window) {
             stopSpeech();
@@ -1773,7 +2186,7 @@
         }
 
         // Mode sans son : apparition avec zoom doux (0.5s) puis lecture immobile
-        const readDelayMs = Math.max(2400, plainText.length * 46 + 400);
+        const readDelayMs = Math.max(minDurationMs || 2400, plainText.length * 46 + 400);
         advanceTimer = setTimeout(() => {
             if (!isOpen || !isPlaying) return;
             if (typeof onFinished === 'function') {
@@ -1801,7 +2214,9 @@
 
         pendingTransitionIndex = null;
         sceneStartTs = Date.now();
-        sceneEstMs = Math.max(2600, (plainText.length + plainPart2.length) * 42 + (isReducedMotion() ? 0 : TRANSITION_MS));
+        sceneEstMs = scene.id === 16
+            ? 31600
+            : Math.max(2600, (plainText.length + plainPart2.length) * 42 + (isReducedMotion() ? 0 : TRANSITION_MS));
 
         if (overlay) {
             overlay.setAttribute('data-scene', String(scene.id));
@@ -1878,7 +2293,7 @@
                         robotMiniBubble.textContent = greetings[gIdx];
                     }, 850);
                 }
-            } else if (scene.id === 16) {
+            } else if (scene.id === 16 || scene.id === 17) {
                 robotMiniBubble.hidden = true;
             } else {
                 const sceneBubble = lang === 'en' ? scene.bubbleEn : scene.bubbleFr;
@@ -1921,7 +2336,29 @@
         if (startSpeech && isPlaying) {
             startProgressRaf();
             if (SFX && soundEnabled) SFX.playScene(scene.id);
-            if (scene.id === 8 && part2Text) {
+            if (scene.id === 16) {
+                const steps = (lang === 'en' ? scene.stepsEn : scene.stepsFr) || [text];
+                const showWhyStep = (stepIdx) => {
+                    if (!isOpen || !isPlaying || currentIndex !== 15) return;
+                    if (visualStage) {
+                        const allSteps = visualStage.querySelectorAll('.pres-why-step');
+                        allSteps.forEach((el, i) => {
+                            const active = i === stepIdx;
+                            el.hidden = !active;
+                            el.classList.toggle('is-active', active);
+                        });
+                    }
+                    if (stepIdx > 0 && SFX && soundEnabled && typeof SFX.playWhyStep === 'function') {
+                        SFX.playWhyStep(stepIdx + 1);
+                    }
+                    const nextCb = stepIdx < steps.length - 1
+                        ? () => showWhyStep(stepIdx + 1)
+                        : () => renderScene(currentIndex + 1, isPlaying);
+                    const minStepMs = stepIdx === 6 ? 6800 : 3500;
+                    speakAndSchedule(steps[stepIdx], nextCb, minStepMs);
+                };
+                showWhyStep(0);
+            } else if (scene.id === 8 && part2Text) {
                 speakAndSchedule(text, () => {
                     if (!isOpen || !isPlaying || currentIndex !== 7) return;
                     // 1 seconde de pause après la phrase de StreamVision
@@ -2199,8 +2636,12 @@
                 clearPendingTimers();
                 const lang = getLang();
                 const scene = data.scenes[currentIndex];
-                if (soundEnabled && SFX) SFX.playScene(scene.id);
-                speakAndSchedule(lang === 'en' ? scene.en : scene.fr);
+                if (scene.id === 16 || scene.id === 8) {
+                    renderScene(currentIndex, true);
+                } else {
+                    if (soundEnabled && SFX) SFX.playScene(scene.id);
+                    speakAndSchedule(lang === 'en' ? scene.en : scene.fr);
+                }
             } else if (!soundEnabled) {
                 stopSpeech();
                 if (SFX) SFX.stopAll();
