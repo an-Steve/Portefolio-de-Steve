@@ -2185,6 +2185,7 @@ const translations = {
         'btn-contact': 'Me contacter',
         'btn-cv': 'Télécharger mon CV',
         'btn-rag': 'Agent IA RAG',
+        'btn-video-pres': 'Voir la présentation vidéo',
         'rag-fab-label': 'Agent RAG',
         'rag-preview-title': 'Bienvenue dans l\'agent RAG de Steve',
         'rag-preview-sub': 'Posez vos questions sur son parcours',
@@ -2652,6 +2653,7 @@ const translations = {
         'btn-contact': 'Contact me',
         'btn-cv': 'Download my CV',
         'btn-rag': 'RAG AI Agent',
+        'btn-video-pres': 'Watch video presentation',
         'rag-fab-label': 'RAG Agent',
         'rag-preview-title': 'Welcome to Steve\'s RAG Agent',
         'rag-preview-sub': 'Ask questions about his background',
@@ -9550,31 +9552,31 @@ function initRagRobotGuide() {
     // ========================================================================
     // ROUTINE HORAIRE (?heure=N) + SOMMEIL (22h–7h)
     // ========================================================================
-    const ROUTINES = {
-        morning: {
-            fr: "Bonjour ! Le café charge mes neurones.",
-            en: "Good morning! Coffee is charging my neurons."
-        },
-        'work-am': {
-            fr: "En pleine forme pour vous guider !",
-            en: "In top shape to guide you!"
-        },
-        lunch: {
-            fr: "Miam je mange, mais je vous écoute.",
-            en: "Yum, having lunch, but I'm listening."
-        },
-        'work-pm': {
-            fr: "J'entraîne un modèle, posez vos questions !",
-            en: "Training a model, ask away!"
-        },
-        evening: {
-            fr: "Petite partie de Mario, comme Steve !",
-            en: "Playing a quick round of Mario, just like Steve!"
-        },
-        sleep: {
-            fr: "Hein ? Je dormais Comment puis-je vous aider ?",
-            en: "Huh? I was asleep How can I help you?"
-        }
+    const HOURLY_ROUTINES = {
+        0:  { fr: "Minuit ! Sous la lune et les étoiles.", en: "Midnight! Under the moon and stars." },
+        1:  { fr: "Zzz… Je rêve d'un diamant brillant.", en: "Zzz… Dreaming of a shiny diamond." },
+        2:  { fr: "Gros dodo… une bulle éclate !", en: "Deep sleep… a snore bubble pops!" },
+        3:  { fr: "Un mouton, deux moutons…", en: "One sheep, two sheep…" },
+        4:  { fr: "Je rêve en 0 et en 1…", en: "Dreaming in 0s and 1s…" },
+        5:  { fr: "Je me retourne et je remets mon bonnet.", en: "Turning over and fixing my nightcap." },
+        6:  { fr: "Le réveil sonne… encore 5 minutes !", en: "Alarm's ringing… 5 more minutes!" },
+        7:  { fr: "Bonjour ! Un grand café pour démarrer.", en: "Good morning! A coffee to start the day." },
+        8:  { fr: "Revue de presse matinale !", en: "Morning news reading!" },
+        9:  { fr: "Lunettes et PC : c'est parti !", en: "Glasses and laptop: let's go!" },
+        10: { fr: "Je range les données bien au carré.", en: "Organizing the data neatly." },
+        11: { fr: "J'entraîne un réseau de neurones !", en: "Training a neural network!" },
+        12: { fr: "Pause sandwich, mais je vous écoute !", en: "Sandwich break, still listening!" },
+        13: { fr: "Un petit dessert, puis micro-sieste.", en: "Quick dessert, then a power nap." },
+        14: { fr: "Casque sur les oreilles et musique !", en: "Headphones on, music playing!" },
+        15: { fr: "J'écris mes idées au tableau.", en: "Writing ideas on the board." },
+        16: { fr: "C'est l'heure du cookie !", en: "Cookie snack time!" },
+        17: { fr: "Je range ma mallette de travail.", en: "Packing up my briefcase." },
+        18: { fr: "Bandeau et raquette : place au sport !", en: "Headband and racket: sports time!" },
+        19: { fr: "Petite partie de jeu vidéo !", en: "Quick video game session!" },
+        20: { fr: "À table pour le dîner !", en: "Dinner time!" },
+        21: { fr: "Lecture tranquille avec une tisane.", en: "Quiet reading with herbal tea." },
+        22: { fr: "Bâillement… j'éteins la petite lampe.", en: "Yawn… turning off the little lamp." },
+        23: { fr: "Je serre mon doudou bien fort.", en: "Hugging my plushie tight." }
     };
 
     const getEffectiveHour = () => {
@@ -9588,16 +9590,9 @@ function initRagRobotGuide() {
         return new Date().getHours();
     };
 
-    const getRoutineSlot = (h) => {
-        if (h >= 7 && h < 9) return 'morning';
-        if (h >= 9 && h < 12) return 'work-am';
-        if (h >= 12 && h < 14) return 'lunch';
-        if (h >= 14 && h < 18) return 'work-pm';
-        if (h >= 18 && h < 22) return 'evening';
-        return 'sleep';
-    };
+    const isNightHour = (h) => h >= 22 || h < 7;
 
-    let currentRoutineSlot = null;
+    let currentRoutineHour = null;
     let isSleeping = false;
     let isInFooter = false;
     let isFooterTakingOff = false;
@@ -9617,11 +9612,11 @@ function initRagRobotGuide() {
     let idleSleepTimer = null;
     let contactNextTimer = null;
     let contactBubbleActive = false;
-    const shownRoutines = new Set();
+    const shownHours = new Set();
 
-    const showRoutineBubble = (slot) => {
+    const showRoutineBubble = (hour) => {
         if (guideMuted || isBlockedByOverlay() || currentCardKey) return;
-        const entry = ROUTINES[slot];
+        const entry = HOURLY_ROUTINES[hour];
         if (!entry) return;
         const msg = getLang() === 'en' ? entry.en : entry.fr;
 
@@ -9730,17 +9725,25 @@ function initRagRobotGuide() {
     };
 
     const applyRoutine = () => {
-        const nextSlot = getRoutineSlot(getEffectiveHour());
-        if (nextSlot === currentRoutineSlot) return;
+        const nextHour = getEffectiveHour();
+        if (nextHour === currentRoutineHour) return;
 
-        currentRoutineSlot = nextSlot;
-        ragFab.setAttribute('data-rag-routine', nextSlot);
+        currentRoutineHour = nextHour;
+        const night = isNightHour(nextHour);
+        ragFab.setAttribute('data-rag-hour', String(nextHour));
+        ragFab.setAttribute('data-rag-night', night ? 'true' : 'false');
 
-        if (nextSlot !== 'sleep' && !shownRoutines.has(nextSlot)) {
-            shownRoutines.add(nextSlot);
+        if (night && !isSleeping && !isFormFocused() && !isMouseOnCard && !isBlockedByOverlay()) {
+            enterSleepState();
+        } else if (!night && isSleeping) {
+            wakeUpFromSleep();
+        }
+
+        if (!shownHours.has(nextHour)) {
+            shownHours.add(nextHour);
             setTimeout(() => {
-                if (currentRoutineSlot === nextSlot && !isSleeping && !currentCardKey) {
-                    showRoutineBubble(nextSlot);
+                if (currentRoutineHour === nextHour && !currentCardKey && !isBlockedByOverlay()) {
+                    showRoutineBubble(nextHour);
                 }
             }, 900);
         }
@@ -10049,12 +10052,155 @@ function initRagRobotGuide() {
             footerFlyRaf = requestAnimationFrame(stepTakeoff);
         });
 
+        const footerVideoWrap = document.getElementById('footerVideoRobotWrap');
+        const heroPresBtn = document.getElementById('heroPresentationBtn');
+        if (heroPresBtn) {
+            const syncHeroPresAria = () => {
+                heroPresBtn.setAttribute(
+                    'aria-label',
+                    getLang() === 'en' ? 'Watch video presentation' : 'Voir la présentation vidéo'
+                );
+            };
+            syncHeroPresAria();
+            heroPresBtn.addEventListener('click', () => {
+                const splashPres = document.getElementById('splashPresentationBtn');
+                if (splashPres) splashPres.click();
+            });
+            const onHeroPresHover = () => {
+                if (isBlockedByOverlay()) return;
+                ragFab.classList.add('is-react-popcorn');
+                clearTimeout(hideTimer);
+                if (moreBtn) moreBtn.classList.add('hidden');
+                if (actionLink) actionLink.classList.add('hidden');
+                bubble.classList.remove('hidden');
+                typeOrSetText(getLang() === 'en' ? 'ACTION!' : 'ACTION !', true);
+            };
+            const onHeroPresLeave = () => {
+                ragFab.classList.remove('is-react-popcorn');
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => {
+                    if (!isMouseOnBubble && !currentCardKey && !isInFooter) hideBubble();
+                }, 400);
+            };
+            heroPresBtn.addEventListener('mouseenter', onHeroPresHover);
+            heroPresBtn.addEventListener('focus', onHeroPresHover);
+            heroPresBtn.addEventListener('mouseleave', onHeroPresLeave);
+            heroPresBtn.addEventListener('blur', onHeroPresLeave);
+            if (typeof MutationObserver !== 'undefined') {
+                new MutationObserver(syncHeroPresAria).observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['lang']
+                });
+            }
+        }
+        const footerVideoBtn = document.getElementById('footerVideoRobotBtn');
+        const footerVideoBubble = document.getElementById('footerVideoBubble');
+        const footerVideoCloseBtn = document.getElementById('footerVideoCloseBtn');
+        let videoRobotDismissed = false;
+        let videoRobotTimer = null;
+        let videoRobotHideTimer = null;
+
+        const syncFooterVideoLabels = () => {
+            if (!footerVideoWrap) return;
+            const en = getLang() === 'en';
+            const aria = en ? 'Watch video presentation' : 'Voir la présentation vidéo';
+            const msg = en
+                ? 'Wait! Click here to watch the video presentation.'
+                : 'Attendez ! Cliquez ici pour voir la présentation vidéo.';
+            if (footerVideoBtn) footerVideoBtn.setAttribute('aria-label', aria);
+            if (footerVideoBubble) {
+                footerVideoBubble.setAttribute('aria-label', aria);
+                const span = footerVideoBubble.querySelector('.footer-video-bubble-text');
+                if (span) span.textContent = msg;
+            }
+            if (footerVideoCloseBtn) {
+                footerVideoCloseBtn.setAttribute('aria-label', en ? 'Close' : 'Fermer');
+            }
+        };
+
+        const showFooterVideoRobot = () => {
+            if (!footerVideoWrap || videoRobotDismissed || isBlockedByOverlay()) return;
+            clearTimeout(videoRobotHideTimer);
+            syncFooterVideoLabels();
+            footerVideoWrap.hidden = false;
+            if (isReducedMotion()) {
+                footerVideoWrap.classList.add('is-visible');
+                return;
+            }
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (!videoRobotDismissed) footerVideoWrap.classList.add('is-visible');
+                });
+            });
+        };
+
+        const hideFooterVideoRobot = (immediate = false) => {
+            clearTimeout(videoRobotTimer);
+            videoRobotTimer = null;
+            if (!footerVideoWrap) return;
+            footerVideoWrap.classList.remove('is-visible');
+            if (immediate || isReducedMotion()) {
+                footerVideoWrap.hidden = true;
+                return;
+            }
+            clearTimeout(videoRobotHideTimer);
+            videoRobotHideTimer = setTimeout(() => {
+                if (!footerVideoWrap.classList.contains('is-visible')) {
+                    footerVideoWrap.hidden = true;
+                }
+            }, 480);
+        };
+
+        const launchVideoFromFooter = () => {
+            const presBtn = document.getElementById('splashPresentationBtn');
+            if (presBtn) presBtn.click();
+        };
+
+        if (footerVideoBtn) {
+            footerVideoBtn.addEventListener('click', launchVideoFromFooter);
+        }
+        if (footerVideoBubble) {
+            footerVideoBubble.addEventListener('click', (e) => {
+                if (e.target.closest('#footerVideoCloseBtn')) return;
+                launchVideoFromFooter();
+            });
+            footerVideoBubble.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    launchVideoFromFooter();
+                }
+            });
+        }
+        if (footerVideoCloseBtn) {
+            footerVideoCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                videoRobotDismissed = true;
+                hideFooterVideoRobot(true);
+            });
+        }
+
+        if (typeof MutationObserver !== 'undefined') {
+            const footerVideoLangObserver = new MutationObserver(syncFooterVideoLabels);
+            footerVideoLangObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['lang']
+            });
+        }
+        syncFooterVideoLabels();
+
         const footerObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     dockRobotInFooter();
+                    if (!videoRobotDismissed && !videoRobotTimer) {
+                        videoRobotTimer = setTimeout(() => {
+                            videoRobotTimer = null;
+                            showFooterVideoRobot();
+                        }, 1000);
+                    }
                 } else {
                     undockRobotToTop();
+                    hideFooterVideoRobot(false);
                 }
             });
         }, { threshold: 0.35 });
@@ -16320,7 +16466,266 @@ function initRagRobotGuide() {
     let discoClicks = 0;
     let discoClickReset = null;
     let discoEndTimer = null;
+    let sneezeTimers = [];
+    let sneezeRaf = null;
+    let sneezeActive = false;
+    let lastSneezeTs = 0;
+    let sneezeWrappedNodes = [];
+    let sneezeTempEls = [];
+
+    const unwrapSneezeChars = () => {
+        sneezeWrappedNodes.forEach(({ span, text }) => {
+            if (span && span.parentNode) {
+                span.parentNode.replaceChild(document.createTextNode(text), span);
+            }
+        });
+        sneezeWrappedNodes = [];
+        const h1 = splash.querySelector('h1');
+        const sub = splash.querySelector('.simple-splash-text');
+        if (h1) h1.normalize();
+        if (sub) sub.normalize();
+    };
+
+    const splitTextNodesForSneeze = (root) => {
+        if (!root) return [];
+        const chars = [];
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && /\S/.test(node.nodeValue)) {
+                textNodes.push(node);
+            }
+        }
+        textNodes.forEach((tn) => {
+            const frag = document.createDocumentFragment();
+            for (const ch of tn.nodeValue) {
+                if (/\s/.test(ch)) {
+                    frag.appendChild(document.createTextNode(ch));
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'splash-fly-char';
+                    span.textContent = ch;
+                    frag.appendChild(span);
+                    sneezeWrappedNodes.push({ span, text: ch });
+                    chars.push(span);
+                }
+            }
+            tn.parentNode.replaceChild(frag, tn);
+        });
+        return chars;
+    };
+
+    const getSneezeTargets = () => {
+        const targets = [];
+        const photoEl = splash.querySelector('.simple-splash-photo');
+        const liBtn = splash.querySelector('.simple-splash-socials a[href*="linkedin"]');
+        const ghBtn = splash.querySelector('.simple-splash-socials a[href*="github"]');
+        const prBtn = splash.querySelector('#splashPresentationBtn');
+        [photoEl, enterBtn, liBtn, prBtn, ghBtn].forEach((el) => {
+            if (el) targets.push(el);
+        });
+        return targets;
+    };
+
+    const cancelSneeze = () => {
+        sneezeTimers.forEach((id) => clearTimeout(id));
+        sneezeTimers = [];
+        if (sneezeRaf) {
+            cancelAnimationFrame(sneezeRaf);
+            sneezeRaf = null;
+        }
+        sneezeActive = false;
+        splash.classList.remove('is-sneeze-overflow-lock', 'is-sneeze-shake');
+        companion.classList.remove('is-sneeze-prep', 'is-sneeze-boom', 'is-sneeze-oops', 'is-sneeze-inhale');
+        if (bubble) bubble.classList.remove('is-sneeze-big-bubble');
+        sneezeTempEls.forEach((el) => el.remove());
+        sneezeTempEls = [];
+        getSneezeTargets().forEach((el) => {
+            el.style.transform = '';
+            el.style.transition = '';
+        });
+        unwrapSneezeChars();
+    };
+
+    const canSneezeNow = () => {
+        if (isReduced() || splash.classList.contains('hide') || splash.style.display === 'none') return false;
+        if (document.body.classList.contains('presentation-active')) return false;
+        if (sneezeActive) return false;
+        if (companion.classList.contains('is-sleeping') ||
+            companion.classList.contains('is-tickled') ||
+            companion.classList.contains('is-mega-tickled') ||
+            companion.classList.contains('is-splash-dancing') ||
+            companion.classList.contains('is-admiring')) {
+            return false;
+        }
+        if (ALL_REACTION_CLASSES.some((c) => companion.classList.contains(c))) return false;
+        return lastSneezeTs === 0 || Date.now() - lastSneezeTs >= 45000;
+    };
+
+    const runSneeze = () => {
+        if (!canSneezeNow()) return;
+        sneezeActive = true;
+        lastSneezeTs = Date.now();
+        const en = isEn();
+        const mobile = window.innerWidth <= 768;
+
+        // 1. Préparation (1,5 s) : tête x2, rouge, tremble, grande bulle "Ah… Aaah…"
+        splash.classList.add('is-sneeze-overflow-lock');
+        companion.classList.remove('is-bubble-closed');
+        companion.classList.add('is-sneeze-prep');
+        if (bubble) {
+            bubble.classList.add('is-sneeze-big-bubble');
+            bubble.textContent = en ? 'Ah… Aaaah…' : 'Ah… Aaah…';
+        }
+
+        // 2. ATCHOUM ! (à 1,5 s) : flash, souffle de vent, secousse écran, tout s'envole
+        sneezeTimers.push(setTimeout(() => {
+            if (!sneezeActive) return;
+            companion.classList.remove('is-sneeze-prep');
+            companion.classList.add('is-sneeze-boom');
+            splash.classList.add('is-sneeze-shake');
+            if (bubble) {
+                bubble.classList.remove('is-sneeze-big-bubble');
+                bubble.textContent = en ? 'ACHOO!' : 'ATCHOUM !';
+            }
+
+            const flash = document.createElement('div');
+            flash.className = 'splash-sneeze-flash';
+            const wind = document.createElement('div');
+            wind.className = 'splash-sneeze-wind';
+            const giant = document.createElement('div');
+            giant.className = 'splash-sneeze-giant';
+            giant.textContent = en ? 'ACHOO!' : 'ATCHOUM !';
+            splash.appendChild(flash);
+            splash.appendChild(wind);
+            splash.appendChild(giant);
+            sneezeTempEls.push(flash, wind, giant);
+
+            if (window.STEVE_PRESENTATION_SFX && typeof window.STEVE_PRESENTATION_SFX.playSneezeSfx === 'function') {
+                window.STEVE_PRESENTATION_SFX.playSneezeSfx('atchoum');
+            }
+
+            const h1Chars = splitTextNodesForSneeze(splash.querySelector('h1'));
+            const subChars = splitTextNodesForSneeze(splash.querySelector('.simple-splash-text'));
+            const allTargets = [...h1Chars, ...subChars, ...getSneezeTargets()];
+
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const speedScale = mobile ? 0.55 : 1;
+            const bodies = allTargets.map((el) => {
+                const r = el.getBoundingClientRect();
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (240 + Math.random() * 320) * speedScale;
+                return {
+                    el,
+                    rect: r,
+                    x: 0,
+                    y: 0,
+                    rot: 0,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    vr: (Math.random() - 0.5) * (mobile ? 260 : 480)
+                };
+            });
+
+            let lastT = performance.now();
+            const flyStart = lastT;
+            const stepFly = (now) => {
+                if (!sneezeActive) return;
+                const dt = Math.min(0.032, (now - lastT) / 1000);
+                lastT = now;
+
+                bodies.forEach((b) => {
+                    b.x += b.vx * dt;
+                    b.y += b.vy * dt;
+                    b.rot += b.vr * dt;
+
+                    const left = b.rect.left + b.x;
+                    const right = b.rect.right + b.x;
+                    const top = b.rect.top + b.y;
+                    const bottom = b.rect.bottom + b.y;
+
+                    if (left < 8) {
+                        b.x += 8 - left;
+                        b.vx = Math.abs(b.vx) * 0.85;
+                    } else if (right > vw - 8) {
+                        b.x -= right - (vw - 8);
+                        b.vx = -Math.abs(b.vx) * 0.85;
+                    }
+                    if (top < 8) {
+                        b.y += 8 - top;
+                        b.vy = Math.abs(b.vy) * 0.85;
+                    } else if (bottom > vh - 8) {
+                        b.y -= bottom - (vh - 8);
+                        b.vy = -Math.abs(b.vy) * 0.85;
+                    }
+
+                    b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.rot.toFixed(1)}deg)`;
+                });
+
+                if (now - flyStart < 1450) {
+                    sneezeRaf = requestAnimationFrame(stepFly);
+                } else {
+                    sneezeRaf = null;
+                }
+            };
+            sneezeRaf = requestAnimationFrame(stepFly);
+
+            // 4. Gêné : "Oups désolé !" (à 3,0 s)
+            sneezeTimers.push(setTimeout(() => {
+                if (!sneezeActive) return;
+                splash.classList.remove('is-sneeze-shake');
+                companion.classList.remove('is-sneeze-boom');
+                companion.classList.add('is-sneeze-oops');
+                if (bubble) bubble.textContent = en ? 'Oops sorry!' : 'Oups désolé !';
+            }, 1500));
+
+            // 5. Aspire très fort et tout revient à sa place avec un petit rebond (à 3,55 s)
+            sneezeTimers.push(setTimeout(() => {
+                if (!sneezeActive) return;
+                companion.classList.remove('is-sneeze-oops');
+                companion.classList.add('is-sneeze-inhale');
+                if (bubble) bubble.textContent = en ? 'There, good as new!' : 'Voilà, comme neuf !';
+
+                allTargets.forEach((el) => {
+                    el.style.transition = 'transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    el.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
+                });
+                if (window.STEVE_PRESENTATION_SFX && typeof window.STEVE_PRESENTATION_SFX.playSneezeSfx === 'function') {
+                    window.STEVE_PRESENTATION_SFX.playSneezeSfx('pop');
+                }
+            }, 2050));
+
+            // 6. Nettoyage complet (à 4,45 s) : supprime tous les styles ajoutés
+            sneezeTimers.push(setTimeout(() => {
+                cancelSneeze();
+                if (bubble && !companion.classList.contains('is-tickled')) {
+                    bubble.textContent = WELCOME_MSG();
+                }
+            }, 2950));
+        }, 1500));
+    };
+
+    // Interruption immédiate si le visiteur bouge vers un bouton ou clique
+    ['#simpleEnter', '#splashPresentationBtn', '.simple-splash-socials a'].forEach((sel) => {
+        const el = splash.querySelector(sel);
+        if (!el) return;
+        el.addEventListener('mouseenter', () => { if (sneezeActive) cancelSneeze(); });
+        el.addEventListener('pointerdown', () => { if (sneezeActive) cancelSneeze(); });
+    });
+
+    setTimeout(() => {
+        runSneeze();
+    }, 8000);
+    setInterval(() => {
+        if (lastSneezeTs !== 0 && Date.now() - lastSneezeTs >= 45000) {
+            runSneeze();
+        }
+    }, 5000);
+
     companion.addEventListener('click', () => {
+        cancelSneeze();
         if (splash.classList.contains('hide')) return;
         discoClicks += 1;
         clearTimeout(discoClickReset);
@@ -16377,6 +16782,7 @@ function initRagRobotGuide() {
     let calmTimer = null;
 
     const triggerTickle = () => {
+        cancelSneeze();
         clearTimeout(calmTimer);
         if (document.body.classList.contains('presentation-active')) return;
         clearAllReactions();
@@ -16509,6 +16915,7 @@ function initRagRobotGuide() {
     ];
     let reactionTimer = null;
     const clearAllReactions = () => {
+        cancelSneeze();
         clearTimeout(reactionTimer);
         companion.classList.remove(...ALL_REACTION_CLASSES);
     };
@@ -17519,6 +17926,7 @@ function initRagRobotGuide() {
 
     // Au clic sur Entrer, il s'approche vers le visiteur en fusée avec "Youuuhouuu, c'est parti !"
     enterBtn.addEventListener('click', () => {
+        cancelSneeze();
         stopEnterPrepSmoke();
         clearInterval(splashHintTimer);
         const goMsg = isEn() ? "Woohoo, let's go!" : "Youuuhouuu, c'est parti !";

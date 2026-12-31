@@ -555,6 +555,16 @@ window.STEVE_PRESENTATION_SFX = (() => {
         }
     };
 
+    const playSneezeSfx = (phase) => {
+        if (!enabled || !ctx || ctx.state !== 'running') return;
+        if (phase === 'atchoum') {
+            noise(0.18, 'bandpass', 900, 2600, 0.28, 0);
+            tone(320, 880, 0.32, 'sine', 0.22, 0.04);
+        } else if (phase === 'pop') {
+            tone(340, 680, 0.09, 'sine', 0.24, 0.02);
+        }
+    };
+
     return {
         unlock,
         setEnabled,
@@ -563,6 +573,7 @@ window.STEVE_PRESENTATION_SFX = (() => {
         stopBgm,
         playTransition,
         playWhyStep,
+        playSneezeSfx,
         playScene,
         stopAll
     };
