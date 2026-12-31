@@ -17914,9 +17914,11 @@ function initRagRobotGuide() {
     };
     bindDelayedLetterTrigger(letterO, launchAntonO);
 
+    let galaxyBubbleLockUntil = 0;
+
     // Rotation douce des astuces dans la bulle quand le robot est au repos
     const splashHintTimer = setInterval(() => {
-        if (document.body.classList.contains('presentation-active') || !bubble || splash.classList.contains('hide') || isBurgerBusy || thiefSceneActive || companion.classList.contains('is-sleeping') || companion.classList.contains('is-bubble-closed')) return;
+        if (document.body.classList.contains('presentation-active') || !bubble || splash.classList.contains('hide') || isBurgerBusy || thiefSceneActive || companion.classList.contains('is-sleeping') || companion.classList.contains('is-bubble-closed') || Date.now() < galaxyBubbleLockUntil) return;
         const hasActiveReaction = ALL_REACTION_CLASSES.some((cls) => companion.classList.contains(cls));
         if (hasActiveReaction) return;
         idleHintIdx = (idleHintIdx + 1) % IDLE_HINTS_FR.length;
@@ -18844,8 +18846,575 @@ function initRagRobotGuide() {
         }
     })();
 
+    // Décor Galaxie IA : après 15 s, onde depuis le robot (2 s), étoiles en réseau de neurones,
+    // carte en verre transparent, robot en casque d'astronaute, puis retour en douceur après 15 s.
+    const galaxyCanvas = document.getElementById('splashGalaxyCanvas');
+    let enterGalaxyTimer = null;
+    let exitGalaxyTimer = null;
+    let galaxyFadeOutTimer = null;
+    let galaxyRaf = null;
+    let galaxyRunning = false;
+    let galaxyAllowShooting = false;
+
+    const setWaveOriginFromRobot = () => {
+        const spRect = splash.getBoundingClientRect();
+        const rRect = companion.getBoundingClientRect();
+        if (spRect.width > 0 && spRect.height > 0 && rRect.width > 0) {
+            const wx = (((rRect.left + rRect.width / 2) - spRect.left) / spRect.width) * 100;
+            const wy = (((rRect.top + rRect.height * 0.42) - spRect.top) / spRect.height) * 100;
+            splash.style.setProperty('--wave-x', `${wx.toFixed(2)}%`);
+            splash.style.setProperty('--wave-y', `${wy.toFixed(2)}%`);
+        } else {
+            splash.style.setProperty('--wave-x', '62%');
+            splash.style.setProperty('--wave-y', '28%');
+        }
+    };
+
+    const spawnGalaxyWave = (isReturn = false) => {
+        if (isReduced()) return;
+        const oldWave = splash.querySelector('.splash-galaxy-wave');
+        if (oldWave) oldWave.remove();
+        const wave = document.createElement('div');
+        wave.className = isReturn ? 'splash-galaxy-wave splash-galaxy-wave--return' : 'splash-galaxy-wave';
+        wave.setAttribute('aria-hidden', 'true');
+        splash.appendChild(wave);
+        setTimeout(() => wave.remove(), 2100);
+    };
+
+    const stopGalaxyCanvas = () => {
+        galaxyRunning = false;
+        galaxyAllowShooting = false;
+        if (galaxyRaf) {
+            cancelAnimationFrame(galaxyRaf);
+            galaxyRaf = null;
+        }
+        window.removeEventListener('resize', resizeGalaxyCanvas);
+        splash.removeEventListener('mousemove', onGalaxyMouseMove);
+        splash.removeEventListener('mouseleave', onGalaxyMouseLeave);
+        splash.removeEventListener('click', onGalaxySkyClick);
+        gMouseX = -9999;
+        gMouseY = -9999;
+        if (galaxyCanvas) {
+            const ctx = galaxyCanvas.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, galaxyCanvas.width, galaxyCanvas.height);
+        }
+    };
+
+    let gWidth = 0;
+    let gHeight = 0;
+    let gStars = [];
+    let gDust = [];
+    let gShooting = [];
+    let gPulses = [];
+    let gNodeFlashes = [];
+    let gNextShootTs = 0;
+    let gNextPulseTs = 0;
+    let gMouseX = -9999;
+    let gMouseY = -9999;
+
+    const onGalaxyMouseMove = (e) => {
+        const rect = splash.getBoundingClientRect();
+        gMouseX = e.clientX - rect.left;
+        gMouseY = e.clientY - rect.top;
+    };
+    const onGalaxyMouseLeave = () => {
+        gMouseX = -9999;
+        gMouseY = -9999;
+    };
+    const onGalaxySkyClick = (e) => {
+        if (!splash.classList.contains('is-galaxy-mode') || isReduced()) return;
+        if (e.target.closest('button, a, .splash-galaxy-tech, .splash-companion, .simple-splash-photo')) return;
+        const rect = splash.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const angle = (Math.random() - 0.5) * 0.9 + 0.35;
+        const speed = 13 + Math.random() * 5;
+        gShooting.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 120 + Math.random() * 60,
+            life: 0,
+            maxLife: 42,
+            pal: { mid: 'rgba(125, 211, 252, ', head: 'rgba(255, 255, 255, ' }
+        });
+        gNodeFlashes.push({ x: cx, y: cy, life: 0, maxLife: 28, r: 24 });
+    };
+
+    function resizeGalaxyCanvas() {
+        if (!galaxyCanvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        gWidth = splash.clientWidth || window.innerWidth;
+        gHeight = splash.clientHeight || window.innerHeight;
+        galaxyCanvas.width = Math.floor(gWidth * dpr);
+        galaxyCanvas.height = Math.floor(gHeight * dpr);
+        const ctx = galaxyCanvas.getContext('2d');
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const initGalaxyStars = () => {
+        const starColors = ['#ffffff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#93c5fd'];
+        const count = Math.min(72, Math.max(46, Math.floor((gWidth * gHeight) / 22000)));
+        gStars = [];
+        for (let i = 0; i < count; i++) {
+            gStars.push({
+                x: Math.random() * gWidth,
+                y: Math.random() * gHeight,
+                vx: (Math.random() - 0.5) * 0.24,
+                vy: (Math.random() - 0.5) * 0.24,
+                r: 1.1 + Math.random() * 1.9,
+                phase: Math.random() * Math.PI * 2,
+                color: starColors[i % starColors.length]
+            });
+        }
+        gShooting = [];
+        gPulses = [];
+        gNodeFlashes = [];
+        gDust = [];
+        const dustCount = Math.min(95, Math.max(55, Math.floor((gWidth * gHeight) / 16000)));
+        for (let i = 0; i < dustCount; i++) {
+            gDust.push({
+                x: Math.random() * gWidth,
+                y: Math.random() * gHeight,
+                r: 0.45 + Math.random() * 0.95,
+                phase: Math.random() * Math.PI * 2,
+                depth: 0.4 + Math.random() * 0.8
+            });
+        }
+    };
+
+    const spawnSynapsePulse = () => {
+        if (isReduced() || gStars.length < 2) return;
+        const maxDistSq = 142 * 142;
+        const i = Math.floor(Math.random() * gStars.length);
+        const a = gStars[i];
+        for (let tries = 0; tries < 8; tries++) {
+            const j = Math.floor(Math.random() * gStars.length);
+            if (i === j) continue;
+            const b = gStars[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            if (dx * dx + dy * dy < maxDistSq) {
+                gPulses.push({
+                    a,
+                    b,
+                    t: 0,
+                    speed: 0.02 + Math.random() * 0.022,
+                    color: Math.random() < 0.5 ? '#7dd3fc' : '#60a5fa'
+                });
+                break;
+            }
+        }
+    };
+
+    const spawnShootingStar = () => {
+        if (!galaxyAllowShooting || !gWidth || !gHeight) return;
+        const palettes = [
+            { mid: 'rgba(125, 211, 252, ', head: 'rgba(255, 255, 255, ' },
+            { mid: 'rgba(96, 165, 250, ', head: 'rgba(240, 249, 255, ' },
+            { mid: 'rgba(186, 230, 253, ', head: 'rgba(255, 255, 255, ' }
+        ];
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+        const fromLeft = Math.random() < 0.65;
+        const startX = fromLeft ? Math.random() * gWidth * 0.55 : gWidth * (0.45 + Math.random() * 0.48);
+        const startY = Math.random() * gHeight * 0.45;
+        const angle = fromLeft ? (0.32 + Math.random() * 0.36) : (Math.PI - 0.32 - Math.random() * 0.36);
+        const speed = 11 + Math.random() * 6;
+        gShooting.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 110 + Math.random() * 75,
+            life: 0,
+            maxLife: 44 + Math.floor(Math.random() * 20),
+            pal
+        });
+    };
+
+    const drawGalaxyFrame = (ts) => {
+        if (!galaxyRunning || !galaxyCanvas) return;
+        const ctx = galaxyCanvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, gWidth, gHeight);
+
+        // Poussière d'étoiles profonde avec léger parallaxe souris
+        const pxOffset = gMouseX > -500 ? ((gMouseX - gWidth / 2) / gWidth) * 14 : 0;
+        const pyOffset = gMouseY > -500 ? ((gMouseY - gHeight / 2) / gHeight) * 14 : 0;
+        for (let i = 0; i < gDust.length; i++) {
+            const d = gDust[i];
+            const tw = isReduced() ? 0.45 : (0.2 + 0.45 * Math.abs(Math.sin(ts * 0.0018 + d.phase)));
+            ctx.globalAlpha = tw;
+            ctx.fillStyle = i % 3 === 0 ? '#bae6fd' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(d.x - pxOffset * d.depth, d.y - pyOffset * d.depth, d.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        const maxDist = 142;
+        const maxDistSq = maxDist * maxDist;
+
+        // Mouvement doux des étoiles
+        if (!isReduced()) {
+            for (let i = 0; i < gStars.length; i++) {
+                const s = gStars[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.x < -10) s.x = gWidth + 10;
+                else if (s.x > gWidth + 10) s.x = -10;
+                if (s.y < -10) s.y = gHeight + 10;
+                else if (s.y > gHeight + 10) s.y = -10;
+            }
+        }
+
+        // Liens en réseau de neurones entre les étoiles
+        ctx.lineWidth = 1;
+        for (let i = 0; i < gStars.length; i++) {
+            const a = gStars[i];
+            for (let j = i + 1; j < gStars.length; j++) {
+                const b = gStars[j];
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const dSq = dx * dx + dy * dy;
+                if (dSq < maxDistSq) {
+                    const ratio = 1 - Math.sqrt(dSq) / maxDist;
+                    const pulse = 0.72 + 0.28 * Math.sin(ts * 0.0022 + i * 0.7 + j * 0.3);
+                    ctx.strokeStyle = (i + j) % 3 === 0
+                        ? `rgba(125, 211, 252, ${(ratio * 0.38 * pulse).toFixed(3)})`
+                        : `rgba(96, 165, 250, ${(ratio * 0.34 * pulse).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Connexions interactives douces vers la souris
+        if (gMouseX > -500 && gMouseY > -500) {
+            const mouseDist = 165;
+            const mouseDistSq = mouseDist * mouseDist;
+            for (let i = 0; i < gStars.length; i++) {
+                const s = gStars[i];
+                const dx = s.x - gMouseX;
+                const dy = s.y - gMouseY;
+                const dSq = dx * dx + dy * dy;
+                if (dSq < mouseDistSq) {
+                    const ratio = 1 - Math.sqrt(dSq) / mouseDist;
+                    ctx.strokeStyle = `rgba(125, 211, 252, ${(ratio * 0.42).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(gMouseX, gMouseY);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Impulsions synaptiques IA le long des connexions
+        if (!isReduced()) {
+            if (galaxyAllowShooting && ts >= gNextPulseTs) {
+                spawnSynapsePulse();
+                gNextPulseTs = ts + 450 + Math.random() * 550;
+            }
+            for (let i = gPulses.length - 1; i >= 0; i--) {
+                const p = gPulses[i];
+                p.t += p.speed;
+                if (p.t >= 1) {
+                    gNodeFlashes.push({ x: p.b.x, y: p.b.y, life: 0, maxLife: 22, r: 12 });
+                    gPulses.splice(i, 1);
+                    continue;
+                }
+                const px = p.a.x + (p.b.x - p.a.x) * p.t;
+                const py = p.a.y + (p.b.y - p.a.y) * p.t;
+                ctx.globalAlpha = Math.sin(p.t * Math.PI);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = Math.sin(p.t * Math.PI) * 0.35;
+                ctx.beginPath();
+                ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            for (let i = gNodeFlashes.length - 1; i >= 0; i--) {
+                const f = gNodeFlashes[i];
+                f.life++;
+                const prog = f.life / f.maxLife;
+                ctx.globalAlpha = Math.max(0, 1 - prog) * 0.7;
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, 2 + prog * f.r, 0, Math.PI * 2);
+                ctx.stroke();
+                if (f.life >= f.maxLife) {
+                    gNodeFlashes.splice(i, 1);
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // Étoiles scintillantes (noeuds)
+        for (let i = 0; i < gStars.length; i++) {
+            const s = gStars[i];
+            const twinkle = isReduced() ? 0.85 : (0.55 + 0.45 * Math.sin(ts * 0.0032 + s.phase));
+            ctx.globalAlpha = twinkle;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (s.r > 2.2) {
+                ctx.globalAlpha = twinkle * 0.28;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r * 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = 1;
+
+        // Étoiles filantes
+        if (!isReduced()) {
+            if (galaxyAllowShooting && ts >= gNextShootTs) {
+                spawnShootingStar();
+                if (Math.random() < 0.35) {
+                    setTimeout(spawnShootingStar, 260);
+                }
+                gNextShootTs = ts + 1000 + Math.random() * 1100;
+            }
+            for (let i = gShooting.length - 1; i >= 0; i--) {
+                const st = gShooting[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.life++;
+                const progress = st.life / st.maxLife;
+                const alpha = progress < 0.18 ? progress / 0.18 : Math.max(0, 1 - (progress - 0.18) / 0.82);
+                const spd = Math.hypot(st.vx, st.vy) || 1;
+                const tailX = st.x - (st.vx / spd) * st.len;
+                const tailY = st.y - (st.vy / spd) * st.len;
+
+                const grad = ctx.createLinearGradient(tailX, tailY, st.x, st.y);
+                grad.addColorStop(0, 'rgba(167, 139, 250, 0)');
+                grad.addColorStop(0.55, `${st.pal.mid}${(alpha * 0.72).toFixed(3)})`);
+                grad.addColorStop(1, `${st.pal.head}${alpha.toFixed(3)})`);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(tailX, tailY);
+                ctx.lineTo(st.x, st.y);
+                ctx.stroke();
+
+                ctx.fillStyle = `${st.pal.mid}${(alpha * 0.35).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, 4.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = `${st.pal.head}${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (st.life >= st.maxLife) {
+                    gShooting.splice(i, 1);
+                }
+            }
+        }
+
+        galaxyRaf = requestAnimationFrame(drawGalaxyFrame);
+    };
+
+    const startGalaxyCanvas = () => {
+        if (!galaxyCanvas) return;
+        stopGalaxyCanvas();
+        resizeGalaxyCanvas();
+        initGalaxyStars();
+        window.addEventListener('resize', resizeGalaxyCanvas);
+        splash.addEventListener('mousemove', onGalaxyMouseMove, { passive: true });
+        splash.addEventListener('mouseleave', onGalaxyMouseLeave, { passive: true });
+        splash.addEventListener('click', onGalaxySkyClick);
+        galaxyRunning = true;
+        galaxyAllowShooting = true;
+        gNextShootTs = performance.now() + 450;
+        setTimeout(spawnShootingStar, 850);
+        setTimeout(spawnShootingStar, 1450);
+        gNextPulseTs = performance.now() + 500;
+        galaxyRaf = requestAnimationFrame(drawGalaxyFrame);
+    };
+
+    const miniBots = Array.from(splash.querySelectorAll('.splash-mini-bot'));
+    let miniBotTimers = [];
+
+    const placeMiniBotRandomAroundCard = (bot, idx) => {
+        const card = splash.querySelector('.simple-splash-content');
+        if (!card || !bot) return;
+        const w = card.offsetWidth || 520;
+        const h = card.offsetHeight || 420;
+        const edge = Math.floor(Math.random() * 4);
+        const pad = 18;
+        let x = 0;
+        let y = 0;
+        if (edge === 0) {
+            x = Math.random() * (w - 30) - 10;
+            y = -pad - Math.random() * 18;
+        } else if (edge === 1) {
+            x = w - 22 + Math.random() * 18;
+            y = Math.random() * (h - 30) - 10;
+        } else if (edge === 2) {
+            x = Math.random() * (w - 30) - 10;
+            y = h - 22 + Math.random() * 18;
+        } else {
+            x = -pad - Math.random() * 18;
+            y = Math.random() * (h - 30) - 10;
+        }
+        const rot = ((Math.random() - 0.5) * 18).toFixed(1);
+        bot.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot}deg)`;
+    };
+
+    const startMiniBotsRoaming = () => {
+        miniBotTimers.forEach((t) => clearInterval(t));
+        miniBotTimers = [];
+        miniBots.forEach((bot, idx) => {
+            placeMiniBotRandomAroundCard(bot, idx);
+            if (!isReduced()) {
+                const interval = 6200 + idx * 850 + Math.random() * 1800;
+                const timer = setInterval(() => {
+                    if (!splash.classList.contains('is-galaxy-mode') || splash.classList.contains('hide')) return;
+                    placeMiniBotRandomAroundCard(bot, idx);
+                }, interval);
+                miniBotTimers.push(timer);
+            }
+        });
+    };
+
+    const stopMiniBotsRoaming = () => {
+        miniBotTimers.forEach((t) => clearInterval(t));
+        miniBotTimers = [];
+    };
+
+    let isFirstGalaxyCycle = true;
+
+    const exitGalaxyMode = () => {
+        if (splash.classList.contains('hide')) return;
+        setWaveOriginFromRobot();
+        spawnGalaxyWave(true);
+        splash.classList.remove('is-galaxy-mode');
+        companion.classList.remove('is-astronaut');
+        stopMiniBotsRoaming();
+        galaxyAllowShooting = false;
+        clearTimeout(galaxyFadeOutTimer);
+        galaxyFadeOutTimer = setTimeout(stopGalaxyCanvas, 2000);
+        if (bubble && !companion.classList.contains('is-sleeping') && !companion.classList.contains('is-bubble-closed')) {
+            bubble.textContent = isEn() ? "Back to Earth!" : "Retour sur Terre !";
+            galaxyBubbleLockUntil = Date.now() + 3500;
+        }
+        const nextDelay = 40000 + Math.floor(Math.random() * 20001);
+        isFirstGalaxyCycle = false;
+        clearTimeout(enterGalaxyTimer);
+        enterGalaxyTimer = setTimeout(enterGalaxyMode, nextDelay);
+    };
+
+    const enterGalaxyMode = () => {
+        if (splash.classList.contains('hide')) return;
+        setWaveOriginFromRobot();
+        spawnGalaxyWave();
+        splash.classList.add('is-galaxy-mode');
+        companion.classList.add('is-astronaut');
+        startGalaxyCanvas();
+        startMiniBotsRoaming();
+        if (bubble && !companion.classList.contains('is-bubble-closed')) {
+            bubble.textContent = isEn() ? "New decor!" : "Nouveau décor !";
+            galaxyBubbleLockUntil = Date.now() + 5000;
+        }
+        const activeDuration = isFirstGalaxyCycle ? 10000 : (5000 + Math.floor(Math.random() * 10001));
+        isFirstGalaxyCycle = false;
+        clearTimeout(exitGalaxyTimer);
+        exitGalaxyTimer = setTimeout(exitGalaxyMode, activeDuration);
+    };
+
+    const cleanupGalaxyMode = () => {
+        clearTimeout(enterGalaxyTimer);
+        clearTimeout(exitGalaxyTimer);
+        clearTimeout(galaxyFadeOutTimer);
+        stopMiniBotsRoaming();
+        splash.removeEventListener('mousemove', onGalaxyMouseMove);
+        splash.removeEventListener('mouseleave', onGalaxyMouseLeave);
+        splash.removeEventListener('click', onGalaxySkyClick);
+        stopGalaxyCanvas();
+        splash.classList.remove('is-galaxy-mode');
+        companion.classList.remove('is-astronaut');
+        const oldWave = splash.querySelector('.splash-galaxy-wave');
+        if (oldWave) oldWave.remove();
+    };
+
+    enterGalaxyTimer = setTimeout(enterGalaxyMode, 20000);
+
+    // Animation interactive quand on touche / survole / clique les logos du décor Galaxie IA
+    const techBadges = splash.querySelectorAll('.splash-galaxy-tech');
+    const triggerTechBurst = (badge, intense = false) => {
+        if (!splash.classList.contains('is-galaxy-mode') || isReduced()) return;
+        const spRect = splash.getBoundingClientRect();
+        const bRect = badge.getBoundingClientRect();
+        const cx = bRect.left + bRect.width / 2 - spRect.left;
+        const cy = bRect.top + bRect.height / 2 - spRect.top;
+
+        // Onde lumineuse autour du logo
+        const ring = document.createElement('span');
+        ring.className = 'splash-tech-pulse-ring';
+        ring.style.left = `${cx.toFixed(1)}px`;
+        ring.style.top = `${cy.toFixed(1)}px`;
+        splash.appendChild(ring);
+        setTimeout(() => ring.remove(), 700);
+
+        // Éclats d'étoiles autour du logo
+        const sparkCount = intense ? 10 : 6;
+        const colors = ['#7dd3fc', '#60a5fa', '#bae6fd', '#ffffff'];
+        for (let i = 0; i < sparkCount; i++) {
+            const sp = document.createElement('span');
+            sp.className = 'splash-tech-spark';
+            const ang = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.35;
+            const dist = (intense ? 44 : 30) + Math.random() * 20;
+            const col = colors[i % colors.length];
+            sp.style.left = `${cx.toFixed(1)}px`;
+            sp.style.top = `${cy.toFixed(1)}px`;
+            sp.style.backgroundColor = col;
+            sp.style.color = col;
+            sp.style.setProperty('--tx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+            sp.style.setProperty('--ty', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+            splash.appendChild(sp);
+            setTimeout(() => sp.remove(), 680);
+        }
+
+        // Rotation 360° de l'icône
+        const icon = badge.querySelector('img, svg, i');
+        if (icon && typeof icon.animate === 'function') {
+            icon.animate([
+                { transform: 'rotate(0deg) scale(1)' },
+                { transform: 'rotate(360deg) scale(1.25)', offset: 0.6 },
+                { transform: 'rotate(360deg) scale(1.12)' }
+            ], { duration: 580, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+        }
+
+        if (intense) {
+            badge.classList.add('is-tech-touched');
+            setTimeout(() => badge.classList.remove('is-tech-touched'), 420);
+        }
+    };
+
+    techBadges.forEach((badge) => {
+        badge.addEventListener('mouseenter', () => triggerTechBurst(badge, false));
+        badge.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerTechBurst(badge, true);
+        });
+    });
+
     // Au clic sur Entrer, il s'approche vers le visiteur en fusée avec "Youuuhouuu, c'est parti !"
     enterBtn.addEventListener('click', () => {
+        cleanupGalaxyMode();
         forceRestoreFromThief();
         cancelSneeze();
         stopEnterPrepSmoke();
