@@ -16754,12 +16754,14 @@ function initRagRobotGuide() {
     const IDLE_HINTS_FR = [
         "Bienvenue ! Cliquez sur Entrer, je vous fais visiter.",
         "Psst... survole les lettres de « portfolio » !",
-        "Astuce : survole le p, le o ou le r de « portfolio » !"
+        "Astuce : survole le p, le o ou le r de « portfolio » !",
+        "Astuce : appuie sur la touche Espace pour le décor AI Galactique !"
     ];
     const IDLE_HINTS_EN = [
         "Welcome! Click Enter, let me show you around.",
         "Psst... hover over the letters of \"portfolio\"!",
-        "Tip: hover over the p, o, or r in \"portfolio\"!"
+        "Tip: hover over the p, o, or r in \"portfolio\"!",
+        "Tip: press the Space key for the AI Galactic decor!"
     ];
     let idleHintIdx = 0;
     const TICKLE_MSGS_FR = [
@@ -18846,10 +18848,9 @@ function initRagRobotGuide() {
         }
     })();
 
-    // Décor Galaxie IA : après 15 s, onde depuis le robot (2 s), étoiles en réseau de neurones,
-    // carte en verre transparent, robot en casque d'astronaute, puis retour en douceur après 15 s.
+    // Décor Galaxie IA : déclenché uniquement avec la touche Espace, onde depuis le robot (2 s), étoiles en réseau de neurones,
+    // carte en verre transparent, robot en casque d'astronaute, puis retour en douceur après 10 s.
     const galaxyCanvas = document.getElementById('splashGalaxyCanvas');
-    let enterGalaxyTimer = null;
     let exitGalaxyTimer = null;
     let galaxyFadeOutTimer = null;
     let galaxyRaf = null;
@@ -19295,8 +19296,6 @@ function initRagRobotGuide() {
         miniBotTimers = [];
     };
 
-    let isFirstGalaxyCycle = true;
-
     const exitGalaxyMode = () => {
         if (splash.classList.contains('hide')) return;
         setWaveOriginFromRobot();
@@ -19311,14 +19310,10 @@ function initRagRobotGuide() {
             bubble.textContent = isEn() ? "Back to Earth!" : "Retour sur Terre !";
             galaxyBubbleLockUntil = Date.now() + 3500;
         }
-        const nextDelay = 40000 + Math.floor(Math.random() * 20001);
-        isFirstGalaxyCycle = false;
-        clearTimeout(enterGalaxyTimer);
-        enterGalaxyTimer = setTimeout(enterGalaxyMode, nextDelay);
     };
 
     const enterGalaxyMode = () => {
-        if (splash.classList.contains('hide')) return;
+        if (splash.classList.contains('hide') || splash.classList.contains('is-galaxy-mode')) return;
         setWaveOriginFromRobot();
         spawnGalaxyWave();
         splash.classList.add('is-galaxy-mode');
@@ -19329,17 +19324,25 @@ function initRagRobotGuide() {
             bubble.textContent = isEn() ? "New decor!" : "Nouveau décor !";
             galaxyBubbleLockUntil = Date.now() + 5000;
         }
-        const activeDuration = isFirstGalaxyCycle ? 10000 : (5000 + Math.floor(Math.random() * 10001));
-        isFirstGalaxyCycle = false;
         clearTimeout(exitGalaxyTimer);
-        exitGalaxyTimer = setTimeout(exitGalaxyMode, activeDuration);
+        exitGalaxyTimer = setTimeout(exitGalaxyMode, 10000);
+    };
+
+    const onGalaxySpaceKeyDown = (e) => {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        if (e.repeat) return;
+        if (splash.classList.contains('hide') || splash.style.display === 'none') return;
+        if (document.body.classList.contains('presentation-active')) return;
+        if (e.target && e.target.closest('button, a, input, textarea, select, [contenteditable]')) return;
+        e.preventDefault();
+        enterGalaxyMode();
     };
 
     const cleanupGalaxyMode = () => {
-        clearTimeout(enterGalaxyTimer);
         clearTimeout(exitGalaxyTimer);
         clearTimeout(galaxyFadeOutTimer);
         stopMiniBotsRoaming();
+        document.removeEventListener('keydown', onGalaxySpaceKeyDown);
         splash.removeEventListener('mousemove', onGalaxyMouseMove);
         splash.removeEventListener('mouseleave', onGalaxyMouseLeave);
         splash.removeEventListener('click', onGalaxySkyClick);
@@ -19350,7 +19353,7 @@ function initRagRobotGuide() {
         if (oldWave) oldWave.remove();
     };
 
-    enterGalaxyTimer = setTimeout(enterGalaxyMode, 20000);
+    document.addEventListener('keydown', onGalaxySpaceKeyDown);
 
     // Animation interactive quand on touche / survole / clique les logos du décor Galaxie IA
     const techBadges = splash.querySelectorAll('.splash-galaxy-tech');
