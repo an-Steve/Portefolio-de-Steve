@@ -16851,6 +16851,60 @@ function initRagRobotGuide() {
     ];
     let photoMsgIdx = 0;
     let photoCalmTimer = null;
+    let photoLongHoverTimer = null;
+    let photoScanTimers = [];
+    let photoScanEls = [];
+
+    const clearPhotoScanCam = () => {
+        clearTimeout(photoLongHoverTimer);
+        photoLongHoverTimer = null;
+        photoScanTimers.forEach((id) => clearTimeout(id));
+        photoScanTimers = [];
+        photoScanEls.forEach((el) => {
+            if (el && el.parentNode) el.remove();
+        });
+        photoScanEls = [];
+        companion.classList.remove('is-photo-scan-cam');
+    };
+
+    const runPhotoScanCam = () => {
+        if (!stage || isReduced() || splash.classList.contains('hide')) return;
+        if (document.body.classList.contains('presentation-active') || thiefRescuing || thiefSceneActive) return;
+        const en = isEn();
+        companion.classList.add('is-photo-scan-cam');
+        if (bubble) bubble.textContent = en ? 'Scanning profile…' : 'Analyse en cours…';
+
+        const scanLine = document.createElement('div');
+        scanLine.className = 'splash-photo-scan-line';
+        scanLine.setAttribute('aria-hidden', 'true');
+        stage.appendChild(scanLine);
+        photoScanEls.push(scanLine);
+
+        photoScanTimers.push(setTimeout(() => {
+            if (scanLine.parentNode) scanLine.remove();
+            if (!photo || !photo.classList.contains('is-photo-hovered')) return;
+
+            const flash = document.createElement('div');
+            flash.className = 'splash-photo-flash';
+            flash.setAttribute('aria-hidden', 'true');
+            stage.appendChild(flash);
+            photoScanEls.push(flash);
+            photoScanTimers.push(setTimeout(() => {
+                if (flash.parentNode) flash.remove();
+            }, 420));
+
+            const badge = document.createElement('div');
+            badge.className = 'splash-photo-recruit-badge';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.textContent = en ? '✓ 100% Hireable!' : '✓ 100 % Recrutable !';
+            stage.appendChild(badge);
+            photoScanEls.push(badge);
+
+            if (bubble) {
+                bubble.textContent = en ? 'Click! 100% verified profile!' : 'Clic ! Profil validé à 100 % !';
+            }
+        }, 1050));
+    };
 
     const spawnFlyingHeart = () => {
         if (!stage) return;
@@ -16882,10 +16936,13 @@ function initRagRobotGuide() {
         photoMsgIdx += 1;
 
         spawnFlyingHeart();
+        clearPhotoScanCam();
+        photoLongHoverTimer = setTimeout(runPhotoScanCam, 3000);
     };
 
     const stopPhotoAdmire = () => {
         clearTimeout(photoCalmTimer);
+        clearPhotoScanCam();
         if (photo) photo.classList.remove('is-photo-hovered');
         if (stage && isReduced()) {
             stage.querySelectorAll('.splash-flying-heart').forEach(h => h.remove());
@@ -16912,13 +16969,15 @@ function initRagRobotGuide() {
         'is-tickled', 'is-mega-tickled', 'is-startled', 'is-admiring',
         'is-react-enter', 'is-react-linkedin', 'is-react-github',
         'is-react-popcorn',
-        'is-react-data', 'is-react-ia', 'is-react-name',
+        'is-react-data', 'is-react-ia', 'is-react-name', 'is-react-dj',
+        'is-photo-scan-cam',
         'is-react-dizzy', 'is-react-leaving', 'is-react-back',
         'is-arrow-shield', 'is-arrow-hit'
     ];
     let reactionTimer = null;
     const clearAllReactions = () => {
         cancelSneeze();
+        clearPhotoScanCam();
         clearTimeout(reactionTimer);
         companion.classList.remove(...ALL_REACTION_CLASSES);
     };
@@ -16958,6 +17017,7 @@ function initRagRobotGuide() {
     bindHoverReaction('.splash-highlight--data', 'is-react-data', 'Des données, miam !', 'Data, yum!');
     bindHoverReaction('.splash-highlight--ia', 'is-react-ia', 'Ça, c\'est mon domaine !', 'That\'s my specialty!');
     bindHoverReaction('.splash-name-reverence', 'is-react-name', 'Enchanté, voici Steve !', 'Nice to meet you, meet Steve!');
+    bindHoverReaction('.splash-first-name', 'is-react-dj', 'Mode DJ activé ! On met le son ! ♪', 'DJ Mode on! Drop the beat! ♪');
 
     // 6. Souris secouée très vite -> tournis (desktop uniquement)
     const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
