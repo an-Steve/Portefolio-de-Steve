@@ -33652,8 +33652,9 @@ body.a11y-reduced-motion .splash-sneeze-giant {
 
 .simple-splash-photo.is-thief-stolen {
     opacity: 0 !important;
+    visibility: hidden !important;
     animation: none !important;
-    transition: opacity 0.12s ease;
+    transition: none !important;
 }
 
 .splash-thief-empty-slot {

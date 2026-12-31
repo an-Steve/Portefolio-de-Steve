@@ -18034,6 +18034,7 @@ function initRagRobotGuide() {
             clearThiefTimers();
             cancelThiefAnims();
             removeTempEls();
+            removeTempEls();
             if (thiefEl && thiefEl.parentNode) thiefEl.remove();
             thiefEl = null;
             thiefBubbleEl = null;
@@ -18042,6 +18043,8 @@ function initRagRobotGuide() {
             if (drawnPhotoEl && drawnPhotoEl.parentNode) drawnPhotoEl.remove();
             drawnPhotoEl = null;
             photo.classList.remove('is-thief-stolen');
+            photo.style.opacity = '';
+            photo.style.visibility = '';
             companion.classList.remove('is-thief-rescue', 'is-startled', 'is-thief-panic');
             thiefSceneActive = false;
             thiefRescuing = false;
@@ -18174,6 +18177,7 @@ function initRagRobotGuide() {
             thiefFleeing = true;
             clearThiefTimers();
             cancelThiefAnims();
+            removeTempEls();
             if (thiefBubbleEl) thiefBubbleEl.classList.remove('is-visible');
             thiefEl.classList.remove('is-looking', 'is-tiptoeing', 'is-grabbing', 'is-pulling', 'is-holding-up', 'is-hanging', 'is-winking', 'is-proud');
             thiefEl.classList.add('is-panicking');
@@ -18195,6 +18199,7 @@ function initRagRobotGuide() {
             thiefRescuing = true;
             clearThiefTimers();
             cancelThiefAnims();
+            removeTempEls();
 
             const en = isEn();
             const mobile = window.innerWidth <= 768;
@@ -18209,13 +18214,18 @@ function initRagRobotGuide() {
 
             const thiefStillHere = Boolean(thiefEl);
             if (!thiefStillHere) {
-                // Le voleur est déjà parti : le gentil robot panique, appelle la police, et la police rapporte la vraie photo !
+                // Le voleur est déjà parti : la vraie photo reste STRICTEMENT cachée jusqu'à ce que la police arrive et la raccroche !
+                photo.classList.add('is-thief-stolen');
+                photo.style.opacity = '0';
+                photo.style.visibility = 'hidden';
+                photo.style.opacity = '0';
+                photo.style.visibility = 'hidden';
                 companion.classList.add('is-thief-panic');
                 if (bubble) {
                     bubble.textContent = en ? 'Hey! Stop, thief! He got away!' : "Hé ! Au voleur ! Il s'est enfui !";
                 }
 
-                // 1. (850 ms) Il appelle les policiers au téléphone
+                // 1. (900 ms) Il appelle les policiers au téléphone (la fausse photo du voleur reste en place, la vraie reste cachée)
                 let phoneEl = null;
                 thiefTimers.push(setTimeout(() => {
                     if (!thiefRescuing) return;
@@ -18236,10 +18246,11 @@ function initRagRobotGuide() {
                     `;
                     document.body.appendChild(phoneEl);
                     tempEls.push(phoneEl);
-                }, 850));
+                }, 900));
 
-                // 2. (1650 ms) Le robot policier arrive avec sa sirène et rapporte la vraie photo !
+                // 2. (2000 ms) Le robot policier arrive avec la VRAIE photo dans sa main !
                 let policeEl = null;
+                let heldPhotoEl = null;
                 thiefTimers.push(setTimeout(() => {
                     if (!thiefRescuing) return;
                     if (phoneEl && phoneEl.parentNode) phoneEl.remove();
@@ -18254,7 +18265,7 @@ function initRagRobotGuide() {
                     policeEl.setAttribute('aria-hidden', 'true');
                     policeEl.innerHTML = `
                         <div class="splash-thief-police-bubble">${en ? 'Photo recovered!' : 'Photo récupérée !'}</div>
-                        <div class="splash-thief-police-body">
+                        <div class="splash-thief-police-body" style="position:relative;">
                             <svg class="splash-thief-svg" viewBox="0 0 112 104" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <!-- Gyrophare rouge & bleu -->
                                 <rect x="42" y="10" width="14" height="8" rx="3" fill="#ef4444" class="splash-police-siren-red"/>
@@ -18269,27 +18280,68 @@ function initRagRobotGuide() {
                                 <rect x="40.5" y="45" width="7.5" height="10" rx="3.75" fill="#93c5fd"/>
                                 <rect x="64" y="45" width="7.5" height="10" rx="3.75" fill="#93c5fd"/>
                                 <path d="M48 79 Q56 83 64 79" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                                <!-- Photo récupérée tenue dans sa main droite -->
-                                <g transform="translate(84, 52)">
-                                    <circle cx="14" cy="14" r="13" fill="#f8fafc" stroke="#fde047" stroke-width="2.4"/>
-                                    <circle cx="14" cy="11" r="4.5" fill="#ef4444" opacity="0.85"/>
-                                    <path d="M7 22 Q14 16 21 22" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                                </g>
+                                <!-- Bras droit qui tient la vraie photo -->
+                                <path d="M88 58 Q96 62 98 66" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
                             </svg>
+                            <div class="splash-police-held-photo" style="position:absolute;right:${mobile ? '-8px' : '-10px'};top:${mobile ? '42px' : '54px'};width:${mobile ? '30px' : '38px'};height:${mobile ? '30px' : '38px'};border-radius:50%;overflow:hidden;border:2.5px solid #fde047;box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+                                <img src="${photo.currentSrc || 'PhotoSteveIA.jpg'}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">
+                            </div>
                         </div>
                         <div class="splash-thief-shadow"></div>
                     `;
                     document.body.appendChild(policeEl);
                     tempEls.push(policeEl);
+                    heldPhotoEl = policeEl.querySelector('.splash-police-held-photo');
 
                     const flyInAnim = policeEl.animate([
                         { transform: `translate3d(-150px, ${policeY.toFixed(1)}px, 0)`, opacity: 0.4 },
                         { transform: `translate3d(${policeTargetX.toFixed(1)}px, ${policeY.toFixed(1)}px, 0)`, opacity: 1 }
-                    ], { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+                    ], { duration: 750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
                     thiefAnims.push(flyInAnim);
-                }, 1650));
+                }, 2000));
 
-                // 3. (2550 ms) Tour de magie pour raccrocher la vraie photo + départ de la police
+                // 3. (3100 ms) La police accroche la vraie photo depuis sa main dans le cercle
+                thiefTimers.push(setTimeout(() => {
+                    if (!thiefRescuing) return;
+                    const pRect = photo.getBoundingClientRect();
+                    if (heldPhotoEl) {
+                        const hRect = heldPhotoEl.getBoundingClientRect();
+                        heldPhotoEl.style.opacity = '0';
+
+                        const hangingReal = document.createElement('div');
+                        hangingReal.className = 'splash-thief-flying-photo';
+                        hangingReal.style.width = `${pRect.width.toFixed(1)}px`;
+                        hangingReal.style.height = `${pRect.height.toFixed(1)}px`;
+                        hangingReal.innerHTML = `<img src="${photo.currentSrc || 'PhotoSteveIA.jpg'}" alt="">`;
+                        document.body.appendChild(hangingReal);
+                        tempEls.push(hangingReal);
+
+                        const startScale = hRect.width / Math.max(1, pRect.width);
+                        const startDx = (hRect.left + hRect.width / 2) - (pRect.left + pRect.width / 2);
+                        const startDy = (hRect.top + hRect.height / 2) - (pRect.top + pRect.height / 2);
+
+                        const hangRealAnim = hangingReal.animate([
+                            { transform: `translate3d(${(pRect.left + startDx).toFixed(1)}px, ${(pRect.top + startDy).toFixed(1)}px, 0) scale(${startScale.toFixed(3)})`, opacity: 1 },
+                            { transform: `translate3d(${pRect.left.toFixed(1)}px, ${pRect.top.toFixed(1)}px, 0) scale(1.06)`, opacity: 1, offset: 0.78 },
+                            { transform: `translate3d(${pRect.left.toFixed(1)}px, ${pRect.top.toFixed(1)}px, 0) scale(1)`, opacity: 1 }
+                        ], { duration: 650, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' });
+                        thiefAnims.push(hangRealAnim);
+                    }
+
+                    if (drawnPhotoEl) {
+                        const fadeDrawn = drawnPhotoEl.animate([
+                            { transform: 'scale(1) rotate(0deg)', opacity: 1 },
+                            { transform: 'scale(0.5) rotate(16deg)', opacity: 0 }
+                        ], { duration: 350, easing: 'ease-in', fill: 'forwards' });
+                        thiefAnims.push(fadeDrawn);
+                    }
+                    if (emptySlotEl && emptySlotEl.parentNode) {
+                        emptySlotEl.remove();
+                        emptySlotEl = null;
+                    }
+                }, 3100));
+
+                // 4. (3800 ms) Tour de magie + vraie photo restaurée + départ de la police
                 thiefTimers.push(setTimeout(() => {
                     if (!thiefRescuing) return;
                     companion.classList.remove('is-thief-panic');
@@ -18317,45 +18369,29 @@ function initRagRobotGuide() {
                         { transform: 'scale(0.4) rotate(0deg)', opacity: 0 },
                         { transform: 'scale(1.1) rotate(90deg)', opacity: 1, offset: 0.45 },
                         { transform: 'scale(1.35) rotate(180deg)', opacity: 0 }
-                    ], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+                    ], { duration: 900, easing: 'ease-out', fill: 'forwards' });
                     thiefAnims.push(magicAnim);
 
-                    if (drawnPhotoEl) {
-                        const fadeDrawn = drawnPhotoEl.animate([
-                            { transform: 'scale(1) rotate(0deg)', opacity: 1 },
-                            { transform: 'scale(0.5) rotate(16deg)', opacity: 0 }
-                        ], { duration: 350, easing: 'ease-in', fill: 'forwards' });
-                        thiefAnims.push(fadeDrawn);
-                    }
-                    if (emptySlotEl && emptySlotEl.parentNode) {
-                        emptySlotEl.remove();
-                        emptySlotEl = null;
-                    }
-
                     photo.classList.remove('is-thief-stolen');
-                    const popReal = photo.animate([
-                        { transform: 'scale(0.75)', opacity: 0.4 },
-                        { transform: 'scale(1.06)', opacity: 1, offset: 0.65 },
-                        { transform: 'scale(1)', opacity: 1 }
-                    ], { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
-                    thiefAnims.push(popReal);
+                    photo.style.opacity = '';
+                    photo.style.visibility = '';
 
                     if (policeEl) {
                         const cur = policeEl.getBoundingClientRect();
                         const flyOutAnim = policeEl.animate([
                             { transform: `translate3d(${cur.left.toFixed(1)}px, ${cur.top.toFixed(1)}px, 0)`, opacity: 1 },
                             { transform: `translate3d(-170px, ${cur.top.toFixed(1)}px, 0)`, opacity: 0 }
-                        ], { duration: 750, delay: 450, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+                        ], { duration: 750, delay: 350, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
                         thiefAnims.push(flyOutAnim);
                     }
-                }, 2550));
+                }, 3800));
 
                 thiefTimers.push(setTimeout(() => {
                     cleanupAllThief();
                     if (bubble && !splash.classList.contains('hide')) {
                         bubble.textContent = WELCOME_MSG();
                     }
-                }, 4000));
+                }, 5100));
                 return;
             }
 
@@ -18621,6 +18657,8 @@ function initRagRobotGuide() {
                 tempEls.push(flyingPhoto);
 
                 photo.classList.add('is-thief-stolen');
+                photo.style.opacity = '0';
+                photo.style.visibility = 'hidden';
 
                 const tugAnim = flyingPhoto.animate([
                     { transform: `translate3d(${pRect.left.toFixed(1)}px, ${pRect.top.toFixed(1)}px, 0) scale(1, 1)` },
@@ -18670,6 +18708,8 @@ function initRagRobotGuide() {
 
                 thiefTimers.push(setTimeout(() => {
                     if (!thiefSceneActive) return;
+                    if (flyingPhoto && flyingPhoto.parentNode) flyingPhoto.remove();
+                    flyingPhoto = null;
                     thiefEl.classList.add('has-loot');
                     thiefHasSwapped = true;
                 }, 650));
