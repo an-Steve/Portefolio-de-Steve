@@ -114,9 +114,9 @@ window.RAG_GUIDE_CARDS = {
             text: "Un agent IA conversationnel spécialisé avec recherche documentaire.",
             question: "Peux-tu me présenter son projet personnel Agent IA ?"
         },
-        'vision-ai': {
-            text: "Un projet de vision par ordinateur utilisant l'IA pour analyser des images.",
-            question: "Que fait son projet Vision AI ?"
+        'plateforme-multi-agents-ia': {
+            text: "Une plateforme multi-agents orchestrée par LangGraph avec MCP, FastAPI et RAG Hybride pour analyser et synthétiser des articles.",
+            question: "Comment fonctionne sa Plateforme Multi-Agents IA ?"
         },
         'dashboard-emploi': {
             text: "Ce dashboard interactif explore le marché mondial 2024 de l'emploi Tech & IA avec Chart.js.",
@@ -382,9 +382,9 @@ window.RAG_GUIDE_CARDS = {
             text: "A specialized conversational AI agent with document retrieval.",
             question: "Can you tell me about his personal AI Agent project?"
         },
-        'vision-ai': {
-            text: "A computer vision project using AI to analyze images.",
-            question: "What does his Vision AI project do?"
+        'plateforme-multi-agents-ia': {
+            text: "A multi-agent platform orchestrated with LangGraph, MCP, FastAPI, and Hybrid RAG to analyze and summarize articles.",
+            question: "How does his Multi-Agent AI Platform work?"
         },
         'dashboard-emploi': {
             text: "This interactive dashboard explores the 2024 global Tech & AI job market with Chart.js.",

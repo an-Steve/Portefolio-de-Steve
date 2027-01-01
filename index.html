@@ -2131,20 +2131,20 @@ python server.py</code></pre>
                 </div>
             </article>
 
-            <article class="project-mini-card" data-project-id="vision-ai" data-category="ia web">
-                <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : VisionAI">
+            <article class="project-mini-card" data-project-id="plateforme-multi-agents-ia" data-category="ia web">
+                <button type="button" class="project-mini-preview" aria-label="Agrandir l'aperçu : Plateforme Multi-Agents IA">
                     <span class="project-cat-badge">IA · Web</span>
-                    <img src="https://github.com/user-attachments/assets/04c4d8f5-745c-4485-92c7-a51122fdeb37" alt="Capture d’écran de VisionAI Studio, outil local d’analyse et de génération d’images" loading="lazy">
+                    <img src="https://raw.githubusercontent.com/an-Steve/Plateforme-Multi-Agents-IA/main/docs/screenshots/landing.png" alt="Capture d’écran de la Plateforme Multi-Agents IA — Synthèse &amp; Analyse d’Articles" loading="lazy">
                     <div class="project-mini-overlay"><span data-translate="personal-project-preview">Agrandir l'aperçu <i class="fa-solid fa-expand" aria-hidden="true"></i></span></div>
                 </button>
                 <div class="project-mini-body">
-                    <h4 class="project-mini-title">VisionAI</h4>
-                    <p class="project-mini-desc" data-translate="personal-visionai-desc">Application web locale pour analyser et décrire des images avec Ollama et générer des images à partir de texte enrichi par l’IA.</p>
+                    <h4 class="project-mini-title" data-translate="personal-multiagents-title">Plateforme Multi-Agents IA</h4>
+                    <p class="project-mini-desc" data-translate="personal-multiagents-desc">Plateforme multi-agents orchestrée par LangGraph avec outils MCP, API FastAPI (SSE), RAG Hybride (ChromaDB + BM25) et interface React + TypeScript + Mermaid pour la synthèse et l’analyse d’articles.</p>
                     <div class="project-mini-techs">
-                        <span>Python</span><span>Flask</span><span>Ollama</span><span>HTML/CSS/JavaScript</span>
+                        <span>Python</span><span>LangGraph</span><span>MCP</span><span>FastAPI</span><span>RAG Hybride</span><span>React / TypeScript</span>
                     </div>
                     <div class="project-mini-links">
-                        <a href="https://github.com/an-Steve/VisionAi-" target="_blank" rel="noopener noreferrer" class="link-github">
+                        <a href="https://github.com/an-Steve/Plateforme-Multi-Agents-IA" target="_blank" rel="noopener noreferrer" class="link-github">
                             <i class="fab fa-github" aria-hidden="true"></i> <span data-translate="personal-github-cta">Voir sur GitHub</span>
                         </a>
                     </div>
@@ -2155,13 +2155,15 @@ python server.py</code></pre>
                             <i class="fa-solid fa-chevron-down local-run-chevron" aria-hidden="true"></i>
                         </summary>
                         <div class="local-run-content">
-                            <p data-translate="personal-visionai-prerequisites">Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :</p>
-                            <pre><code>git clone https://github.com/an-Steve/VisionAi-.git
-cd VisionAi-
-pip install -r requirements.txt
-ollama pull gemma4:e2b
-python app.py</code></pre>
-                            <p data-translate="personal-visionai-open">Ouvrir http://localhost:5000</p>
+                            <p data-translate="personal-multiagents-prerequisites">Prérequis : Git, Python 3.11+ et Node.js 20+ (Ollama ou clé OpenAI en option). Cloner puis lancer le backend et le frontend :</p>
+                            <pre><code>git clone https://github.com/an-Steve/Plateforme-Multi-Agents-IA.git
+cd Plateforme-Multi-Agents-IA
+# Backend (Terminal 1)
+cd backend &amp;&amp; pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+# Frontend (Terminal 2)
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>
+                            <p data-translate="personal-multiagents-open">Ouvrir http://localhost:5173/</p>
                         </div>
                     </details>
                 </div>

@@ -2620,9 +2620,10 @@ const translations = {
         'personal-catholic-desc': 'Site bilingue de découverte de la Bible et de la foi catholique, avec un assistant Agentic RAG appuyé sur le Catéchisme, les lectures liturgiques et un modèle local Ollama.',
         'personal-catholic-prerequisites': 'Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :',
         'personal-catholic-open': 'Ouvrir http://127.0.0.1:8000',
-        'personal-visionai-desc': 'Application web locale pour analyser et décrire des images avec Ollama et générer des images à partir de texte enrichi par l’IA.',
-        'personal-visionai-prerequisites': 'Prérequis : Git, Python 3 et Ollama. Si Ollama ne tourne pas déjà, lancer `ollama serve` dans un autre terminal, puis exécuter :',
-        'personal-visionai-open': 'Ouvrir http://localhost:5000',
+        'personal-multiagents-title': 'Plateforme Multi-Agents IA',
+        'personal-multiagents-desc': 'Plateforme multi-agents orchestrée par LangGraph avec outils MCP, API FastAPI (SSE), RAG Hybride (ChromaDB + BM25) et interface React + TypeScript + Mermaid pour la synthèse et l’analyse d’articles.',
+        'personal-multiagents-prerequisites': 'Prérequis : Git, Python 3.11+ et Node.js 20+ (Ollama ou clé OpenAI en option). Cloner puis lancer le backend et le frontend :',
+        'personal-multiagents-open': 'Ouvrir http://localhost:5173/',
 
         'github-btn': 'Accéder à mon GitHub',
         'meteosite-btn': 'Accéder au site météo',
@@ -3097,9 +3098,10 @@ const translations = {
         'personal-catholic-desc': 'A bilingual website for exploring the Bible and Catholic faith, with an Agentic RAG assistant grounded in the Catechism, liturgical readings, and a local Ollama model.',
         'personal-catholic-prerequisites': 'Prerequisites: Git, Python 3, and Ollama. If Ollama is not already running, start `ollama serve` in another terminal, then run:',
         'personal-catholic-open': 'Open http://127.0.0.1:8000',
-        'personal-visionai-desc': 'A local web application for analyzing and describing images with Ollama and generating images from AI-enhanced text prompts.',
-        'personal-visionai-prerequisites': 'Prerequisites: Git, Python 3, and Ollama. If Ollama is not already running, start `ollama serve` in another terminal, then run:',
-        'personal-visionai-open': 'Open http://localhost:5000',
+        'personal-multiagents-title': 'Multi-Agent AI Platform',
+        'personal-multiagents-desc': 'Multi-agent platform orchestrated with LangGraph, MCP tools, FastAPI (SSE), Hybrid RAG (ChromaDB + BM25), and a React + TypeScript + Mermaid UI for article synthesis and analysis.',
+        'personal-multiagents-prerequisites': 'Prerequisites: Git, Python 3.11+, and Node.js 20+ (optional Ollama or OpenAI key). Clone and start backend and frontend:',
+        'personal-multiagents-open': 'Open http://localhost:5173/',
 
         
         // Skills
