@@ -10138,31 +10138,27 @@ function initRagRobotGuide() {
 
         let footerFlyRaf = null;
         let footerFlyEl = null;
-        const footerBarViz = siteFooter.querySelector('.footer-bar-viz');
-        const footerBottom = siteFooter.querySelector('.footer-bottom');
+        const footerRobotSlot = document.getElementById('footerRobotSlot');
 
-        const positionFooterRobotToBars = () => {
-            if (!footerBottom) return;
+        const positionFooterRobotToSlot = () => {
+            if (!footerRobotSlot) return;
             footerRobotBtn.style.transform = '';
             const wasHidden = footerRobotBtn.classList.contains('hidden');
             if (wasHidden) {
                 footerRobotBtn.style.opacity = '0';
                 footerRobotBtn.classList.remove('hidden');
             }
+            const slotRect = footerRobotSlot.getBoundingClientRect();
             const headEl = footerRobotBtn.querySelector('.footer-robot-head');
             const headRect = (headEl || footerRobotBtn).getBoundingClientRect();
-            const bottomRect = footerBottom.getBoundingClientRect();
-            const barRect = footerBarViz ? footerBarViz.getBoundingClientRect() : { width: 0, left: 0 };
 
-            const targetCenterX = barRect.width > 0
-                ? barRect.left + barRect.width / 2
-                : bottomRect.left + bottomRect.width / 2;
-            const targetBottomY = bottomRect.top - 15;
-
+            const targetCenterX = slotRect.left + slotRect.width / 2;
+            const targetCenterY = slotRect.top + slotRect.height / 2;
             const currentCenterX = headRect.left + headRect.width / 2;
-            const currentBottomY = headRect.bottom;
+            const currentCenterY = headRect.top + headRect.height / 2;
+
             const dx = targetCenterX - currentCenterX;
-            const dy = targetBottomY - currentBottomY;
+            const dy = targetCenterY - currentCenterY;
 
             footerRobotBtn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
             if (wasHidden) {
@@ -10232,7 +10228,7 @@ function initRagRobotGuide() {
             footerRobotBtn.setAttribute('aria-label', en ? 'Back to top' : 'Revenir en haut');
             footerRobotBubble.textContent = en ? FOOTER_END_EN : FOOTER_END_FR;
             ragFab.classList.add('is-footer-docked');
-            positionFooterRobotToBars();
+            positionFooterRobotToSlot();
 
             if (isReducedMotion()) {
                 footerRobotBtn.classList.remove('hidden');
@@ -10519,11 +10515,13 @@ function initRagRobotGuide() {
         }, { threshold: 0.35 });
 
         footerObserver.observe(siteFooter);
-        window.addEventListener('resize', () => {
+        const repositionFooterRobot = () => {
             if (isInFooter && !isFooterTakingOff) {
-                positionFooterRobotToBars();
+                positionFooterRobotToSlot();
             }
-        }, { passive: true });
+        };
+        window.addEventListener('resize', repositionFooterRobot, { passive: true });
+        window.addEventListener('scroll', repositionFooterRobot, { passive: true });
     }
 
     // ========================================================================

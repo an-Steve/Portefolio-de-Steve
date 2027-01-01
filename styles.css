@@ -35939,17 +35939,32 @@ body.a11y-reduced-motion #navbar #primaryNavigation a[href^="#"] .icon {
    FOOTER COMPACT (~220 px desktop) + ROBOT AU CENTRE
    ============================================================ */
 footer.site-footer {
-    padding: 20px clamp(20px, 5vw, 72px) 12px !important;
+    padding: 20px 84px 12px clamp(20px, 5vw, 72px) !important;
     box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
 }
 
 .footer-main {
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+    grid-template-columns: auto minmax(280px, 1fr) auto;
     align-items: center;
     gap: 18px;
     width: min(1200px, 100%);
     margin: 0 auto;
+}
+
+.footer-robot-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 280px;
+    min-height: 54px;
+    padding-left: 120px;
+    padding-right: 28px;
+    box-sizing: border-box;
+    position: relative;
+    overflow: visible;
 }
 
 .site-footer .footer-brand {
@@ -35997,16 +36012,15 @@ footer.site-footer {
     flex-shrink: 0;
 }
 
-/* Robot dans l'espace libre entre le nom et Me contacter (45 px, bulle d'un côté, flèche de l'autre) */
+/* Robot dans l'espace libre entre le nom et Me contacter (45 px, bulle à gauche, flèche à droite) */
 .site-footer .footer-robot-dock {
-    min-width: 54px;
-    min-height: 54px;
+    min-width: 45px;
+    min-height: 45px;
     margin: 0;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    justify-self: center;
     position: relative;
     z-index: 9990;
     overflow: visible;
@@ -36033,7 +36047,7 @@ footer.site-footer {
     bottom: auto;
     transform: translateY(-50%);
     width: max-content;
-    max-width: 190px;
+    max-width: 170px;
     padding: 6px 10px;
     font-size: 0.72rem;
     text-align: left;
@@ -36113,35 +36127,54 @@ footer.site-footer {
     padding-top: 10px !important;
 }
 
-.footer-top-link {
+.site-footer .footer-top-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
     height: 28px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(18, 8, 10, 0.88);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
 }
 
 @media (max-width: 960px) {
+    footer.site-footer {
+        padding: 20px 20px 76px !important;
+    }
+
     .footer-main {
         grid-template-columns: 1fr;
         gap: 14px;
     }
 
-    .site-footer .footer-contact {
-        justify-self: start;
-    }
-
-    .site-footer .footer-robot-dock {
-        padding-top: 42px;
+    .footer-robot-slot {
+        width: 100%;
+        min-width: 0;
+        min-height: 54px;
+        padding-left: 90px;
+        padding-right: 16px;
+        justify-self: center;
     }
 
     .site-footer .footer-robot-bubble {
-        right: auto;
-        left: 50%;
-        top: auto;
-        bottom: calc(100% + 6px);
-        transform: translateX(-50%);
-        text-align: center;
+        right: calc(100% + 8px);
+        left: auto;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        max-width: 142px;
+        font-size: 0.68rem;
+        text-align: left;
+    }
+
+    .site-footer .footer-contact {
+        justify-self: start;
     }
 
     .footer-quick-nav {
