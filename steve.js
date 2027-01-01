@@ -1075,8 +1075,26 @@ body.dark-theme .bar {
 
     const button = document.createElement('button');
     button.id = 'theme-toggle';
-    button.innerHTML = this.currentTheme === 'dark' ? '☀️' : '🌙';
     button.title = 'Changer le thème';
+    button.setAttribute('aria-label', this.currentTheme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre');
+    button.innerHTML = `
+      <span class="theme-toggle-icon-wrap" aria-hidden="true">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <line x1="12" y1="2" x2="12" y2="4.5"></line>
+          <line x1="12" y1="19.5" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+          <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="4.5" y2="12"></line>
+          <line x1="19.5" y1="12" x2="22" y2="12"></line>
+          <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+          <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+        </svg>
+      </span>
+    `;
     button.style.cssText = `
       position: fixed;
       bottom: 20px;
@@ -1102,16 +1120,79 @@ body.dark-theme .bar {
     document.body.appendChild(button);
   }
 
+  _isReducedMotion() {
+    return document.body.classList.contains('a11y-reduced-motion') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  _cleanupThemeBurst() {
+    if (this._burstTimer) {
+      clearTimeout(this._burstTimer);
+      this._burstTimer = null;
+    }
+    if (Array.isArray(this._burstParticles)) {
+      while (this._burstParticles.length) {
+        const node = this._burstParticles.pop();
+        if (node && node.parentNode) node.remove();
+      }
+    } else {
+      this._burstParticles = [];
+    }
+  }
+
+  _spawnThemeBurst(x, y, toDark) {
+    this._cleanupThemeBurst();
+    if (this._isReducedMotion()) return;
+
+    if (toDark) {
+      const starOffsets = [
+        { tx: -26, ty: -24, delay: 0 },
+        { tx: 22, ty: -28, delay: 50 },
+        { tx: -34, ty: 4, delay: 90 },
+        { tx: 28, ty: 12, delay: 40 },
+        { tx: -18, ty: 28, delay: 110 },
+        { tx: 10, ty: -36, delay: 70 }
+      ];
+      starOffsets.forEach((cfg, idx) => {
+        const star = document.createElement('span');
+        star.className = 'theme-burst-particle theme-burst-star';
+        star.setAttribute('aria-hidden', 'true');
+        star.style.left = `${x}px`;
+        star.style.top = `${y}px`;
+        star.style.setProperty('--tx', `${cfg.tx}px`);
+        star.style.setProperty('--ty', `${cfg.ty}px`);
+        star.style.animationDelay = `${cfg.delay}ms`;
+        const fill = idx % 2 === 0 ? '#bae6fd' : '#fde047';
+        star.innerHTML = `<svg viewBox="0 0 16 16" width="12" height="12" fill="${fill}"><path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z"/></svg>`;
+        document.body.appendChild(star);
+        this._burstParticles.push(star);
+      });
+    } else {
+      for (let i = 0; i < 8; i++) {
+        const ray = document.createElement('span');
+        ray.className = 'theme-burst-particle theme-burst-ray';
+        ray.setAttribute('aria-hidden', 'true');
+        ray.style.left = `${x}px`;
+        ray.style.top = `${y}px`;
+        ray.style.setProperty('--rot', `${i * 45}deg`);
+        ray.style.animationDelay = `${(i % 2) * 35}ms`;
+        document.body.appendChild(ray);
+        this._burstParticles.push(ray);
+      }
+    }
+
+    this._burstTimer = setTimeout(() => this._cleanupThemeBurst(), 750);
+  }
+
   applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
+    const toggleBtn = document.querySelector('#theme-toggle');
     if (theme === 'dark') {
       document.body.classList.add('dark-theme');
-      const toggleBtn = document.querySelector('#theme-toggle');
-      if (toggleBtn) toggleBtn.innerHTML = '☀️';
+      if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Passer au thème clair');
     } else {
       document.body.classList.remove('dark-theme');
-      const toggleBtn = document.querySelector('#theme-toggle');
-      if (toggleBtn) toggleBtn.innerHTML = '🌙';
+      if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Passer au thème sombre');
     }
     try {
       localStorage.setItem('theme', theme);
@@ -1119,8 +1200,103 @@ body.dark-theme .bar {
   }
 
   toggleTheme() {
-    this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
-    this.applyTheme(this.currentTheme);
+    if (this._isTransitioning) return;
+
+    const prevTheme = this.currentTheme;
+    const nextTheme = prevTheme === 'light' ? 'dark' : 'light';
+
+    if (this._isReducedMotion()) {
+      this.currentTheme = nextTheme;
+      this.applyTheme(nextTheme);
+      return;
+    }
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const btn = document.getElementById('theme-toggle');
+    const rect = btn ? btn.getBoundingClientRect() : null;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 30;
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight - 140;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    this._isTransitioning = true;
+    if (btn) {
+      btn.classList.remove('is-theme-rotating');
+      void btn.offsetWidth;
+      btn.classList.add('is-theme-rotating');
+      setTimeout(() => btn.classList.remove('is-theme-rotating'), 720);
+    }
+
+    const finishTransition = () => {
+      document.documentElement.classList.remove('theme-circle-transition');
+      if (window.scrollY !== scrollY || window.scrollX !== scrollX) {
+        window.scrollTo(scrollX, scrollY);
+      }
+      this._isTransitioning = false;
+    };
+
+    if (typeof document.startViewTransition === 'function') {
+      document.documentElement.classList.add('theme-circle-transition');
+      const safetyTimer = setTimeout(finishTransition, 820);
+
+      let transition;
+      try {
+        transition = document.startViewTransition(() => {
+          this.currentTheme = nextTheme;
+          this.applyTheme(nextTheme);
+        });
+      } catch (err) {
+        clearTimeout(safetyTimer);
+        finishTransition();
+        return;
+      }
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`
+              ]
+            },
+            {
+              duration: 700,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+          this._spawnThemeBurst(x, y, nextTheme === 'dark');
+        })
+        .catch(() => {});
+
+      transition.finished.finally(() => {
+        clearTimeout(safetyTimer);
+        finishTransition();
+      });
+    } else {
+      const overlay = document.createElement('div');
+      overlay.className = 'theme-fade-fallback-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.backgroundColor = prevTheme === 'dark' ? '#0f172a' : '#ffffff';
+      document.body.appendChild(overlay);
+
+      this.currentTheme = nextTheme;
+      this.applyTheme(nextTheme);
+      this._spawnThemeBurst(x, y, nextTheme === 'dark');
+
+      requestAnimationFrame(() => {
+        overlay.style.opacity = '0';
+      });
+
+      setTimeout(() => {
+        if (overlay.parentNode) overlay.remove();
+        finishTransition();
+      }, 460);
+    }
   }
 }
 
@@ -3106,13 +3282,59 @@ const translations = {
 // Langue par défaut
 let currentLang = localStorage.getItem('language') || 'fr';
 
-// Fonction pour changer la langue
-function changeLanguage(lang) {
+let isLangTransitioning = false;
+let langToastTimer = null;
+let activeLangToast = null;
+
+function isLangReducedMotion() {
+    return document.body.classList.contains('a11y-reduced-motion') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function showLangGreetingToast(lang, langBtn) {
+    if (langToastTimer) {
+        clearTimeout(langToastTimer);
+        langToastTimer = null;
+    }
+    if (activeLangToast) {
+        activeLangToast.remove();
+        activeLangToast = null;
+    }
+    if (!langBtn) return;
+
+    const rect = langBtn.getBoundingClientRect();
+    const toast = document.createElement('div');
+    toast.className = 'lang-greeting-toast';
+    toast.setAttribute('aria-hidden', 'true');
+    toast.textContent = lang === 'fr' ? 'Bonjour !' : 'Hello!';
+    toast.style.right = `${Math.max(12, window.innerWidth - rect.left + 10).toFixed(1)}px`;
+    toast.style.top = `${(rect.top + rect.height / 2).toFixed(1)}px`;
+    document.body.appendChild(toast);
+    activeLangToast = toast;
+
+    requestAnimationFrame(() => {
+        if (activeLangToast === toast) {
+            toast.classList.add('is-visible');
+        }
+    });
+
+    langToastTimer = setTimeout(() => {
+        if (activeLangToast === toast) {
+            toast.classList.remove('is-visible');
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+                if (activeLangToast === toast) activeLangToast = null;
+            }, 220);
+        }
+    }, 950);
+}
+
+function applyLanguageContent(lang) {
     currentLang = lang;
     document.documentElement.lang = lang;
     localStorage.setItem('language', lang);
     window.dispatchEvent(new CustomEvent('portfolio-lang-changed', { detail: { lang } }));
-    
+
     // Mettre à jour tous les éléments avec data-translate
     document.querySelectorAll('[data-translate]').forEach(element => {
         const key = element.getAttribute('data-translate');
@@ -3125,13 +3347,13 @@ function changeLanguage(lang) {
             }
         }
     });
-    
+
     // Changer l'icône du drapeau
     const flagIcon = document.querySelector('#languageToggle .flag-icon');
     if (flagIcon) {
         flagIcon.textContent = lang === 'fr' ? '🇫🇷' : '🇬🇧';
     }
-    
+
     // Mettre à jour les chips et message de bienvenue de l'assistant
     if (typeof renderQuickChips === 'function') {
         renderQuickChips();
@@ -3151,15 +3373,95 @@ function changeLanguage(lang) {
     if (typeof window.refreshExtraInfoLanguage === 'function') {
         window.refreshExtraInfoLanguage();
     }
+}
 
-    // Ajouter classe d'animation
-    const langToggleBtn = document.getElementById('languageToggle');
-    if (langToggleBtn) {
-        langToggleBtn.classList.add('changing');
-        setTimeout(() => {
-            langToggleBtn.classList.remove('changing');
-        }, 600);
+// Fonction pour changer la langue
+function changeLanguage(lang, options = {}) {
+    const animate = options.animate === true;
+    const afterUpdate = typeof options.afterUpdate === 'function' ? options.afterUpdate : null;
+
+    if (!animate || isLangReducedMotion()) {
+        applyLanguageContent(lang);
+        if (afterUpdate) afterUpdate();
+        return;
     }
+
+    if (isLangTransitioning) return;
+    isLangTransitioning = true;
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const langToggleBtn = document.getElementById('languageToggle');
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+
+    const visibleEls = Array.from(document.querySelectorAll('[data-translate]'))
+        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .filter(({ el, rect }) => {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return false;
+            if (el.closest('.name-title')) return false;
+            if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+            return rect.width > 0 && rect.height > 0 && rect.bottom >= -20 && rect.top <= vh + 20;
+        })
+        .sort((a, b) => (a.rect.top - b.rect.top) || (a.rect.left - b.rect.left))
+        .map(({ el }) => el);
+
+    if (langToggleBtn) {
+        langToggleBtn.classList.remove('is-card-flipping');
+        void langToggleBtn.offsetWidth;
+        langToggleBtn.classList.add('is-card-flipping');
+        showLangGreetingToast(lang, langToggleBtn);
+    }
+
+    visibleEls.forEach((el) => {
+        if (getComputedStyle(el).display === 'inline' && el.getClientRects().length <= 1) {
+            el.dataset.langInlineFix = '1';
+            el.style.display = 'inline-block';
+        }
+        el.classList.add('lang-text-exit');
+    });
+
+    setTimeout(() => {
+        applyLanguageContent(lang);
+        if (afterUpdate) afterUpdate();
+
+        if (window.scrollY !== scrollY || window.scrollX !== scrollX) {
+            window.scrollTo(scrollX, scrollY);
+        }
+
+        visibleEls.forEach((el) => {
+            if (el.dataset.langInlineFix === '1' || (getComputedStyle(el).display === 'inline' && el.getClientRects().length <= 1)) {
+                el.dataset.langInlineFix = '1';
+                el.style.display = 'inline-block';
+            }
+            el.classList.remove('lang-text-exit');
+            el.classList.add('lang-text-enter-start');
+        });
+
+        void document.body.offsetHeight;
+
+        requestAnimationFrame(() => {
+            const step = visibleEls.length > 1 ? Math.min(18, Math.floor(160 / visibleEls.length)) : 0;
+            visibleEls.forEach((el, idx) => {
+                el.style.setProperty('--lang-stagger', `${Math.min(idx * step, 160)}ms`);
+                el.classList.add('lang-text-enter-active');
+            });
+        });
+    }, 170);
+
+    setTimeout(() => {
+        visibleEls.forEach((el) => {
+            el.classList.remove('lang-text-exit', 'lang-text-enter-start', 'lang-text-enter-active');
+            el.style.removeProperty('--lang-stagger');
+            if (el.dataset.langInlineFix === '1') {
+                el.style.removeProperty('display');
+                delete el.dataset.langInlineFix;
+            }
+        });
+        if (langToggleBtn) {
+            langToggleBtn.classList.remove('is-card-flipping');
+        }
+        isLangTransitioning = false;
+    }, 600);
 }
 
 // Initialiser la langue au chargement de la page
@@ -3171,8 +3473,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (langBtn) {
         langBtn.addEventListener('click', () => {
             const newLang = currentLang === 'fr' ? 'en' : 'fr';
-            changeLanguage(newLang);
-            drawRadar();
+            changeLanguage(newLang, { animate: true, afterUpdate: drawRadar });
         });
     }
 });

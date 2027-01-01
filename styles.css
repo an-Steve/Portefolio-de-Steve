@@ -34938,3 +34938,253 @@ body.a11y-reduced-motion .splash-galaxy-tech {
 body.a11y-reduced-motion .splash-mini-bot {
     transition: opacity 0.4s ease !important;
 }
+
+/* ============================================================
+   TRANSITIONS ANIMÉES THÈME (CLAIR/SOMBRE) & LANGUE (FR/EN)
+   ============================================================ */
+html.theme-circle-transition::view-transition-old(root),
+html.theme-circle-transition::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-circle-transition::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.theme-circle-transition::view-transition-new(root) {
+    z-index: 9999;
+}
+
+.theme-fade-fallback-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.45s ease;
+}
+
+/* Icône lune / soleil animée dans #theme-toggle */
+#theme-toggle .theme-toggle-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+#theme-toggle.is-theme-rotating .theme-toggle-icon-wrap {
+    transform: rotate(360deg);
+}
+
+#theme-toggle .theme-icon {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+#theme-toggle .theme-icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    color: #fef08a;
+}
+
+#theme-toggle .theme-icon-sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.35);
+    color: #fde047;
+}
+
+body.dark-theme #theme-toggle .theme-icon-moon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.35);
+}
+
+body.dark-theme #theme-toggle .theme-icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Étoiles (vers sombre) et rayons (vers clair) autour du bouton */
+.theme-burst-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100005;
+    transform: translate(-50%, -50%);
+}
+
+.theme-burst-star {
+    width: 12px;
+    height: 12px;
+    animation: themeBurstStar 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.theme-burst-ray {
+    width: 14px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fbbf24, #ff4d4d);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+    animation: themeBurstRay 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes themeBurstStar {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1.1) rotate(90deg);
+    }
+}
+
+@keyframes themeBurstRay {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(10px) scaleX(0.4);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(38px) scaleX(1.15);
+    }
+}
+
+/* Flip carte 3D du drapeau de langue */
+#languageToggle {
+    perspective: 260px;
+}
+
+#languageToggle.is-card-flipping {
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28), 0 12px 26px rgba(0, 0, 0, 0.35) !important;
+}
+
+#languageToggle.is-card-flipping .flag-icon {
+    animation: langCardFlip 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    transform-style: preserve-3d;
+}
+
+@keyframes langCardFlip {
+    0% {
+        transform: rotateY(0deg) scale(1);
+    }
+    45% {
+        transform: rotateY(90deg) scale(1.14);
+    }
+    55% {
+        transform: rotateY(-90deg) scale(1.14);
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+    }
+}
+
+/* Cascade des textes visibles lors du changement de langue (0,6 s total) */
+.lang-text-exit {
+    opacity: 0 !important;
+    transform: translateY(-14px) !important;
+    filter: blur(2px) !important;
+    transition:
+        opacity 0.17s cubic-bezier(0.4, 0, 1, 1),
+        transform 0.17s cubic-bezier(0.4, 0, 1, 1),
+        filter 0.17s ease-in !important;
+}
+
+.lang-text-enter-start {
+    opacity: 0 !important;
+    transform: translateY(16px) !important;
+    filter: blur(2px) !important;
+}
+
+.lang-text-enter-active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    filter: blur(0) !important;
+    transition:
+        opacity 0.27s cubic-bezier(0.22, 1, 0.36, 1) var(--lang-stagger, 0ms),
+        transform 0.27s cubic-bezier(0.22, 1, 0.36, 1) var(--lang-stagger, 0ms),
+        filter 0.27s ease-out var(--lang-stagger, 0ms) !important;
+}
+
+/* Bulle brève "Hello!" / "Bonjour !" près du bouton langue */
+.lang-greeting-toast {
+    position: fixed;
+    z-index: 100005;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff4d4d, #b91c1c);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(10px, -50%) scale(0.82);
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lang-greeting-toast::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    background: #b91c1c;
+    border-right: 1px solid rgba(255, 255, 255, 0.55);
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
+    transform: translateY(-50%) rotate(45deg);
+}
+
+body.dark-theme .lang-greeting-toast {
+    background: linear-gradient(135deg, #0284c7, #1e3a8a);
+    border-color: rgba(186, 230, 253, 0.6);
+}
+
+body.dark-theme .lang-greeting-toast::after {
+    background: #1e3a8a;
+    border-color: rgba(186, 230, 253, 0.6);
+}
+
+.lang-greeting-toast.is-visible {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #theme-toggle .theme-toggle-icon-wrap,
+    #theme-toggle .theme-icon,
+    #languageToggle.is-card-flipping .flag-icon,
+    .lang-text-exit,
+    .lang-text-enter-active,
+    .lang-greeting-toast,
+    .theme-fade-fallback-overlay {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-reduced-motion #theme-toggle .theme-toggle-icon-wrap,
+body.a11y-reduced-motion #theme-toggle .theme-icon,
+body.a11y-reduced-motion #languageToggle.is-card-flipping .flag-icon,
+body.a11y-reduced-motion .lang-text-exit,
+body.a11y-reduced-motion .lang-text-enter-active,
+body.a11y-reduced-motion .lang-greeting-toast,
+body.a11y-reduced-motion .theme-fade-fallback-overlay {
+    animation: none !important;
+    transition: none !important;
+}
