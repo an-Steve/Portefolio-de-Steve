@@ -12798,6 +12798,8 @@ function initRagRobotGuide() {
             skateRaf = requestAnimationFrame(stepAll);
         };
 
+        window.triggerRagSkateRide = startSkateRide;
+
         navLinks.forEach((link) => {
             link.addEventListener('click', () => {
                 startSkateRide(getNavSectionLabel(link), link.getAttribute('href'));
@@ -20061,4 +20063,139 @@ function initRagRobotGuide() {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && cinemaEl) destroyCinemaImmediate();
     });
+})();
+
+// ============================================================================
+// BOUTON & CADRE LATÉRAL DE NAVIGATION (gauche, aligné sur #ragAgentFab)
+// ============================================================================
+(() => {
+    const container = document.getElementById('sideNavContainer');
+    const toggle = document.getElementById('floatingSectionsBtn');
+    const drawer = document.getElementById('sideNavDrawer');
+    if (!container || !toggle || !drawer) return;
+
+    const items = [...drawer.querySelectorAll('.side-nav-item')];
+    let activeSectionId = 'home';
+
+    const positionSideNavToRobot = () => {
+        const ragFab = document.getElementById('ragAgentFab');
+        const toggleHeight = toggle.offsetHeight || 52;
+        let targetTop = 90;
+
+        if (ragFab) {
+            const fabRect = ragFab.getBoundingClientRect();
+            if (fabRect.height > 0) {
+                targetTop = Math.round(fabRect.top + (fabRect.height - toggleHeight) / 2);
+            }
+        }
+
+        targetTop = Math.max(12, targetTop);
+        container.style.top = `${targetTop}px`;
+        toggle.style.top = `${targetTop}px`;
+
+        const drawerHeight = drawer.offsetHeight || 380;
+        const minTop = 16;
+        const maxTop = Math.max(minTop, window.innerHeight - drawerHeight - 16);
+        const idealTop = targetTop + toggleHeight / 2 - drawerHeight / 2;
+        const clampedTop = Math.min(maxTop, Math.max(minTop, Math.round(idealTop)));
+        drawer.style.top = `${clampedTop}px`;
+    };
+
+    const syncActiveSection = (sectionId) => {
+        if (sectionId) activeSectionId = sectionId;
+        items.forEach((item) => {
+            const isActive = item.dataset.target === `#${activeSectionId}`;
+            item.classList.toggle('is-active', isActive);
+            if (isActive) {
+                item.setAttribute('aria-current', 'location');
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const setOpen = (isOpen) => {
+        if (isOpen) positionSideNavToRobot();
+        container.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.setAttribute('aria-label', isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+        drawer.setAttribute('aria-hidden', String(!isOpen));
+        const icon = toggle.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-bars', !isOpen);
+            icon.classList.toggle('fa-xmark', isOpen);
+        }
+    };
+
+    const updateVisibility = () => {
+        const splash = document.getElementById('simple-splash');
+        const splashVisible = splash && !splash.classList.contains('hide') && splash.style.display !== 'none';
+        const shouldShow = !splashVisible;
+        container.classList.toggle('is-visible', shouldShow);
+        if (shouldShow) {
+            positionSideNavToRobot();
+        } else {
+            setOpen(false);
+        }
+    };
+
+    toggle.addEventListener('click', () => {
+        setOpen(!container.classList.contains('is-open'));
+    });
+
+    items.forEach((item) => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetSelector = item.dataset.target || item.getAttribute('href');
+            const target = targetSelector ? document.querySelector(targetSelector) : null;
+            setOpen(false);
+            if (target) {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('a11y-reduced-motion');
+                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                syncActiveSection(target.id);
+                const label = item.querySelector('span')?.textContent?.trim() || '';
+                if (typeof window.triggerRagSkateRide === 'function') {
+                    window.triggerRagSkateRide(label, targetSelector);
+                }
+            }
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!container.contains(event.target)) {
+            setOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && container.classList.contains('is-open')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+
+    const sectionEls = items
+        .map((item) => document.querySelector(item.dataset.target))
+        .filter(Boolean);
+
+    if ('IntersectionObserver' in window && sectionEls.length) {
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible) syncActiveSection(visible.target.id);
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.15, 0.4, 0.7] });
+
+        sectionEls.forEach((sec) => observer.observe(sec));
+    }
+
+    const splashEl = document.getElementById('simple-splash');
+    if (splashEl && 'MutationObserver' in window) {
+        const splashObs = new MutationObserver(updateVisibility);
+        splashObs.observe(splashEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    window.addEventListener('resize', positionSideNavToRobot, { passive: true });
+    window.addEventListener('scroll', positionSideNavToRobot, { passive: true });
+    updateVisibility();
 })();
