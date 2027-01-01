@@ -521,13 +521,13 @@ body.dark-theme #home .subtitle-badge {
       
 /* Boutons génériques (hors filtres, toggle thème et agent IA) */
 body.dark-theme .btn:not(#heroRagBtn),
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger) {  background-color: #333 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#floatingSectionsBtn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger) {  background-color: #333 !important;
   border: 1px solid #555 !important;
   color: #ffffff !important;
 }
 
 body.dark-theme .btn:not(#heroRagBtn):hover,
-body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger):hover {  background-color: #444 !important;
+body.dark-theme button:not(#theme-toggle):not(.filter-btn):not(#linkedin-btn):not(#floatingSectionsBtn):not(#cv-btn):not(#languageToggle):not(.formations-filter-btn):not(.formations-nav-btn):not(.exp-filter-btn):not(.projects-reset-filter-btn):not(.local-copy-btn):not(.project-modal-close):not(.project-mini-preview):not(.projects-page-arrow):not(#ragAgentFab):not(#heroRagBtn):not(.chat-prompt-card):not(.chat-prompts-toggle):not(.chat-chip-btn):not(.send-button):not(.reset-button):not(.resize-button):not(.close-button):not(.rag-source-btn):not(.chat-link-btn):not(.chat-recruiter-btn):not(.msg-action-btn):not(.rag-mini-btn):not(.mission-acc-trigger):hover {  background-color: #444 !important;
 }
 
       
@@ -2353,6 +2353,7 @@ const translations = {
         'nav-contact': 'Contact',
         'nav-interests': 'Centres d\'intérêt',
         'nav-certifications': 'Certifications',
+        'floating-sections-title': 'Sections',
         
         // Hero section
         'hero-title': 'Steve ANTON NELCON',
@@ -2821,6 +2822,7 @@ const translations = {
         'nav-contact': 'Contact',
         'nav-interests': 'Interests',
         'nav-certifications': 'Certifications',
+        'floating-sections-title': 'Sections',
         
         // Hero section
         'hero-title': 'Steve ANTON NELCON',
@@ -12806,6 +12808,13 @@ function initRagRobotGuide() {
             });
         });
 
+        window.addEventListener('portfolio:skate', (e) => {
+            const detail = e.detail || {};
+            if (detail.href) {
+                startSkateRide(detail.label || '', detail.href);
+            }
+        });
+
         // Arrêt propre si l'utilisateur fait défiler manuellement
         ['wheel', 'touchmove'].forEach((evt) => {
             window.addEventListener(evt, () => {
@@ -20066,136 +20075,77 @@ function initRagRobotGuide() {
 })();
 
 // ============================================================================
-// BOUTON & CADRE LATÉRAL DE NAVIGATION (gauche, aligné sur #ragAgentFab)
+// MENU DE NAVIGATION FLOTTANT (#floatingSectionsBtn / #floatingSectionsPanel)
 // ============================================================================
 (() => {
-    const container = document.getElementById('sideNavContainer');
-    const toggle = document.getElementById('floatingSectionsBtn');
-    const drawer = document.getElementById('sideNavDrawer');
-    if (!container || !toggle || !drawer) return;
+    const btn = document.getElementById('floatingSectionsBtn');
+    const panel = document.getElementById('floatingSectionsPanel');
+    if (!btn || !panel) return;
 
-    const items = [...drawer.querySelectorAll('.side-nav-item')];
-    let activeSectionId = 'home';
+    const isOpen = () => !panel.classList.contains('hidden');
 
-    const positionSideNavToRobot = () => {
-        const ragFab = document.getElementById('ragAgentFab');
-        const toggleHeight = toggle.offsetHeight || 52;
-        let targetTop = 90;
-
-        if (ragFab) {
-            const fabRect = ragFab.getBoundingClientRect();
-            if (fabRect.height > 0) {
-                targetTop = Math.round(fabRect.top + (fabRect.height - toggleHeight) / 2);
-            }
-        }
-
-        targetTop = Math.max(12, targetTop);
-        container.style.top = `${targetTop}px`;
-        toggle.style.top = `${targetTop}px`;
-
-        const drawerHeight = drawer.offsetHeight || 380;
-        const minTop = 16;
-        const maxTop = Math.max(minTop, window.innerHeight - drawerHeight - 16);
-        const idealTop = targetTop + toggleHeight / 2 - drawerHeight / 2;
-        const clampedTop = Math.min(maxTop, Math.max(minTop, Math.round(idealTop)));
-        drawer.style.top = `${clampedTop}px`;
+    const syncAria = () => {
+        const lang = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
+        btn.setAttribute(
+            'aria-label',
+            isOpen()
+                ? (lang === 'en' ? 'Close sections menu' : 'Fermer le menu des sections')
+                : (lang === 'en' ? 'Open sections menu' : 'Ouvrir le menu des sections')
+        );
     };
 
-    const syncActiveSection = (sectionId) => {
-        if (sectionId) activeSectionId = sectionId;
-        items.forEach((item) => {
-            const isActive = item.dataset.target === `#${activeSectionId}`;
-            item.classList.toggle('is-active', isActive);
-            if (isActive) {
-                item.setAttribute('aria-current', 'location');
-            } else {
-                item.removeAttribute('aria-current');
-            }
-        });
+    const openPanel = () => {
+        panel.classList.remove('hidden');
+        btn.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        syncAria();
     };
 
-    const setOpen = (isOpen) => {
-        if (isOpen) positionSideNavToRobot();
-        container.classList.toggle('is-open', isOpen);
-        toggle.setAttribute('aria-expanded', String(isOpen));
-        toggle.setAttribute('aria-label', isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
-        drawer.setAttribute('aria-hidden', String(!isOpen));
-        const icon = toggle.querySelector('i');
-        if (icon) {
-            icon.classList.toggle('fa-bars', !isOpen);
-            icon.classList.toggle('fa-xmark', isOpen);
-        }
+    const closePanel = (restoreFocus = false) => {
+        if (!isOpen()) return;
+        panel.classList.add('hidden');
+        btn.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        syncAria();
+        if (restoreFocus) btn.focus();
     };
 
-    const updateVisibility = () => {
-        const splash = document.getElementById('simple-splash');
-        const splashVisible = splash && !splash.classList.contains('hide') && splash.style.display !== 'none';
-        const shouldShow = !splashVisible;
-        container.classList.toggle('is-visible', shouldShow);
-        if (shouldShow) {
-            positionSideNavToRobot();
-        } else {
-            setOpen(false);
-        }
-    };
-
-    toggle.addEventListener('click', () => {
-        setOpen(!container.classList.contains('is-open'));
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen()) closePanel(false);
+        else openPanel();
     });
 
-    items.forEach((item) => {
-        item.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetSelector = item.dataset.target || item.getAttribute('href');
-            const target = targetSelector ? document.querySelector(targetSelector) : null;
-            setOpen(false);
-            if (target) {
-                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('a11y-reduced-motion');
-                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-                syncActiveSection(target.id);
-                const label = item.querySelector('span')?.textContent?.trim() || '';
-                if (typeof window.triggerRagSkateRide === 'function') {
-                    window.triggerRagSkateRide(label, targetSelector);
-                }
+    document.addEventListener('click', (e) => {
+        if (!isOpen()) return;
+        if (!panel.contains(e.target) && !btn.contains(e.target)) {
+            closePanel(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) {
+            closePanel(true);
+        }
+    });
+
+    panel.querySelectorAll('.floating-sections-link').forEach((link) => {
+        link.addEventListener('click', () => {
+            const href = link.getAttribute('href') || '';
+            const span = link.querySelector('span');
+            const label = span ? span.textContent.trim() : '';
+            closePanel(false);
+            if (href) {
+                window.dispatchEvent(new CustomEvent('portfolio:skate', {
+                    detail: { label, href }
+                }));
             }
         });
     });
 
-    document.addEventListener('click', (event) => {
-        if (!container.contains(event.target)) {
-            setOpen(false);
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && container.classList.contains('is-open')) {
-            setOpen(false);
-            toggle.focus();
-        }
-    });
-
-    const sectionEls = items
-        .map((item) => document.querySelector(item.dataset.target))
-        .filter(Boolean);
-
-    if ('IntersectionObserver' in window && sectionEls.length) {
-        const observer = new IntersectionObserver((entries) => {
-            const visible = entries
-                .filter((entry) => entry.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-            if (visible) syncActiveSection(visible.target.id);
-        }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.15, 0.4, 0.7] });
-
-        sectionEls.forEach((sec) => observer.observe(sec));
+    const langBtn = document.getElementById('languageToggle');
+    if (langBtn) {
+        langBtn.addEventListener('click', () => setTimeout(syncAria, 0));
     }
-
-    const splashEl = document.getElementById('simple-splash');
-    if (splashEl && 'MutationObserver' in window) {
-        const splashObs = new MutationObserver(updateVisibility);
-        splashObs.observe(splashEl, { attributes: true, attributeFilter: ['class', 'style'] });
-    }
-
-    window.addEventListener('resize', positionSideNavToRobot, { passive: true });
-    window.addEventListener('scroll', positionSideNavToRobot, { passive: true });
-    updateVisibility();
+    syncAria();
 })();
