@@ -20082,8 +20082,69 @@ function initRagRobotGuide() {
     const panel = document.getElementById('floatingSectionsPanel');
     if (!btn || !panel) return;
 
+    const tooltip = document.getElementById('floatingSectionsTooltip');
     const links = Array.from(panel.querySelectorAll('.floating-sections-link'));
+    let clickCloseTimer = null;
     const isOpen = () => !panel.classList.contains('hidden');
+    const isReduced = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.body.classList.contains('a11y-reduced-motion');
+
+    const hideTooltip = () => {
+        if (!tooltip) return;
+        tooltip.classList.remove('is-visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+    };
+
+    const showTooltipFor = (link) => {
+        if (!tooltip || !link) return;
+        const text = link.getAttribute('data-tooltip') || link.getAttribute('aria-label') || '';
+        if (!text) return;
+        tooltip.textContent = text;
+        const panelRect = panel.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        if (panelRect.height > 0 && linkRect.height > 0) {
+            tooltip.style.top = `${Math.round(linkRect.top - panelRect.top + linkRect.height / 2)}px`;
+        }
+        tooltip.classList.add('is-visible');
+        tooltip.setAttribute('aria-hidden', 'false');
+    };
+
+    const spawnClickFx = (link, event) => {
+        if (isReduced()) return;
+        link.classList.remove('is-clicked');
+        void link.offsetWidth;
+        link.classList.add('is-clicked');
+
+        const rect = link.getBoundingClientRect();
+        const cx = (event && typeof event.clientX === 'number' && event.clientX > 0)
+            ? event.clientX - rect.left
+            : rect.width / 2;
+        const cy = (event && typeof event.clientY === 'number' && event.clientY > 0)
+            ? event.clientY - rect.top
+            : rect.height / 2;
+
+        const ripple = document.createElement('span');
+        ripple.className = 'fs-click-ripple';
+        ripple.style.left = `${cx}px`;
+        ripple.style.top = `${cy}px`;
+        link.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 320);
+
+        const angles = [-135, -75, -15, 45, 115, 165];
+        angles.forEach((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            const dist = 14 + Math.random() * 6;
+            const spark = document.createElement('span');
+            spark.className = 'fs-click-spark';
+            spark.style.left = `${cx}px`;
+            spark.style.top = `${cy}px`;
+            spark.style.setProperty('--sx', `${(Math.cos(rad) * dist).toFixed(1)}px`);
+            spark.style.setProperty('--sy', `${(Math.sin(rad) * dist).toFixed(1)}px`);
+            link.appendChild(spark);
+            setTimeout(() => spark.remove(), 320);
+        });
+    };
 
     const syncLabels = () => {
         const lang = (document.documentElement.lang || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
@@ -20115,6 +20176,7 @@ function initRagRobotGuide() {
     };
 
     const openPanel = () => {
+        clearTimeout(clickCloseTimer);
         panel.classList.remove('hidden');
         btn.classList.add('is-open');
         btn.setAttribute('aria-expanded', 'true');
@@ -20122,7 +20184,9 @@ function initRagRobotGuide() {
     };
 
     const closePanel = (restoreFocus = false) => {
+        clearTimeout(clickCloseTimer);
         if (!isOpen()) return;
+        hideTooltip();
         panel.classList.add('hidden');
         btn.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
@@ -20150,17 +20214,27 @@ function initRagRobotGuide() {
     });
 
     links.forEach((link) => {
-        link.addEventListener('click', () => {
+        link.addEventListener('mouseenter', () => showTooltipFor(link));
+        link.addEventListener('focus', () => showTooltipFor(link));
+        link.addEventListener('mouseleave', hideTooltip);
+        link.addEventListener('blur', hideTooltip);
+
+        link.addEventListener('click', (e) => {
             const href = link.getAttribute('href') || '';
             const sectionId = link.getAttribute('data-section') || href.replace('#', '');
             const label = link.getAttribute('aria-label') || link.getAttribute('data-tooltip') || '';
             setActiveSection(sectionId);
-            closePanel(false);
-            if (href) {
-                window.dispatchEvent(new CustomEvent('portfolio:skate', {
-                    detail: { label, href }
-                }));
-            }
+            spawnClickFx(link, e);
+            clearTimeout(clickCloseTimer);
+            const delay = isReduced() ? 0 : 300;
+            clickCloseTimer = setTimeout(() => {
+                closePanel(false);
+                if (href) {
+                    window.dispatchEvent(new CustomEvent('portfolio:skate', {
+                        detail: { label, href }
+                    }));
+                }
+            }, delay);
         });
     });
 
