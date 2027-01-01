@@ -2631,7 +2631,7 @@ const translations = {
         'radar-show-goal': 'Voir mon objectif',
         
         // Footer
-        'footer-text': '© 2026 Steve ANTON NELCON.',
+        'footer-text': '© 2027 Steve ANTON NELCON.',
     },
     
     en: {
@@ -3099,7 +3099,7 @@ const translations = {
         'radar-show-goal': 'Show target',
         
         // Footer
-        'footer-text': '© 2026 Steve ANTON NELCON.',
+        'footer-text': '© 2027 Steve ANTON NELCON.',
     }
 };
 
