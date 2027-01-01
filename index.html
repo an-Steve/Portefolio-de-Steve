@@ -2890,47 +2890,35 @@ python app.py</code></pre>
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
     <div id="floatingSectionsPanel" class="floating-sections-panel hidden" role="dialog" aria-label="Navigation rapide des sections">
-        <div class="floating-sections-header">
-            <span class="floating-sections-title" data-translate="floating-sections-title">Sections</span>
-        </div>
-        <nav class="floating-sections-list" aria-label="Sections du portfolio">
-            <a href="#home" class="floating-sections-link">
+        <div class="floating-sections-grid" role="navigation" aria-label="Sections du portfolio">
+            <a href="#home" class="floating-sections-link is-active" data-section="home" data-translate-label="nav-home" data-tooltip="Accueil" aria-label="Accueil" aria-current="location">
                 <i class="fa-solid fa-house" aria-hidden="true"></i>
-                <span data-translate="nav-home">Accueil</span>
             </a>
-            <a href="#about" class="floating-sections-link">
+            <a href="#about" class="floating-sections-link" data-section="about" data-translate-label="nav-about" data-tooltip="À propos" aria-label="À propos">
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                <span data-translate="nav-about">À propos</span>
             </a>
-            <a href="#formations" class="floating-sections-link">
+            <a href="#formations" class="floating-sections-link" data-section="formations" data-translate-label="nav-formations" data-tooltip="Formations" aria-label="Formations">
                 <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                <span data-translate="nav-formations">Formations</span>
             </a>
-            <a href="#experience" class="floating-sections-link">
+            <a href="#experience" class="floating-sections-link" data-section="experience" data-translate-label="nav-experience" data-tooltip="Expériences" aria-label="Expériences">
                 <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
-                <span data-translate="nav-experience">Expériences</span>
             </a>
-            <a href="#projects" class="floating-sections-link">
+            <a href="#projects" class="floating-sections-link" data-section="projects" data-translate-label="nav-projects" data-tooltip="Projets" aria-label="Projets">
                 <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-                <span data-translate="nav-projects">Projets</span>
             </a>
-            <a href="#skills" class="floating-sections-link">
+            <a href="#skills" class="floating-sections-link" data-section="skills" data-translate-label="nav-skills" data-tooltip="Compétences" aria-label="Compétences">
                 <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-                <span data-translate="nav-skills">Compétences</span>
             </a>
-            <a href="#certifications" class="floating-sections-link">
+            <a href="#certifications" class="floating-sections-link" data-section="certifications" data-translate-label="nav-certifications" data-tooltip="Certifications" aria-label="Certifications">
                 <i class="fa-solid fa-certificate" aria-hidden="true"></i>
-                <span data-translate="nav-certifications">Certifications</span>
             </a>
-            <a href="#contact" class="floating-sections-link">
+            <a href="#contact" class="floating-sections-link" data-section="contact" data-translate-label="nav-contact" data-tooltip="Contact" aria-label="Contact">
                 <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                <span data-translate="nav-contact">Contact</span>
             </a>
-            <a href="#interests" class="floating-sections-link">
+            <a href="#interests" class="floating-sections-link" data-section="interests" data-translate-label="nav-interests" data-tooltip="Centres d'intérêt" aria-label="Centres d'intérêt">
                 <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                <span data-translate="nav-interests">Centres d'intérêt</span>
             </a>
-        </nav>
+        </div>
     </div>
     <button id="languageToggle" class="lang-round-btn" type="button" aria-label="Changer de langue">
         <span class="flag-icon">🇫🇷</span>
