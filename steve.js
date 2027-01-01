@@ -2809,6 +2809,11 @@ const translations = {
         
         // Footer
         'footer-text': '© 2027 Steve ANTON NELCON.',
+        'footer-eyebrow': 'Portfolio personnel',
+        'footer-role': 'Big Data · Intelligence Artificielle',
+        'footer-status': 'Master 2 IA & Big Data · Alternant Thales',
+        'footer-contact-title': 'Me contacter',
+        'footer-top': 'Haut de page',
     },
     
     en: {
@@ -3278,6 +3283,11 @@ const translations = {
         
         // Footer
         'footer-text': '© 2027 Steve ANTON NELCON.',
+        'footer-eyebrow': 'Personal Portfolio',
+        'footer-role': 'Big Data · Artificial Intelligence',
+        'footer-status': 'MSc AI & Big Data · Apprentice at Thales',
+        'footer-contact-title': 'Contact me',
+        'footer-top': 'Back to top',
     }
 };
 
