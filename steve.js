@@ -20271,3 +20271,53 @@ function initRagRobotGuide() {
     }
     syncLabels();
 })();
+
+// ============================================================================
+// PASTILLE GLISSANTE DANS LA BARRE DE NAVIGATION (#navSlidingPill)
+// ============================================================================
+(() => {
+    const nav = document.getElementById('primaryNavigation');
+    const pill = document.getElementById('navSlidingPill');
+    if (!nav || !pill) return;
+
+    const links = Array.from(nav.querySelectorAll('a[href^="#"]:not(.nav-logo-wrap)'));
+    if (!links.length) return;
+
+    const getActiveLink = () =>
+        links.find((a) => a.classList.contains('is-active') || a.getAttribute('aria-current') === 'location') || links[0];
+
+    const movePillTo = (link) => {
+        if (!link || window.innerWidth <= 768) {
+            pill.classList.remove('is-ready');
+            return;
+        }
+        const navRect = nav.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        if (linkRect.width <= 0 || linkRect.height <= 0) return;
+        const x = linkRect.left - navRect.left;
+        const y = linkRect.top - navRect.top;
+        pill.style.width = `${Math.round(linkRect.width)}px`;
+        pill.style.height = `${Math.round(linkRect.height)}px`;
+        pill.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+        pill.classList.add('is-ready');
+    };
+
+    links.forEach((link) => {
+        link.addEventListener('mouseenter', () => movePillTo(link));
+        link.addEventListener('focus', () => movePillTo(link));
+    });
+
+    nav.addEventListener('mouseleave', () => movePillTo(getActiveLink()));
+    window.addEventListener('resize', () => movePillTo(getActiveLink()), { passive: true });
+    window.addEventListener('scroll', () => movePillTo(getActiveLink()), { passive: true });
+
+    const langBtn = document.getElementById('languageToggle');
+    if (langBtn) {
+        langBtn.addEventListener('click', () => setTimeout(() => movePillTo(getActiveLink()), 380));
+    }
+
+    const observer = new MutationObserver(() => movePillTo(getActiveLink()));
+    links.forEach((link) => observer.observe(link, { attributes: true, attributeFilter: ['class', 'aria-current'] }));
+
+    setTimeout(() => movePillTo(getActiveLink()), 120);
+})();
