@@ -342,6 +342,12 @@ window.STEVE_PRESENTATION_SFX = (() => {
     const playTransition = (fromId, toId) => {
         if (!enabled) return;
         stopAll();
+        if (fromId === 1 && toId === 2) {
+            // Swoosh discret lorsque le robot s'approche de la caméra
+            noise(0.42, 'bandpass', 320, 1750, 0.16, 0.28);
+            tone(220, 420, 0.38, 'sine', 0.1, 0.32);
+            return;
+        }
         if (fromId === 5 && toId === 6) {
             // Fusée : grondement, sifflement en vol, puis plouf en mer
             noise(0.55, 'lowpass', 240, 110, 0.35, 0);

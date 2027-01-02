@@ -226,6 +226,8 @@
     let orbitSwapTimer = null;
     let langBubbleTimer = null;
     let contactBubbleTimers = [];
+    let scene13Timers = [];
+    let scene13BubbleTimer = null;
     let typewriterTimer = null;
     let advanceTimer = null;
     let speechFallbackTimer = null;
@@ -264,6 +266,10 @@
         clearInterval(langBubbleTimer);
         contactBubbleTimers.forEach((id) => clearTimeout(id));
         contactBubbleTimers = [];
+        scene13Timers.forEach((id) => clearTimeout(id));
+        scene13Timers = [];
+        clearInterval(scene13BubbleTimer);
+        scene13BubbleTimer = null;
         clearInterval(typewriterTimer);
         clearTimeout(advanceTimer);
         clearTimeout(speechFallbackTimer);
@@ -282,7 +288,7 @@
         speechFallbackTimer = null;
         speechPollTimer = null;
         isInTransition = false;
-        if (stage) stage.classList.remove('is-transitioning');
+        if (stage) stage.classList.remove('is-transitioning', 'is-s1-portal-zoom', 'is-s1-fade');
         if (robotMiniBubble) robotMiniBubble.hidden = true;
         if (transitionStage) {
             transitionStage.hidden = true;
@@ -720,6 +726,497 @@
                         <div class="pres-tr-dot"></div>
                     </div>`;
         }
+    };
+
+    const P13_ICONS = {
+        tableau: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v5M9.5 4.5h5M12 17v5M9.5 19.5h5M2 12h5M4.5 9.5v5M17 12h5M19.5 9.5v5" stroke="#e97627" stroke-width="2" stroke-linecap="round"/><path d="M12 8.5v7M8.5 12h7" stroke="#4e79a7" stroke-width="2.2" stroke-linecap="round"/><circle cx="6.5" cy="6.5" r="1.4" fill="#59a14f"/><circle cx="17.5" cy="6.5" r="1.4" fill="#e15759"/><circle cx="6.5" cy="17.5" r="1.4" fill="#f28e2b"/><circle cx="17.5" cy="17.5" r="1.4" fill="#76b7b2"/></svg>',
+        openai: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#10a37f" stroke-width="1.6"/><path d="M12 5.2l4.8 2.8v5.5L12 16.3l-4.8-2.8V8l4.8-2.8z" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10.8" r="2.2" fill="#10a37f"/></svg>',
+        ollama: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#ffffff"/><path d="M8.5 7.5v3c0 .6.4 1 1 1h5c.6 0 1-.4 1-1v-3c0-.9-.7-1.5-1.3-1.5-.4 0-.8.3-.9.7l-.3 1.1h-2l-.3-1.1c-.1-.4-.5-.7-.9-.7-.6 0-1.3.6-1.3 1.5z" fill="#0f172a"/><circle cx="10.2" cy="13.5" r="1.1" fill="#0f172a"/><circle cx="13.8" cy="13.5" r="1.1" fill="#0f172a"/><path d="M9.5 16.5c1.5 1 3.5 1 5 0" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        qwen: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#6366f1" fill-opacity="0.2" stroke="#818cf8" stroke-width="1.6"/><path d="M12 5.5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2 2-4.5z" fill="#a5b4fc"/></svg>',
+        mistral: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="3.5" height="3.5" fill="#ffd800"/><rect x="17.5" y="5" width="3.5" height="3.5" fill="#ffd800"/><rect x="3" y="8.8" width="7" height="3.5" fill="#ffaf00"/><rect x="14" y="8.8" width="7" height="3.5" fill="#ffaf00"/><rect x="3" y="12.6" width="18" height="3.5" fill="#ff8205"/><rect x="3" y="16.4" width="3.5" height="3.5" fill="#fa500f"/><rect x="10.25" y="16.4" width="3.5" height="3.5" fill="#fa500f"/><rect x="17.5" y="16.4" width="3.5" height="3.5" fill="#fa500f"/></svg>',
+        claude: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d97757" fill-opacity="0.2" stroke="#d97757" stroke-width="1.5"/><path d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        huggingface: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#ffbe0b"/><circle cx="9.2" cy="10" r="1.2" fill="#1e293b"/><circle cx="14.8" cy="10" r="1.2" fill="#1e293b"/><path d="M8.5 13.8c1.2 1.8 5.8 1.8 7 0" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="15.5" r="2.2" fill="#fb8500"/><circle cx="17" cy="15.5" r="2.2" fill="#fb8500"/></svg>',
+        langgraph: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7l6-3 6 3v10l-6 3-6-3V7z" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="4" r="2.2" fill="#fde047"/><circle cx="6" cy="17" r="2.2" fill="#38bdf8"/><circle cx="18" cy="17" r="2.2" fill="#22c55e"/><path d="M12 6v5m0 0l-4.5 4.5M12 11l4.5 4.5" stroke="#94a3b8" stroke-width="1.4"/></svg>',
+        gantt: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="4" y1="5" x2="4" y2="19" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/><rect x="6" y="6" width="8" height="3" rx="1.2" fill="#38bdf8"/><rect x="9" y="10.5" width="10" height="3" rx="1.2" fill="#facc15"/><rect x="12" y="15" width="8" height="3" rx="1.2" fill="#22c55e"/></svg>',
+        htmlcssjs: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="6" height="14" rx="1.5" fill="#e34f26"/><rect x="9" y="5" width="6" height="14" rx="1.5" fill="#1572b6"/><rect x="16" y="5" width="6" height="14" rx="1.5" fill="#f7df1e"/><text x="5" y="14.5" text-anchor="middle" fill="#fff" font-size="5" font-weight="800">H</text><text x="12" y="14.5" text-anchor="middle" fill="#fff" font-size="5" font-weight="800">C</text><text x="19" y="14.5" text-anchor="middle" fill="#111" font-size="5" font-weight="800">J</text></svg>',
+        fallbackDb: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="1.6"/><path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11" stroke="#38bdf8" stroke-width="1.6"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" stroke="#38bdf8" stroke-width="1.4"/></svg>',
+        fallbackCode: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/><path d="M9.5 9l-3 3 3 3M14.5 9l3 3-3 3" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+
+    const renderP13LogoMedia = (item) => {
+        if (item.svg) {
+            return `<span class="pres-p13-logo-ico">${item.svg}</span>`;
+        }
+        const fb = item.fallbackSvg || P13_ICONS.fallbackCode;
+        return `<span class="pres-p13-logo-ico"><img src="${item.img}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span class="pres-p13-ico-fb" style="display:none">${fb}</span></span>`;
+    };
+
+    const buildScene13Pipeline = (lang, transClass) => {
+        const isEn = lang === 'en';
+        const planLogos = [
+            { name: 'Gantt', svg: P13_ICONS.gantt },
+            { name: 'Jira', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jira/jira-original.svg' }
+        ];
+        const codeLogos = [
+            { name: 'VS Code', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg' },
+            { name: 'Windows', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg' },
+            { name: 'Linux', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg' },
+            { name: 'Python', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
+            { name: 'C++', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg' },
+            { name: 'Git', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' }
+        ];
+        const dataLogos = [
+            { name: 'SQL', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg', fallbackSvg: P13_ICONS.fallbackDb },
+            { name: 'Power BI', img: 'https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg' },
+            { name: 'Tableau Public', svg: P13_ICONS.tableau }
+        ];
+        const aiOrbitLogos = [
+            { name: 'OpenAI', svg: P13_ICONS.openai },
+            { name: 'Ollama', svg: P13_ICONS.ollama },
+            { name: 'Qwen', svg: P13_ICONS.qwen },
+            { name: 'Mistral AI', svg: P13_ICONS.mistral },
+            { name: 'Claude', svg: P13_ICONS.claude },
+            { name: 'Hugging Face', svg: P13_ICONS.huggingface },
+            { name: 'LangGraph', svg: P13_ICONS.langgraph },
+            { name: 'TensorFlow', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg' },
+            { name: 'PyTorch', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg' }
+        ];
+        const aiTags = ['RAG', 'LLM', 'MCP', isEn ? 'AI Agents' : 'Agents IA'];
+        const appLogos = [
+            { name: 'FastAPI', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg' },
+            { name: 'Streamlit', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/streamlit/streamlit-original.svg' },
+            { name: 'React', img: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
+            { name: 'HTML/CSS/JS', svg: P13_ICONS.htmlcssjs }
+        ];
+        const friseSteps = [
+            { id: 1, label: isEn ? 'Plan' : 'Planifier' },
+            { id: 2, label: isEn ? 'Code' : 'Coder' },
+            { id: 3, label: isEn ? 'Data' : 'Données' },
+            { id: 4, label: isEn ? 'AI Brain' : 'Cerveau IA' },
+            { id: 5, label: 'Application' }
+        ];
+
+        const W = 396;
+        const H = 296;
+        const cx = W / 2;
+        const cy = H / 2;
+        const rx = 148;
+        const ry = 114;
+        const hw = 43;
+        const hh = 13;
+
+        const clipRayToBox = (ux, uy, padW, padH) =>
+            Math.min(padW / Math.max(Math.abs(ux), 1e-6), padH / Math.max(Math.abs(uy), 1e-6));
+
+        const neuralNodes = aiOrbitLogos.map((item, idx) => {
+            const theta = (2 * Math.PI * idx) / aiOrbitLogos.length - Math.PI / 2;
+            const x = cx + rx * Math.cos(theta);
+            const y = cy + ry * Math.sin(theta);
+            return { item, idx, x, y };
+        });
+
+        const ringEdgesSvg = neuralNodes.map((a, idx) => {
+            const b = neuralNodes[(idx + 1) % neuralNodes.length];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.hypot(dx, dy);
+            const ux = dx / len;
+            const uy = dy / len;
+            const tA = clipRayToBox(ux, uy, hw + 5, hh + 4);
+            const tB = clipRayToBox(ux, uy, hw + 5, hh + 4);
+            if (len <= tA + tB + 4) return '';
+            const x1 = (a.x + ux * tA).toFixed(1);
+            const y1 = (a.y + uy * tA).toFixed(1);
+            const x2 = (b.x - ux * tB).toFixed(1);
+            const y2 = (b.y - uy * tB).toFixed(1);
+            return `<line class="pres-p13-ring-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+        }).join('');
+
+        const spokesAndImpulsesSvg = neuralNodes.map((n) => {
+            const dx = cx - n.x;
+            const dy = cy - n.y;
+            const len = Math.hypot(dx, dy);
+            const ux = dx / len;
+            const uy = dy / len;
+            const tStart = clipRayToBox(ux, uy, hw + 4, hh + 3);
+            const sx = n.x + ux * tStart;
+            const sy = n.y + uy * tStart;
+            const ex = cx - ux * 42;
+            const ey = cy - uy * 42;
+            const impDx = (ex - sx).toFixed(1);
+            const impDy = (ey - sy).toFixed(1);
+            return `
+                <line class="pres-p13-spoke" x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" />
+                <circle class="pres-p13-impulse" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.2" style="--p13-ni:${n.idx};--imp-dx:${impDx}px;--imp-dy:${impDy}px" />`;
+        }).join('');
+
+        const orbitNodesHtml = neuralNodes.map((n) => {
+            const leftPct = ((n.x / W) * 100).toFixed(2);
+            const topPct = ((n.y / H) * 100).toFixed(2);
+            return `
+                <div class="pres-p13-node-pill" style="left:${leftPct}%;top:${topPct}%;--p13-ni:${n.idx}">
+                    ${renderP13LogoMedia(n.item)}
+                    <span>${escapeHtml(n.item.name)}</span>
+                </div>`;
+        }).join('');
+
+        return `
+            <div class="pres-visual ${transClass} pres-scene-13-pipeline" aria-hidden="true">
+                <!-- Frise en haut sous la phrase -->
+                <div class="pres-p13-frise">
+                    <div class="pres-p13-frise-items">
+                        ${friseSteps.map((st, idx) => `
+                            ${idx > 0 ? `<span class="pres-p13-frise-link" data-p13-flink="${idx}"><i class="fa-solid fa-arrow-right"></i></span>` : ''}
+                            <div class="pres-p13-frise-pill" data-p13-frise="${st.id}">
+                                <span class="pres-p13-frise-num">${st.id}</span>
+                                <span class="pres-p13-frise-lbl">${escapeHtml(st.label)}</span>
+                            </div>`).join('')}
+                    </div>
+                    <div class="pres-p13-e2e-pill">
+                        <i class="fa-solid fa-arrows-spin"></i>
+                        <span>${isEn ? 'End to end' : 'De bout en bout'}</span>
+                    </div>
+                </div>
+
+                <!-- Zone principale : petit robot guide + bulle (15px) à côté de l'étape -->
+                <div class="pres-p13-stage-row">
+                    <div class="pres-p13-guide" data-p13-guide>
+                        <div class="pres-p13-guide-bubble" data-p13-bubble>
+                            ${escapeHtml(isEn ? 'First, I plan the tasks with Gantt and Jira.' : "D'abord, je planifie les tâches avec Gantt et Jira.")}
+                        </div>
+                        <div class="pres-p13-guide-robot" data-p13-acc="notebook">
+                            <svg class="pres-p13-guide-svg" viewBox="0 0 96 108" fill="none">
+                                <!-- Antenne -->
+                                <line x1="48" y1="20" x2="48" y2="10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                                <circle cx="48" cy="8" r="3.5" fill="#fde047"/>
+                                <!-- Tête -->
+                                <rect x="24" y="20" width="48" height="32" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="2.2"/>
+                                <rect x="30" y="26" width="36" height="19" rx="6" fill="#090d16"/>
+                                <g class="pres-p13-g-eyes">
+                                    <rect x="37" y="31" width="6" height="8" rx="3" fill="#38bdf8"/>
+                                    <rect x="53" y="31" width="6" height="8" rx="3" fill="#38bdf8"/>
+                                </g>
+                                <g class="pres-p13-g-happy-eyes">
+                                    <path d="M35 36 Q40 30 45 36" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M51 36 Q56 30 61 36" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+                                </g>
+                                <!-- Bras -->
+                                <path d="M25 60 Q14 66 13 80" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                                <circle cx="13" cy="82" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+                                <path d="M71 60 Q82 66 83 80" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                                <circle cx="83" cy="82" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+                                <!-- Torse -->
+                                <rect x="26" y="55" width="44" height="34" rx="10" fill="#1e293b" stroke="#ffffff" stroke-width="2.2"/>
+                                <circle cx="48" cy="72" r="8" fill="#0f172a" stroke="#facc15" stroke-width="1.8"/>
+                                <circle cx="48" cy="72" r="3.5" fill="#facc15"/>
+                                <!-- Ombre -->
+                                <ellipse cx="48" cy="98" rx="22" ry="4" fill="#000000" fill-opacity="0.38"/>
+
+                                <!-- Accessoire 1 : Carnet -->
+                                <g class="pres-p13-acc pres-p13-acc-notebook">
+                                    <rect x="72" y="64" width="18" height="22" rx="3" fill="#fef9c3" stroke="#f59e0b" stroke-width="1.5"/>
+                                    <line x1="76" y1="70" x2="86" y2="70" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="76" y1="75" x2="86" y2="75" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="76" y1="80" x2="83" y2="80" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+                                </g>
+                                <!-- Accessoire 2 : Lunettes -->
+                                <g class="pres-p13-acc pres-p13-acc-glasses">
+                                    <rect x="33" y="29" width="13" height="11" rx="3" fill="rgba(56,189,248,0.18)" stroke="#fde047" stroke-width="2"/>
+                                    <rect x="50" y="29" width="13" height="11" rx="3" fill="rgba(56,189,248,0.18)" stroke="#fde047" stroke-width="2"/>
+                                    <line x1="46" y1="34.5" x2="50" y2="34.5" stroke="#fde047" stroke-width="2"/>
+                                </g>
+                                <!-- Accessoire 3 : Loupe -->
+                                <g class="pres-p13-acc pres-p13-acc-loupe">
+                                    <circle cx="82" cy="68" r="8" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
+                                    <line x1="87.5" y1="73.5" x2="93" y2="80" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+                                </g>
+                                <!-- Accessoire 4 : Casque -->
+                                <g class="pres-p13-acc pres-p13-acc-headset">
+                                    <path d="M22 36 C22 14 74 14 74 36" stroke="#38bdf8" stroke-width="3" fill="none"/>
+                                    <rect x="18" y="30" width="6" height="14" rx="3" fill="#fde047"/>
+                                    <rect x="72" y="30" width="6" height="14" rx="3" fill="#fde047"/>
+                                    <path d="M75 40 Q76 48 64 48" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+                                </g>
+                                <!-- Accessoire 5 : Fusée -->
+                                <g class="pres-p13-acc pres-p13-acc-rocket">
+                                    <path d="M84 52 C89 60 90 70 88 78 L80 78 C78 70 79 60 84 52 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+                                    <circle cx="84" cy="64" r="2.5" fill="#0ea5e9"/>
+                                    <polygon points="80,75 76,80 80,79" fill="#ef4444"/>
+                                    <polygon points="88,75 92,80 88,79" fill="#ef4444"/>
+                                    <path d="M81 79 Q84 87 87 79 Z" fill="#fde047"/>
+                                </g>
+                                <!-- Étoile fin -->
+                                <g class="pres-p13-acc pres-p13-acc-done">
+                                    <path d="M82 14 L84 19 L89 21 L84 23 L82 28 L80 23 L75 21 L80 19 Z" fill="#fde047"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Scène séquentielle des 5 étapes + transitions -->
+                    <div class="pres-p13-deck">
+                    <!-- ÉTAPE 1 : PLANIFIER -->
+                    <section class="pres-p13-step-card pres-p13-step-1" data-p13-step="1">
+                        <header class="pres-p13-stage-head">
+                            <span class="pres-p13-step-num">1</span>
+                            <h4>${isEn ? 'PLAN' : 'PLANIFIER'}</h4>
+                        </header>
+                        <div class="pres-p13-plan-visual">
+                            <!-- Diagramme de Gantt -->
+                            <div class="pres-p13-gantt-box">
+                                <div class="pres-p13-mini-title">${isEn ? 'Gantt Chart' : 'Diagramme de Gantt'}</div>
+                                <svg viewBox="0 0 180 86" fill="none" class="pres-p13-gantt-svg">
+                                    <line x1="14" y1="10" x2="14" y2="76" stroke="#475569" stroke-width="1.5"/>
+                                    <line x1="14" y1="76" x2="170" y2="76" stroke="#475569" stroke-width="1.5"/>
+                                    <rect x="22" y="16" width="52" height="10" rx="4" fill="#38bdf8"/>
+                                    <rect x="52" y="32" width="64" height="10" rx="4" fill="#facc15"/>
+                                    <rect x="88" y="48" width="56" height="10" rx="4" fill="#a855f7"/>
+                                    <rect x="120" y="62" width="44" height="10" rx="4" fill="#22c55e"/>
+                                </svg>
+                            </div>
+                            <!-- Tableau Jira -->
+                            <div class="pres-p13-jira-box">
+                                <div class="pres-p13-mini-title">${isEn ? 'Jira Board' : 'Tableau Jira'}</div>
+                                <div class="pres-p13-jira-cols">
+                                    <div class="pres-p13-jira-col">
+                                        <span>${isEn ? 'To do' : 'À faire'}</span>
+                                        <div class="pres-p13-jira-card is-highlight">${isEn ? 'To code' : 'À coder'}</div>
+                                        <div class="pres-p13-jira-card muted">API</div>
+                                    </div>
+                                    <div class="pres-p13-jira-col">
+                                        <span>${isEn ? 'Doing' : 'En cours'}</span>
+                                        <div class="pres-p13-jira-card muted">Specs</div>
+                                    </div>
+                                    <div class="pres-p13-jira-col">
+                                        <span>${isEn ? 'Done' : 'Fait'}</span>
+                                        <div class="pres-p13-jira-card done">Init</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pres-p13-logo-row">
+                            ${planLogos.map((item) => `
+                                <div class="pres-p13-logo-badge">
+                                    ${renderP13LogoMedia(item)}
+                                    <span>${escapeHtml(item.name)}</span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ÉTAPE 2 : CODER -->
+                    <section class="pres-p13-step-card pres-p13-step-2" data-p13-step="2">
+                        <header class="pres-p13-stage-head">
+                            <span class="pres-p13-step-num">2</span>
+                            <h4>${isEn ? 'CODE' : 'CODER'}</h4>
+                        </header>
+                        <div class="pres-p13-vsc-window">
+                            <div class="pres-p13-vsc-titlebar">
+                                <div class="pres-p13-vsc-dots"><span></span><span></span><span></span></div>
+                                <div class="pres-p13-vsc-tab">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code">
+                                    <span>pipeline_ia.py — VS Code</span>
+                                </div>
+                                <span class="pres-p13-os-pill">Windows · Linux</span>
+                            </div>
+                            <div class="pres-p13-vsc-body">
+                                <div class="pres-p13-vsc-logo">
+                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code">
+                                </div>
+                                <pre class="pres-p13-vsc-code"><code class="pres-p13-code-line l1"><span class="kw">import</span> pandas <span class="kw">as</span> pd</code><code class="pres-p13-code-line l2"><span class="kw">from</span> langgraph <span class="kw">import</span> StateGraph</code><code class="pres-p13-code-line l3">engine = CppCore().optimize()</code><code class="pres-p13-code-line l4">git.commit(<span class="str">"feat: AI pipeline"</span>)</code></pre>
+                            </div>
+                        </div>
+                        <div class="pres-p13-logo-row">
+                            ${codeLogos.map((item) => `
+                                <div class="pres-p13-logo-badge">
+                                    ${renderP13LogoMedia(item)}
+                                    <span>${escapeHtml(item.name)}</span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ÉTAPE 3 : DONNÉES -->
+                    <section class="pres-p13-step-card pres-p13-step-3" data-p13-step="3">
+                        <header class="pres-p13-stage-head">
+                            <span class="pres-p13-step-num">3</span>
+                            <h4>${isEn ? 'DATA' : 'DONNÉES'}</h4>
+                        </header>
+                        <div class="pres-p13-stage-art">
+                            <svg class="pres-p13-data-svg" viewBox="0 0 220 118" fill="none">
+                                <g class="pres-p13-file pres-p13-file-1">
+                                    <rect x="12" y="10" width="44" height="48" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                                    <line x1="20" y1="24" x2="48" y2="24" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="20" y1="33" x2="44" y2="33" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                                    <line x1="20" y1="42" x2="38" y2="42" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+                                    <text x="34" y="53" text-anchor="middle" fill="#38bdf8" font-size="7" font-weight="800">CSV</text>
+                                </g>
+                                <g class="pres-p13-file pres-p13-file-2">
+                                    <rect x="18" y="66" width="50" height="40" rx="6" fill="#0f172a" stroke="#a78bfa" stroke-width="1.8"/>
+                                    <line x1="18" y1="78" x2="68" y2="78" stroke="#a78bfa" stroke-width="1.5"/>
+                                    <line x1="35" y1="66" x2="35" y2="106" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+                                    <line x1="51" y1="66" x2="51" y2="106" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+                                </g>
+                                <path class="pres-p13-inflow-path" d="M62 34 C96 34 108 52 134 54" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="4 4"/>
+                                <path class="pres-p13-inflow-path" d="M72 86 C100 86 110 68 134 64" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="4 4"/>
+                                <circle class="pres-p13-inflow-dot d1" cx="62" cy="34" r="4" fill="#fde047"/>
+                                <circle class="pres-p13-inflow-dot d2" cx="72" cy="86" r="4" fill="#38bdf8"/>
+                                <g class="pres-p13-db" transform="translate(140 22)">
+                                    <ellipse cx="30" cy="15" rx="26" ry="9" fill="#0ea5e9" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
+                                    <path d="M4 15 V62 C4 69 56 69 56 62 V15" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2"/>
+                                    <ellipse cx="30" cy="15" rx="26" ry="9" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2"/>
+                                    <path d="M4 31 C4 38 56 38 56 31" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.8" fill="none"/>
+                                    <path d="M4 47 C4 54 56 54 56 47" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.8" fill="none"/>
+                                    <circle cx="44" cy="24" r="2.5" fill="#22c55e"/>
+                                    <circle cx="44" cy="40" r="2.5" fill="#fde047"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="pres-p13-logo-row">
+                            ${dataLogos.map((item) => `
+                                <div class="pres-p13-logo-badge">
+                                    ${renderP13LogoMedia(item)}
+                                    <span>${escapeHtml(item.name)}</span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ÉTAPE 4 : CERVEAU IA (TOILE EXACTEMENT INCHANGÉE) -->
+                    <section class="pres-p13-step-card pres-p13-step-4 pres-p13-stage-ai" data-p13-step="4">
+                        <header class="pres-p13-stage-head">
+                            <span class="pres-p13-step-num">4</span>
+                            <h4>${isEn ? 'AI BRAIN' : 'CERVEAU IA'}</h4>
+                        </header>
+                        <div class="pres-p13-brain-arena">
+                            <svg class="pres-p13-neural-svg" viewBox="0 0 396 296" fill="none">
+                                <g class="pres-p13-ring-edges">${ringEdgesSvg}</g>
+                                <g class="pres-p13-spokes">${spokesAndImpulsesSvg}</g>
+                            </svg>
+
+                            <div class="pres-p13-robot-center">
+                                <svg class="pres-p13-robot-svg" viewBox="0 0 120 132" fill="none">
+                                    <line x1="60" y1="20" x2="60" y2="10" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                                    <circle cx="60" cy="8" r="4" fill="#fde047"/>
+                                    <rect x="34" y="20" width="52" height="36" rx="13" fill="#1e293b" stroke="#ffffff" stroke-width="2.5"/>
+                                    <rect x="41" y="27" width="38" height="22" rx="7" fill="#090d16"/>
+                                    <rect x="48" y="33" width="7" height="9" rx="3.5" fill="#38bdf8"/>
+                                    <rect x="65" y="33" width="7" height="9" rx="3.5" fill="#38bdf8"/>
+                                    <path d="M53 50 Q60 54 67 50" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                                    <rect x="53" y="56" width="14" height="6" rx="2" fill="#475569"/>
+                                    <path d="M35 68 Q18 72 15 92" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" fill="none"/>
+                                    <circle cx="15" cy="94" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+                                    <path d="M85 68 Q102 72 105 92" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" fill="none"/>
+                                    <circle cx="105" cy="94" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+                                    <rect x="35" y="62" width="50" height="40" rx="12" fill="#1e293b" stroke="#ffffff" stroke-width="2.5"/>
+                                    <circle cx="60" cy="82" r="11" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+                                    <circle cx="60" cy="82" r="5" fill="#facc15"/>
+                                    <rect x="43" y="102" width="12" height="14" rx="5" fill="#334155" stroke="#ffffff" stroke-width="2"/>
+                                    <rect x="65" y="102" width="12" height="14" rx="5" fill="#334155" stroke="#ffffff" stroke-width="2"/>
+                                    <ellipse cx="60" cy="122" rx="26" ry="4.5" fill="#000000" fill-opacity="0.4"/>
+                                </svg>
+                            </div>
+
+                            <div class="pres-p13-nodes-layer">
+                                ${orbitNodesHtml}
+                            </div>
+                        </div>
+
+                        <div class="pres-p13-ai-tags">
+                            ${aiTags.map((t) => `<span class="pres-p13-ai-tag">${escapeHtml(t)}</span>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ÉTAPE 5 : APPLICATION -->
+                    <section class="pres-p13-step-card pres-p13-step-5" data-p13-step="5">
+                        <header class="pres-p13-stage-head">
+                            <span class="pres-p13-step-num">5</span>
+                            <h4>APPLICATION</h4>
+                        </header>
+                        <div class="pres-p13-stage-art">
+                            <svg class="pres-p13-app-svg" viewBox="0 0 210 116" fill="none">
+                                <g class="pres-p13-screen">
+                                    <rect x="12" y="12" width="118" height="78" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                                    <rect x="19" y="19" width="104" height="62" rx="4" fill="#111827"/>
+                                    <rect x="26" y="25" width="60" height="13" rx="6" fill="#334155"/>
+                                    <rect x="50" y="42" width="66" height="15" rx="6" fill="#0ea5e9"/>
+                                    <rect x="26" y="63" width="90" height="12" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                                    <circle cx="109" cy="69" r="3.2" fill="#22c55e"/>
+                                    <rect x="62" y="90" width="18" height="8" fill="#475569"/>
+                                    <rect x="49" y="97" width="44" height="4.5" rx="2" fill="#94a3b8"/>
+                                </g>
+                                <g class="pres-p13-phone">
+                                    <rect x="146" y="20" width="50" height="82" rx="10" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+                                    <rect x="151" y="29" width="40" height="62" rx="4" fill="#111827"/>
+                                    <rect x="165" y="24" width="12" height="2.4" rx="1.2" fill="#64748b"/>
+                                    <rect x="156" y="36" width="24" height="9" rx="4.5" fill="#334155"/>
+                                    <rect x="160" y="49" width="26" height="11" rx="4.5" fill="#22c55e"/>
+                                    <rect x="156" y="64" width="26" height="9" rx="4.5" fill="#0ea5e9"/>
+                                    <rect x="156" y="78" width="30" height="7" rx="3.5" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="pres-p13-logo-row">
+                            ${appLogos.map((item) => `
+                                <div class="pres-p13-logo-badge">
+                                    ${renderP13LogoMedia(item)}
+                                    <span>${escapeHtml(item.name)}</span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- TRANSITION 1 -> 2 : Carte Jira "À coder" s'envole et s'ouvre en VS Code -->
+                    <div class="pres-p13-fx pres-p13-fx-12" data-p13-fx="12">
+                        <div class="pres-p13-fx-jira-fly">
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jira/jira-original.svg" alt="Jira">
+                            <span>${isEn ? 'To code' : 'À coder'}</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right pres-p13-fx-arrow"></i>
+                        <div class="pres-p13-fx-vsc-open">
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code">
+                            <span>VS Code</span>
+                        </div>
+                    </div>
+
+                    <!-- TRANSITION 2 -> 3 : Lignes de code -> points de données -> base -->
+                    <div class="pres-p13-fx pres-p13-fx-23" data-p13-fx="23">
+                        <div class="pres-p13-fx-code-bits">
+                            <span>01</span><span>df</span><span>SQL</span>
+                        </div>
+                        <div class="pres-p13-fx-stream">
+                            <span class="pres-p13-fx-dot d1"></span>
+                            <span class="pres-p13-fx-dot d2"></span>
+                            <span class="pres-p13-fx-dot d3"></span>
+                        </div>
+                        <div class="pres-p13-fx-db-target">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                    </div>
+
+                    <!-- TRANSITION 3 -> 4 : Points coulent vers le cerveau et allument les neurones -->
+                    <div class="pres-p13-fx pres-p13-fx-34" data-p13-fx="34">
+                        <div class="pres-p13-fx-stream">
+                            <span class="pres-p13-fx-dot d1"></span>
+                            <span class="pres-p13-fx-dot d2"></span>
+                            <span class="pres-p13-fx-dot d3"></span>
+                        </div>
+                        <div class="pres-p13-fx-brain-spark">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                    </div>
+
+                    <!-- TRANSITION 4 -> 5 : Robot lance une impulsion qui dessine écran & téléphone -->
+                    <div class="pres-p13-fx pres-p13-fx-45" data-p13-fx="45">
+                        <div class="pres-p13-fx-pulse-ring"></div>
+                        <div class="pres-p13-fx-stream">
+                            <span class="pres-p13-fx-dot d1"></span>
+                            <span class="pres-p13-fx-dot d2"></span>
+                        </div>
+                        <div class="pres-p13-fx-devices-outline">
+                            <i class="fa-solid fa-desktop"></i>
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>`;
     };
 
     const buildSceneVisual = (scene, lang) => {
@@ -1293,83 +1790,7 @@
                         </div>
                     </div>`;
             case 13:
-                return `
-                    <div class="pres-visual ${transClass} pres-scene-13-skills" aria-hidden="true">
-                        <div class="pres-skills-grid pres-skills-grid-9">
-                            <div class="pres-skill-card" style="--sk-i: 0">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code">
-                                </div>
-                                <span>VS Code (IDE)</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 1">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg" alt="Windows">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux">
-                                </div>
-                                <span>Windows &amp; Linux</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 2">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++">
-                                </div>
-                                <span>Python &amp; C++</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 3">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JS">
-                                </div>
-                                <span>HTML · CSS · JS</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 4">
-                                <div class="pres-skill-logos">
-                                    <i class="fa-solid fa-robot" aria-hidden="true"></i>
-                                    <i class="fa-solid fa-plug" aria-hidden="true"></i>
-                                </div>
-                                <span>RAG · LLM · MCP</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 5">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" alt="ML & Deep Learning">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" alt="PyTorch">
-                                </div>
-                                <span>ML &amp; Deep Learning</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 6">
-                                <div class="pres-skill-logos">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI">
-                                    <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
-                                </div>
-                                <span>Power BI &amp; Tableau Public</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 7">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="SQL">
-                                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                                </div>
-                                <span>SQL &amp; Power Platform</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                            <div class="pres-skill-card" style="--sk-i: 8">
-                                <div class="pres-skill-logos">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jira/jira-original.svg" alt="Jira">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git">
-                                </div>
-                                <span>Jira · Gantt · Git</span>
-                                <div class="pres-skill-bar"><span></span></div>
-                            </div>
-                        </div>
-                    </div>`;
+                return buildScene13Pipeline(lang, transClass);
             case 14:
                 return `
                     <div class="pres-visual ${transClass} pres-scene-13" aria-hidden="true">
@@ -2216,7 +2637,9 @@
         sceneStartTs = Date.now();
         sceneEstMs = scene.id === 16
             ? 31600
-            : Math.max(2600, (plainText.length + plainPart2.length) * 42 + (isReducedMotion() ? 0 : TRANSITION_MS));
+            : scene.id === 13
+                ? 32600
+                : Math.max(2600, (plainText.length + plainPart2.length) * 42 + (isReducedMotion() ? 0 : TRANSITION_MS));
 
         if (overlay) {
             overlay.setAttribute('data-scene', String(scene.id));
@@ -2236,7 +2659,13 @@
             visualStage.innerHTML = buildSceneVisual(scene, lang);
         }
         if (chipsEl) {
-            chipsEl.innerHTML = chips.map((c) => `<span class="pres-chip">${c}</span>`).join('');
+            if (scene.id === 13) {
+                chipsEl.innerHTML = '';
+                chipsEl.hidden = true;
+            } else {
+                chipsEl.hidden = false;
+                chipsEl.innerHTML = chips.map((c) => `<span class="pres-chip">${c}</span>`).join('');
+            }
         }
         if (timelineBadge) {
             if (scene.year) {
@@ -2393,11 +2822,139 @@
                         }, isReducedMotion() ? 50 : 460);
                     }, 1000);
                 });
+            } else if (scene.id === 13) {
+                const pipelineEl = visualStage ? visualStage.querySelector('.pres-scene-13-pipeline') : null;
+                const guideRobot = pipelineEl ? pipelineEl.querySelector('.pres-p13-guide-robot') : null;
+                const bubbleEl = pipelineEl ? pipelineEl.querySelector('[data-p13-bubble]') : null;
+                const isEn = lang === 'en';
+                const bubbles = {
+                    1: isEn ? 'First, I plan the tasks with Gantt and Jira.' : "D'abord, je planifie les tâches avec Gantt et Jira.",
+                    2: isEn ? 'Then I code in VS Code with Python and C++, and version with Git.' : "Puis je code dans VS Code, en Python et C++, et je versionne avec Git.",
+                    3: isEn ? 'I prepare the data with SQL and visualize it with Tableau Public.' : "Je prépare les données avec SQL et je les visualise avec Tableau Public.",
+                    4: isEn ? 'I add intelligence: LLM, RAG, and AI agents.' : "J'ajoute l'intelligence : LLM, RAG et agents IA.",
+                    5: isEn ? 'Finally, I deliver an application people can use.' : "Enfin, je livre une application que l'on peut utiliser.",
+                    done: isEn ? 'And there you have it, an end-to-end project!' : "Et voilà, un projet de bout en bout !"
+                };
+                const accByStep = { 1: 'notebook', 2: 'glasses', 3: 'loupe', 4: 'headset', 5: 'rocket', done: 'done' };
+
+                // Ne lit pas les bulles à voix haute : seule la phrase du haut est lue une fois
+                speakAndSchedule(text, null, 32600);
+                const hlWords = subtitleEl ? Array.from(subtitleEl.querySelectorAll('.pres-hl')) : [];
+
+                const setGuideBubble = (key, instant = false) => {
+                    const msg = bubbles[key] || '';
+                    if (guideRobot) {
+                        guideRobot.setAttribute('data-p13-acc', accByStep[key] || 'notebook');
+                        if (!instant && !isReducedMotion()) {
+                            guideRobot.classList.remove('is-gliding');
+                            void guideRobot.offsetWidth;
+                            guideRobot.classList.add('is-gliding');
+                        }
+                    }
+                    if (!bubbleEl) return;
+                    clearInterval(scene13BubbleTimer);
+                    scene13BubbleTimer = null;
+                    if (instant || isReducedMotion()) {
+                        bubbleEl.textContent = msg;
+                        return;
+                    }
+                    bubbleEl.textContent = '';
+                    let charIdx = 0;
+                    const stepMs = Math.max(12, Math.floor(1050 / Math.max(1, msg.length)));
+                    scene13BubbleTimer = setInterval(() => {
+                        if (!isOpen || !isPlaying || currentIndex !== 12) {
+                            clearInterval(scene13BubbleTimer);
+                            scene13BubbleTimer = null;
+                            return;
+                        }
+                        charIdx += 1;
+                        bubbleEl.textContent = msg.slice(0, charIdx);
+                        if (charIdx >= msg.length) {
+                            clearInterval(scene13BubbleTimer);
+                            scene13BubbleTimer = null;
+                        }
+                    }, stepMs);
+                };
+
+                const showStep = (stepNum, wordIdx = null, startBubble = false) => {
+                    if (!isOpen || !isPlaying || currentIndex !== 12 || !pipelineEl) return;
+                    pipelineEl.querySelectorAll('[data-p13-fx]').forEach((el) => el.classList.remove('is-active'));
+                    pipelineEl.querySelectorAll('[data-p13-step]').forEach((el) => {
+                        const n = Number(el.getAttribute('data-p13-step'));
+                        el.classList.toggle('is-active', n === stepNum);
+                    });
+                    pipelineEl.querySelectorAll('[data-p13-frise]').forEach((el) => {
+                        const n = Number(el.getAttribute('data-p13-frise'));
+                        el.classList.toggle('is-active', n === stepNum);
+                        el.classList.toggle('is-done', n < stepNum);
+                    });
+                    pipelineEl.querySelectorAll('[data-p13-flink]').forEach((el) => {
+                        const n = Number(el.getAttribute('data-p13-flink'));
+                        el.classList.toggle('is-done', n < stepNum);
+                    });
+                    if (wordIdx !== null && hlWords[wordIdx]) {
+                        hlWords[wordIdx].classList.add('is-p13-word-lit');
+                    }
+                    if (startBubble) {
+                        setGuideBubble(stepNum, false);
+                    }
+                };
+
+                const showFx = (fxId, doneUpTo, nextStepForBubble) => {
+                    if (!isOpen || !isPlaying || currentIndex !== 12 || !pipelineEl) return;
+                    pipelineEl.querySelectorAll('[data-p13-step]').forEach((el) => el.classList.remove('is-active'));
+                    pipelineEl.querySelectorAll('[data-p13-fx]').forEach((el) => {
+                        el.classList.toggle('is-active', el.getAttribute('data-p13-fx') === fxId);
+                    });
+                    pipelineEl.querySelectorAll('[data-p13-frise]').forEach((el) => {
+                        const n = Number(el.getAttribute('data-p13-frise'));
+                        el.classList.remove('is-active');
+                        el.classList.toggle('is-done', n <= doneUpTo);
+                    });
+                    pipelineEl.querySelectorAll('[data-p13-flink]').forEach((el) => {
+                        const n = Number(el.getAttribute('data-p13-flink'));
+                        el.classList.toggle('is-done', n <= doneUpTo);
+                    });
+                    // La bulle suivante apparaît pendant la transition
+                    setGuideBubble(nextStepForBubble, false);
+                };
+
+                if (isReducedMotion()) {
+                    if (pipelineEl) pipelineEl.classList.add('is-static-lit');
+                    setGuideBubble('done', true);
+                    hlWords.forEach((w) => w.classList.add('is-p13-word-lit'));
+                } else if (pipelineEl) {
+                    // Rythme : 5s par étape (>= 3,5s bulle complète), transitions 1,2s (bulle suivante dès la transition)
+                    showStep(1, null, true);
+                    scene13Timers.push(setTimeout(() => showFx('12', 1, 2), 5000));
+                    scene13Timers.push(setTimeout(() => showStep(2, null, false), 6200));
+                    scene13Timers.push(setTimeout(() => showFx('23', 2, 3), 11200));
+                    scene13Timers.push(setTimeout(() => showStep(3, 0, false), 12400));
+                    scene13Timers.push(setTimeout(() => showFx('34', 3, 4), 17400));
+                    scene13Timers.push(setTimeout(() => showStep(4, 2, false), 18600));
+                    scene13Timers.push(setTimeout(() => showFx('45', 4, 5), 23600));
+                    scene13Timers.push(setTimeout(() => showStep(5, 1, false), 24800));
+                    scene13Timers.push(setTimeout(() => {
+                        if (!isOpen || !isPlaying || currentIndex !== 12) return;
+                        pipelineEl.querySelectorAll('[data-p13-frise]').forEach((el) => {
+                            el.classList.remove('is-active');
+                            el.classList.add('is-done');
+                        });
+                        pipelineEl.querySelectorAll('[data-p13-flink]').forEach((el) => el.classList.add('is-done'));
+                        pipelineEl.classList.add('is-e2e-lit');
+                        if (hlWords[3]) hlWords[3].classList.add('is-p13-word-lit');
+                        setGuideBubble('done', false);
+                    }, 29800));
+                }
             } else {
                 speakAndSchedule(text);
             }
         } else {
             setSubtitleText(text, false);
+            if (scene.id === 13 && visualStage) {
+                const pipelineEl = visualStage.querySelector('.pres-scene-13-pipeline');
+                if (pipelineEl) pipelineEl.classList.add('is-static-lit');
+            }
         }
     };
 
@@ -2449,10 +3006,46 @@
         showTransitionCardTo(targetIdx);
     };
 
+    const runScene1To2Transition = (targetIdx) => {
+        clearPendingTimers();
+        isInTransition = true;
+        pendingTransitionIndex = targetIdx;
+
+        if (isReducedMotion()) {
+            if (stage) stage.classList.add('is-s1-fade');
+            transitionTimer = setTimeout(() => {
+                if (!isOpen) return;
+                isInTransition = false;
+                pendingTransitionIndex = null;
+                if (stage) stage.classList.remove('is-s1-fade');
+                renderScene(targetIdx, isPlaying);
+            }, 320);
+            return;
+        }
+
+        if (stage) stage.classList.add('is-s1-portal-zoom');
+        if (SFX && soundEnabled) {
+            SFX.playTransition(1, 2);
+        }
+
+        transitionTimer = setTimeout(() => {
+            if (!isOpen) return;
+            isInTransition = false;
+            pendingTransitionIndex = null;
+            if (stage) stage.classList.remove('is-s1-portal-zoom');
+            renderScene(targetIdx, isPlaying);
+        }, 1200);
+    };
+
     const runTransitionTo = (nextIdx) => {
         const targetIdx = Math.max(0, Math.min(data.scenes.length - 1, nextIdx));
         const fromId = currentIndex + 1;
         const toId = targetIdx + 1;
+
+        if (fromId === 1 && toId === 2) {
+            runScene1To2Transition(targetIdx);
+            return;
+        }
 
         if (isReducedMotion() || !transitionStage || toId !== fromId + 1) {
             renderScene(targetIdx, isPlaying);
@@ -2590,6 +3183,7 @@
             }
             isPlaying = !isPlaying;
             updatePlayPauseUi();
+            if (overlay) overlay.classList.toggle('is-paused', !isPlaying);
             if (isPlaying) {
                 startElapsedClock();
                 if (SFX && soundEnabled && typeof SFX.startBgm === 'function') SFX.startBgm();
